@@ -1,0 +1,1361 @@
+{
+  "_name": "Nederlands",
+  "common": {
+    "busy": "Bezig…",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "cancel": "Annuleren",
+    "loading": "Laden…",
+    "close": "Sluiten",
+    "managedByGroup": "Beheerd via een Authentik-groep",
+    "manual": "Manueel",
+    "save": "Opslaan",
+    "search": "Zoeken…",
+    "searchLabel": "Zoeken",
+    "active": "actief",
+    "deactivated": "gedeactiveerd",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "range": "{from}–{to} van {total}",
+    "download": {
+      "checksums": "SHA-256 van de downloads",
+      "verify": "Nakijken na het downloaden:",
+      "version": "versie {version}"
+    },
+    "timeout": "Geen antwoord van VaultX binnen {seconds} s (time-out)",
+    "invalidInput": "Ongeldige invoer ({field}): {message}",
+    "field": "veld"
+  },
+  "shell": {
+    "mainMenu": "Hoofdmenu",
+    "pages": "Pagina's",
+    "myAccount": "Mijn account",
+    "instanceAdmin": "Instantiebeheerder",
+    "logout": "Uitloggen",
+    "language": "Taal",
+    "languageDefault": "Standaard ({name})",
+    "mfaNudge": {
+      "title": "Je beheerdersaccount heeft nog geen tweestapsverificatie (MFA)",
+      "text": "Wie je wachtwoord kent, kan VaultX beheren. Stel een authenticator-app of een beveiligingssleutel in als tweede stap.",
+      "setUp": "Nu instellen",
+      "later": "Later"
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "myApps": "Mijn apps",
+    "vault": "Mijn kluis",
+    "notes": "Notities",
+    "configs": "Configs-kluis",
+    "links": "Links",
+    "browserExtensions": "Browserextensies",
+    "users": "Gebruikers",
+    "vaults": "Kluizen",
+    "organizations": "Organisaties",
+    "teams": "Teams",
+    "catalog": "Catalogus",
+    "sso": "SSO",
+    "access": "Toegang",
+    "npm": "NPM",
+    "audit": "Audit",
+    "configBackup": "Config-back-up",
+    "expiry": "Verloopoverzicht",
+    "system": "Systeemstatus",
+    "integrations": "Integraties",
+    "plugins": "Plugins",
+    "about": "Over & updates"
+  },
+  "about": {
+    "title": "Over & updates",
+    "subtitle": "Welke VaultX hier draait, nieuwere releases, bijwerken, documentatie.",
+    "version": {
+      "title": "Deze installatie",
+      "version": "Versie",
+      "commit": "Commit",
+      "buildDate": "Builddatum",
+      "node": "Node",
+      "updatedBy": "Bijgewerkt door",
+      "unknown": "onbekend"
+    },
+    "mode": {
+      "clusterforge": "Beheerd door ClusterForge",
+      "extern": "Beheerd door je eigen uitrol",
+      "docker": "Docker",
+      "cluster": "Cluster (meerdere nodes)",
+      "niet-ingericht": "Zelfupdate nog niet ingericht",
+      "zelfupdate": "Zelfupdate"
+    },
+    "how": {
+      "extern": "Deze installatie wordt bijgewerkt door je eigen uitrol (VAULTX_MANAGED_BY). Werk ze daar bij.",
+      "docker": "Bijwerken met een nieuwe image: zet de versie in docker-compose.yml en doe docker compose pull && docker compose up -d. De migraties lopen bij het starten.",
+      "cluster": "Met meer dan één node werkt VaultX zichzelf niet bij: werk node per node bij met je eigen uitrol, of gebruik ClusterForge.",
+      "niet-ingericht": "Draai één keer als root: /opt/vaultx/deploy/debian/update.sh. Dat zet de zelfupdate-helper klaar; daarna is bijwerken één klik op deze pagina.",
+      "zelfupdate": "Eén klik: eerst een back-up (database + config), dan de update, en automatisch terug naar deze versie als VaultX niet gezond opkomt."
+    },
+    "releases": {
+      "title": "Releases",
+      "check": "Op updates controleren",
+      "notChecked": "Nog niet gecontroleerd. VaultX vraagt GitHub pas als je op Op updates controleren klikt, en stuurt niets mee.",
+      "unknown": "Niet gecontroleerd: {message} Met VaultX zelf is niets mis.",
+      "none": "Er staan (nog) geen releases met een versienummer op GitHub.",
+      "upToDate": "actueel",
+      "upToDateText": "De nieuwste release is {tag}; deze installatie is bij.",
+      "newer": "nieuwer",
+      "newerText": "Release {tag} is beschikbaar (hier draait {version}).",
+      "checked": "Gecontroleerd {when} op GitHub ({repo}).",
+      "notes": "Release-notes",
+      "noNotes": "Geen release-notes.",
+      "prerelease": "pre-release",
+      "onGithub": "Bekijken op GitHub"
+    },
+    "cf": {
+      "warning": "Niet via hier updaten: deze installatie wordt beheerd door ClusterForge.",
+      "intro": "Bijwerken via VaultX zelf zou ClusterForge omzeilen (back-up, migraties onder een lock, node per node). Volg deze stappen:",
+      "step1": "Open in ClusterForge het VaultX-cluster en klik op Wijzigen.",
+      "open": "Openen in ClusterForge",
+      "step2": "Zet het veld \"Versie van VaultX\" op deze commit:",
+      "copyCommit": "Commit kopiëren",
+      "fromRelease": "Release {tag} op branch {branch}. Gebruik de commit, niet de branchnaam: ClusterForge bouwt enkel opnieuw als de waarde verandert.",
+      "fromBranch": "Nog geen releases: de nieuwste commit van branch {branch}. Gebruik de commit, niet de branchnaam: ClusterForge bouwt enkel opnieuw als de waarde verandert.",
+      "checkFirst": "klik hierboven op Op updates controleren om de nieuwste commit in te vullen.",
+      "step3": "Klik op Toepassen. ClusterForge maakt een back-up, bouwt elke node opnieuw en draait de migraties onder een lock. Apart herstarten is niet nodig.",
+      "step4": "Wacht tot elke node in ClusterForge de nieuwe versie toont (Systeemstatus hier toont welke node welke commit draait).",
+      "step5": "Controleer daarna op één node als root:",
+      "notHere": "De knop voor de zelfupdate is bewust verborgen bij installaties onder ClusterForge."
+    },
+    "self": {
+      "origin": "Updates komen van {origin}.",
+      "button": "Bijwerken naar {tag}",
+      "nothing": "Niets bij te werken: controleer eerst op updates, of je draait al de nieuwste release.",
+      "pending": "Update naar {tag} gevraagd; de helper pikt ze zo op.",
+      "log": "Logboek",
+      "confirmTitle": "Bijwerken naar {tag}?",
+      "confirm1": "Back-up van de database en de configuratie.",
+      "confirm2": "Nieuwe code, Python-pakketten enkel als het moet, nieuwe webinterface.",
+      "confirm3": "Herstarten met de migraties; VaultX is een minuut of twee onbereikbaar.",
+      "confirm4": "Healthcheck. Komt VaultX niet gezond op, dan gaat alles automatisch terug (migraties, code, webinterface).",
+      "go": "Nu bijwerken",
+      "state": {
+        "bezig": "bezig",
+        "gelukt": "gelukt",
+        "teruggezet": "teruggezet",
+        "mislukt": "mislukt",
+        "onbekend": "onbekend"
+      }
+    },
+    "help": {
+      "title": "Hulp en ondersteuning",
+      "docs": "Documentatie",
+      "releases": "Alle releases",
+      "issues": "Een probleem melden of een vraag stellen"
+    },
+    "coffee": {
+      "text": "Koop me een koffie als je updates, nieuwe features en projecten wil blijven ontvangen.",
+      "sponsor": "💖 Sponsor op GitHub",
+      "link": "☕ Buy me a coffee"
+    }
+  },
+  "login": {
+    "error": {
+      "invalid_state": "De login is verlopen of ongeldig. Probeer opnieuw.",
+      "idp_error": "Authentik heeft de login geweigerd.",
+      "idp_unreachable": "Authentik is momenteel niet bereikbaar.",
+      "token_invalid": "Het antwoord van Authentik kon niet geverifieerd worden.",
+      "account_disabled": "Je account is gedeactiveerd in VaultX. Contacteer een beheerder.",
+      "authentik_not_here": "Inloggen met Authentik kan niet op dit adres. Log in met je VaultX-wachtwoord.",
+      "link_no_session": "Koppelen lukt enkel als je eerst met je VaultX-account aangemeld bent.",
+      "bitwarden_sso_off": "Inloggen in de Bitwarden-apps via Authentik staat uit. Een beheerder zet het aan bij Instellingen > Plugins (Bitwarden-apps via Authentik). Inloggen met e-mail en master password werkt altijd.",
+      "bitwarden_sso_request": "Deze aanmeldvraag van een Bitwarden-app klopt niet (onbekende app of terugkeeradres). Start de aanmelding opnieuw vanuit de app.",
+      "identity_in_use": "Dat Authentik-account hoort al bij een ander VaultX-account met inhoud. Een beheerder kan het daar loskoppelen.",
+      "authentik_not_configured": "Inloggen met Authentik is niet ingesteld. Log in met je VaultX-wachtwoord.",
+      "other": "Login mislukt ({error})."
+    },
+    "help": {
+      "intro": "Wachtwoord vergeten, of je beveiligingssleutel kwijt?",
+      "login": "Je gebruikersnaam of e-mailadres",
+      "request": "Herstelcode aanvragen",
+      "back": "Terug naar inloggen",
+      "noted": "Je aanvraag is genoteerd. Als er een account bij deze gegevens hoort, kan je systeembeheerder het met onderstaande code herstellen.",
+      "giveCode": "Geef deze herstelcode aan je systeembeheerder:",
+      "copyCode": "Code kopiëren",
+      "command": "De beheerder voert hiermee op de VaultX-server (als root) dit commando uit. De code werkt één keer en is geldig tot {until}.",
+      "copyCommand": "Commando kopiëren",
+      "temporary": "Je krijgt dan een tijdelijk wachtwoord waarmee je de toegang tot je account kan herstellen. Het werkt één uur. Bij de eerste aanmelding kies je meteen een nieuw wachtwoord; daarna stel je je tweestapsverificatie (beveiligingssleutel, authenticator-app) opnieuw in.",
+      "vault": "Je kluis blijft versleuteld met je master password; dat kan niemand voor je resetten. Log je in via Authentik? Dan regelt Authentik je wachtwoord en MFA."
+    },
+    "redirecting": "Aanmelden via Authentik…",
+    "loading": "Laden…",
+    "loginMyself": "Toch zelf inloggen",
+    "intro": {
+      "both": "Log in met je VaultX-account of met Authentik.",
+      "password": "Log in met je VaultX-account.",
+      "ldap": "Log in met je Authentik-account.",
+      "authentik": "Beheeromgeving. Je logt in met je Authentik-account."
+    },
+    "loggedOut": "Je bent uitgelogd.",
+    "emergency": "Noodtoegang: VaultX stuurt je hier niet automatisch naar Authentik.",
+    "lanOnly": "Van buitenaf log je in via Authentik. Met je VaultX-wachtwoord inloggen kan enkel op je thuisnetwerk.",
+    "notHere": "Op dit adres kan je niet inloggen. Gebruik het gewone adres van VaultX, of thuis het LAN-adres.",
+    "change": {
+      "intro": "Je logt in met een tijdelijk wachtwoord. Kies nu je eigen, nieuwe wachtwoord.",
+      "new": "Nieuw wachtwoord",
+      "again": "Nogmaals",
+      "submit": "Wachtwoord instellen en inloggen",
+      "mismatch": "De wachtwoorden zijn niet gelijk"
+    },
+    "otp": "Code uit je authenticator-app",
+    "key": {
+      "touch": "Steek je beveiligingssleutel in en raak hem aan, of gebruik je passkey. Je browser vraagt erom.",
+      "notHere": "Je beveiligingssleutel werkt enkel op de domeinnaam van VaultX, niet op dit adres. Log daar in, of gebruik je herstelcode (die zet de tweede stap voor je login uit). Koppel ook een authenticator-app op je accountpagina: die werkt op elk adres.",
+      "use": "Beveiligingssleutel gebruiken",
+      "mine": "Met mijn sleutel"
+    },
+    "recovery": "Herstelcode",
+    "submit": "Inloggen",
+    "recoverySubmit": "Inloggen met herstelcode",
+    "otpFromApp": "Code uit de app",
+    "recoveryUse": "Herstelcode gebruiken",
+    "back": "Terug",
+    "withAuthentik": "Inloggen met Authentik",
+    "withoutAuthentik": "Inloggen zonder Authentik",
+    "orWithout": "of zonder Authentik",
+    "mfaOutside": "Van buitenaf vraagt VaultX na je wachtwoord altijd een tweede stap (authenticator-app of beveiligingssleutel).",
+    "how": "Waarmee inloggen",
+    "vaultxAccount": "VaultX-account",
+    "usernameAuthentik": "Gebruikersnaam in Authentik",
+    "username": "Gebruikersnaam of e-mail",
+    "password": "Wachtwoord",
+    "otpOptional": "enkel als je MFA gebruikt in Authentik",
+    "forgot": "Wachtwoord vergeten of kan je niet inloggen?",
+    "or": "of",
+    "viaAuthentikAt": "Inloggen via Authentik (op {host})",
+    "authentikElsewhere": "Authentik kan niet op dit adres. De knop opent de loginpagina op de publieke naam van VaultX."
+  },
+  "dashboard": {
+    "welcome": "Welkom, {name}",
+    "users": "Gebruikers",
+    "active": {
+      "one": "{count} actief",
+      "other": "{count} actief"
+    },
+    "admins": "Beheerders",
+    "organizations": "Organisaties",
+    "teams": "Teams",
+    "sessions": "Actieve sessies",
+    "logins24": "Logins (24u)",
+    "denied24": "Geweigerd (24u)",
+    "apps": "Applicaties",
+    "viaAuthentik": {
+      "one": "{count} via Authentik",
+      "other": "{count} via Authentik"
+    },
+    "myOrganizations": "Mijn organisaties",
+    "myTeams": "Mijn teams",
+    "since": "(sinds {date})",
+    "view": "Bekijken",
+    "attention": "Catalogus: aandacht nodig ({count})",
+    "openCatalog": "Catalogus openen",
+    "allGood": "Alle applicaties zijn bepaald en zonder waarschuwingen.",
+    "memberships": "Mijn lidmaatschappen",
+    "noMemberships": "Je bent nog geen lid van een organisatie.",
+    "recent": "Recente gebeurtenissen",
+    "viewAll": "Alles bekijken",
+    "noEvents": "Nog geen gebeurtenissen."
+  },
+  "links": {
+    "highlightMatch": {
+      "inText": "Markering:",
+      "inNote": "Notitie bij een markering:",
+      "open": "Open de leesbare kopie op deze markering"
+    },
+    "duplicates": {
+      "side": "Dubbels",
+      "sideHint": "Links die op hetzelfde adres uitkomen",
+      "title": "Dubbels",
+      "intro": "Links die op hetzelfde adres uitkomen: zonder volgcodes (utm_, fbclid, ...), www., een / op het einde of het #-deel, en http en https gelijk. Kies per groep welke link je houdt; Samenvoegen zet de tags, markeringen en leesbare kopieën van de andere erbij en verwijdert die.",
+      "summary": {
+        "one": "{count} groep, {links} links.",
+        "other": "{count} groepen, {links} links."
+      },
+      "more": "De eerste {shown} groepen; na samenvoegen volgen de andere.",
+      "none": "Geen dubbele links gevonden.",
+      "noMatch": "Geen groep past bij je zoekterm.",
+      "group": "Dubbels van {key}",
+      "keep": "Houden",
+      "suggested": "voorstel",
+      "noCollection": "Zonder collectie",
+      "pinned": "Vastgepind",
+      "copies": {
+        "one": "{count} kopie",
+        "other": "{count} kopieën"
+      },
+      "marks": {
+        "one": "{count} markering",
+        "other": "{count} markeringen"
+      },
+      "merge": "Samenvoegen",
+      "mergeConfirm": {
+        "one": "Zeker? {count} link gaat weg",
+        "other": "Zeker? {count} links gaan weg"
+      },
+      "mergeAll": "Alles samenvoegen",
+      "mergeAllHint": "Elke groep houdt de voorgestelde link",
+      "mergeAllConfirm": {
+        "one": "Zeker? {count} groep samenvoegen ({links} links weg)",
+        "other": "Zeker? {count} groepen samenvoegen ({links} links weg)"
+      },
+      "merged": {
+        "one": "Samengevoegd: {count} link weg",
+        "other": "Samengevoegd: {count} links weg"
+      },
+      "movedTags": {
+        "one": "{count} tag erbij",
+        "other": "{count} tags erbij"
+      },
+      "movedMarks": {
+        "one": "{count} markering verhuisd",
+        "other": "{count} markeringen verhuisd"
+      },
+      "movedCopies": {
+        "one": "{count} kopie verhuisd",
+        "other": "{count} kopieën verhuisd"
+      },
+      "remaining": {
+        "one": "Nog {count} groep.",
+        "other": "Nog {count} groepen."
+      }
+    },
+    "share": {
+      "noUrl": "Geen webadres gevonden in wat je deelde."
+    },
+    "layout": {
+      "label": "Weergave",
+      "list": "Lijst",
+      "cards": "Kaarten"
+    },
+    "file": {
+      "kind": "Wat wil je bewaren?",
+      "address": "Adres",
+      "file": "Bestand",
+      "choose": "Bestand (pdf of afbeelding, tot {max})",
+      "title": "Titel",
+      "titleHint": "Leeg = de bestandsnaam",
+      "description": "Beschrijving",
+      "collection": "Collectie",
+      "noCollection": "Zonder collectie",
+      "tags": "Tags (komma's ertussen)",
+      "pin": "Vastpinnen",
+      "save": "Opladen",
+      "cancel": "Afbreken",
+      "progressLabel": "Voortgang van het opladen",
+      "progress": "Opladen… {percent} %",
+      "saving": "Bewaren…",
+      "tooBig": "Dit bestand is groter dan {max}.",
+      "wrongType": "Enkel een pdf of een afbeelding (PNG, JPEG, WebP of GIF).",
+      "proxyTooLarge": "Een proxy tussen je browser en VaultX weigert zulke grote stukken (HTTP 413). Laat daar minstens 1 MB per verzoek toe.",
+      "download": "Downloaden",
+      "urlOptional": "Adres (optioneel; leeg = enkel het bestand)"
+    },
+    "reading": {
+      "side": "Leeslijst",
+      "sideHint": "Wat je op Later lezen zette en nog niet las",
+      "title": "Leeslijst",
+      "readTitle": "Gelezen",
+      "intro": "Wat je op Later lezen zette en nog niet las, wat je het laatst erop zette eerst. Lees je de leesbare kopie tot het einde, dan is de link vanzelf gelezen.",
+      "readIntro": "Wat je al las, het laatst gelezen eerst. Ongelezen zet een link terug op de leeslijst als hij erop stond.",
+      "tabs": "Te lezen of gelezen",
+      "tabLater": "Te lezen",
+      "tabRead": "Gelezen",
+      "later": "Later lezen",
+      "laterOn": "Van de leeslijst halen",
+      "laterOff": "Op de leeslijst zetten",
+      "read": "Gelezen",
+      "readOn": "Markeren als ongelezen",
+      "readOff": "Markeren als gelezen",
+      "isLater": "Op je leeslijst.",
+      "isRead": "Gelezen.",
+      "autoRead": "Gelezen: je las tot het einde.",
+      "emptyLater": "Niets meer te lezen. Zet een link op je leeslijst met de bladwijzer naast de link.",
+      "emptyRead": "Nog niets gelezen.",
+      "bulkDone": {
+        "later": {
+          "one": "{count} link op de leeslijst gezet.",
+          "other": "{count} links op de leeslijst gezet."
+        },
+        "read": {
+          "one": "{count} link gelezen.",
+          "other": "{count} links gelezen."
+        }
+      }
+    },
+    "members": {
+      "side": "Gedeeld met mij",
+      "sideHint": "Collecties die anderen met je deelden",
+      "from": "Van {owner}",
+      "button": "Delen met mensen",
+      "buttonCount": "Delen met mensen ({count})",
+      "title": "{name} delen met mensen",
+      "intro": "Wie je toevoegt, ziet deze collectie en haar subcollecties onder Gedeeld met mij: de links, hun tags en de bewaarde kopieën. Met Bewerken voegen ze ook links toe en wijzigen of verwijderen ze links; alles blijft van jou. Wat je vastpinde, je leeslijst en je markeringen zien ze niet. Je deelt met gebruikers en teams van je organisaties.",
+      "current": "Gedeeld met",
+      "none": "Nog met niemand gedeeld.",
+      "add": "Iemand toevoegen",
+      "search": "Zoek een gebruiker of team",
+      "role": "Rol",
+      "roleOf": "Rol van {name}",
+      "view": "Bekijken",
+      "edit": "Bewerken",
+      "user": "gebruiker",
+      "team": "team",
+      "share": "Delen",
+      "shareWith": "Delen met {name}",
+      "addedView": "Gedeeld met {name}: bekijken.",
+      "addedEdit": "Gedeeld met {name}: bewerken.",
+      "remove": "Niet meer delen",
+      "removed": "Niet meer gedeeld met {name}.",
+      "noCandidates": "Niemand gevonden. Je deelt met gebruikers en teams van je organisaties die de collectie nog niet zien.",
+      "sharedByView": "Gedeeld door {owner} · je kan bekijken",
+      "sharedByEdit": "Gedeeld door {owner} · je kan bewerken",
+      "gone": "Deze collectie is niet (meer) met je gedeeld.",
+      "subcollections": "Subcollecties:",
+      "empty": "Nog geen links in deze collectie.",
+      "noMatches": "Geen links gevonden.",
+      "count": {
+        "one": "{count} link",
+        "other": "{count} links"
+      },
+      "more": "Meer laden",
+      "readable": "Leesbaar",
+      "screenshot": "Screenshot",
+      "page": "Pagina",
+      "download": "Downloaden",
+      "addLink": "Link toevoegen",
+      "editLink": "Link bewerken",
+      "delete": "Verwijderen",
+      "deleteConfirm": "Ja, verwijderen",
+      "cancel": "Annuleren",
+      "leave": "Collectie verlaten",
+      "leaveConfirm": "Ja, verlaten",
+      "leaveHint": "Je ziet deze collectie dan niet meer; de eigenaar kan ze opnieuw met je delen.",
+      "ownerNote": "De link is van {owner}, net als de collectie.",
+      "name": "Titel",
+      "namePlaceholder": "Leeg = de URL",
+      "description": "Beschrijving",
+      "collection": "Collectie",
+      "tags": "Tags (komma's ertussen)",
+      "save": "Bewaren",
+      "addSubmit": "Toevoegen"
+    },
+    "linkwarden": {
+      "button": "Linkwarden-extensie",
+      "title": "Linkwarden-extensie",
+      "intro": "Bewaren in Links met de officiële browserextensie van Linkwarden: de knop om te bewaren, het rechtermuismenu, \"Alle tabbladen bewaren\" en het teken dat een pagina al bewaard is, werken allemaal tegen VaultX. Aanmelden met gebruikersnaam en wachtwoord niet: de extensie gebruikt een sleutel die enkel hiervoor werkt.",
+      "step1": "Installeer de Linkwarden-extensie:",
+      "step2": "Kies in de instellingen ervan de methode API Key en vul dit adres in:",
+      "address": "Adres voor de extensie",
+      "step3": "Maak hieronder een sleutel en plak hem in het veld API Key van de extensie.",
+      "step4": "Standaardcollectie: Unorganized bewaart zonder collectie; een andere naam bewaart in je collectie met die naam (VaultX maakt ze als ze nog niet bestaat).",
+      "name": "Naam",
+      "defaultName": "Linkwarden-extensie",
+      "valid": "Geldig",
+      "days": {
+        "one": "{count} dag",
+        "other": "{count} dagen"
+      },
+      "create": "Sleutel maken",
+      "made": "Sleutel {name}",
+      "key": "Sleutel voor de extensie",
+      "once": "Deze sleutel zie je enkel nu: VaultX bewaart er een hash van. Hij werkt enkel voor de Linkwarden-extensie, nooit voor je kluis of notities.",
+      "copySelf": "Kopiëren lukte niet vanzelf: de sleutel is geselecteerd, kopieer hem met Ctrl+C (⌘C).",
+      "keys": "Sleutels",
+      "none": "Nog geen sleutels.",
+      "expires": "Verloopt",
+      "lastUsed": "Laatst gebruikt",
+      "never": "nooit",
+      "revoke": "Intrekken",
+      "revokeLabel": "Sleutel {name} intrekken",
+      "app": {
+        "badge": "experimenteel",
+        "title": "Gsm-app van Linkwarden:",
+        "text": "werkt nog niet met VaultX. Ze gebruikt veel meer van de Linkwarden-API dan de extensie (aanmelden met een wachtwoord, het overzicht, lezen, archieven). Bewaren vanaf je gsm gaat via VaultX als app: deel een pagina naar VaultX."
+      }
+    },
+    "import": {
+      "title": "Links importeren",
+      "formats": {
+        "linkwarden": "Linkwarden- of VaultX-export (.json)",
+        "bookmarks": "Browserbladwijzers (.html)",
+        "raindrop": "Raindrop.io (.csv)",
+        "pocket": "Pocket (.csv)"
+      },
+      "help": {
+        "linkwarden": "In Linkwarden: Instellingen > Data > Export Data. Collecties (met nesting), links, tags en vastgepinde links komen mee; gearchiveerde bestanden zitten niet in die export. Ook een VaultX-export werkt hier, met de markeringen erbij.",
+        "bookmarks": "In Edge: Favorieten > ... > Favorieten exporteren. Chrome en Firefox hebben dezelfde export. Mappen worden subcollecties van \"Geïmporteerde bladwijzers\".",
+        "raindrop": "In Raindrop.io: Instellingen > Backups > Export > CSV. Alles komt onder de collectie \"Raindrop.io\", met je collecties als subcollecties. Tags, notities en datums komen mee, favorieten worden vastgepind en markeringen staan in de beschrijving. Wat in de prullenbak zit, slaat VaultX over.",
+        "pocket": "Pocket mailde een zip met part_000000.csv (en meer delen bij een lange lijst): pak hem uit en kies alle CSV-bestanden tegelijk. Alles komt in de collectie \"Pocket\", met de tags en de datum van bewaren. Ongelezen komt op de leeslijst, gearchiveerd bij Gelezen."
+      },
+      "file": "Bestand",
+      "files": "Bestanden (je mag er meer kiezen)",
+      "submit": "Importeren",
+      "busy": "Bezig met importeren…",
+      "busyFile": "Bezig met {name} ({n} van {total})…",
+      "created": "{collections} en {links} aangemaakt",
+      "collections": {
+        "one": "{count} collectie",
+        "other": "{count} collecties"
+      },
+      "links": {
+        "one": "{count} link",
+        "other": "{count} links"
+      },
+      "updated": {
+        "one": "{count} bestaande link aangevuld",
+        "other": "{count} bestaande links aangevuld"
+      },
+      "tags": {
+        "one": "{count} nieuwe tag",
+        "other": "{count} nieuwe tags"
+      },
+      "highlights": {
+        "one": "{count} markering",
+        "other": "{count} markeringen"
+      },
+      "skipped": {
+        "one": "{count} overgeslagen",
+        "other": "{count} overgeslagen"
+      },
+      "again": "Opnieuw importeren maakt geen dubbels.",
+      "db": {
+        "summary": "Draait Linkwarden niet meer? Importeer rechtstreeks uit de database",
+        "intro": "Op de VaultX-server, als root. Dit neemt ook je markeringen mee, en de screenshots, pdf's en leesbare versies als je de map met de Linkwarden-bestanden meegeeft (STORAGE_FOLDER, standaard data). De Linkwarden-database wordt enkel gelezen.",
+        "password": "wachtwoord-van-linkwarden-db",
+        "login": "jouw-vaultx-login",
+        "folder": "/pad/naar/linkwarden/data",
+        "listUsers": "toont de Linkwarden-gebruikers,",
+        "dryRun": "enkel wat er gelezen wordt.",
+        "again": "Opnieuw uitvoeren vult aan zonder dubbels. Zie docs/links.md."
+      }
+    }
+  },
+  "npm": {
+    "access": {
+      "button": "Toegang wijzigen",
+      "title": "Toegang wijzigen: {domain}",
+      "now": "Nu: {label}.",
+      "pick": "Wie mag de applicatie openen na de Authentik-aanmelding?",
+      "steps": "Wat VaultX in Authentik wijzigt",
+      "apply": "Toegang wijzigen",
+      "close": "Sluiten",
+      "status": {
+        "applied": "Toegang gewijzigd: {label}.",
+        "unchanged": "Niets te wijzigen.",
+        "rolled_back": "Niet gewijzigd: {message}",
+        "rollback_failed": "Handwerk nodig in Authentik: {message}",
+        "refused": "Geweigerd: {message}"
+      }
+    },
+    "bulk": {
+      "region": "Meerdere hosts beschermen",
+      "picked": {
+        "one": "{count} host aangevinkt",
+        "other": "{count} hosts aangevinkt"
+      },
+      "none": "Vink hosts aan om ze samen met Authentik te beschermen",
+      "protect": "Aangevinkte hosts beschermen",
+      "clear": "Vinkjes weghalen",
+      "pickAll": "Alle hosts aanvinken die VaultX kan beschermen",
+      "pick": "{domain} aanvinken",
+      "title": {
+        "one": "Beschermen met Authentik: {count} host",
+        "other": "Beschermen met Authentik: {count} hosts"
+      },
+      "access": "Wie mag de applicaties openen na de Authentik-aanmelding? (voor alle hosts)",
+      "manual": "VaultX maakt in Authentik niets aan: zorg zelf per host voor een proxy provider in forward-auth-modus op je outpost, of kies op de koppeling een outpost om VaultX dat te laten doen.",
+      "intro": "VaultX beschermt de hosts een voor een, met hetzelfde voorbeeld, dezelfde controle en hetzelfde terugzetten als bij één host. Mislukt er een, dan zet VaultX enkel die host terug en gaat het verder met de volgende.",
+      "host": "Host",
+      "preview": "Voorbeeld",
+      "result": "Uitkomst",
+      "verify": "Controleren en bij een fout terugzetten (per host)",
+      "noVerify": "Zonder controle zet VaultX een host enkel terug als nginx de config weigert. Of elke host daarna echt naar Authentik doorverwijst, kijk je zelf na.",
+      "closeNote": "Sluit je dit venster, dan maakt VaultX de host waarmee het bezig is af en slaat het de rest over.",
+      "previewing": {
+        "one": "Voorbeeld: {done} van {count} host bekeken…",
+        "other": "Voorbeeld: {done} van {count} hosts bekeken…"
+      },
+      "previewed": {
+        "one": "{ready} van {count} host klaar om te beschermen.",
+        "other": "{ready} van {count} hosts klaar om te beschermen."
+      },
+      "running": "Bezig met {domain} ({done} van {count})…",
+      "sum": {
+        "applied": {
+          "one": "{count} host beschermd",
+          "other": "{count} hosts beschermd"
+        },
+        "rolledBack": "{count} teruggezet (de controle faalde)",
+        "manual": "{count} met handwerk nodig (zie de uitkomst)",
+        "refused": "{count} geweigerd (niets gewijzigd)",
+        "failed": "{count} met een fout (kijk het journaal na)",
+        "skipped": "{count} overgeslagen",
+        "none": "Niets gedaan."
+      },
+      "apply": {
+        "=0": "Niets om te beschermen",
+        "one": "{count} host beschermen",
+        "other": "{count} hosts beschermen"
+      },
+      "stop": "Stoppen na deze host",
+      "stopping": "Stopt na deze host…",
+      "waiting": "wacht…",
+      "skipped": "overgeslagen",
+      "details": "Details",
+      "applying": "bezig…",
+      "planning": "voorbeeld maken…",
+      "failed": "fout",
+      "noPreview": "geen voorbeeld",
+      "ready": "klaar om te beschermen",
+      "blocked": "kan niet",
+      "noProbe": "zonder controle: enkel wildcard-domeinen",
+      "steps": "Stappen en config"
+    },
+    "maintenance": {
+      "dialogTitle": "Onderhoudspagina: {host}",
+      "action": "Onderhoud…",
+      "badge": "onderhoud",
+      "badgeHint": "Bezoekers zien de onderhoudspagina (503 met Retry-After) in plaats van de app",
+      "intro": "Bezoekers krijgen een eenvoudige pagina met je titel en tekst in plaats van de app: status 503 met Retry-After, zodat zoekmachines en apps het later opnieuw proberen en niets vergeten. De pagina staat vóór Authentik. Let's Encrypt kan het certificaat blijven vernieuwen.",
+      "activeNow": "Deze host toont nu de onderhoudspagina. Pas de tekst aan of beëindig het onderhoud.",
+      "title": "Titel",
+      "text": "Tekst",
+      "defaultTitle": "Onderhoud bezig",
+      "defaultText": "We werken aan deze applicatie. Probeer het later opnieuw.",
+      "duration": {
+        "label": "Verwachte duur (Retry-After)",
+        "hint": "Browsers, apps en zoekmachines proberen het na deze tijd opnieuw. De pagina blijft staan tot je het onderhoud beëindigt.",
+        "m15": "15 minuten",
+        "h1": "1 uur",
+        "h4": "4 uur",
+        "d1": "1 dag"
+      },
+      "lan": "Mijn eigen LAN mag wel door naar de applicatie",
+      "lanHint": "Netwerken uit VAULTX_LAN_NETWORKS: {networks}. VaultX staat zelf op je LAN en kan de pagina dus niet van buitenaf controleren: kijk ze na met je gsm zonder wifi.",
+      "lanImpossible": "Geen enkel netwerk uit VAULTX_LAN_NETWORKS kan nginx hier herkennen.",
+      "preview": "Voorbeeld",
+      "previewUpdate": "Voorbeeld van de wijziging",
+      "end": "Onderhoud beëindigen…",
+      "expect": "Na de wijziging controleert VaultX dat een bezoeker {expect} krijgt; anders zet het terug.",
+      "apply": "Toepassen",
+      "applyEnd": "Onderhoud beëindigen",
+      "checked": "Controle achteraf: {result}",
+      "self": "Dit is VaultX zelf. Met een onderhoudspagina ervoor werken de Bitwarden-extensie, de apps en de webkluis niet meer, en kan je ze hier ook niet meer weghalen. Onderhoud aan VaultX doe je via ClusterForge of op de nodes."
+    }
+  },
+  "notes": {
+    "props": {
+      "title": "Eigenschappen",
+      "add": "Eigenschap toevoegen",
+      "addButton": "Toevoegen",
+      "name": "Naam van de eigenschap",
+      "type": "Type",
+      "remove": "{name} weghalen",
+      "removeItem": "{item} weghalen",
+      "addItem": "Toevoegen aan {name}",
+      "exists": "Er is al een eigenschap {name}.",
+      "mismatch": "past niet bij het type {type}: pas het aan in de tekst",
+      "nested": "Bewerk deze eigenschap in de tekst.",
+      "error": "De eigenschappen zijn geen geldige YAML ({error}): verbeter ze in de tekst.",
+      "types": {
+        "text": "Tekst",
+        "multitext": "Lijst",
+        "number": "Getal",
+        "checkbox": "Vinkje",
+        "date": "Datum",
+        "datetime": "Datum en tijd",
+        "tags": "Tags",
+        "aliases": "Aliassen"
+      }
+    },
+    "attachments": {
+      "usage": "{used} van {quota} gebruikt. Plak of sleep een bestand in een notitie om het toe te voegen.",
+      "none": "Nog geen bijlagen.",
+      "usedIn": "Gebruikt in zoveel notities",
+      "insert": "Invoegen",
+      "download": "Downloaden",
+      "delete": "Verwijderen",
+      "cleanup": "Opruimen…",
+      "cleanupHint": "Bijlagen die geen enkele notitie gebruikt, aanvinken en verwijderen"
+    },
+    "cleanup": {
+      "title": "Niet gebruikte bijlagen",
+      "intro": "Deze bijlagen noemt geen enkele notitie: niet als link of insluiting, niet in de eigenschappen, een Canvas of een tekening, ook niet in de prullenbak. Afbeeldingen, geluid en video staan aangevinkt; een pdf, document of archief bewaar je soms los, die vink je zelf aan. Andere bestanden en wat in een verborgen map staat, komen hier nooit.",
+      "none": "Elke bijlage wordt gebruikt: er is niets op te ruimen.",
+      "unreadable": {
+        "one": "{count} notitie kon niet ontsleuteld worden, dus is niet zeker welke bijlagen niet gebruikt worden. Opruimen kan pas als elke notitie leesbaar is.",
+        "other": "{count} notities konden niet ontsleuteld worden, dus is niet zeker welke bijlagen niet gebruikt worden. Opruimen kan pas als elke notitie leesbaar is."
+      },
+      "all": "Alles aanvinken",
+      "nothing": "Niets aanvinken",
+      "selected": "{count} aangevinkt ({size})",
+      "delete": "Verwijderen…",
+      "confirm": {
+        "one": "{count} bijlage ({size}) definitief verwijderen? Met VaultX Sync gaat ze in Obsidian naar de prullenbak.",
+        "other": "{count} bijlagen ({size}) definitief verwijderen? Met VaultX Sync gaan ze in Obsidian naar de prullenbak."
+      },
+      "confirmYes": {
+        "one": "Ja, {count} bijlage verwijderen",
+        "other": "Ja, {count} bijlagen verwijderen"
+      },
+      "progress": "Verwijderen… {done} van {total}",
+      "done": {
+        "one": "{count} bijlage verwijderd, {size} vrijgemaakt.",
+        "other": "{count} bijlagen verwijderd, {size} vrijgemaakt."
+      },
+      "error": "Gestopt na {done} van {total}: {error}",
+      "kinds": {
+        "image": "Afbeelding",
+        "audio": "Geluid",
+        "video": "Video",
+        "pdf": "PDF",
+        "office": "Document",
+        "archive": "Archief"
+      }
+    },
+    "publish": {
+      "title": "Publiceren",
+      "intro": "Maak van deze notitie een alleen-lezen pagina met een geheime link. Wie de link heeft, leest ze zonder in te loggen. Je browser zet de leesbare versie op de server; de notitie zelf blijft versleuteld. De link zie je maar één keer.",
+      "pageTitle": "Titel van de pagina",
+      "valid": "Geldig",
+      "days": {
+        "one": "{count} dag",
+        "other": "{count} dagen"
+      },
+      "year": "1 jaar",
+      "preparing": "Pagina klaarmaken…",
+      "size": "Grootte van de pagina: {size} van hoogstens {max}.",
+      "tooLarge": "De pagina is te groot, ook zonder afbeeldingen: maak de notitie korter of splits ze op.",
+      "loading": {
+        "one": "{count} afbeelding wordt nog ontsleuteld: even geduld.",
+        "other": "{count} afbeeldingen worden nog ontsleuteld: even geduld."
+      },
+      "embeds": {
+        "one": "Deze notitie toont {count} andere notitie (![[…]]): haar tekst komt ook op de pagina.",
+        "other": "Deze notitie toont {count} andere notities (![[…]]): hun tekst komt ook op de pagina."
+      },
+      "secrets": {
+        "one": "{count} ||geheim|| stuk komt niet op de pagina.",
+        "other": "{count} ||geheime|| stukken komen niet op de pagina."
+      },
+      "files": {
+        "one": "{count} bijlage komt niet mee, enkel haar naam.",
+        "other": "{count} bijlagen komen niet mee, enkel hun namen."
+      },
+      "dropped": {
+        "one": "{count} afbeelding paste niet en komt niet mee.",
+        "other": "{count} afbeeldingen pasten niet en komen niet mee."
+      },
+      "always": "Links naar andere notities en tags worden gewone tekst. Eigenschappen, %%commentaar%% en bijlagen die geen afbeelding zijn, komen nooit op de pagina.",
+      "secretOmitted": "[verborgen]",
+      "imageOmitted": "[afbeelding weggelaten]",
+      "preview": "Voorbeeld van de pagina",
+      "publish": "Publiceren",
+      "publishing": "Publiceren…",
+      "update": "Bijwerken",
+      "updating": "Bijwerken…",
+      "updated": "Pagina bijgewerkt: zelfde link, nieuwe tekst en vervaldatum.",
+      "newLink": "Nieuwe link",
+      "newLinkAsk": "Een nieuwe link maken? De oude link werkt dan niet meer.",
+      "unpublish": "Niet meer publiceren",
+      "unpublishAsk": "\"{title}\" niet meer publiceren? De link werkt dan niet meer.",
+      "unpublished": "\"{title}\" is niet meer gepubliceerd.",
+      "link": "Geheime link",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "open": "Openen",
+      "once": "Deze link zie je maar één keer: VaultX bewaart enkel een hash. Kwijt? Maak een nieuwe link.",
+      "copySelf": "Kopiëren lukte niet vanzelf: de link is geselecteerd, kopieer hem met Ctrl+C (⌘C).",
+      "state": "Gepubliceerd op {created} · bijgewerkt op {updated} · {opens}",
+      "opens": {
+        "=0": "nog nooit geopend",
+        "one": "één keer geopend",
+        "other": "{count} keer geopend"
+      },
+      "expires": "verloopt op {date}",
+      "expired": "verlopen op {date}: werk bij om opnieuw te publiceren",
+      "listTitle": "Gepubliceerde notities",
+      "listEmpty": "Je publiceerde nog geen notities.",
+      "openNote": "Notitie openen"
+    }
+  },
+  "invites": {
+    "title": "Iemand uitnodigen",
+    "intro": "Stuur iemand een eenmalige link van Authentik: die persoon maakt zelf een Authentik-account en zit meteen in de groep {group}, en is hier dus lid na de eerste aanmelding. VaultX toont de link één keer en bewaart of logt hem nooit.",
+    "groupExists": "groep bestaat",
+    "groupMissing": "groep ontbreekt",
+    "noGroup": "De groep {group} bestaat nog niet in Authentik. Maak ze eerst met de kaart voor de Authentik-groep op deze pagina: wie zich inschrijft, komt in die groep.",
+    "blueprint": "Blueprint downloaden",
+    "recheck": "Opnieuw nakijken",
+    "email": "E-mailadres (optioneel)",
+    "name": "Naam (optioneel)",
+    "days": "Geldig",
+    "dayCount": {
+      "one": "{count} dag",
+      "other": "{count} dagen"
+    },
+    "create": "Uitnodiging maken",
+    "made": "Uitnodiging voor {group}",
+    "linkLabel": "Uitnodigingslink",
+    "hide": "Verbergen",
+    "copySelf": "Kopiëren lukte niet vanzelf: de link is geselecteerd, kopieer hem met Ctrl+C (⌘C).",
+    "once": "Werkt één keer, tot {date}. Wie de link heeft, kan een account maken in {group}: geef hem enkel aan die persoon, via een veilig kanaal.",
+    "open": "Open uitnodigingen",
+    "none": "Geen open uitnodigingen.",
+    "who": "Voor",
+    "anyone": "Iedereen met de link",
+    "until": "Geldig tot",
+    "by": "Gemaakt door",
+    "expired": "verlopen",
+    "revoke": "Intrekken",
+    "revokeLabel": "Uitnodiging {name} intrekken"
+  },
+  "published": {
+    "incomplete": "Deze link is onvolledig. Kopieer de volledige link, met alles na het #-teken.",
+    "expired": "Deze pagina is verlopen. Vraag wie ze deelde om een nieuwe link.",
+    "unknown": "Deze pagina bestaat niet (meer): ze werd niet meer gepubliceerd, of publiceren staat uit in deze VaultX.",
+    "error": "De pagina kon niet geladen worden. Probeer het later opnieuw.",
+    "updated": "Laatst bijgewerkt op {date}",
+    "footer": "Gepubliceerd met VaultX. Zoekmachines nemen deze pagina niet op."
+  },
+  "vault": {
+    "passkeyUnlock": {
+      "title": "Ontgrendelen met een passkey",
+      "count": {
+        "one": "{count} passkey",
+        "other": "{count} passkeys"
+      },
+      "intro": "Zoals \"Log in with passkey\" in Bitwarden: een passkey met de uitbreiding PRF opent de webkluis, Notities en de Configs-kluis zonder master password. Je browser pakt de sleutel van de kluis in met een geheim dat enkel de passkey kent; VaultX kan hem niet openen. Ontgrendelen vraagt je VaultX-sessie en de passkey met zijn pincode of biometrie. Je master password blijft werken.",
+      "onlyDomain": "Werkt enkel op {domain}, niet als je VaultX via een IP-adres opent.",
+      "noDomain": "VaultX heeft geen domeinnaam (VAULTX_PUBLIC_URL is een IP-adres), dus passkeys kunnen hier niet.",
+      "removedWhen": "Je master password wijzigen, de sleutel van de kluis vervangen of de kluis leegmaken haalt deze passkeys weg.",
+      "empty": "Nog geen passkey.",
+      "colName": "Naam",
+      "colAdded": "Gekoppeld",
+      "colUsed": "Laatst gebruikt",
+      "colActions": "Acties",
+      "synced": "gesynchroniseerd",
+      "syncedHint": "Deze passkey synchroniseert tussen je toestellen (bijvoorbeeld via iCloud of Google).",
+      "notYet": "nog niet",
+      "remove": "Weghalen",
+      "add": "Passkey koppelen",
+      "name": "Naam (om de passkey later te herkennen)",
+      "defaultName": "Passkey",
+      "masterPassword": "Master password",
+      "code": "Code uit je authenticator-app of herstelcode",
+      "codeOrKey": "Tweestapsverificatie staat aan. Laat dit leeg om in de plaats met een gekoppelde beveiligingssleutel te bevestigen.",
+      "codeNeeded": "Tweestapsverificatie staat aan: anders zou een nieuwe passkey die stap overslaan.",
+      "touches": "Na \"Koppelen\" vraagt je browser om de passkey. Sommige passkeys vragen het twee keer: één keer om hem te maken en één keer om zijn sleutel te lezen.",
+      "submit": "Koppelen",
+      "waiting": "Wachten op je passkey…",
+      "unsupported": "Deze browser ondersteunt geen passkeys.",
+      "noPrf": "Deze passkey kan je kluis niet ontgrendelen: hij of je browser ondersteunt de uitbreiding PRF niet. Een YubiKey 5, Google Wachtwoordmanager (Android), de iCloud-sleutelhanger en Windows Hello (Windows 11) kunnen het meestal wel. Je browser of wachtwoordmanager bewaart van deze poging misschien toch een passkey voor VaultX; die mag je daar weghalen.",
+      "noPrfShort": "Deze passkey kan je kluis niet ontgrendelen: hij of je browser ondersteunt de uitbreiding PRF niet. Een YubiKey 5, Google Wachtwoordmanager (Android), de iCloud-sleutelhanger en Windows Hello (Windows 11) kunnen het meestal wel."
+    },
+    "lock": {
+      "title": "Vergrendelen na inactiviteit",
+      "intro": "Hoe lang de kluis, Notities en de Configs-kluis in deze browser open blijven zonder activiteit. Elke browser onthoudt zijn eigen keuze: kies een korte tijd op een gedeelde computer.",
+      "label": "Vergrendelen na",
+      "minutes": {
+        "one": "{count} minuut",
+        "other": "{count} minuten"
+      },
+      "hours": {
+        "one": "{count} uur",
+        "other": "{count} uur"
+      },
+      "default": "{time} (standaard)",
+      "saved": "Bewaard voor deze browser.",
+      "note": "Herladen of de tab sluiten vergrendelt altijd: de sleutel leeft enkel in het geheugen van deze tab."
+    },
+    "weakKdf": {
+      "title": "Je kluis is zwakker beveiligd dan nodig",
+      "pbkdf2": "Je kluis gebruikt PBKDF2 met {iterations} iteraties. Bitwarden raadt minstens 600.000 aan: met minder raadt iemand met een kopie van je kluis je master password veel sneller.",
+      "argon2": "Je kluis gebruikt Argon2id met {memory} MiB geheugen. Bitwarden raadt 64 MiB aan: met minder raadt iemand met een kopie van je kluis je master password sneller.",
+      "switch": "Schakel over naar Argon2id (3 iteraties, 64 MiB, 4 threads), de standaard van Bitwarden. Je master password blijft hetzelfde en je items blijven leesbaar.",
+      "after": "Daarna worden al je apparaten afgemeld: log in de Bitwarden-apps opnieuw in. Passkeys om te ontgrendelen koppel je opnieuw.",
+      "password": "Huidig master password",
+      "button": "Overschakelen naar Argon2id",
+      "busy": "Bezig…",
+      "doneTitle": "Sleutelafleiding",
+      "done": "Je kluis gebruikt nu Argon2id. Log opnieuw in op je apparaten."
+    },
+    "username": {
+      "label": "Gebruikersnaam",
+      "generate": "Gebruikersnaam genereren",
+      "generateShort": "Genereren",
+      "settings": "Instellingen voor gebruikersnamen",
+      "kindShort": "Soort",
+      "kind": "Soort gebruikersnaam",
+      "word": "Willekeurig woord",
+      "plus": "E-mail met plus-adres",
+      "catchall": "Catch-all e-mail",
+      "capitalize": "Hoofdletter",
+      "number": "Cijfers toevoegen",
+      "email": "E-mailadres",
+      "domain": "Domein",
+      "tag": "In het adres",
+      "tagRandom": "Willekeurig (8 tekens)",
+      "tagWebsite": "Website van dit item",
+      "plusHint": "Wordt jij+…@domein; je mail komt gewoon bij jou aan, als je maildienst plus-adressen kent (Gmail, Outlook.com, Proton, Fastmail, …). Leeg = het e-mailadres van je kluis.",
+      "catchallHint": "Voor een domein dat alle mail naar jou stuurt (catch-all).",
+      "error": {
+        "email": "Vul eerst je e-mailadres in, zoals jij@example.com.",
+        "domain": "Vul eerst je domein in, zoals example.com.",
+        "website": "Dit item heeft nog geen website. Vul er een in, of kies Willekeurig.",
+        "words": "De woordenlijst laadde niet. Probeer het opnieuw."
+      }
+    },
+    "leakcheck": {
+      "title": "Lekcheck niet bereikbaar.",
+      "unreachable": "VaultX kan Have I Been Pwned (api.pwnedpasswords.com) nu niet bereiken{reason}. Je kluis is in orde. Laat de nodes dat adres bereiken, of zet de lekcheck uit bij Instellingen > Integraties; VaultX probeert het vanzelf opnieuw."
+    },
+    "problems": {
+      "gelekt": {
+        "label": "gelekt",
+        "title": "Dit wachtwoord staat in een gekend datalek (Have I Been Pwned)"
+      },
+      "zwak": {
+        "label": "zwak",
+        "title": "Kort of voorspelbaar wachtwoord"
+      },
+      "hergebruikt": {
+        "label": "hergebruikt",
+        "title": "Hetzelfde wachtwoord als bij een ander item"
+      }
+    },
+    "types": {
+      "1": "Login",
+      "2": "Notitie",
+      "3": "Kaart",
+      "4": "Identiteit",
+      "5": "SSH-sleutel"
+    },
+    "fieldTypes": {
+      "0": "Tekst",
+      "1": "Verborgen",
+      "2": "Ja/nee"
+    },
+    "identity": {
+      "title": "Aanspreking",
+      "firstName": "Voornaam",
+      "middleName": "Tweede voornaam",
+      "lastName": "Achternaam",
+      "username": "Gebruikersnaam",
+      "company": "Bedrijf",
+      "email": "E-mailadres",
+      "phone": "Telefoon",
+      "ssn": "Rijksregisternummer",
+      "passportNumber": "Paspoortnummer",
+      "licenseNumber": "Rijbewijsnummer",
+      "address1": "Adres",
+      "address2": "Adres 2",
+      "address3": "Adres 3",
+      "postalCode": "Postcode",
+      "city": "Gemeente",
+      "state": "Provincie",
+      "country": "Land"
+    },
+    "item": {
+      "orgKeyClosed": "De sleutel van deze gedeelde kluis is niet geopend.",
+      "unreadable": "(niet te ontsleutelen)",
+      "noUsername": "(zonder gebruikersnaam)",
+      "passkeyOn": "{who} op {site}",
+      "untitled": "Naamloos",
+      "nPasskeys": {
+        "one": "1 passkey",
+        "other": "{count} passkeys"
+      },
+      "nAttachments": {
+        "one": "1 bijlage",
+        "other": "{count} bijlagen"
+      },
+      "passwordHistory": "de wachtwoordgeschiedenis",
+      "copyName": "{name} - kopie",
+      "attachmentNoKey": "Bijlage \"{name}\" heeft geen eigen sleutel en kan niet mee; verwijder ze eerst."
+    },
+    "crypto": {
+      "noWebCrypto": "WebCrypto is niet beschikbaar. Open VaultX via HTTPS.",
+      "unknownFormat": "Onbekend versleutelingsformaat",
+      "wrongKey": "Verkeerde sleutel",
+      "weakPbkdf2": "De server vraagt te weinig PBKDF2-iteraties; ontgrendelen geweigerd.",
+      "weakArgon2": "De server vraagt te zwakke Argon2id-instellingen; ontgrendelen geweigerd.",
+      "unknownKdf": "Onbekende sleutelafleiding",
+      "unexpectedUserKey": "Onverwachte user key",
+      "newKeyCheckFailed": "Controle van de nieuwe sleutel mislukt",
+      "noteDamaged": "Notitie is beschadigd of gewijzigd",
+      "attachmentDamaged": "Bijlage is beschadigd of gewijzigd",
+      "dataDamaged": "Gegevens zijn beschadigd of gewijzigd",
+      "unexpectedKeyLength": "Onverwachte sleutellengte",
+      "unexpectedPrf": "Onverwachte uitvoer van de passkey",
+      "wrappedKeyMismatch": "De ingepakte sleutel klopt niet",
+      "exportKdfInvalid": "Ongeldige sleutelafleiding in de export.",
+      "exportKdfUnknown": "Onbekende sleutelafleiding in de export.",
+      "exportPasswordMissing": "Geef een wachtwoord voor de export.",
+      "notPasswordExport": "Dit is geen export met wachtwoord.",
+      "wrongExportPassword": "Verkeerd wachtwoord voor deze export.",
+      "attachmentKeyInvalid": "Ongeldige sleutel voor een bijlage.",
+      "unknownKeyType": "Onbekend sleuteltype",
+      "wrongMaster": "Fout master password"
+    },
+    "unlock": {
+      "notEnrolled": {
+        "before": "{what} worden versleuteld met de sleutels van je kluis. Activeer eerst je kluis op ",
+        "after": "."
+      },
+      "title": "Kluis ontgrendelen",
+      "autoLock": {
+        "before": "Na {time} zonder activiteit vergrendelt de kluis vanzelf (",
+        "link": "wijzigen",
+        "after": ")."
+      },
+      "masterFor": "Master password voor {email}",
+      "deriving": "Sleutel afleiden…",
+      "submit": "Ontgrendelen",
+      "withPasskey": "Ontgrendelen met een passkey",
+      "linked": "Gekoppeld: {names}"
+    },
+    "session": {
+      "secondStep": "Bevestig met je tweede stap.",
+      "notEnrolled": "Je kluis is nog niet actief",
+      "unreachable": "VaultX kreeg geen antwoord op het ontgrendelen (/identity/connect/token): de aanvraag werd onderweg omgeleid of geblokkeerd. Staat er Authentik forward-auth in NPM voor VaultX? Haal die weg; VaultX meldt zelf aan via Authentik. De Bitwarden-extensie heeft hetzelfde probleem.",
+      "deviceName": "VaultX-webkluis ({browser})",
+      "locked": "De kluis is vergrendeld",
+      "expired": "Je sessie in de kluis is verlopen of dit apparaat werd afgemeld. Ontgrendel opnieuw.",
+      "idle": "Na {time} zonder activiteit werd de kluis vergrendeld."
+    },
+    "health": {
+      "leaked": {
+        "one": "{n}× gelekt",
+        "other": "{n}× gelekt"
+      },
+      "hibpError": "Have I Been Pwned: fout {status}"
+    },
+    "ssh": {
+      "passphrase": "Deze sleutel heeft een wachtzin. De kluis versleutelt hem al: haal de wachtzin eraf met `ssh-keygen -p -N \"\" -f <bestand>` (op een kopie) en plak hem dan.",
+      "base64": "Geen geldige base64 in de sleutel",
+      "missing": "Sleutel mist {name}",
+      "badEc": "Ongeldige EC-sleutel",
+      "truncated": "Sleutel is onvolledig of beschadigd",
+      "negative": "Negatief getal in de sleutel",
+      "unknownCurve": "Onbekende curve {name}",
+      "unsupported": "Dit sleuteltype wordt niet ondersteund (enkel Ed25519, RSA en ECDSA)",
+      "unsupportedType": "Sleuteltype {type} wordt niet ondersteund (enkel Ed25519, RSA en ECDSA)",
+      "notOpenSsh": "Geen OpenSSH-sleutel",
+      "notOpenSshV1": "Geen OpenSSH-sleutel (openssh-key-v1)",
+      "several": "Meer dan één sleutel in dit bestand: plak er één per item",
+      "checkints": "Sleutel is beschadigd (controlegetallen verschillen)",
+      "badEd25519": "Ongeldige Ed25519-sleutel",
+      "badEcdsa": "Ongeldige ECDSA-sleutel",
+      "fido": "Een FIDO-sleutel (sk-…) blijft op je beveiligingssleutel en hoort niet in de kluis",
+      "mismatch": "Sleutel is beschadigd (publiek en privé passen niet)",
+      "badPem": "Ongeldige PEM-sleutel",
+      "pemCurve": "Onbekende curve in de PEM-sleutel",
+      "pemUnreadable": "PEM-sleutel kon niet gelezen worden",
+      "ecNoCurve": "EC-sleutel zonder curve",
+      "empty": "Geen private sleutel",
+      "putty": "Een PuTTY-sleutel (.ppk): zet hem eerst om naar OpenSSH met PuTTYgen (Conversions > Export OpenSSH key)",
+      "notRecognised": "Geen private SSH-sleutel herkend (verwacht -----BEGIN … PRIVATE KEY-----)",
+      "wrongPem": "Geen private SSH-sleutel ({label})"
+    }
+  },
+  "access": {
+    "inactive": {
+      "title": "Lang niet aangemeld bij Authentik",
+      "refresh": "Opnieuw nakijken",
+      "rights": "Geef het VaultX-serviceaccount in Authentik dit recht (via zijn rol), of gebruik een token van een beheerder:",
+      "unreachable": "Authentik is niet bereikbaar.",
+      "summary": {
+        "one": "{count} van de {checked} actieve gebruikers meldde zich {days} dagen of langer niet aan.",
+        "other": "{count} van de {checked} actieve gebruikers meldden zich {days} dagen of langer niet aan."
+      },
+      "never": {
+        "one": "{count} daarvan nog nooit.",
+        "other": "{count} daarvan nog nooit."
+      },
+      "service": "Serviceaccounts en uitgeschakelde gebruikers tellen niet mee.",
+      "empty": "Iedereen meldde zich de laatste {days} dagen aan.",
+      "user": "Gebruiker",
+      "lastLogin": "Laatst aangemeld",
+      "account": "VaultX-account",
+      "note": "Opmerking",
+      "inAuthentik": "In Authentik",
+      "admin": "beheerder",
+      "daysAgo": {
+        "one": "{count} dag geleden",
+        "other": "{count} dagen geleden"
+      },
+      "neverShort": "nooit",
+      "deactivated": "gedeactiveerd",
+      "noAccount": "geen",
+      "defaultAdmin": "De ingebouwde beheerder (noodtoegang): vaak bewust ongebruikt. Niet verwijderen.",
+      "adminRights": "Heeft beheerdersrechten: kijk na of dat nog nodig is.",
+      "open": "Openen in Authentik",
+      "truncated": "Enkel de eerste 500 staan in de lijst.",
+      "readOnly": "Alleen lezen; er verandert niets. Laatst aangemeld is het veld Last login van de gebruiker in Authentik. Iemand uitschakelen doe je in Authentik."
+    },
+    "events": {
+      "title": "Authentik: mislukte logins en geweigerde toegang",
+      "period": "Periode",
+      "last24h": "laatste 24 uur",
+      "last7d": "laatste 7 dagen",
+      "notRead": "Authentik niet gelezen: {error}",
+      "truncated": "Veel gebeurtenissen: VaultX telde enkel de laatste 200 per soort. Kies een kortere periode.",
+      "failedByUser": "Mislukte logins per gebruiker",
+      "fromIp": "Vanaf IP",
+      "noFailed": "Geen mislukte logins.",
+      "deniedByApp": "Geweigerde toegang per app",
+      "users": "Gebruikers",
+      "noDenied": "Niemand geweigerd (Authentik logt dit enkel voor policies met Execution logging aan).",
+      "openedByApp": "Geopend per app (ter vergelijking)",
+      "noOpened": "Geen apps geopend via Authentik.",
+      "recent": "Laatste gebeurtenissen",
+      "user": "Gebruiker",
+      "app": "App",
+      "count": "Aantal",
+      "last": "Laatst",
+      "kind": {
+        "login_failed": "mislukte login",
+        "denied": "geweigerd",
+        "suspicious": "verdacht"
+      }
+    }
+  },
+  "system": {
+    "jobs": {
+      "title": "Achtergrondtaken",
+      "intro": "Elke node draait deze taken zelf en meldt na elke ronde wanneer ze liep, hoe lang en of ze lukte; wat maar één keer mag gebeuren, claimt de taak in de database. Te laat = {rounds} rondes plus {grace} minuten niets; mislukt = {failures} keer na elkaar. Van een fout staat hier enkel de soort: de uitleg staat in de log van de node.",
+      "noTable": "De tabel voor de achtergrondtaken komt met migratie 0081 (ClusterForge draait de migraties bij een update).",
+      "job": "Taak",
+      "state": "Stand",
+      "node": "Node",
+      "last": "Laatste ronde",
+      "duration": "Duur",
+      "result": "Resultaat",
+      "states": {
+        "ok": "op tijd",
+        "waiting": "nog niet aan de beurt",
+        "late": "te laat",
+        "failing": "mislukt",
+        "off": "uit"
+      },
+      "everySeconds": {
+        "one": "om de {count} seconde",
+        "other": "om de {count} seconden"
+      },
+      "everyMinutes": {
+        "one": "elke minuut",
+        "other": "om de {count} minuten"
+      },
+      "everyHours": {
+        "one": "elk uur",
+        "other": "om de {count} uur"
+      },
+      "pluginOff": "plugin {plugin} staat uit",
+      "settingOff": "uitgezet in de instellingen",
+      "noRuns": "Nog geen ronde gemeld.",
+      "here": "(deze)",
+      "stuck": "loopt hier niet meer",
+      "gone": "meldt zich niet meer",
+      "ok": "gelukt",
+      "failed": "mislukt: {error}",
+      "failures": {
+        "one": "{count} keer na elkaar",
+        "other": "{count} keer na elkaar"
+      },
+      "names": {
+        "npm-sync": "NPM-synchronisatie",
+        "app-bewaking": "Bewaking van de apps",
+        "ldap-bewaking": "Bewaking van de LDAP-outpost",
+        "tijdelijke-toegang": "Tijdelijke toegang laten verlopen",
+        "sso-plugins": "Controle van de uitgerolde SSO-plugins",
+        "ntfy": "Meldingen versturen (ntfy)",
+        "verloop": "Herinneringen over wat verloopt",
+        "config-export": "Config-export",
+        "media-sync": "Snapshot naar media",
+        "links-rss": "RSS-feeds ophalen",
+        "links-archief": "Leesbare kopieën bewaren",
+        "links-controle": "Links nakijken",
+        "audit-opruimen": "Auditlog opruimen",
+        "audit-controle": "Controle van de auditketen",
+        "prullenbak": "Prullenbak van de kluis legen",
+        "sleutelrotatie": "Oude sleutelrotaties opruimen"
+      }
+    },
+    "levels": {
+      "fail": "FOUT",
+      "warn": "LET OP",
+      "info": "INFO",
+      "ok": "OK"
+    },
+    "summaryNone": "geen meldingen",
+    "headline": {
+      "fail": "Er is minstens één fout: deze node hoort geen verkeer te krijgen tot die opgelost is.",
+      "warn": "Alles werkt, maar iets vraagt aandacht.",
+      "ok": "Alles in orde."
+    },
+    "releases": {
+      "kinds": {
+        "doen": "Te doen",
+        "weten": "Goed om te weten",
+        "niets": "Niets te doen"
+      },
+      "prs": {
+        "one": "{count} PR nieuw",
+        "other": "{count} PR's nieuw"
+      },
+      "todo": {
+        "one": "waarvan {count} iets vraagt bij de update",
+        "other": "waarvan {count} iets vragen bij de update"
+      },
+      "migrations": {
+        "one": "{count} migratie (draaien vanzelf)",
+        "other": "{count} migraties (draaien vanzelf)"
+      },
+      "nothingNew": "Niets nieuw sinds de vorige versie.",
+      "updated": "VaultX is bijgewerkt: {counts}.",
+      "whatsNew": "Wat is er nieuw?",
+      "seen": "Gezien"
+    }
+  },
+  "ssoTabs": {
+    "overview": "Overzicht",
+    "migration": "Migratie",
+    "plugins": "SSO-plugins"
+  },
+  "format": {
+    "roles": {
+      "owner": "Eigenaar",
+      "admin": "Beheerder",
+      "member": "Lid",
+      "maintainer": "Maintainer"
+    },
+    "auth": {
+      "forward_auth": "Authentik forward auth",
+      "oidc": "OIDC",
+      "saml": "SAML",
+      "header": "Proxy-headers",
+      "access_list": "NPM access list",
+      "app": "Eigen login",
+      "none": "Geen",
+      "unknown": "Onbekend"
+    },
+    "status": {
+      "protected": {
+        "label": "Beschermd",
+        "hint": "Aanmelden verloopt via Authentik"
+      },
+      "restricted": {
+        "label": "Beperkt",
+        "hint": "Afgeschermd, maar niet via Authentik"
+      },
+      "unprotected": {
+        "label": "Open",
+        "hint": "Bewust zonder aanmelding"
+      },
+      "unknown": {
+        "label": "Onbekend",
+        "hint": "Aanmelding nog niet bepaald: zet een label of vul het in"
+      },
+      "offline": {
+        "label": "Offline",
+        "hint": "Host uitgeschakeld of nginx-fout in NPM"
+      },
+      "removed": {
+        "label": "Verdwenen",
+        "hint": "Host staat niet meer in NPM"
+      }
+    },
+    "changeStatus": {
+      "running": {
+        "label": "Bezig",
+        "hint": "VaultX is de host aan het wijzigen"
+      },
+      "applied": {
+        "label": "Uitgevoerd",
+        "hint": "De wijziging staat in NPM"
+      },
+      "rolled_back": {
+        "label": "Teruggezet",
+        "hint": "De controle faalde; de vorige config staat er weer"
+      },
+      "rollback_failed": {
+        "label": "Terugzetten mislukt",
+        "hint": "Zet de vorige config met de hand terug in NPM (zie details)"
+      },
+      "refused": {
+        "label": "Niet uitgevoerd",
+        "hint": "VaultX heeft niets gewijzigd"
+      },
+      "interrupted": {
+        "label": "Onderbroken",
+        "hint": "Kijk de host na in NPM"
+      }
+    },
+    "actions": {
+      "protect": "Beschermen",
+      "unprotect": "Bescherming weghalen",
+      "publish": "Publiceren",
+      "unpublish": "Depubliceren",
+      "create": "Aanmaken",
+      "update": "Bewerken",
+      "delete": "Verwijderen",
+      "enable": "Aanzetten",
+      "disable": "Uitzetten",
+      "renew": "Certificaat vernieuwen",
+      "upload": "Certificaat opladen"
+    },
+    "never": "nooit",
+    "unknownUser": "(onbekend)"
+  },
+  "server": {
+    "De Authentik-API is niet ingesteld (Integraties > Authentik-API).": "De Authentik-API is niet ingesteld (Integraties > Authentik-API).",
+    "De Authentik-API is niet ingesteld op de VaultX-server": "De Authentik-API is niet ingesteld op de VaultX-server",
+    "Authentik: {error}": "Authentik: {error}",
+    "Sync met media is niet ingesteld (Integraties > Sync met media)": "Sync met media is niet ingesteld (Integraties > Sync met media)",
+    "Plugin '{name}' staat uit (Instellingen > Plugins)": "Plugin '{name}' staat uit (Instellingen > Plugins)",
+    "Organisatie niet gevonden": "Organisatie niet gevonden",
+    "Team niet gevonden": "Team niet gevonden",
+    "Gebruiker niet gevonden": "Gebruiker niet gevonden",
+    "Applicatie niet gevonden": "Applicatie niet gevonden",
+    "App niet gevonden": "App niet gevonden",
+    "Host niet gevonden": "Host niet gevonden",
+    "NPM-koppeling niet gevonden": "NPM-koppeling niet gevonden",
+    "Collectie niet gevonden": "Collectie niet gevonden",
+    "Link niet gevonden": "Link niet gevonden",
+    "Item niet gevonden": "Item niet gevonden",
+    "Bijlage niet gevonden": "Bijlage niet gevonden",
+    "Sleutel niet gevonden": "Sleutel niet gevonden",
+    "Apparaat niet gevonden": "Apparaat niet gevonden",
+    "Noodtoegang niet gevonden": "Noodtoegang niet gevonden",
+    "Je hebt nog geen kluis": "Je hebt nog geen kluis",
+    "Activeer eerst je kluis op de pagina Mijn kluis": "Activeer eerst je kluis op de pagina Mijn kluis",
+    "De kluis is uitgeschakeld op deze server": "De kluis is uitgeschakeld op deze server",
+    "CSRF-header ontbreekt": "CSRF-header ontbreekt",
+    "Deze Send bestaat niet (meer)": "Deze Send bestaat niet (meer)",
+    "Dit account is gedeactiveerd in VaultX": "Dit account is gedeactiveerd in VaultX",
+    "Inloggen met een wachtwoord staat uit": "Inloggen met een wachtwoord staat uit",
+    "Inloggen met een wachtwoord staat uit (VAULTX_LOCAL_LOGIN_ENABLED)": "Inloggen met een wachtwoord staat uit (VAULTX_LOCAL_LOGIN_ENABLED)",
+    "Te veel foute pogingen. Probeer het over enkele minuten opnieuw.": "Te veel foute pogingen. Probeer het over enkele minuten opnieuw.",
+    "Te veel mislukte pogingen. Probeer het over enkele minuten opnieuw.": "Te veel mislukte pogingen. Probeer het over enkele minuten opnieuw.",
+    "Een bijlage mag hoogstens {size} MB zijn": "Een bijlage mag hoogstens {size} MB zijn",
+    "Schrijven naar deze NPM staat uit op de koppeling": "Schrijven naar deze NPM staat uit op de koppeling",
+    "enkel http- of https-adressen": "enkel http- of https-adressen",
+    "geen geldige domeinnaam": "geen geldige domeinnaam",
+    "Het antwoord van de sleutel is onleesbaar.": "Het antwoord van de sleutel is onleesbaar.",
+    "Deze aanmeldaanvraag bestaat niet (meer).": "Deze aanmeldaanvraag bestaat niet (meer).",
+    "Bevestig eerst de host key van het toestel": "Bevestig eerst de host key van het toestel",
+    "Geef een SSH-wachtwoord of een private key": "Geef een SSH-wachtwoord of een private key",
+    "Je kan hoogstens {count} passkeys koppelen om te ontgrendelen.": "Je kan hoogstens {count} passkeys koppelen om te ontgrendelen.",
+    "Jezelf kies je niet als vertrouwd persoon": "Jezelf kies je niet als vertrouwd persoon",
+    "Onbekende plugin: {key}": "Onbekende plugin: {key}",
+    "{field}: aan of uit": "{field}: aan of uit",
+    "Typ TERUGZETTEN om te bevestigen": "Typ TERUGZETTEN om te bevestigen"
+  }
+}

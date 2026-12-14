@@ -1,0 +1,91 @@
+# Documentation site, English and Dutch: docs/<page>.md and docs/<page>.nl.md. It is published at
+# https://docs.jbogaert.be/vaultx/ by the release workflow of the public repository (the shared
+# public-release.yml of jbogaert-labs, see .github/public-workflows/release.yml), together with
+# docs/install.sh and docs/install.ps1 (the one-line installers).
+# docs/ also holds the in-depth guides in Dutch (docs/README.md): they stay in the repository and
+# are not part of the site, see exclude_docs.
+# Locally: pip install -r docs/requirements.txt && mkdocs serve   (check: mkdocs build --strict)
+site_name: VaultX
+site_description: Self-hosted, Bitwarden-compatible password vault with Authentik and Nginx Proxy Manager integration
+site_url: https://docs.jbogaert.be/vaultx/
+repo_url: https://github.com/jbogaert-labs/vaultx
+repo_name: jbogaert-labs/vaultx
+edit_uri: blob/main/docs/
+docs_dir: docs
+site_dir: site
+strict: true
+# Only the site pages, their images and the installers; everything else in docs/ stays out.
+exclude_docs: |
+  /*
+  !/index.md
+  !/index.nl.md
+  !/install.md
+  !/install.nl.md
+  !/configuration.md
+  !/configuration.nl.md
+  !/extension.md
+  !/extension.nl.md
+  !/sso.md
+  !/sso.nl.md
+  !/backups.md
+  !/backups.nl.md
+  !/updating.md
+  !/updating.nl.md
+  !/faq.md
+  !/faq.nl.md
+  !/privacy.md
+  !/privacy.nl.md
+  !/security.md
+  !/security.nl.md
+  !/assets/
+  !/install.sh
+  !/install.ps1
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+    - search.suggest
+  palette:
+    - scheme: default
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - scheme: slate
+      toggle: { icon: material/weather-sunny, name: Light mode }
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: nl
+          name: Nederlands
+          build: true
+          nav_translations:
+            Home: Start
+            Installation: Installatie
+            Configuration: Configuratie
+            Browser extension: Browserextensie
+            SSO with Authentik: SSO met Authentik
+            Backup: Back-up
+            Updating: Bijwerken
+            Privacy: Privacy
+            Security: Beveiliging
+markdown_extensions:
+  - admonition
+  - toc: { permalink: true }
+  - pymdownx.superfences
+  - pymdownx.details
+nav:
+  - Home: index.md
+  - Installation: install.md
+  - Configuration: configuration.md
+  - Browser extension: extension.md
+  - SSO with Authentik: sso.md
+  - Backup: backups.md
+  - Updating: updating.md
+  - FAQ: faq.md
+  - Privacy: privacy.md
+  - Security: security.md

@@ -1,0 +1,1361 @@
+{
+  "_name": "English",
+  "common": {
+    "busy": "Working…",
+    "copy": "Copy",
+    "copied": "Copied",
+    "cancel": "Cancel",
+    "loading": "Loading…",
+    "close": "Close",
+    "managedByGroup": "Managed via an Authentik group",
+    "manual": "Manual",
+    "save": "Save",
+    "search": "Search…",
+    "searchLabel": "Search",
+    "active": "active",
+    "deactivated": "deactivated",
+    "previous": "Previous",
+    "next": "Next",
+    "range": "{from}–{to} of {total}",
+    "download": {
+      "checksums": "SHA-256 of the downloads",
+      "verify": "Verify after downloading:",
+      "version": "version {version}"
+    },
+    "timeout": "No answer from VaultX within {seconds} s (time-out)",
+    "invalidInput": "Invalid input ({field}): {message}",
+    "field": "field"
+  },
+  "shell": {
+    "mainMenu": "Main menu",
+    "pages": "Pages",
+    "myAccount": "My account",
+    "instanceAdmin": "Instance administrator",
+    "logout": "Log out",
+    "language": "Language",
+    "languageDefault": "Default ({name})",
+    "mfaNudge": {
+      "title": "Your admin account has no two-step verification (MFA) yet",
+      "text": "Anyone who knows your password can manage VaultX. Set up an authenticator app or a security key as a second step.",
+      "setUp": "Set up now",
+      "later": "Later"
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "myApps": "My apps",
+    "vault": "My vault",
+    "notes": "Notes",
+    "configs": "Configs vault",
+    "links": "Links",
+    "browserExtensions": "Browser extensions",
+    "users": "Users",
+    "vaults": "Vaults",
+    "organizations": "Organizations",
+    "teams": "Teams",
+    "catalog": "Catalog",
+    "sso": "SSO",
+    "access": "Access",
+    "npm": "NPM",
+    "audit": "Audit",
+    "configBackup": "Config backup",
+    "expiry": "Expiry overview",
+    "system": "System status",
+    "integrations": "Integrations",
+    "plugins": "Plugins",
+    "about": "About & updates"
+  },
+  "about": {
+    "title": "About & updates",
+    "subtitle": "Which VaultX runs here, newer releases, updating, documentation.",
+    "version": {
+      "title": "This installation",
+      "version": "Version",
+      "commit": "Commit",
+      "buildDate": "Build date",
+      "node": "Node",
+      "updatedBy": "Updated by",
+      "unknown": "unknown"
+    },
+    "mode": {
+      "clusterforge": "Managed by ClusterForge",
+      "extern": "Managed by your own deployment",
+      "docker": "Docker",
+      "cluster": "Cluster (several nodes)",
+      "niet-ingericht": "Self-update not set up yet",
+      "zelfupdate": "Self-update"
+    },
+    "how": {
+      "extern": "This installation is updated by your own deployment (VAULTX_MANAGED_BY). Update it there.",
+      "docker": "Update with a new image: set the version in docker-compose.yml, then run docker compose pull && docker compose up -d. Migrations run at start-up.",
+      "cluster": "With more than one node VaultX does not update itself: update node by node with your own deployment, or use ClusterForge.",
+      "niet-ingericht": "Run once as root: /opt/vaultx/deploy/debian/update.sh. That sets up the self-update helper; after that, updating is one click on this page.",
+      "zelfupdate": "One click: first a backup (database + config), then the update, and automatically back to this version if VaultX does not come up healthy."
+    },
+    "releases": {
+      "title": "Releases",
+      "check": "Check for updates",
+      "notChecked": "Not checked yet. VaultX only contacts GitHub when you click Check for updates, and sends nothing along.",
+      "unknown": "Not checked: {message} Nothing is wrong with VaultX itself.",
+      "none": "There are no releases with a version number on GitHub (yet).",
+      "upToDate": "up to date",
+      "upToDateText": "The newest release is {tag}; this installation is up to date.",
+      "newer": "newer",
+      "newerText": "Release {tag} is available (this is {version}).",
+      "checked": "Checked {when} on GitHub ({repo}).",
+      "notes": "Release notes",
+      "noNotes": "No release notes.",
+      "prerelease": "pre-release",
+      "onGithub": "View on GitHub"
+    },
+    "cf": {
+      "warning": "Do not update from here: this installation is managed by ClusterForge.",
+      "intro": "Updating through VaultX itself would bypass ClusterForge (backup, migrations under a lock, node by node). Use these steps instead:",
+      "step1": "In ClusterForge, open the VaultX cluster and click Edit (Wijzigen).",
+      "open": "Open in ClusterForge",
+      "step2": "Set the field \"VaultX version\" (Versie van VaultX) to this commit:",
+      "copyCommit": "Copy commit",
+      "fromRelease": "Release {tag} on branch {branch}. Use the commit, not the branch name: ClusterForge only rebuilds when the value changes.",
+      "fromBranch": "No releases yet: newest commit of branch {branch}. Use the commit, not the branch name: ClusterForge only rebuilds when the value changes.",
+      "checkFirst": "click Check for updates above to fill in the newest commit.",
+      "step3": "Click Apply (Toepassen). ClusterForge makes a backup, rebuilds each node and runs the migrations under a lock. No separate restart is needed.",
+      "step4": "Wait until every node in ClusterForge shows the new version (System status here shows which node runs which commit).",
+      "step5": "Then check one node as root:",
+      "notHere": "The self-update button is hidden on purpose for ClusterForge installations."
+    },
+    "self": {
+      "origin": "Updates come from {origin}.",
+      "button": "Update to {tag}",
+      "nothing": "Nothing to update: check for updates first, or you already run the newest release.",
+      "pending": "Update to {tag} requested; the helper will pick it up in a moment.",
+      "log": "Log",
+      "confirmTitle": "Update to {tag}?",
+      "confirm1": "Backup of the database and configuration.",
+      "confirm2": "New code, Python packages only if needed, new web interface.",
+      "confirm3": "Restart with migrations; VaultX is unavailable for a minute or two.",
+      "confirm4": "Health check. If VaultX does not come up healthy, everything is rolled back automatically (migrations, code, interface).",
+      "go": "Update now",
+      "state": {
+        "bezig": "in progress",
+        "gelukt": "succeeded",
+        "teruggezet": "rolled back",
+        "mislukt": "failed",
+        "onbekend": "unknown"
+      }
+    },
+    "help": {
+      "title": "Help and support",
+      "docs": "Documentation",
+      "releases": "All releases",
+      "issues": "Report a problem or ask a question"
+    },
+    "coffee": {
+      "text": "Buy me a coffee if you want to keep receiving updates, new features and projects.",
+      "sponsor": "💖 Sponsor on GitHub",
+      "link": "☕ Buy me a coffee"
+    }
+  },
+  "login": {
+    "error": {
+      "invalid_state": "The login expired or is invalid. Please try again.",
+      "idp_error": "Authentik refused the login.",
+      "idp_unreachable": "Authentik cannot be reached right now.",
+      "token_invalid": "The answer from Authentik could not be verified.",
+      "account_disabled": "Your account is disabled in VaultX. Contact an administrator.",
+      "authentik_not_here": "Logging in with Authentik is not possible on this address. Log in with your VaultX password.",
+      "link_no_session": "Linking only works when you are logged in with your VaultX account first.",
+      "bitwarden_sso_off": "Logging in to the Bitwarden apps via Authentik is off. An administrator can switch it on under Settings > Plugins (Bitwarden apps via Authentik). Logging in with e-mail and master password always works.",
+      "bitwarden_sso_request": "This sign-in request from a Bitwarden app is not valid (unknown app or return address). Start signing in again from the app.",
+      "identity_in_use": "That Authentik account already belongs to another VaultX account with content. An administrator can unlink it there.",
+      "authentik_not_configured": "Logging in with Authentik is not set up. Log in with your VaultX password.",
+      "other": "Login failed ({error})."
+    },
+    "help": {
+      "intro": "Forgot your password, or lost your security key?",
+      "login": "Your username or e-mail address",
+      "request": "Request a recovery code",
+      "back": "Back to login",
+      "noted": "Your request is noted. If an account belongs to these details, your system administrator can restore it with the code below.",
+      "giveCode": "Give this recovery code to your system administrator:",
+      "copyCode": "Copy code",
+      "command": "With it, the administrator runs this command on the VaultX server (as root). The code works once and is valid until {until}.",
+      "copyCommand": "Copy command",
+      "temporary": "You then get a temporary password to restore access to your account. It works for one hour. When you first log in you choose a new password right away; then set up two-step verification (security key, authenticator app) again.",
+      "vault": "Your vault stays encrypted with your master password; nobody can reset that for you. Do you log in via Authentik? Then Authentik handles your password and MFA."
+    },
+    "redirecting": "Signing in via Authentik…",
+    "loading": "Loading…",
+    "loginMyself": "Log in myself instead",
+    "intro": {
+      "both": "Log in with your VaultX account or with Authentik.",
+      "password": "Log in with your VaultX account.",
+      "ldap": "Log in with your Authentik account.",
+      "authentik": "Administration. You log in with your Authentik account."
+    },
+    "loggedOut": "You are logged out.",
+    "emergency": "Emergency access: VaultX does not send you to Authentik automatically here.",
+    "lanOnly": "From outside you log in via Authentik. Logging in with your VaultX password only works on your home network.",
+    "notHere": "You cannot log in on this address. Use the normal address of VaultX, or the LAN address at home.",
+    "change": {
+      "intro": "You are logging in with a temporary password. Choose your own new password now.",
+      "new": "New password",
+      "again": "Again",
+      "submit": "Set password and log in",
+      "mismatch": "The passwords are not the same"
+    },
+    "otp": "Code from your authenticator app",
+    "key": {
+      "touch": "Insert and touch your security key, or use your passkey. Your browser will ask for it.",
+      "notHere": "Your security key only works on the domain name of VaultX, not on this address. Log in there, or use your recovery code (it switches off the second step for your login). Also link an authenticator app on your account page: that works on every address.",
+      "use": "Use security key",
+      "mine": "With my key"
+    },
+    "recovery": "Recovery code",
+    "submit": "Log in",
+    "recoverySubmit": "Log in with recovery code",
+    "otpFromApp": "Code from the app",
+    "recoveryUse": "Use recovery code",
+    "back": "Back",
+    "withAuthentik": "Log in with Authentik",
+    "withoutAuthentik": "Log in without Authentik",
+    "orWithout": "or without Authentik",
+    "mfaOutside": "From outside, VaultX always asks for a second step after your password (authenticator app or security key).",
+    "how": "Log in with",
+    "vaultxAccount": "VaultX account",
+    "usernameAuthentik": "Username in Authentik",
+    "username": "Username or e-mail",
+    "password": "Password",
+    "otpOptional": "only if you use MFA in Authentik",
+    "forgot": "Forgot your password or cannot log in?",
+    "or": "or",
+    "viaAuthentikAt": "Log in via Authentik (on {host})",
+    "authentikElsewhere": "Authentik does not work on this address. The button opens the login page on the public name of VaultX."
+  },
+  "dashboard": {
+    "welcome": "Welcome, {name}",
+    "users": "Users",
+    "active": {
+      "one": "{count} active",
+      "other": "{count} active"
+    },
+    "admins": "Administrators",
+    "organizations": "Organizations",
+    "teams": "Teams",
+    "sessions": "Active sessions",
+    "logins24": "Logins (24h)",
+    "denied24": "Denied (24h)",
+    "apps": "Applications",
+    "viaAuthentik": {
+      "one": "{count} via Authentik",
+      "other": "{count} via Authentik"
+    },
+    "myOrganizations": "My organizations",
+    "myTeams": "My teams",
+    "since": "(since {date})",
+    "view": "View",
+    "attention": "Catalog: needs attention ({count})",
+    "openCatalog": "Open catalog",
+    "allGood": "All applications are set up and without warnings.",
+    "memberships": "My memberships",
+    "noMemberships": "You are not a member of an organization yet.",
+    "recent": "Recent events",
+    "viewAll": "View all",
+    "noEvents": "No events yet."
+  },
+  "links": {
+    "highlightMatch": {
+      "inText": "Highlight:",
+      "inNote": "Note on a highlight:",
+      "open": "Open the readable copy at this highlight"
+    },
+    "duplicates": {
+      "side": "Duplicates",
+      "sideHint": "Links that lead to the same address",
+      "title": "Duplicates",
+      "intro": "Links that lead to the same address: without tracking codes (utm_, fbclid, ...), www., a trailing / or the #-part, with http and https counted as one. Choose which link to keep in each group; Merge adds the tags, highlights and readable copies of the others to it and deletes them.",
+      "summary": {
+        "one": "{count} group, {links} links.",
+        "other": "{count} groups, {links} links."
+      },
+      "more": "Showing the first {shown} groups; the others follow after merging.",
+      "none": "No duplicate links found.",
+      "noMatch": "No group matches your search.",
+      "group": "Duplicates of {key}",
+      "keep": "Keep",
+      "suggested": "suggested",
+      "noCollection": "No collection",
+      "pinned": "Pinned",
+      "copies": {
+        "one": "{count} copy",
+        "other": "{count} copies"
+      },
+      "marks": {
+        "one": "{count} highlight",
+        "other": "{count} highlights"
+      },
+      "merge": "Merge",
+      "mergeConfirm": {
+        "one": "Sure? {count} link will be deleted",
+        "other": "Sure? {count} links will be deleted"
+      },
+      "mergeAll": "Merge all",
+      "mergeAllHint": "Every group keeps the suggested link",
+      "mergeAllConfirm": {
+        "one": "Sure? Merge {count} group ({links} links deleted)",
+        "other": "Sure? Merge {count} groups ({links} links deleted)"
+      },
+      "merged": {
+        "one": "Merged: {count} link deleted",
+        "other": "Merged: {count} links deleted"
+      },
+      "movedTags": {
+        "one": "{count} tag added",
+        "other": "{count} tags added"
+      },
+      "movedMarks": {
+        "one": "{count} highlight moved",
+        "other": "{count} highlights moved"
+      },
+      "movedCopies": {
+        "one": "{count} copy moved",
+        "other": "{count} copies moved"
+      },
+      "remaining": {
+        "one": "{count} group left.",
+        "other": "{count} groups left."
+      }
+    },
+    "share": {
+      "noUrl": "No web address found in what you shared."
+    },
+    "layout": {
+      "label": "Layout",
+      "list": "List",
+      "cards": "Cards"
+    },
+    "file": {
+      "kind": "What do you want to save?",
+      "address": "Address",
+      "file": "File",
+      "choose": "File (PDF or image, up to {max})",
+      "title": "Title",
+      "titleHint": "Empty = the file name",
+      "description": "Description",
+      "collection": "Collection",
+      "noCollection": "No collection",
+      "tags": "Tags (comma separated)",
+      "pin": "Pin",
+      "save": "Upload",
+      "cancel": "Cancel",
+      "progressLabel": "Upload progress",
+      "progress": "Uploading… {percent}%",
+      "saving": "Saving…",
+      "tooBig": "This file is larger than {max}.",
+      "wrongType": "Only a PDF or an image (PNG, JPEG, WebP or GIF).",
+      "proxyTooLarge": "A proxy between your browser and VaultX refuses parts this large (HTTP 413). Allow at least 1 MB per request there.",
+      "download": "Download",
+      "urlOptional": "Address (optional; empty = just the file)"
+    },
+    "reading": {
+      "side": "Reading list",
+      "sideHint": "What you saved to read later and haven't read yet",
+      "title": "Reading list",
+      "readTitle": "Read",
+      "intro": "What you saved to read later and haven't read yet, most recently added first. Read the readable copy to the end and the link is marked as read.",
+      "readIntro": "What you've read, most recently read first. Mark as unread puts a link back on the reading list if it was on it.",
+      "tabs": "To read or read",
+      "tabLater": "To read",
+      "tabRead": "Read",
+      "later": "Read later",
+      "laterOn": "Remove from reading list",
+      "laterOff": "Add to reading list",
+      "read": "Read",
+      "readOn": "Mark as unread",
+      "readOff": "Mark as read",
+      "isLater": "On your reading list.",
+      "isRead": "Read.",
+      "autoRead": "Marked as read: you read to the end.",
+      "emptyLater": "Nothing left to read. Add a link to your reading list with the bookmark next to it.",
+      "emptyRead": "Nothing read yet.",
+      "bulkDone": {
+        "later": {
+          "one": "{count} link added to the reading list.",
+          "other": "{count} links added to the reading list."
+        },
+        "read": {
+          "one": "{count} link marked as read.",
+          "other": "{count} links marked as read."
+        }
+      }
+    },
+    "members": {
+      "side": "Shared with me",
+      "sideHint": "Collections others shared with you",
+      "from": "From {owner}",
+      "button": "Share with people",
+      "buttonCount": "Share with people ({count})",
+      "title": "Share {name} with people",
+      "intro": "Whoever you add sees this collection and its subcollections under Shared with me: the links, their tags and the saved copies. With Edit they can also add, change and delete links; everything stays yours. They don't see what you pinned, your reading list or your highlights. You share with users and teams of your organizations.",
+      "current": "Shared with",
+      "none": "Not shared with anyone yet.",
+      "add": "Add someone",
+      "search": "Search for a user or team",
+      "role": "Role",
+      "roleOf": "Role of {name}",
+      "view": "View",
+      "edit": "Edit",
+      "user": "user",
+      "team": "team",
+      "share": "Share",
+      "shareWith": "Share with {name}",
+      "addedView": "Shared with {name}: view.",
+      "addedEdit": "Shared with {name}: edit.",
+      "remove": "Stop sharing",
+      "removed": "No longer shared with {name}.",
+      "noCandidates": "No one found. You share with users and teams of your organizations who don't see the collection yet.",
+      "sharedByView": "Shared by {owner} · you can view",
+      "sharedByEdit": "Shared by {owner} · you can edit",
+      "gone": "This collection isn't shared with you (anymore).",
+      "subcollections": "Subcollections:",
+      "empty": "No links in this collection yet.",
+      "noMatches": "No links found.",
+      "count": {
+        "one": "{count} link",
+        "other": "{count} links"
+      },
+      "more": "Load more",
+      "readable": "Readable",
+      "screenshot": "Screenshot",
+      "page": "Page",
+      "download": "Download",
+      "addLink": "Add link",
+      "editLink": "Edit link",
+      "delete": "Delete",
+      "deleteConfirm": "Yes, delete",
+      "cancel": "Cancel",
+      "leave": "Leave collection",
+      "leaveConfirm": "Yes, leave",
+      "leaveHint": "You won't see this collection anymore; the owner can share it with you again.",
+      "ownerNote": "The link belongs to {owner}, like the collection.",
+      "name": "Title",
+      "namePlaceholder": "Empty = the URL",
+      "description": "Description",
+      "collection": "Collection",
+      "tags": "Tags (comma separated)",
+      "save": "Save",
+      "addSubmit": "Add"
+    },
+    "linkwarden": {
+      "button": "Linkwarden extension",
+      "title": "Linkwarden extension",
+      "intro": "Save to Links with the official Linkwarden browser extension: the save button, right-click menu, \"Save all tabs\" and the badge that shows a page is already saved all work against VaultX. Signing in with a username and password does not: the extension uses a key that only works for this.",
+      "step1": "Install the Linkwarden extension:",
+      "step2": "In its settings, choose the method API Key and enter this address:",
+      "address": "Address for the extension",
+      "step3": "Create a key below and paste it in the extension's API Key field.",
+      "step4": "Default collection: Unorganized saves without a collection; another name saves in your collection with that name (VaultX creates it if it does not exist yet).",
+      "name": "Name",
+      "defaultName": "Linkwarden extension",
+      "valid": "Valid for",
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
+      "create": "Create key",
+      "made": "Key {name}",
+      "key": "Key for the extension",
+      "once": "You only see this key now: VaultX stores a hash of it. It only works for the Linkwarden extension, never for your vault or notes.",
+      "copySelf": "Copying did not work automatically: the key is selected, copy it with Ctrl+C (⌘C).",
+      "keys": "Keys",
+      "none": "No keys yet.",
+      "expires": "Expires",
+      "lastUsed": "Last used",
+      "never": "never",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke key {name}",
+      "app": {
+        "badge": "experimental",
+        "title": "Linkwarden phone app:",
+        "text": "doesn't work with VaultX yet. It uses much more of the Linkwarden API than the extension (signing in with a password, the overview, reading, archives). To save from your phone, use VaultX as an app: share a page to VaultX."
+      }
+    },
+    "import": {
+      "title": "Import links",
+      "formats": {
+        "linkwarden": "Linkwarden or VaultX export (.json)",
+        "bookmarks": "Browser bookmarks (.html)",
+        "raindrop": "Raindrop.io (.csv)",
+        "pocket": "Pocket (.csv)"
+      },
+      "help": {
+        "linkwarden": "In Linkwarden: Settings > Data > Export Data. Collections (with nesting), links, tags and pinned links come along; archived files are not in that export. A VaultX export works here too, highlights included.",
+        "bookmarks": "In Edge: Favorites > ... > Export favorites. Chrome and Firefox have the same export. Folders become subcollections of \"Geïmporteerde bladwijzers\".",
+        "raindrop": "In Raindrop.io: Settings > Backups > Export > CSV. Everything goes under the collection \"Raindrop.io\", with your collections as subcollections. Tags, notes and dates come along, favourites are pinned and highlights go into the description. VaultX skips what is in the trash.",
+        "pocket": "Pocket emailed a zip with part_000000.csv (and more parts for a long list): unzip it and pick all the CSV files at once. Everything goes into the collection \"Pocket\", with the tags and the date you saved it. Unread goes on the reading list, archived to Read."
+      },
+      "file": "File",
+      "files": "Files (you may pick more than one)",
+      "submit": "Import",
+      "busy": "Importing…",
+      "busyFile": "Importing {name} ({n} of {total})…",
+      "created": "{collections} and {links} created",
+      "collections": {
+        "one": "{count} collection",
+        "other": "{count} collections"
+      },
+      "links": {
+        "one": "{count} link",
+        "other": "{count} links"
+      },
+      "updated": {
+        "one": "{count} existing link completed",
+        "other": "{count} existing links completed"
+      },
+      "tags": {
+        "one": "{count} new tag",
+        "other": "{count} new tags"
+      },
+      "highlights": {
+        "one": "{count} highlight",
+        "other": "{count} highlights"
+      },
+      "skipped": {
+        "one": "{count} skipped",
+        "other": "{count} skipped"
+      },
+      "again": "Importing again creates no duplicates.",
+      "db": {
+        "summary": "Linkwarden no longer running? Import straight from its database",
+        "intro": "On the VaultX server, as root. This also brings your highlights, and the screenshots, PDFs and readable versions if you pass the folder with the Linkwarden files (STORAGE_FOLDER, default data). The Linkwarden database is only read.",
+        "password": "password-of-linkwarden-db",
+        "login": "your-vaultx-login",
+        "folder": "/path/to/linkwarden/data",
+        "listUsers": "shows the Linkwarden users,",
+        "dryRun": "only what would be read.",
+        "again": "Running it again fills gaps without duplicates. See docs/links.md."
+      }
+    }
+  },
+  "npm": {
+    "access": {
+      "button": "Change access",
+      "title": "Change access: {domain}",
+      "now": "Now: {label}.",
+      "pick": "Who may open the application after signing in with Authentik?",
+      "steps": "What VaultX changes in Authentik",
+      "apply": "Change access",
+      "close": "Close",
+      "status": {
+        "applied": "Access changed: {label}.",
+        "unchanged": "Nothing to change.",
+        "rolled_back": "Not changed: {message}",
+        "rollback_failed": "Manual work needed in Authentik: {message}",
+        "refused": "Refused: {message}"
+      }
+    },
+    "bulk": {
+      "region": "Protect several hosts",
+      "picked": {
+        "one": "{count} host selected",
+        "other": "{count} hosts selected"
+      },
+      "none": "Select hosts to protect them with Authentik together",
+      "protect": "Protect selected hosts",
+      "clear": "Clear selection",
+      "pickAll": "Select all hosts VaultX can protect",
+      "pick": "Select {domain}",
+      "title": {
+        "one": "Protect with Authentik: {count} host",
+        "other": "Protect with Authentik: {count} hosts"
+      },
+      "access": "Who may open the applications after signing in with Authentik? (for all hosts)",
+      "manual": "VaultX creates nothing in Authentik: set up a forward-auth proxy provider on your outpost for each host yourself, or pick an outpost on the connection to let VaultX do it.",
+      "intro": "VaultX protects the hosts one by one, with the same preview, check and rollback as for a single host. If one fails, VaultX rolls back only that host and carries on with the next.",
+      "host": "Host",
+      "preview": "Preview",
+      "result": "Outcome",
+      "verify": "Check and roll back on failure (per host)",
+      "noVerify": "Without the check, VaultX only rolls a host back when nginx rejects the config. Check yourself that each host now redirects to Authentik.",
+      "closeNote": "If you close this window, VaultX finishes the host it is working on and skips the rest.",
+      "previewing": {
+        "one": "Preview: {done} of {count} host checked…",
+        "other": "Preview: {done} of {count} hosts checked…"
+      },
+      "previewed": {
+        "one": "{ready} of {count} host ready to protect.",
+        "other": "{ready} of {count} hosts ready to protect."
+      },
+      "running": "Working on {domain} ({done} of {count})…",
+      "sum": {
+        "applied": {
+          "one": "{count} host protected",
+          "other": "{count} hosts protected"
+        },
+        "rolledBack": "{count} rolled back (the check failed)",
+        "manual": "{count} need manual work (see the outcome)",
+        "refused": "{count} refused (nothing changed)",
+        "failed": "{count} with an error (check the journal)",
+        "skipped": "{count} skipped",
+        "none": "Nothing done."
+      },
+      "apply": {
+        "=0": "Nothing to protect",
+        "one": "Protect {count} host",
+        "other": "Protect {count} hosts"
+      },
+      "stop": "Stop after this host",
+      "stopping": "Stopping after this host…",
+      "waiting": "waiting…",
+      "skipped": "skipped",
+      "details": "Details",
+      "applying": "working…",
+      "planning": "making preview…",
+      "failed": "error",
+      "noPreview": "no preview",
+      "ready": "ready to protect",
+      "blocked": "cannot",
+      "noProbe": "no check: wildcard domains only",
+      "steps": "Steps and config"
+    },
+    "maintenance": {
+      "dialogTitle": "Maintenance page: {host}",
+      "action": "Maintenance…",
+      "badge": "maintenance",
+      "badgeHint": "Visitors see the maintenance page (503 with Retry-After) instead of the app",
+      "intro": "Visitors get a simple page with your title and text instead of the app: status 503 with Retry-After, so search engines and apps try again later and forget nothing. The page sits in front of Authentik. Let's Encrypt can keep renewing the certificate.",
+      "activeNow": "This host shows the maintenance page now. Change the text or end the maintenance.",
+      "title": "Title",
+      "text": "Text",
+      "defaultTitle": "Maintenance in progress",
+      "defaultText": "We are working on this application. Please try again later.",
+      "duration": {
+        "label": "Expected duration (Retry-After)",
+        "hint": "Browsers, apps and search engines try again after this time. The page stays until you end the maintenance.",
+        "m15": "15 minutes",
+        "h1": "1 hour",
+        "h4": "4 hours",
+        "d1": "1 day"
+      },
+      "lan": "My own LAN may still reach the application",
+      "lanHint": "Networks from VAULTX_LAN_NETWORKS: {networks}. VaultX itself is on your LAN, so it cannot check the page from outside: look with your phone off Wi-Fi.",
+      "lanImpossible": "None of the networks in VAULTX_LAN_NETWORKS can be recognised by nginx here.",
+      "preview": "Preview",
+      "previewUpdate": "Preview update",
+      "end": "End maintenance…",
+      "expect": "After the change, VaultX checks that a visitor gets {expect}; otherwise it rolls back.",
+      "apply": "Apply",
+      "applyEnd": "End maintenance",
+      "checked": "Check afterwards: {result}",
+      "self": "This is VaultX itself. With a maintenance page in front of it, the Bitwarden extension, the apps and the web vault stop working, and you could no longer remove the page from here. Do maintenance on VaultX through ClusterForge or on the nodes."
+    }
+  },
+  "notes": {
+    "props": {
+      "title": "Properties",
+      "add": "Add property",
+      "addButton": "Add",
+      "name": "Property name",
+      "type": "Type",
+      "remove": "Remove {name}",
+      "removeItem": "Remove {item}",
+      "addItem": "Add to {name}",
+      "exists": "There is already a property {name}.",
+      "mismatch": "does not match type {type}: change it in the text",
+      "nested": "Edit this property in the text.",
+      "error": "The properties are not valid YAML ({error}): fix them in the text.",
+      "types": {
+        "text": "Text",
+        "multitext": "List",
+        "number": "Number",
+        "checkbox": "Checkbox",
+        "date": "Date",
+        "datetime": "Date & time",
+        "tags": "Tags",
+        "aliases": "Aliases"
+      }
+    },
+    "attachments": {
+      "usage": "{used} of {quota} used. Paste or drop a file into a note to add it.",
+      "none": "No attachments yet.",
+      "usedIn": "Used in this many notes",
+      "insert": "Insert",
+      "download": "Download",
+      "delete": "Delete",
+      "cleanup": "Clean up…",
+      "cleanupHint": "Tick and delete attachments that no note uses"
+    },
+    "cleanup": {
+      "title": "Unused attachments",
+      "intro": "No note mentions these attachments: not as a link or embed, not in properties, a Canvas or a drawing, not even in the trash. Images, audio and video are ticked; a PDF, document or archive is sometimes kept on its own, so tick those yourself. Other files and anything in a hidden folder never show up here.",
+      "none": "Every attachment is in use: nothing to clean up.",
+      "unreadable": {
+        "one": "{count} note could not be decrypted, so it is not certain which attachments are unused. Cleaning up is only possible when every note can be read.",
+        "other": "{count} notes could not be decrypted, so it is not certain which attachments are unused. Cleaning up is only possible when every note can be read."
+      },
+      "all": "Tick all",
+      "nothing": "Untick all",
+      "selected": "{count} ticked ({size})",
+      "delete": "Delete…",
+      "confirm": {
+        "one": "Delete {count} attachment ({size}) for good? With VaultX Sync it goes to the trash in Obsidian.",
+        "other": "Delete {count} attachments ({size}) for good? With VaultX Sync they go to the trash in Obsidian."
+      },
+      "confirmYes": {
+        "one": "Yes, delete {count} attachment",
+        "other": "Yes, delete {count} attachments"
+      },
+      "progress": "Deleting… {done} of {total}",
+      "done": {
+        "one": "{count} attachment deleted, {size} freed.",
+        "other": "{count} attachments deleted, {size} freed."
+      },
+      "error": "Stopped after {done} of {total}: {error}",
+      "kinds": {
+        "image": "Image",
+        "audio": "Audio",
+        "video": "Video",
+        "pdf": "PDF",
+        "office": "Document",
+        "archive": "Archive"
+      }
+    },
+    "publish": {
+      "title": "Publish",
+      "intro": "Turn this note into a read-only page with a secret link. Anyone with the link can read it without signing in. Your browser puts the readable version on the server; the note itself stays encrypted. You see the link only once.",
+      "pageTitle": "Title of the page",
+      "valid": "Valid for",
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
+      "year": "1 year",
+      "preparing": "Preparing the page…",
+      "size": "Page size: {size} of at most {max}.",
+      "tooLarge": "The page is too large, even without images: shorten the note or split it up.",
+      "loading": {
+        "one": "{count} image is still being decrypted: wait a moment.",
+        "other": "{count} images are still being decrypted: wait a moment."
+      },
+      "embeds": {
+        "one": "This note shows {count} other note (![[…]]): its text is published as well.",
+        "other": "This note shows {count} other notes (![[…]]): their text is published as well."
+      },
+      "secrets": {
+        "one": "{count} ||secret|| part is left out.",
+        "other": "{count} ||secret|| parts are left out."
+      },
+      "files": {
+        "one": "{count} attachment is not published, only its name.",
+        "other": "{count} attachments are not published, only their names."
+      },
+      "dropped": {
+        "one": "{count} image did not fit and is left out.",
+        "other": "{count} images did not fit and are left out."
+      },
+      "always": "Links to other notes and tags become plain text. Properties, %%comments%% and attachments other than images are never published.",
+      "secretOmitted": "[hidden]",
+      "imageOmitted": "[image left out]",
+      "preview": "Preview of the page",
+      "publish": "Publish",
+      "publishing": "Publishing…",
+      "update": "Update",
+      "updating": "Updating…",
+      "updated": "Page updated: same link, new text and expiry date.",
+      "newLink": "New link",
+      "newLinkAsk": "Make a new link? The old link stops working.",
+      "unpublish": "Unpublish",
+      "unpublishAsk": "Unpublish \"{title}\"? The link stops working.",
+      "unpublished": "\"{title}\" is no longer published.",
+      "link": "Secret link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "open": "Open",
+      "once": "You see this link only once: VaultX keeps only a hash. Lost it? Make a new link.",
+      "copySelf": "Copying did not work: the link is selected, copy it with Ctrl+C (⌘C).",
+      "state": "Published {created} · updated {updated} · {opens}",
+      "opens": {
+        "=0": "never opened",
+        "one": "opened once",
+        "other": "opened {count} times"
+      },
+      "expires": "expires {date}",
+      "expired": "expired on {date}: update to publish again",
+      "listTitle": "Published notes",
+      "listEmpty": "You have not published any notes.",
+      "openNote": "Open note"
+    }
+  },
+  "invites": {
+    "title": "Invite someone",
+    "intro": "Send someone a one-time link from Authentik: they create their own Authentik account and land straight in the group {group}, so they are a member here after their first sign-in. VaultX shows the link once and never stores or logs it.",
+    "groupExists": "group exists",
+    "groupMissing": "group missing",
+    "noGroup": "The group {group} does not exist in Authentik yet. Create it first with the Authentik group card on this page: whoever signs up lands in that group.",
+    "blueprint": "Download blueprint",
+    "recheck": "Check again",
+    "email": "Email (optional)",
+    "name": "Name (optional)",
+    "days": "Valid for",
+    "dayCount": {
+      "one": "{count} day",
+      "other": "{count} days"
+    },
+    "create": "Create invitation",
+    "made": "Invitation for {group}",
+    "linkLabel": "Invitation link",
+    "hide": "Hide",
+    "copySelf": "Copying did not work automatically: the link is selected, copy it with Ctrl+C (⌘C).",
+    "once": "Works once, until {date}. Whoever has the link can create an account in {group}: give it only to that person, through a safe channel.",
+    "open": "Open invitations",
+    "none": "No open invitations.",
+    "who": "For",
+    "anyone": "Anyone with the link",
+    "until": "Valid until",
+    "by": "Created by",
+    "expired": "expired",
+    "revoke": "Revoke",
+    "revokeLabel": "Revoke invitation {name}"
+  },
+  "published": {
+    "incomplete": "This link is incomplete. Copy the whole link, including everything after the # sign.",
+    "expired": "This page has expired. Ask whoever shared it for a new link.",
+    "unknown": "This page does not exist (anymore): it was unpublished, or publishing is off in this VaultX.",
+    "error": "The page could not be loaded. Try again later.",
+    "updated": "Last updated {date}",
+    "footer": "Published with VaultX. Search engines do not index this page."
+  },
+  "vault": {
+    "passkeyUnlock": {
+      "title": "Unlock with a passkey",
+      "count": {
+        "one": "{count} passkey",
+        "other": "{count} passkeys"
+      },
+      "intro": "Like \"Log in with passkey\" in Bitwarden: a passkey with the PRF extension opens the web vault, Notes and the Configs vault without your master password. Your browser wraps the vault key with a secret only the passkey knows; VaultX cannot open it. Unlocking needs your VaultX session and the passkey with its PIN or biometrics. Your master password keeps working.",
+      "onlyDomain": "Works only on {domain}, not when you open VaultX through an IP address.",
+      "noDomain": "VaultX has no domain name (VAULTX_PUBLIC_URL is an IP address), so passkeys cannot be used here.",
+      "removedWhen": "Changing your master password, replacing the vault key or emptying the vault removes these passkeys.",
+      "empty": "No passkey yet.",
+      "colName": "Name",
+      "colAdded": "Added",
+      "colUsed": "Last used",
+      "colActions": "Actions",
+      "synced": "synced",
+      "syncedHint": "This passkey syncs between your devices (for example through iCloud or Google).",
+      "notYet": "not yet",
+      "remove": "Remove",
+      "add": "Add a passkey",
+      "name": "Name (to recognise the passkey later)",
+      "defaultName": "Passkey",
+      "masterPassword": "Master password",
+      "code": "Code from your authenticator app or recovery code",
+      "codeOrKey": "Two-step login is on. Leave this empty to confirm with a linked security key instead.",
+      "codeNeeded": "Two-step login is on: without it, a new passkey would skip that step.",
+      "touches": "After \"Add\", your browser asks for the passkey. Some passkeys ask twice: once to create it and once to read its key.",
+      "submit": "Add",
+      "waiting": "Waiting for your passkey…",
+      "unsupported": "This browser does not support passkeys.",
+      "noPrf": "This passkey cannot unlock your vault: it or your browser does not support the PRF extension. A YubiKey 5, Google Password Manager (Android), iCloud Keychain and Windows Hello (Windows 11) usually can. Your browser or password manager may still keep a VaultX passkey from this attempt; you can delete it there.",
+      "noPrfShort": "This passkey cannot unlock your vault: it or your browser does not support the PRF extension. A YubiKey 5, Google Password Manager (Android), iCloud Keychain and Windows Hello (Windows 11) usually can."
+    },
+    "lock": {
+      "title": "Lock after inactivity",
+      "intro": "How long the vault, Notes and the Configs vault stay unlocked in this browser without activity. Each browser keeps its own choice: pick a short time on a shared computer.",
+      "label": "Lock after",
+      "minutes": {
+        "one": "{count} minute",
+        "other": "{count} minutes"
+      },
+      "hours": {
+        "one": "{count} hour",
+        "other": "{count} hours"
+      },
+      "default": "{time} (default)",
+      "saved": "Saved for this browser.",
+      "note": "Reloading or closing the tab always locks the vault: the key only lives in this tab's memory."
+    },
+    "weakKdf": {
+      "title": "Your vault is protected less than it could be",
+      "pbkdf2": "Your vault uses PBKDF2 with {iterations} iterations. Bitwarden recommends at least 600,000: with fewer, someone with a copy of your vault can guess your master password much faster.",
+      "argon2": "Your vault uses Argon2id with {memory} MiB of memory. Bitwarden recommends 64 MiB: with less, someone with a copy of your vault can guess your master password faster.",
+      "switch": "Switch to Argon2id (3 iterations, 64 MiB, 4 threads), the Bitwarden default. Your master password stays the same and your items stay readable.",
+      "after": "Afterwards all your devices are signed out: log in to the Bitwarden apps again. Passkeys that unlock the vault need to be linked again.",
+      "password": "Current master password",
+      "button": "Switch to Argon2id",
+      "busy": "Switching…",
+      "doneTitle": "Key derivation",
+      "done": "Your vault now uses Argon2id. Log in again on your devices."
+    },
+    "username": {
+      "label": "Username",
+      "generate": "Generate username",
+      "generateShort": "Generate",
+      "settings": "Username settings",
+      "kindShort": "Type",
+      "kind": "Username type",
+      "word": "Random word",
+      "plus": "Plus addressed email",
+      "catchall": "Catch-all email",
+      "capitalize": "Capitalize",
+      "number": "Include number",
+      "email": "Email address",
+      "domain": "Domain",
+      "tag": "In the address",
+      "tagRandom": "Random (8 characters)",
+      "tagWebsite": "This item's website",
+      "plusHint": "Becomes you+…@domain; the mail still arrives with you, if your mail service supports plus addressing (Gmail, Outlook.com, Proton, Fastmail, …). Empty = your vault's email address.",
+      "catchallHint": "For a domain that sends all mail to you (catch-all).",
+      "error": {
+        "email": "Fill in your email address first, like you@example.com.",
+        "domain": "Fill in your domain first, like example.com.",
+        "website": "This item has no website yet. Add one, or choose Random.",
+        "words": "The word list didn't load. Try again."
+      }
+    },
+    "leakcheck": {
+      "title": "Leak check unavailable.",
+      "unreachable": "VaultX can't reach Have I Been Pwned (api.pwnedpasswords.com) right now{reason}. Your vault is fine. Let the nodes reach that address, or turn the leak check off under Settings > Integrations; VaultX tries again by itself."
+    },
+    "problems": {
+      "gelekt": {
+        "label": "leaked",
+        "title": "This password is in a known data breach (Have I Been Pwned)"
+      },
+      "zwak": {
+        "label": "weak",
+        "title": "Short or predictable password"
+      },
+      "hergebruikt": {
+        "label": "reused",
+        "title": "The same password as another item"
+      }
+    },
+    "types": {
+      "1": "Login",
+      "2": "Secure note",
+      "3": "Card",
+      "4": "Identity",
+      "5": "SSH key"
+    },
+    "fieldTypes": {
+      "0": "Text",
+      "1": "Hidden",
+      "2": "Boolean"
+    },
+    "identity": {
+      "title": "Title",
+      "firstName": "First name",
+      "middleName": "Middle name",
+      "lastName": "Last name",
+      "username": "Username",
+      "company": "Company",
+      "email": "Email",
+      "phone": "Phone",
+      "ssn": "Social Security number",
+      "passportNumber": "Passport number",
+      "licenseNumber": "License number",
+      "address1": "Address 1",
+      "address2": "Address 2",
+      "address3": "Address 3",
+      "postalCode": "Zip / Postal code",
+      "city": "City / Town",
+      "state": "State / Province",
+      "country": "Country"
+    },
+    "item": {
+      "orgKeyClosed": "The key of this shared vault has not been opened.",
+      "unreadable": "(cannot be decrypted)",
+      "noUsername": "(no username)",
+      "passkeyOn": "{who} on {site}",
+      "untitled": "Untitled",
+      "nPasskeys": {
+        "one": "1 passkey",
+        "other": "{count} passkeys"
+      },
+      "nAttachments": {
+        "one": "1 attachment",
+        "other": "{count} attachments"
+      },
+      "passwordHistory": "the password history",
+      "copyName": "{name} - copy",
+      "attachmentNoKey": "Attachment \"{name}\" has no key of its own and cannot be moved; delete it first."
+    },
+    "crypto": {
+      "noWebCrypto": "WebCrypto is not available. Open VaultX over HTTPS.",
+      "unknownFormat": "Unknown encryption format",
+      "wrongKey": "Wrong key",
+      "weakPbkdf2": "The server asks for too few PBKDF2 iterations; unlocking refused.",
+      "weakArgon2": "The server asks for Argon2id settings that are too weak; unlocking refused.",
+      "unknownKdf": "Unknown key derivation",
+      "unexpectedUserKey": "Unexpected user key",
+      "newKeyCheckFailed": "Checking the new key failed",
+      "noteDamaged": "Note is damaged or has been changed",
+      "attachmentDamaged": "Attachment is damaged or has been changed",
+      "dataDamaged": "Data is damaged or has been changed",
+      "unexpectedKeyLength": "Unexpected key length",
+      "unexpectedPrf": "Unexpected output from the passkey",
+      "wrappedKeyMismatch": "The wrapped key does not match",
+      "exportKdfInvalid": "Invalid key derivation in the export.",
+      "exportKdfUnknown": "Unknown key derivation in the export.",
+      "exportPasswordMissing": "Enter a password for the export.",
+      "notPasswordExport": "This is not a password-protected export.",
+      "wrongExportPassword": "Wrong password for this export.",
+      "attachmentKeyInvalid": "Invalid key for an attachment.",
+      "unknownKeyType": "Unknown key type",
+      "wrongMaster": "Wrong master password"
+    },
+    "unlock": {
+      "notEnrolled": {
+        "before": "{what} are encrypted with the keys of your vault. First activate your vault on ",
+        "after": "."
+      },
+      "title": "Unlock vault",
+      "autoLock": {
+        "before": "After {time} without activity the vault locks itself (",
+        "link": "change",
+        "after": ")."
+      },
+      "masterFor": "Master password for {email}",
+      "deriving": "Deriving key…",
+      "submit": "Unlock",
+      "withPasskey": "Unlock with a passkey",
+      "linked": "Linked: {names}"
+    },
+    "session": {
+      "secondStep": "Confirm with your second step.",
+      "notEnrolled": "Your vault is not active yet",
+      "unreachable": "VaultX got no answer to the unlock request (/identity/connect/token): the request was redirected or blocked on the way. Is there Authentik forward auth in NPM for VaultX? Remove it; VaultX signs in through Authentik itself. The Bitwarden extension has the same problem.",
+      "deviceName": "VaultX web vault ({browser})",
+      "locked": "The vault is locked",
+      "expired": "Your vault session expired or this device was signed out. Unlock again.",
+      "idle": "The vault was locked after {time} without activity."
+    },
+    "health": {
+      "leaked": {
+        "one": "leaked once",
+        "other": "leaked {n} times"
+      },
+      "hibpError": "Have I Been Pwned: error {status}"
+    },
+    "ssh": {
+      "passphrase": "This key has a passphrase. The vault already encrypts it: remove the passphrase with `ssh-keygen -p -N \"\" -f <file>` (on a copy) and then paste it.",
+      "base64": "No valid base64 in the key",
+      "missing": "Key is missing {name}",
+      "badEc": "Invalid EC key",
+      "truncated": "Key is incomplete or damaged",
+      "negative": "Negative number in the key",
+      "unknownCurve": "Unknown curve {name}",
+      "unsupported": "This key type is not supported (only Ed25519, RSA and ECDSA)",
+      "unsupportedType": "Key type {type} is not supported (only Ed25519, RSA and ECDSA)",
+      "notOpenSsh": "Not an OpenSSH key",
+      "notOpenSshV1": "Not an OpenSSH key (openssh-key-v1)",
+      "several": "More than one key in this file: paste one per item",
+      "checkints": "Key is damaged (check numbers differ)",
+      "badEd25519": "Invalid Ed25519 key",
+      "badEcdsa": "Invalid ECDSA key",
+      "fido": "A FIDO key (sk-…) stays on your security key and does not belong in the vault",
+      "mismatch": "Key is damaged (public and private part do not match)",
+      "badPem": "Invalid PEM key",
+      "pemCurve": "Unknown curve in the PEM key",
+      "pemUnreadable": "The PEM key could not be read",
+      "ecNoCurve": "EC key without a curve",
+      "empty": "No private key",
+      "putty": "A PuTTY key (.ppk): first convert it to OpenSSH with PuTTYgen (Conversions > Export OpenSSH key)",
+      "notRecognised": "No private SSH key recognised (expected -----BEGIN … PRIVATE KEY-----)",
+      "wrongPem": "Not a private SSH key ({label})"
+    }
+  },
+  "access": {
+    "inactive": {
+      "title": "Not signed in to Authentik for a long time",
+      "refresh": "Check again",
+      "rights": "Give the VaultX service account in Authentik this permission (through its role), or use an admin token:",
+      "unreachable": "Authentik can't be reached.",
+      "summary": {
+        "one": "{count} of the {checked} active users hasn't signed in for {days} days or more.",
+        "other": "{count} of the {checked} active users haven't signed in for {days} days or more."
+      },
+      "never": {
+        "one": "{count} of them never did.",
+        "other": "{count} of them never did."
+      },
+      "service": "Service accounts and deactivated users don't count.",
+      "empty": "Everyone signed in during the last {days} days.",
+      "user": "User",
+      "lastLogin": "Last sign-in",
+      "account": "VaultX account",
+      "note": "Note",
+      "inAuthentik": "In Authentik",
+      "admin": "admin",
+      "daysAgo": {
+        "one": "{count} day ago",
+        "other": "{count} days ago"
+      },
+      "neverShort": "never",
+      "deactivated": "deactivated",
+      "noAccount": "none",
+      "defaultAdmin": "The built-in admin (break-glass access): often unused on purpose. Don't delete it.",
+      "adminRights": "Has admin rights: check whether that's still needed.",
+      "open": "Open in Authentik",
+      "truncated": "Only the first 500 are listed.",
+      "readOnly": "Read-only; nothing changes. Last sign-in is the user's Last login field in Authentik. Deactivating someone is done in Authentik."
+    },
+    "events": {
+      "title": "Authentik: failed sign-ins and denied access",
+      "period": "Period",
+      "last24h": "last 24 hours",
+      "last7d": "last 7 days",
+      "notRead": "Couldn't read Authentik: {error}",
+      "truncated": "Many events: VaultX only counted the last 200 of each kind. Choose a shorter period.",
+      "failedByUser": "Failed sign-ins per user",
+      "fromIp": "From IP",
+      "noFailed": "No failed sign-ins.",
+      "deniedByApp": "Denied access per app",
+      "users": "Users",
+      "noDenied": "Nobody denied (Authentik only logs this for policies with Execution logging on).",
+      "openedByApp": "Opened per app (for comparison)",
+      "noOpened": "No apps opened through Authentik.",
+      "recent": "Latest events",
+      "user": "User",
+      "app": "App",
+      "count": "Count",
+      "last": "Last",
+      "kind": {
+        "login_failed": "failed sign-in",
+        "denied": "denied",
+        "suspicious": "suspicious"
+      }
+    }
+  },
+  "system": {
+    "jobs": {
+      "title": "Background jobs",
+      "intro": "Every node runs these jobs itself and reports after each round when it ran, how long it took and whether it worked; work that may only happen once is claimed in the database. Late = {rounds} rounds plus {grace} minutes without a run; failing = {failures} times in a row. For an error only its kind is shown here: the details are in the node's log.",
+      "noTable": "The table for background jobs comes with migration 0081 (ClusterForge runs the migrations during an update).",
+      "job": "Job",
+      "state": "State",
+      "node": "Node",
+      "last": "Last round",
+      "duration": "Duration",
+      "result": "Result",
+      "states": {
+        "ok": "on time",
+        "waiting": "not due yet",
+        "late": "late",
+        "failing": "failing",
+        "off": "off"
+      },
+      "everySeconds": {
+        "one": "every second",
+        "other": "every {count} seconds"
+      },
+      "everyMinutes": {
+        "one": "every minute",
+        "other": "every {count} minutes"
+      },
+      "everyHours": {
+        "one": "every hour",
+        "other": "every {count} hours"
+      },
+      "pluginOff": "plugin {plugin} is off",
+      "settingOff": "turned off in the settings",
+      "noRuns": "No round reported yet.",
+      "here": "(this one)",
+      "stuck": "no longer runs here",
+      "gone": "no longer reports",
+      "ok": "worked",
+      "failed": "failed: {error}",
+      "failures": {
+        "one": "{count} time in a row",
+        "other": "{count} times in a row"
+      },
+      "names": {
+        "npm-sync": "NPM synchronisation",
+        "app-bewaking": "App monitoring",
+        "ldap-bewaking": "LDAP outpost monitoring",
+        "tijdelijke-toegang": "Expire temporary access",
+        "sso-plugins": "Check deployed SSO plugins",
+        "ntfy": "Send notifications (ntfy)",
+        "verloop": "Expiry reminders",
+        "config-export": "Config export",
+        "media-sync": "Snapshot to media",
+        "links-rss": "Fetch RSS feeds",
+        "links-archief": "Save readable copies",
+        "links-controle": "Check links",
+        "audit-opruimen": "Clean up the audit log",
+        "audit-controle": "Check the audit chain",
+        "prullenbak": "Empty the vault trash",
+        "sleutelrotatie": "Clean up old key rotations"
+      }
+    },
+    "levels": {
+      "fail": "ERROR",
+      "warn": "ATTENTION",
+      "info": "INFO",
+      "ok": "OK"
+    },
+    "summaryNone": "no findings",
+    "headline": {
+      "fail": "There is at least one error: this node should not get traffic until it is fixed.",
+      "warn": "Everything works, but something needs attention.",
+      "ok": "All good."
+    },
+    "releases": {
+      "kinds": {
+        "doen": "To do",
+        "weten": "Good to know",
+        "niets": "Nothing to do"
+      },
+      "prs": {
+        "one": "{count} PR new",
+        "other": "{count} PRs new"
+      },
+      "todo": {
+        "one": "of which {count} needs something on update",
+        "other": "of which {count} need something on update"
+      },
+      "migrations": {
+        "one": "{count} migration (runs automatically)",
+        "other": "{count} migrations (run automatically)"
+      },
+      "nothingNew": "Nothing new since the previous version.",
+      "updated": "VaultX was updated: {counts}.",
+      "whatsNew": "What's new?",
+      "seen": "Seen"
+    }
+  },
+  "ssoTabs": {
+    "overview": "Overview",
+    "migration": "Migration",
+    "plugins": "SSO plugins"
+  },
+  "format": {
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "member": "Member",
+      "maintainer": "Maintainer"
+    },
+    "auth": {
+      "forward_auth": "Authentik forward auth",
+      "oidc": "OIDC",
+      "saml": "SAML",
+      "header": "Proxy headers",
+      "access_list": "NPM access list",
+      "app": "Own login",
+      "none": "None",
+      "unknown": "Unknown"
+    },
+    "status": {
+      "protected": {
+        "label": "Protected",
+        "hint": "Sign-in goes through Authentik"
+      },
+      "restricted": {
+        "label": "Restricted",
+        "hint": "Shielded, but not via Authentik"
+      },
+      "unprotected": {
+        "label": "Open",
+        "hint": "Deliberately without sign-in"
+      },
+      "unknown": {
+        "label": "Unknown",
+        "hint": "Sign-in not determined yet: set a label or fill it in"
+      },
+      "offline": {
+        "label": "Offline",
+        "hint": "Host disabled or nginx error in NPM"
+      },
+      "removed": {
+        "label": "Gone",
+        "hint": "Host is no longer in NPM"
+      }
+    },
+    "changeStatus": {
+      "running": {
+        "label": "Running",
+        "hint": "VaultX is changing the host"
+      },
+      "applied": {
+        "label": "Applied",
+        "hint": "The change is in NPM"
+      },
+      "rolled_back": {
+        "label": "Rolled back",
+        "hint": "The check failed; the previous config is back"
+      },
+      "rollback_failed": {
+        "label": "Rollback failed",
+        "hint": "Restore the previous config in NPM by hand (see details)"
+      },
+      "refused": {
+        "label": "Not applied",
+        "hint": "VaultX changed nothing"
+      },
+      "interrupted": {
+        "label": "Interrupted",
+        "hint": "Check the host in NPM"
+      }
+    },
+    "actions": {
+      "protect": "Protect",
+      "unprotect": "Remove protection",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "create": "Create",
+      "update": "Edit",
+      "delete": "Delete",
+      "enable": "Enable",
+      "disable": "Disable",
+      "renew": "Renew certificate",
+      "upload": "Upload certificate"
+    },
+    "never": "never",
+    "unknownUser": "(unknown)"
+  },
+  "server": {
+    "De Authentik-API is niet ingesteld (Integraties > Authentik-API).": "The Authentik API is not set up (Integrations > Authentik API).",
+    "De Authentik-API is niet ingesteld op de VaultX-server": "The Authentik API is not set up on the VaultX server",
+    "Authentik: {error}": "Authentik: {error}",
+    "Sync met media is niet ingesteld (Integraties > Sync met media)": "Sync with media is not set up (Integrations > Sync with media)",
+    "Plugin '{name}' staat uit (Instellingen > Plugins)": "Plugin '{name}' is off (Settings > Plugins)",
+    "Organisatie niet gevonden": "Organization not found",
+    "Team niet gevonden": "Team not found",
+    "Gebruiker niet gevonden": "User not found",
+    "Applicatie niet gevonden": "Application not found",
+    "App niet gevonden": "App not found",
+    "Host niet gevonden": "Host not found",
+    "NPM-koppeling niet gevonden": "NPM connection not found",
+    "Collectie niet gevonden": "Collection not found",
+    "Link niet gevonden": "Link not found",
+    "Item niet gevonden": "Item not found",
+    "Bijlage niet gevonden": "Attachment not found",
+    "Sleutel niet gevonden": "Key not found",
+    "Apparaat niet gevonden": "Device not found",
+    "Noodtoegang niet gevonden": "Emergency access not found",
+    "Je hebt nog geen kluis": "You don't have a vault yet",
+    "Activeer eerst je kluis op de pagina Mijn kluis": "Activate your vault first on the My vault page",
+    "De kluis is uitgeschakeld op deze server": "The vault is switched off on this server",
+    "CSRF-header ontbreekt": "CSRF header missing",
+    "Deze Send bestaat niet (meer)": "This Send doesn't exist (any more)",
+    "Dit account is gedeactiveerd in VaultX": "This account is deactivated in VaultX",
+    "Inloggen met een wachtwoord staat uit": "Logging in with a password is off",
+    "Inloggen met een wachtwoord staat uit (VAULTX_LOCAL_LOGIN_ENABLED)": "Logging in with a password is off (VAULTX_LOCAL_LOGIN_ENABLED)",
+    "Te veel foute pogingen. Probeer het over enkele minuten opnieuw.": "Too many wrong attempts. Try again in a few minutes.",
+    "Te veel mislukte pogingen. Probeer het over enkele minuten opnieuw.": "Too many failed attempts. Try again in a few minutes.",
+    "Een bijlage mag hoogstens {size} MB zijn": "An attachment may be at most {size} MB",
+    "Schrijven naar deze NPM staat uit op de koppeling": "Writing to this NPM is switched off on the connection",
+    "enkel http- of https-adressen": "only http or https addresses",
+    "geen geldige domeinnaam": "not a valid domain name",
+    "Het antwoord van de sleutel is onleesbaar.": "The answer of the key is unreadable.",
+    "Deze aanmeldaanvraag bestaat niet (meer).": "This login request doesn't exist (any more).",
+    "Bevestig eerst de host key van het toestel": "Confirm the host key of the device first",
+    "Geef een SSH-wachtwoord of een private key": "Give an SSH password or a private key",
+    "Je kan hoogstens {count} passkeys koppelen om te ontgrendelen.": "You can link at most {count} passkeys to unlock.",
+    "Jezelf kies je niet als vertrouwd persoon": "You can't choose yourself as a trusted person",
+    "Onbekende plugin: {key}": "Unknown plugin: {key}",
+    "{field}: aan of uit": "{field}: on or off",
+    "Typ TERUGZETTEN om te bevestigen": "Type TERUGZETTEN to confirm"
+  }
+}

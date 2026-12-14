@@ -1,0 +1,88 @@
+# VaultX with the images of a release (GHCR). The installer puts this file and a .env with random
+# secrets in /opt/vaultx (Windows: %USERPROFILE%\vaultx):
+#   Linux:   curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
+#   Windows: irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
+# By hand: put this file in a directory, create .env (see docs/install.md) and run
+#   docker compose up -d
+# Updating: run the install command again, or "docker compose pull && docker compose up -d"
+# (the migrations run before the backend starts). The installers fetch this file from the branch
+# main: keep it working with the images of the latest release.
+#
+# Building the images from the source code instead: in a checkout of the repository
+# "docker compose up -d --build"; elsewhere "VAULTX_SOURCE=<directory with the source code>
+# docker compose build backend web". The installers do this by themselves when the images cannot be
+# downloaded (no published release yet, or no access to ghcr.io).
+name: vaultx
+
+x-build-backend: &build-backend
+  context: ${VAULTX_SOURCE:-.}
+  dockerfile: docker/backend.Dockerfile
+  args:
+    VAULTX_COMMIT: ${VAULTX_COMMIT:-}
+    VAULTX_BUILD_DATE: ${VAULTX_BUILD_DATE:-}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vaultx
+      POSTGRES_USER: vaultx
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaultx -d vaultx"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  migrate:
+    image: ${VAULTX_IMAGE:-ghcr.io/jbogaert-labs/vaultx}-backend:${VAULTX_VERSION:-latest}
+    build: *build-backend
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    environment:
+      VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:${POSTGRES_PASSWORD}@db:5432/vaultx
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks: [internal]
+
+  backend:
+    image: ${VAULTX_IMAGE:-ghcr.io/jbogaert-labs/vaultx}-backend:${VAULTX_VERSION:-latest}
+    build: *build-backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:${POSTGRES_PASSWORD}@db:5432/vaultx
+      VAULTX_FORWARDED_ALLOW_IPS: "*"  # only reachable on the internal network, behind web
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [internal, egress]
+
+  web:
+    image: ${VAULTX_IMAGE:-ghcr.io/jbogaert-labs/vaultx}-web:${VAULTX_VERSION:-latest}
+    build:
+      context: ${VAULTX_SOURCE:-.}
+      dockerfile: docker/frontend.Dockerfile
+    restart: unless-stopped
+    environment:
+      VAULTX_BACKEND: backend:8000
+    ports:
+      - "${VAULTX_HTTP_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [internal, egress]
+
+volumes:
+  db-data:
+
+networks:
+  internal:
+    internal: true
+  egress: {}

@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+**/venv
+docker/.env
+# Secrets of a compose install in a checkout (compose.yaml in the repository root).
+.env
