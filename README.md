@@ -64,7 +64,7 @@ curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/jbogaert-labs.github.
 
 **Windows** (PowerShell, Docker Desktop):
 ```powershell
-irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
+irm https://raw.githubusercontent.com/jbogaert-labs/jbogaert-labs.github.io/main/vaultx/install.ps1 | iex
 ```
 
 The script checks your system, offers to install Docker, creates a `.env` with random secrets and starts Vault-X.
