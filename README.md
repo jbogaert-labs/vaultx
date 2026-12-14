@@ -59,7 +59,7 @@
 
 **Linux** (Debian, Ubuntu, Proxmox LXC, … with or without Docker installed):
 ```bash
-curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/jbogaert-labs.github.io/main/vaultx/install.sh | bash
 ```
 
 **Windows** (PowerShell, Docker Desktop):
