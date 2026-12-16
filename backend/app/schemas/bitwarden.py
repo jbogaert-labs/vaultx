@@ -15,6 +15,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.i18n import _
 from app.models import User, VaultAccount, VaultCipher, VaultDevice, VaultFolder
 from app.services.vault_auth import PreloginData, TokenGrant
 
@@ -88,14 +89,14 @@ class CipherIn(_CamelIn):
         """`attachments2` (bij delen): per bijlage de opnieuw versleutelde naam en sleutel."""
         raw = (self.model_extra or {}).get("attachments2") or {}
         if not isinstance(raw, dict) or len(raw) > 500:
-            raise ValueError("Ongeldige attachments2")
+            raise ValueError(_("Invalid attachments2"))
         out: dict[str, tuple[str, str | None]] = {}
         for att_id, value in raw.items():
             if not isinstance(value, dict) or not isinstance(value.get("fileName"), str):
-                raise ValueError("Ongeldige attachments2")
+                raise ValueError(_("Invalid attachments2"))
             key = value.get("key")
             if key is not None and not isinstance(key, str):
-                raise ValueError("Ongeldige attachments2")
+                raise ValueError(_("Invalid attachments2"))
             out[str(att_id)] = (value["fileName"], key)
         return out
 
@@ -104,7 +105,7 @@ class CipherIn(_CamelIn):
         raw = self.model_dump(by_alias=True)
         data = {k: v for k, v in raw.items() if k not in SERVER_MANAGED_CIPHER_FIELDS}
         if len(json.dumps(data, default=str)) > MAX_CIPHER_PAYLOAD_BYTES:
-            raise ValueError("Item is te groot")
+            raise ValueError(_("Item is too big"))
         return data
 
 

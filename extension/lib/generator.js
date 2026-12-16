@@ -4,6 +4,8 @@
 // (sneltoets en contextmenu) en de tests in Node.
 (function (root) {
   "use strict";
+  // Messages in the extension language (lib/i18n.js); without that library (tests) in Dutch.
+  const t = (s, v) => (root.VXI18n ? root.VXI18n.t(s, v) : s);
 
   // Zonder tekens die op elkaar lijken (I/l/1, O/0), zoals de webkluis van VaultX.
   const CLEAR = {
@@ -26,7 +28,7 @@
 
   function words() {
     const w = root.VXWords;
-    if (!w || !w.length) throw new Error("Woordenlijst niet geladen");
+    if (!w || !w.length) throw new Error(t("Woordenlijst niet geladen"));
     return w;
   }
 

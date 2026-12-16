@@ -55,6 +55,10 @@ os.environ.update(
         "VAULTX_OIDC_NEW_ACCOUNTS": "true",
         "VAULTX_COOKIE_SECURE": "false",
         "VAULTX_LOG_LEVEL": "WARNING",
+        # The server speaks English and translates with app/locales (app/core/i18n.py). The tests
+        # check the Dutch texts, so the installation's default language here is nl; tests/test_i18n.py
+        # checks English and the choice of language.
+        "VAULTX_DEFAULT_LOCALE": "nl",
         "VAULTX_NPM_SYNC_INTERVAL_MINUTES": "0",
         "VAULTX_AUTHENTIK_API_URL": "http://authentik.test",
         "VAULTX_AUTHENTIK_API_TOKEN": AUTHENTIK_TOKEN,

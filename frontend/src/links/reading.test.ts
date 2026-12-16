@@ -1,6 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { bulkDone } from "./bulk";
 import { onReadingList, readingViewOf, watchEnd } from "./reading";
+import { setLocale } from "../i18n";
+
+// These tests check the Dutch texts.
+beforeAll(() => setLocale("nl"));
+afterAll(() => setLocale("en"));
 
 /** Een IntersectionObserver die de test zelf laat melden of het einde in beeld is. */
 class FakeObserver {

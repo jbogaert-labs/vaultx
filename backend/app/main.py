@@ -17,6 +17,7 @@ from app.core.cors import DashboardCORSMiddleware
 from app.core.db import dispose_engine
 from app.core.errors import install_error_handlers
 from app.core.headers import SecurityHeadersMiddleware
+from app.core.i18n import LocaleMiddleware
 from app.core.logging import configure_logging
 from app.core.schema_guard import SchemaGuardMiddleware
 from app.services import (
@@ -53,7 +54,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     if settings.environment == "production":
         for problem in settings.insecure_settings():
-            log.warning("Onveilige instelling: %s", problem)
+            log.warning("Unsafe setting: %s", problem)
     if not hasattr(app.state, "oidc"):
         app.state.oidc = OIDCProvider(settings)
     # Integratie-instellingen uit de database (Instellingen > Integraties) vóór de achtergrondtaken.
@@ -118,7 +119,7 @@ async def _drain_background() -> None:
             await ntfy.drain()
             await push_relay.drain()
     except TimeoutError:
-        log.warning("Afsluiten: niet alle meldingen waren binnen %s s weg", DRAIN_SECONDS)
+        log.warning("Shutdown: not all notifications were gone within %s s", DRAIN_SECONDS)
 
 
 def create_app() -> FastAPI:
@@ -128,9 +129,9 @@ def create_app() -> FastAPI:
         title="VaultX",
         version=__version__,
         description=(
-            "VaultX: identiteit (Authentik/OIDC), multi-tenancy, audit, "
-            "NPM-connector, applicatiecatalogus en een persoonlijke kluis die werkt "
-            "met de officiële Bitwarden®-clients. Niet verbonden met Bitwarden, Inc."
+            "VaultX: identity (Authentik/OIDC), multi-tenancy, audit, NPM connector, application "
+            "catalog and a personal vault that works with the official Bitwarden® clients. Not "
+            "affiliated with Bitwarden, Inc."
         ),
         lifespan=lifespan,
         docs_url="/api/docs",
@@ -144,6 +145,9 @@ def create_app() -> FastAPI:
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(MetricsMiddleware)
     app.add_middleware(DashboardCORSMiddleware, origins=settings.dashboard_origins)
+    # Outermost: the language of the request (X-VaultX-Locale, Accept-Language), also for errors
+    # from the other middleware.
+    app.add_middleware(LocaleMiddleware)
     install_error_handlers(app)
     app.include_router(health.router)
     app.include_router(auth.router)

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { taskLines } from "./model";
 import {
   addCard,
@@ -15,6 +15,11 @@ import {
   toggleTaskLine,
   type KanbanBoard,
 } from "./kanban";
+import { setLocale } from "../i18n";
+
+// These tests check the Dutch texts.
+beforeAll(() => setLocale("nl"));
+afterAll(() => setLocale("en"));
 
 // Precies zoals de Kanban-plugin (boardToMd) een bord schrijft, met een tab als inspringing.
 const BOARD = [

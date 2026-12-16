@@ -450,7 +450,7 @@ async function writeClipboard(text) {
   if (ext.offscreen?.createDocument) {
     const open = await ext.runtime.getContexts?.({ contextTypes: ["OFFSCREEN_DOCUMENT"] }).catch(() => []);
     if (!open?.length) {
-      await ext.offscreen.createDocument({ url: "offscreen.html", reasons: ["CLIPBOARD"], justification: "Kopiëren en het klembord leegmaken" });
+      await ext.offscreen.createDocument({ url: "offscreen.html", reasons: ["CLIPBOARD"], justification: t("Kopiëren en het klembord leegmaken") });
     }
     await ext.runtime.sendMessage({ type: "vx-offscreen-clipboard", text });
     return;

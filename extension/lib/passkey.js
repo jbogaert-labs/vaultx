@@ -23,6 +23,8 @@
 // WebCrypto in de achtergrond van de extensie.
 (function (root) {
   "use strict";
+  // Messages in the extension language (lib/i18n.js); without that library (tests) in Dutch.
+  const t = (s, v) => (root.VXI18n ? root.VXI18n.t(s, v) : s);
 
   const subtle = () => globalThis.crypto.subtle;
   const enc = new TextEncoder();
@@ -164,7 +166,7 @@
 
   /** ECDSA-handtekening van WebCrypto (r|s, 64 bytes) naar DER, zoals WebAuthn ze verwacht. */
   function derSignature(raw) {
-    if (raw.length !== 64) throw new Error("Onverwachte handtekening");
+    if (raw.length !== 64) throw new Error(t("Onverwachte handtekening"));
     const r = derInteger(raw.slice(0, 32));
     const s = derInteger(raw.slice(32));
     return concat(Uint8Array.of(0x30, r.length + s.length), r, s);
@@ -183,7 +185,7 @@
    */
   async function assertion({ cred, rpId, origin, challenge, counter, userVerified }) {
     const id = parseCredentialId(cred.credentialId);
-    if (!id) throw new Error("Onbekende passkey");
+    if (!id) throw new Error(t("Onbekende passkey"));
     const pkcs8 = fromB64Url(cred.keyValue);
     let key;
     try {

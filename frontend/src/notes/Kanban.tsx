@@ -26,6 +26,7 @@ import {
 } from "./kanban";
 import { renderNote, type RenderContext } from "./markdown";
 import { taskLines } from "./model";
+import { t as tx } from "../i18n";
 
 /**
  * Een Obsidian Kanban-bord in Notities (backlog 191, plugin `kanban`). Laadt apart (import()),
@@ -68,10 +69,10 @@ interface Drag extends Spot {
 /** Eerste regel van een kaart, zonder opmaaktekens: voor labels en meldingen. */
 function label(text: string): string {
   const first = text.split("\n")[0].replace(/[*_`[\]#=~|]/g, "").replace(/\s+\^[\w-]+$/, "").trim();
-  return first.length > 60 ? `${first.slice(0, 57)}…` : first || "lege kaart";
+  return first.length > 60 ? `${first.slice(0, 57)}…` : first || tx("notesUi.kanban.emptyCard");
 }
 
-const laneName = (lane: KanbanLane) => lane.title || "(zonder titel)";
+const laneName = (lane: KanbanLane) => lane.title || tx("notesUi.kanban.untitled");
 
 export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMarkdown }: KanbanProps) {
   const board = useMemo(() => parseKanban(body), [body]);
@@ -128,13 +129,13 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
     if (focus) focusKey.current = `${to.lane}:${index}`;
     change(next);
     const ticked = !same && dst.complete ? " en is afgevinkt" : "";
-    setLive(`${label(card.text)} staat nu in ${laneName(dst)}, plaats ${index + 1} van ${count}${ticked}.`);
+    setLive(tx("notesUi.kanban.vIsNowInV2", { v: label(card.text), v2: laneName(dst), v3: index + 1, count, ticked }));
   };
 
   const toggle = (lane: number, index: number) => {
     const card = board.lanes[lane].cards[index];
     change(toggleCard(body, ref(lane, index)));
-    setLive(`${label(card.text)} ${card.checked ? "niet meer afgevinkt" : "afgevinkt"}.`);
+    setLive(`${label(card.text)} ${card.checked ? tx("notesUi.kanban.unticked") : "afgevinkt"}.`);
   };
 
   // ------------------------------------------------------------ slepen met muis, pen of vinger
@@ -258,7 +259,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
       e.preventDefault();
       const k = taskLines(card.text)[Number(t.dataset.task)];
       if (k === undefined || card.textStart === null) {
-        setLive("Die taak vink je af in de Markdown van de notitie.");
+        setLive(tx("notesUi.kanban.youTickThatTaskIn"));
         return;
       }
       change(toggleTaskLine(body, card.textStart + k));
@@ -286,11 +287,11 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
       focusKey.current = left > 0 ? `${lane}:${Math.min(index, left - 1)}` : null;
       if (what === "archive") {
         change(archiveCard(body, board, ref(lane, index)));
-        setLive(`${label(card.text)} staat in het archief.`);
+        setLive(tx("notesUi.kanban.vIsInTheArchive", { v: label(card.text) }));
         return;
       }
       change(removeCard(body, ref(lane, index)));
-      setLive(`${label(card.text)} verwijderd. De geschiedenis van de notitie heeft ze nog.`);
+      setLive(tx("notesUi.kanban.vDeletedTheHistoryOf", { v: label(card.text) }));
     } else if (what === "markdown") onMarkdown(card.start);
   };
 
@@ -301,8 +302,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
   return (
     <div className="kanban" ref={root} style={{ "--kanban-lane": `${laneWidth}px` } as CSSProperties}>
       <p className="muted small kanban-help">
-        Sleep kaarten, of kies ⋯ op een kaart. Met het toetsenbord: pijltjes om te kiezen, Alt+pijltjes om te verplaatsen,
-        Enter om te bewerken en spatie om af te vinken.
+        {tx("notesUi.kanban.dragCardsOrChooseOn")}
       </p>
       <div className="kanban-lanes" ref={lanesEl}>
         {board.lanes.map((lane, li) => {
@@ -313,15 +313,15 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
               <header className="kanban-lane-head">
                 <h2 id={`${ids}-l${li}`}>{laneName(lane)}</h2>
                 {!hideCount && (
-                  <span className={`kanban-count${over ? " over" : ""}`} title={lane.max ? `Hoogstens ${lane.max} kaarten` : undefined}>
+                  <span className={`kanban-count${over ? " over" : ""}`} title={lane.max ? tx("notesUi.kanban.atMostMaxCards", { max: lane.max }) : undefined}>
                     {lane.cards.length}
                     {lane.max > 0 && `/${lane.max}`}
-                    <span className="sr-only"> kaarten</span>
+                    <span className="sr-only"> {tx("notesUi.kanban.cards")}</span>
                   </span>
                 )}
                 {lane.complete && (
-                  <span className="kanban-complete" title="Kaarten die hier komen, worden afgevinkt">
-                    ✓<span className="sr-only"> kaarten die hier komen, worden afgevinkt</span>
+                  <span className="kanban-complete" title={tx("notesUi.kanban.cardsThatComeHereAre")}>
+                    ✓<span className="sr-only"> {tx("notesUi.kanban.cardsThatComeHereAre2")}</span>
                   </span>
                 )}
               </header>
@@ -351,7 +351,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
                       {editing === key ? (
                         <CardEditor
                           initial={card.text}
-                          label={`Tekst van ${name}`}
+                          label={tx("notesUi.kanban.textOfName", { name })}
                           onSave={(text) => saveEdit(li, ci, text)}
                           onCancel={() => {
                             focusKey.current = key;
@@ -365,7 +365,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
                             className="kanban-check"
                             checked={card.checked}
                             onChange={() => toggle(li, ci)}
-                            aria-label={`Afgevinkt: ${name}`}
+                            aria-label={tx("notesUi.kanban.checkedName", { name })}
                           />
                           <div
                             className="kanban-card-body md"
@@ -387,7 +387,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
                           >
                             <button
                               className="btn btn-ghost"
-                              aria-label={`Acties voor ${name}`}
+                              aria-label={tx("notesUi.kanban.actionsForName", { name })}
                               aria-expanded={menu === key}
                               onClick={() => setMenu(menu === key ? null : key)}
                             >
@@ -396,33 +396,33 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
                             {menu === key && (
                               <div className="menu menu-right">
                                 <button className="menu-item" onClick={() => act("edit", li, ci)}>
-                                  Bewerken <span className="muted small">Enter</span>
+                                  {tx("notesUi.kanban.edit")} <span className="muted small">Enter</span>
                                 </button>
                                 {ci > 0 && (
                                   <button className="menu-item" onClick={() => act("up", li, ci)}>
-                                    Omhoog <span className="muted small">Alt+↑</span>
+                                    {tx("notesUi.kanban.up")} <span className="muted small">Alt+↑</span>
                                   </button>
                                 )}
                                 {ci < lane.cards.length - 1 && (
                                   <button className="menu-item" onClick={() => act("down", li, ci)}>
-                                    Omlaag <span className="muted small">Alt+↓</span>
+                                    {tx("notesUi.kanban.down")} <span className="muted small">Alt+↓</span>
                                   </button>
                                 )}
                                 {board.lanes.map((other, oi) =>
                                   oi === li ? null : (
                                     <button key={oi} className="menu-item" onClick={() => act(`to:${oi}`, li, ci)}>
-                                      Naar {laneName(other)}
+                                      {tx("notesUi.kanban.to")} {laneName(other)}
                                     </button>
                                   ),
                                 )}
                                 <button className="menu-item" onClick={() => act("archive", li, ci)}>
-                                  Archiveren
+                                  {tx("notesUi.kanban.archive")}
                                 </button>
                                 <button className="menu-item" onClick={() => act("markdown", li, ci)}>
-                                  Tonen in Markdown
+                                  {tx("notesUi.kanban.showInMarkdown")}
                                 </button>
                                 <button className="menu-item btn-danger-text" onClick={() => act("delete", li, ci)}>
-                                  Verwijderen
+                                  {tx("notesUi.kanban.delete")}
                                 </button>
                               </div>
                             )}
@@ -438,13 +438,13 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
                   lane={laneName(lane)}
                   onAdd={(text) => {
                     change(addCard(body, lane, text, { top: insertTop, indent }));
-                    setLive(`Kaart toegevoegd aan ${laneName(lane)}.`);
+                    setLive(tx("notesUi.kanban.cardAddedToV", { v: laneName(lane) }));
                   }}
                   onClose={() => setAdding(null)}
                 />
               ) : (
                 <button className="btn btn-ghost kanban-add" onClick={() => setAdding(li)}>
-                  + Kaart toevoegen<span className="sr-only"> aan {laneName(lane)}</span>
+                  {tx("notesUi.kanban.addCard")}<span className="sr-only"> {tx("notesUi.kanban.toLane", { lane: laneName(lane) })}</span>
                 </button>
               )}
             </div>
@@ -452,8 +452,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
         })}
         {board.lanes.length === 0 && (
           <p className="muted">
-            Dit bord heeft nog geen kolommen. Kies Bewerken en zet een kop zoals <code>## Te doen</code> met kaarten
-            eronder (<code>- [ ] Eerste kaart</code>).
+            {tx("notesUi.kanban.thisBoardHasNoColumns")} <code>{tx("notesUi.kanban.toDo")}</code> {tx("notesUi.kanban.withCardsUnderIt")}<code>{tx("notesUi.kanban.firstCard")}</code>).
           </p>
         )}
       </div>
@@ -461,7 +460,7 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
         <details className="kanban-archive">
           <summary>Archief ({board.archive.cards.length})</summary>
           {/* Kan scrollen: met tabIndex ook met het toetsenbord (axe scrollable-region-focusable). */}
-          <ul tabIndex={0} aria-label="Gearchiveerde kaarten">
+          <ul tabIndex={0} aria-label={tx("notesUi.kanban.archivedCards")}>
             {board.archive.cards.map((card, i) => (
               <li key={i} className={card.checked ? "done" : undefined}>
                 <div className="md" onClick={onContentClick} dangerouslySetInnerHTML={{ __html: html.get(card.text) ?? "" }} />
@@ -528,8 +527,8 @@ function AddCard({ lane, onAdd, onClose }: { lane: string; onAdd: (text: string)
     <div className="kanban-new">
       <textarea
         className="kanban-editor"
-        aria-label={`Nieuwe kaart in ${lane}`}
-        placeholder="Tekst van de kaart (Enter = toevoegen, Shift+Enter = nieuwe regel)"
+        aria-label={tx("notesUi.kanban.newCardInLane", { lane })}
+        placeholder={tx("notesUi.kanban.textOfTheCardEnter")}
         autoFocus
         rows={2}
         value={text}
@@ -547,10 +546,10 @@ function AddCard({ lane, onAdd, onClose }: { lane: string; onAdd: (text: string)
       />
       <div className="row">
         <button className="btn btn-primary" onClick={add} disabled={!text.trim()}>
-          Toevoegen
+          {tx("notesUi.kanban.add")}
         </button>
         <button className="btn btn-ghost" onClick={onClose}>
-          Sluiten
+          {tx("notesUi.kanban.close")}
         </button>
       </div>
     </div>

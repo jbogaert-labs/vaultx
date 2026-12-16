@@ -693,6 +693,15 @@
     "Niets om na elkaar te kopiëren": "Nothing to copy one after another",
     "VaultX: {what} klaar om te plakken ({n}/{total})": "VaultX: {what} ready to paste ({n}/{total})",
     "VaultX: alles geplakt, klembord leeggemaakt": "VaultX: all pasted, clipboard cleared",
+    // Remaining messages (errors from the libraries and the API)
+    "Woordenlijst niet geladen": "Word list not loaded",
+    "Onverwachte handtekening": "Unexpected signature",
+    "Onbekende passkey": "Unknown passkey",
+    "Ongeldig TOTP-geheim": "Invalid TOTP secret",
+    "Onbekend sleuteltype": "Unknown key type",
+    "Onverwachte organisatiesleutel": "Unexpected organization key",
+    "Fout {status}": "Error {status}",
+    "Kopiëren en het klembord leegmaken": "Copying and clearing the clipboard",
   };
 
   const api = { LANGS, EN, t, tn, nl, detect, setLang, getLang, locale };
