@@ -83,7 +83,7 @@ import { addToHistory } from "../vault/generatorHistory";
 import { UsernameInput } from "../vault/usernameInput";
 import { prettyCode, useLiveCodes, type LiveCode } from "../vault/liveCodes";
 import { VirtualList, type VirtualListHandle } from "../vault/virtualList";
-import { t, useT } from "../i18n";
+import { t, t as tx, useT } from "../i18n";
 
 // Exporteren met bijlagen en importeren (backlog 207): apart geladen, enkel als je het opent.
 const TransferDialog = lazy(() => import("../vault/transferDialog"));
@@ -971,7 +971,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                   <span className="wv-item-text">
                     <span className="wv-item-name">
                       {i.name}
-                      {i.favorite && <span className="wv-star" aria-label="favoriet">★</span>}
+                      {i.favorite && <span className="wv-star" aria-label={tx("ui.vaultItems.favorite")}>★</span>}
                       {i.organizationId && (
                         <span className="wv-shared muted small" title={orgs.find((o) => o.id === i.organizationId)?.name}>
                           {t("items.vaultBrowser.shared")}
@@ -1560,7 +1560,7 @@ function RotateDialog({ item, userKey, onClose }: { item: ItemView; userKey: Use
         </label>
         <label>
           {t("items.rotateDialog.appUrl")}
-          <input list="rotate-urls" value={url} onChange={(e) => setUrl(e.target.value)} disabled={busy || !!result} placeholder="https://pve.thuis:8006" />
+          <input list="rotate-urls" value={url} onChange={(e) => setUrl(e.target.value)} disabled={busy || !!result} placeholder={tx("ui.vaultItems.httpsPveHome8006")} />
           <datalist id="rotate-urls">
             {urls.map((u) => (
               <option key={u} value={u} />
@@ -1568,7 +1568,7 @@ function RotateDialog({ item, userKey, onClose }: { item: ItemView; userKey: Use
           </datalist>
         </label>
         <p className="small muted">
-          {t("items.rotateDialog.user")}{" "}<code>{item.login.username || "(leeg)"}</code>.
+          {t("items.rotateDialog.user")}{" "}<code>{item.login.username || tx("ui.vaultItems.empty")}</code>.
           {kind === "proxmox" && t("items.rotateDialog.proxmoxNote")}
           {kind === "opnsense" &&
             t("items.rotateDialog.opnsenseNote")}
@@ -1778,7 +1778,7 @@ function Totp({ secret, copy, copied }: { secret: string; copy: (l: string, v: s
         <span className="wv-field-value mono wv-totp">{pretty}</span>
         <span className="muted small">{left}s</span>
         <span className="wv-field-actions">
-          <button className="btn btn-ghost" onClick={() => void copy("Verificatiecode", code)} aria-label={t("items.totp.copyCode")}>
+          <button className="btn btn-ghost" onClick={() => void copy(tx("ui.vaultItems.verificationCode"), code)} aria-label={t("items.totp.copyCode")}>
             {copied === "Verificatiecode" ? t("common.copied") : t("common.copy")}
           </button>
         </span>

@@ -477,7 +477,7 @@ async function webRequest(method, path, body) {
   } catch {
     data = null;
   }
-  if (!res.ok) throw new ApiError(res.status, data?.detail || `Fout ${res.status}`, data);
+  if (!res.ok) throw new ApiError(res.status, data?.detail || t("Fout {status}", { status: res.status }), data);
   return data;
 }
 

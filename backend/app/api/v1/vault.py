@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app import plugins
 from app.api.deps import CurrentPrincipal, DbSession, SettingsDep
 from app.core.errors import NotFoundError
+from app.core.i18n import _
 from app.repositories import VaultAccountRepository
 from app.schemas.vault import (
     SecurityKeyAdd,
@@ -59,7 +60,7 @@ def _device_out(d) -> VaultDeviceOut:
 
 async def _status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> VaultStatusOut:
     if not settings.vault_enabled:
-        raise NotFoundError("De kluis is uitgeschakeld op deze server")
+        raise NotFoundError(_("The vault is switched off on this server"))
     svc = VaultService(db)
     st = await svc.status(p)
     a = st.account
@@ -96,7 +97,7 @@ async def _status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> 
     )
 
 
-@router.get("", response_model=VaultStatusOut, summary="Status van mijn kluis")
+@router.get("", response_model=VaultStatusOut, summary="Status of my vault")
 async def vault_status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> VaultStatusOut:
     return await _status(p, db, settings)
 
@@ -105,13 +106,13 @@ async def vault_status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep
     "",
     response_model=VaultStatusOut,
     status_code=status.HTTP_201_CREATED,
-    summary="Kluis activeren met client-side afgeleide sleutels",
+    summary="Activate the vault with client-side derived keys",
 )
 async def enroll(
     body: VaultEnroll, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> VaultStatusOut:
     if not settings.vault_enabled:
-        raise NotFoundError("De kluis is uitgeschakeld op deze server")
+        raise NotFoundError(_("The vault is switched off on this server"))
     await VaultService(db).enroll(p, body)
     return await _status(p, db, settings)
 
@@ -131,23 +132,30 @@ class VaultExportReport(BaseModel):
 @router.post(
     "/report",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Een export van de kluis (noodkit, .json of .zip) melden voor de auditlog (enkel aantallen)",
+    summary="Report a vault export (emergency kit, .json or .zip) for the audit log (only counts)",
 )
 async def report_export(
     body: VaultExportReport, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> Response:
     if not settings.vault_enabled:
-        raise NotFoundError("De kluis is uitgeschakeld op deze server")
+        raise NotFoundError(_("The vault is switched off on this server"))
     if body.format != "noodkit" and not plugins.is_enabled("kluis-export", settings):
-        raise NotFoundError("Exporteren met bijlagen staat uit (plugin kluis-export)")
+        raise NotFoundError(_("Exporting with attachments is off (plugin kluis-export)"))
     encrypted = body.encrypted or body.format == "noodkit"
     await VaultService(db).record_export(
         p, body.format, items=body.items, notes=body.notes, attachments=body.attachments, encrypted=encrypted
     )
     if body.format == "noodkit":
-        ntfy.export_done(settings, "noodkit", p.user.id, f"{body.items} items, {body.notes} notities")
+        ntfy.export_done(
+            settings,
+            "noodkit",
+            p.user.id,
+            _("{items} items, {notes} notes", items=body.items, notes=body.notes),
+        )
     else:
-        amount = f"{body.items} items, {body.attachments} bijlagen" + ("" if encrypted else ", ONVERSLEUTELD")
+        amount = _(
+            "{items} items, {attachments} attachments", items=body.items, attachments=body.attachments
+        ) + ("" if encrypted else _(", UNENCRYPTED"))
         ntfy.export_done(settings, "kluis", p.user.id, amount)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -155,13 +163,13 @@ async def report_export(
 @router.post(
     "/unlock",
     response_model=VaultUnlockOut,
-    summary="Kluis ontgrendelen in de browser (versleutelde user key na controle master password)",
+    summary="Unlock the vault in the browser (encrypted user key after checking the master password)",
 )
 async def unlock(
     body: VaultUnlock, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> VaultUnlockOut:
     if not settings.vault_enabled:
-        raise NotFoundError("De kluis is uitgeschakeld op deze server")
+        raise NotFoundError(_("The vault is switched off on this server"))
     account = await VaultService(db).unlock(p, body.master_password_hash, settings)
     return VaultUnlockOut(user_key=account.user_key, key_generation=account.key_generation)
 
@@ -169,13 +177,13 @@ async def unlock(
 @router.post(
     "/password",
     response_model=VaultStatusOut,
-    summary="Master password of sleutelafleiding wijzigen (alle apparaten worden afgemeld)",
+    summary="Change master password or key derivation (all devices are signed out)",
 )
 async def change_password(
     body: VaultPasswordChange, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> VaultStatusOut:
     if not settings.vault_enabled:
-        raise NotFoundError("De kluis is uitgeschakeld op deze server")
+        raise NotFoundError(_("The vault is switched off on this server"))
     await VaultService(db).change_password(p, body, settings)
     return await _status(p, db, settings)
 
@@ -183,7 +191,7 @@ async def change_password(
 @router.post(
     "/2fa/setup",
     response_model=TwoFactorSetupOut,
-    summary="Tweestapsverificatie instellen: nieuw TOTP-geheim (na controle master password)",
+    summary="Set up two-step login: new TOTP secret (after checking the master password)",
 )
 async def two_factor_setup(
     body: TwoFactorSetup, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -195,7 +203,7 @@ async def two_factor_setup(
 @router.post(
     "/2fa/enable",
     response_model=TwoFactorEnableOut,
-    summary="Tweestapsverificatie aanzetten met een eerste code; geeft de herstelcode",
+    summary="Turn on two-step login with a first code; returns the recovery code",
 )
 async def two_factor_enable(
     body: TwoFactorEnable, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -206,7 +214,7 @@ async def two_factor_enable(
 @router.post(
     "/2fa/disable",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Tweestapsverificatie uitzetten (master password + code of herstelcode)",
+    summary="Turn off two-step login (master password + code or recovery code)",
 )
 async def two_factor_disable(
     body: TwoFactorDisable, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -222,7 +230,7 @@ def _key(body: TwoFactorDisable) -> str | None:
 @router.post(
     "/2fa/authenticator/remove",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Authenticator-app weghalen (sleutels blijven); master password + tweede stap",
+    summary="Remove the authenticator app (keys stay); master password + second step",
 )
 async def remove_authenticator(
     body: TwoFactorDisable, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -234,7 +242,7 @@ async def remove_authenticator(
 @router.post(
     "/2fa/challenge",
     response_model=SecurityKeyOptions,
-    summary="Opties om met een gekoppelde sleutel te bevestigen (leeg zonder sleutels)",
+    summary="Options to confirm with a linked key (empty without keys)",
 )
 async def two_factor_challenge(
     p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -245,7 +253,7 @@ async def two_factor_challenge(
 @router.post(
     "/2fa/security-keys/options",
     response_model=SecurityKeyOptions,
-    summary="Beveiligingssleutel of passkey koppelen, stap 1 (na controle master password)",
+    summary="Link a security key or passkey, step 1 (after checking the master password)",
 )
 async def security_key_options(
     body: SecurityKeyStart, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -259,7 +267,7 @@ async def security_key_options(
     "/2fa/security-keys",
     response_model=SecurityKeyAdded,
     status_code=status.HTTP_201_CREATED,
-    summary="Beveiligingssleutel of passkey koppelen, stap 2; geeft de herstelcode bij de eerste",
+    summary="Link a security key or passkey, step 2; returns the recovery code with the first",
 )
 async def add_security_key(
     body: SecurityKeyAdd, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -273,7 +281,7 @@ async def add_security_key(
 @router.post(
     "/2fa/security-keys/{key_id}/remove",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Beveiligingssleutel weghalen; master password + tweede stap",
+    summary="Remove a security key; master password + second step",
 )
 async def remove_security_key(
     key_id: UUID, body: TwoFactorDisable, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -287,7 +295,7 @@ async def remove_security_key(
 @router.post(
     "/reset",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Kluis met alle items verwijderen (master password, of net opnieuw ingelogd)",
+    summary="Delete the vault with all items (master password, or just logged in again)",
 )
 async def reset(body: VaultReset, p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
     await VaultService(db).reset(p, body.master_password_hash, settings)
@@ -295,7 +303,7 @@ async def reset(body: VaultReset, p: CurrentPrincipal, db: DbSession, settings: 
 
 
 @router.post(
-    "/devices/{device_id}/revoke", response_model=VaultDeviceOut, summary="Apparaat afmelden van mijn kluis"
+    "/devices/{device_id}/revoke", response_model=VaultDeviceOut, summary="Sign a device out of my vault"
 )
 async def revoke_device(device_id: UUID, p: CurrentPrincipal, db: DbSession) -> VaultDeviceOut:
     return _device_out(await VaultService(db).revoke_device(p, device_id))
@@ -315,7 +323,7 @@ class ApiKeyOut(BaseModel):
 @router.post(
     "/api-key",
     response_model=ApiKeyOut,
-    summary="API-sleutel voor `bw login --apikey` bekijken of vernieuwen (na controle master password)",
+    summary="View or renew the API key for `bw login --apikey` (after checking the master password)",
 )
 async def vault_api_key(
     body: ApiKeyIn, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
@@ -341,17 +349,17 @@ class VaultNoticesOut(BaseModel):
 
 async def _account(p: CurrentPrincipal, db: DbSession, settings: SettingsDep):
     if not settings.vault_enabled:
-        raise NotFoundError("De kluis is uitgeschakeld op deze server")
+        raise NotFoundError(_("The vault is switched off on this server"))
     account = await VaultAccountRepository(db).get(p.user.id)
     if account is None:
-        raise NotFoundError("Je hebt nog geen kluis")
+        raise NotFoundError(_("You don't have a vault yet"))
     return account
 
 
 @router.get(
     "/notices",
     response_model=VaultNoticesOut,
-    summary="Beveiligingsmeldingen: nieuw apparaat, mislukte aanmeldingen, noodtoegang",
+    summary="Security notices: new device, failed sign-ins, emergency access",
 )
 async def vault_notices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> VaultNoticesOut:
     account = await _account(p, db, settings)
@@ -361,7 +369,7 @@ async def vault_notices(p: CurrentPrincipal, db: DbSession, settings: SettingsDe
 @router.post(
     "/notices/dismiss",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Alle huidige beveiligingsmeldingen als gezien markeren",
+    summary="Mark all current security notices as seen",
 )
 async def dismiss_vault_notices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
     account = await _account(p, db, settings)
@@ -378,7 +386,7 @@ class DomainGroups(BaseModel):
 @router.get(
     "/domains",
     response_model=DomainGroups,
-    summary="Equivalente domeinen (plugin domeinen)",
+    summary="Equivalent domains (plugin domeinen)",
     dependencies=[Depends(plugins.require("domeinen"))],
 )
 async def vault_domains(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> DomainGroups:
@@ -388,7 +396,7 @@ async def vault_domains(p: CurrentPrincipal, db: DbSession, settings: SettingsDe
 @router.put(
     "/domains",
     response_model=DomainGroups,
-    summary="Equivalente domeinen bewaren; de Bitwarden-apps halen ze bij hun volgende sync op",
+    summary="Save equivalent domains; the Bitwarden apps fetch them on their next sync",
     dependencies=[Depends(plugins.require("domeinen"))],
 )
 async def save_vault_domains(

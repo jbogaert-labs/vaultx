@@ -3,6 +3,7 @@
 // dailyTarget uit met dezelfde instellingen als "Vandaag" (.obsidian/daily-notes.json).
 
 import { type DailySettings, dailyTarget } from "./daily";
+import { t } from "../i18n";
 
 export const MONTHS = "januari februari maart april mei juni juli augustus september oktober november december".split(" ");
 /** Maandag eerst, zoals in België en Nederland. */
@@ -80,4 +81,4 @@ export const dayName = (day: Date) =>
 
 /** Wat een schermlezer bij een dag zegt, bv. "woensdag 9 december 2026, dagnotitie". */
 export const dayLabel = (day: Date, hasNote: boolean) =>
-  `${dayName(day)}, ${hasNote ? "dagnotitie" : "nog geen dagnotitie"}`;
+  `${dayName(day)}, ${hasNote ? t("notesUi.calendar.dailyNote") : t("notesUi.calendar.noDailyNoteYet")}`;
