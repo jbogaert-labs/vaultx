@@ -147,7 +147,7 @@ async def list_hosts(org_id: UUID, conn_id: UUID, p: CurrentPrincipal, svc: NpmD
 
 
 @router.patch(
-    "/{conn_id}/hosts/{host_id}", response_model=DiscoveredHostOut, summary="Host negeren of terugzetten"
+    "/{conn_id}/hosts/{host_id}", response_model=DiscoveredHostOut, summary="Ignore or restore a host"
 )
 async def update_host(
     org_id: UUID, conn_id: UUID, host_id: UUID, data: DiscoveredHostUpdate, p: CurrentPrincipal, svc: NpmDep

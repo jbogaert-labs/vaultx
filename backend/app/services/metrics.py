@@ -103,7 +103,7 @@ def _ts(value: datetime | None) -> float:
 
 async def render(db: AsyncSession) -> str:
     out = _Out()
-    out.metric("vaultx_info", "gauge", "Versie en node", 1, version=__version__, node=socket.gethostname())
+    out.metric("vaultx_info", "gauge", "Version and node", 1, version=__version__, node=socket.gethostname())
     out.metric("vaultx_process_start_time_seconds", "gauge", "Start of this process", REQUESTS.started)
 
     current = {r[0] for r in (await db.execute(text("SELECT version_num FROM alembic_version"))).all()}

@@ -479,7 +479,7 @@ function MfaBox({ base, onDone }: { base: string; onDone: () => void }) {
         </ul>
       )}
       <p className="small muted">
-        {t("ssoMigration.mfaBox.withACodePassword")}<code>wachtwoord;123456</code>{t("ssoMigration.mfaBox.withDuoOnlyThe")}
+        {t("ssoMigration.mfaBox.withACodePassword")}<code>{t("authentikUi.ldapOutpost.passwordCodeExample")}</code>{t("ssoMigration.mfaBox.withDuoOnlyThe")}
       </p>
       {confirm && !m.managed && (
         <>

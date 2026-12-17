@@ -71,7 +71,8 @@
     "checkAddress": "Check address",
     "alsoN": "Also {count}",
     "detected": "Detected",
-    "ignore": "Ignore"
+    "ignore": "Ignore",
+    "npmVersion": "NPM version"
   },
   "npmConnections": {
     "actions": "Actions",

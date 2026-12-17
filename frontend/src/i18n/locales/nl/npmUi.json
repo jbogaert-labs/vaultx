@@ -71,7 +71,8 @@
     "checkAddress": "Controleadres",
     "alsoN": "Ook {count}",
     "detected": "Gedetecteerd",
-    "ignore": "Negeren"
+    "ignore": "Negeren",
+    "npmVersion": "NPM-versie"
   },
   "npmConnections": {
     "actions": "Acties",

@@ -278,6 +278,7 @@
     "mfaRequired": "required",
     "mfaOptional": "optional",
     "mfaNone": "none",
-    "or": "or"
+    "or": "or",
+    "passwordCodeExample": "password;123456"
   }
 }

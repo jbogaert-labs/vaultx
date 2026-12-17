@@ -278,6 +278,7 @@
     "mfaRequired": "verplicht",
     "mfaOptional": "optioneel",
     "mfaNone": "geen",
-    "or": "of"
+    "or": "of",
+    "passwordCodeExample": "wachtwoord;123456"
   }
 }

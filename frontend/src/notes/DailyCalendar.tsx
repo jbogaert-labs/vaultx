@@ -6,9 +6,6 @@
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { type DailySettings, dailyTarget } from "./daily";
 import {
-  MONTHS,
-  WEEKDAYS,
-  WEEKDAYS_MIN,
   addMonths,
   dayKey,
   dayLabel,
@@ -16,9 +13,12 @@ import {
   dayOnly,
   daysWithNote,
   monthGrid,
+  months,
   moveDay,
   sameDay,
   sameMonth,
+  weekdays,
+  weekdaysMin,
 } from "./calendar";
 import { t } from "../i18n";
 
@@ -104,7 +104,7 @@ export function DailyCalendar({
           ‹
         </button>
         <span id={labelId} className="daily-cal-month" aria-live="polite">
-          {MONTHS[focus.getMonth()]} {focus.getFullYear()}
+          {months()[focus.getMonth()]} {focus.getFullYear()}
         </span>
         <button type="button" className="btn btn-ghost" aria-label={t("notesUi.dailyCalendar.nextMonth")} onClick={() => go(addMonths(focus, 1))}>
           ›
@@ -113,8 +113,8 @@ export function DailyCalendar({
       <table role="grid" className="daily-cal-grid" aria-labelledby={labelId} ref={gridRef} onKeyDown={onKeyDown}>
         <thead>
           <tr>
-            {WEEKDAYS_MIN.map((d, i) => (
-              <th key={d} scope="col" abbr={WEEKDAYS[i]}>
+            {weekdaysMin().map((d, i) => (
+              <th key={d} scope="col" abbr={weekdays()[i]}>
                 {d}
               </th>
             ))}
