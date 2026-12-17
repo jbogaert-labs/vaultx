@@ -449,7 +449,9 @@ class VaultAuthService:
             )
             await self.db.commit()
             raise IdentityError(
-                "invalid_grant", "E-mailadres of master password is onjuist.", "invalid_username_or_password"
+                "invalid_grant",
+                _("Email address or master password is incorrect."),
+                "invalid_username_or_password",
             )
 
         account = await self.accounts.lock(account.user_id)
@@ -488,7 +490,9 @@ class VaultAuthService:
             )
             await self.db.commit()
             raise IdentityError(
-                "invalid_grant", "E-mailadres of master password is onjuist.", "invalid_username_or_password"
+                "invalid_grant",
+                _("Email address or master password is incorrect."),
+                "invalid_username_or_password",
             )
 
         if not user.is_active:

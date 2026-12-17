@@ -169,7 +169,7 @@ export function NpmConnectionDetailPage() {
               <dd style={{ color: "var(--bad-fg)" }}>{c.last_sync_error}</dd>
             </>
           )}
-          <dt>NPM-versie</dt>
+          <dt>{tx("npmUi.npmConnectionDetail.npmVersion")}</dt>
           <dd className="mono">{c.npm_version ?? "—"}</dd>
           <dt>Account</dt>
           <dd>{c.identity}</dd>
