@@ -738,6 +738,13 @@
 
   function showNotice(msg) {
     if (window !== window.top || !document.documentElement) return;
+    // Dezelfde melding nog eens (bv. na het laden van de volgende pagina): enkel het nieuwe id, niet
+    // opnieuw tekenen. Anders telt een klik net na het hertekenen niet (de eerste halve seconde).
+    const key = JSON.stringify([msg.title, msg.text, msg.tone, msg.buttons]);
+    if (notice && notice.key === key && notice.ui.el.isConnected) {
+      notice.id = String(msg.id || "");
+      return;
+    }
     closeNotice();
     const warn = msg.tone === "danger" ? "#b42318" : "#b54708";
     const ui = host(`${PROMPT_CSS}.box{width:330px}.head{background:${warn}}`);
@@ -750,8 +757,8 @@
       if (text != null) el.textContent = text;
       return el;
     };
-    const id = String(msg.id || "");
-    const act = (action) => ext.runtime.sendMessage({ type: "vx-notice-action", id, action }).catch(() => undefined);
+    const act = (action) =>
+      ext.runtime.sendMessage({ type: "vx-notice-action", id: notice?.id || "", action }).catch(() => undefined);
     const box = make("div", "box");
     const head = make("div", "head");
     const x = make("button", "x", "×");
@@ -788,7 +795,7 @@
       act("close");
       closeNotice();
     });
-    notice = { ui, timer: msg.tone === "danger" ? 0 : setTimeout(closeNotice, 20000) };
+    notice = { ui, key, id: String(msg.id || ""), timer: msg.tone === "danger" ? 0 : setTimeout(closeNotice, 20000) };
   }
 
   // Een wachtwoord dat je zelf typte (niet door de Invuller ingevuld): de achtergrond kijkt of het

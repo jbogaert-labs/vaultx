@@ -27,7 +27,8 @@ Alle handleidingen: [README.md](README.md). Nieuw? Begin met
 
 - Meldingen naar je gsm via ntfy (plugin `ntfy`): wat VaultX zelf ziet, zoals een lokale login van buitenaf, een volledige export of een eenmalige link die geopend werd. Elke melding heeft een vaste probleem-ID en sluit af met *Opgelost*; de infrastructuur meldt ClusterForge. Nooit geheimen of inhoud in een melding ([ntfy.md](ntfy.md))
 - *Verloopoverzicht*: alles wat verloopt (certificaten, tokens, API-sleutels, kluisitems) op één pagina, met herinneringen ([verloopoverzicht.md](verloopoverzicht.md))
-- *Wachtwoordgezondheid*: zwakke, dubbele en gelekte wachtwoorden. De controle op lekken gebeurt met k-anonimiteit, dus VaultX en Have I Been Pwned zien nooit een wachtwoord; VaultX weigert ook nooit een wachtwoord ([bitwarden.md](bitwarden.md#wachtwoordgezondheid))
+- *Wachtwoordgezondheid*: zwakke, dubbele en gelekte wachtwoorden. De controle op lekken gebeurt met k-anonimiteit, dus VaultX en Have I Been Pwned zien nooit een wachtwoord; VaultX weigert ook nooit een wachtwoord. Per item een knop *Wachtwoord wijzigen* (de wijzigpagina van de site) en dubbele items samenvoegen ([bitwarden.md](bitwarden.md#wachtwoordgezondheid))
+- Herstelsleutel om af te drukken: een nieuw master password instellen als je het vergeet, zonder dat VaultX je kluis kan openen ([bitwarden.md](bitwarden.md#master-password-vergeten))
 - Eenmalige links: een Send of een kluisitem delen via een link die één keer werkt, daarna wist VaultX de inhoud ([bitwarden.md](bitwarden.md#eenmalige-link-en-een-kluisitem-delen))
 
 **Beheer en beveiliging**
@@ -79,7 +80,8 @@ Alle handleidingen: [README.md](README.md). Nieuw? Begin met
 **VaultX Invuller (browserextensie, `extension/`)**
 
 - Eigen extensie voor Chrome, Edge en Firefox: vult gebruikersnaam, wachtwoord en de TOTP-code in en drukt op Enter, ook bij logins in twee stappen en apps zonder formulier. Meerdere passende logins: een keuzemenu. Per item uit te zetten met `vx:enter = nee` of `vx:invullen = nee`
-- De hele kluis in het popupvenster, zoals de Bitwarden-extensie (Nederlands en Engels), aanmelden met een passkey uit de kluis (plugin `passkeys`) en na een login *Opslaan in VaultX?* in de pagina zelf. Downloaden via het menu *Browserextensies*
+- De hele kluis in het popupvenster, zoals de Bitwarden-extensie (Nederlands en Engels), aanmelden met en aanmaken van passkeys in de kluis (plugin `passkeys`) en na een login *Opslaan in VaultX?* in de pagina zelf. Downloaden via het menu *Browserextensies*
+- Ontgrendelen met vingerafdruk, Windows Hello of Touch ID; een melding na het invullen van een zwak, hergebruikt of gelekt wachtwoord; een generator die de regels van de site volgt; en een waarschuwing als je een kluiswachtwoord op een andere site typt (phishing)
 - Strikt: enkel op exact dezelfde host en poort (of een host die je zelf als equivalent domein opgaf), geen https-item op http, nooit in een vreemd iframe, één poging per 30 seconden en een melding bij een fout wachtwoord. Niets in NPM of de apps
 - Getest in Chromium met de echte extensie tegen de backend (ook in CI). Zie [invuller.md](invuller.md)
 
