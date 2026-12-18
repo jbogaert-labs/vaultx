@@ -852,14 +852,33 @@
     return todo.length;
   }
 
-  /** Een gegenereerd wachtwoord in het veld met de cursor (en een leeg bevestigingsveld erna). */
-  function insertValue(value) {
-    if (!document.hasFocus()) return;
+  /** Het veld met de cursor, als het een tekst- of wachtwoordveld is. */
+  function focusedField() {
+    if (!document.hasFocus()) return null;
     let el = document.activeElement;
     while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
     const ok = (el instanceof HTMLInputElement && ["", "text", "password", "email", "search"].includes((el.getAttribute("type") || "").toLowerCase())) ||
       el instanceof HTMLTextAreaElement;
-    if (!ok || el.readOnly || el.disabled) return;
+    return ok && !el.readOnly && !el.disabled ? el : null;
+  }
+
+  /** maxlength, minlength, pattern en passwordrules van het veld met de cursor (enkel tekst, geen waarde). */
+  function focusedFieldRules() {
+    const el = focusedField();
+    if (!el) return null;
+    const attr = (n) => String(el.getAttribute(n) || "").slice(0, 1000);
+    return {
+      maxLength: el.maxLength > 0 ? el.maxLength : 0,
+      minLength: el.minLength > 0 ? el.minLength : 0,
+      pattern: el instanceof HTMLInputElement ? attr("pattern") : "",
+      passwordrules: attr("passwordrules"),
+    };
+  }
+
+  /** Een gegenereerd wachtwoord in het veld met de cursor (en een leeg bevestigingsveld erna). */
+  function insertValue(value) {
+    const el = focusedField();
+    if (!el) return;
     setValue(el, value);
     if (el.type === "password") {
       const next = deepAll(el.form || document, "input[type=password]")
@@ -1104,6 +1123,11 @@
         filled = 0;
       }
       reply({ filled });
+    } else if (msg?.type === "vx-field-rules") {
+      // Wat het veld met de cursor aanvaardt, voor de generator. Enkel het frame met de focus
+      // antwoordt; de andere zwijgen (dan wint het juiste frame).
+      const rules = focusedFieldRules();
+      if (rules) reply(rules);
     } else if (msg?.type === "vx-insert" && typeof msg.value === "string") {
       insertValue(msg.value);
     } else if (msg?.type === "vx-save-prompt" && msg.view && window === window.top) {

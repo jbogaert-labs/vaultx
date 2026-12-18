@@ -494,6 +494,17 @@ async function buildMenus() {
   await linkMenus();
 }
 
+/** De regels van het veld met de cursor (maxlength, passwordrules ...), of null. */
+async function fieldRulesIn(tabId, frameId) {
+  try {
+    const opts = typeof frameId === "number" ? { frameId } : undefined;
+    const r = await ext.tabs.sendMessage(tabId, { type: "vx-field-rules" }, opts);
+    return r && typeof r === "object" ? r : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Een gegenereerd wachtwoord in het veld waar de cursor staat (en een leeg bevestigingsveld). */
 async function insertValue(tabId, value, frameId) {
   try {
@@ -509,7 +520,8 @@ async function onMenuClick(info, tab) {
   if (id === "vx-unlock") return openPopout();
   if (id === "vx-links-page" || id === "vx-links-link") return saveFromMenu(id === "vx-links-link" ? "link" : "page", info, tab);
   if (id === "vx-gen") {
-    const value = await generateWithSaved();
+    const field = info.editable && tab?.id != null ? await fieldRulesIn(tab.id, info.frameId) : null;
+    const value = await generateWithSaved(field);
     if (info.editable && tab?.id != null) await insertValue(tab.id, value, info.frameId);
     await copyFromBackground(value).catch(() => undefined);
     return undefined;
@@ -546,7 +558,7 @@ async function onCommand(command, tab) {
   if (!target?.id) [target] = await ext.tabs.query({ active: true, lastFocusedWindow: true }).catch(() => []);
   if (!target?.id || !/^https?:/i.test(target.url || "")) return undefined;
   if (command === "generate_password") {
-    const value = await generateWithSaved();
+    const value = await generateWithSaved(await fieldRulesIn(target.id));
     await insertValue(target.id, value);
     return copyFromBackground(value).catch(() => undefined);
   }
