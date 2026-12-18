@@ -52,6 +52,7 @@ import { fetchAttachment, uploadAttachment } from "../vault/attachmentFiles";
 import {
   LEAKS_KEY,
   analyze,
+  changePasswordUrlFor,
   checkPwned,
   knownLeaks,
   leakLabel,
@@ -69,6 +70,8 @@ import { api } from "../api/client";
 import { TWOFA_KEY, type TwofaDirectory, type TwofaMatch, twofaCandidates } from "../vault/twofa";
 import { useExpiryMarksSync } from "../vault/expiry";
 import { TwoFactorRequired, useWebVault, type TwoFactorAnswer } from "../vault/webSession";
+import { findDuplicates } from "../vault/duplicates";
+import { DuplicatesPanel } from "../vault/duplicatesPanel";
 import { getAssertion, webAuthnSupported } from "../webauthn";
 import { EmergencyBanner, EmergencyDialog } from "../vault/emergency";
 import { LoginRequestsBanner } from "../vault/loginRequests";
@@ -261,7 +264,7 @@ type Filter =
   | { kind: "totp" }
   | { kind: "type"; type: CipherType }
   | { kind: "folder"; id: string | null }
-  | { kind: "health"; which: "weak" | "reused" | "pwned" | "twofa" | "unsecured" }
+  | { kind: "health"; which: "weak" | "reused" | "pwned" | "twofa" | "unsecured" | "duplicates" }
   | { kind: "org"; id: string; collection: string | null };
 
 /** Collecties waar je in mag schrijven (beheerders: alle). */
@@ -396,6 +399,9 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   const folders = useMemo(() => sync.data?.folders ?? [], [sync.data]);
   const orgs = useMemo(() => sync.data?.orgs ?? [], [sync.data]);
   const health = useMemo(() => analyze(items), [items]);
+  // Grote update 18/12, punt 5: dubbele logins (zelfde site en gebruikersnaam) om samen te voegen.
+  const duplicates = useMemo(() => findDuplicates(items), [items]);
+  const duplicateIds = useMemo(() => new Set(duplicates.flatMap((g) => g.items.map((i) => i.id))), [duplicates]);
   // Backlog 238: logins met een adres op http://, zoals "Unsecured websites" van Bitwarden.
   const unsecured = useMemo(() => unsecuredSites(items), [items]);
   const [fresh, setFresh] = useState<FreshLeaks | null>(null);
@@ -475,13 +481,14 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         if (filter.which === "pwned" && !pwned?.has(i.id)) return false;
         if (filter.which === "twofa" && !twofa?.has(i.id)) return false;
         if (filter.which === "unsecured" && !unsecured.has(i.id)) return false;
+        if (filter.which === "duplicates" && !duplicateIds.has(i.id)) return false;
       }
       if (!q) return true;
       return [i.name, i.login.username, subtitle(i), ...i.login.uris.map((u) => u.uri)].some((s) =>
         s.toLowerCase().includes(q),
       );
     });
-  }, [items, filter, search, health, pwned, twofa, unsecured, totpIds]);
+  }, [items, filter, search, health, pwned, twofa, unsecured, totpIds, duplicateIds]);
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const counts = useMemo(() => {
     const live = items.filter((i) => !i.deletedDate && !i.archivedDate);
@@ -765,6 +772,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
               {nav({ kind: "health", which: "reused" }, t("items.vaultBrowser.reused"), health.reused.size)}
               {nav({ kind: "health", which: "pwned" }, t("items.vaultBrowser.exposed"), pwned?.size)}
               {nav({ kind: "health", which: "unsecured" }, t("items.vaultBrowser.unsecured"), unsecured.size)}
+              {nav({ kind: "health", which: "duplicates" }, t("items.vaultBrowser.duplicates"), duplicateIds.size)}
             </>
           )}
           {twofaOn && nav({ kind: "health", which: "twofa" }, t("items.vaultBrowser.twofa"), twofa?.size)}
@@ -876,6 +884,17 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                 <LeakcheckNotice error={pwnedError} reason={leaks.data?.unreachable} />
               </>
             )}
+            {filter.which === "duplicates" && (
+              <DuplicatesPanel
+                groups={duplicates}
+                userKey={userKey}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  setEditing(null);
+                }}
+                onDone={() => qc.invalidateQueries({ queryKey: SYNC_KEY })}
+              />
+            )}
             {filter.which === "unsecured" && (
               <p className="muted">
                 {t("items.vaultBrowser.unsecuredBefore")}{" "}<code>http://</code>{t("items.vaultBrowser.unsecuredMiddle")}{" "}<code>https://</code>{t("items.vaultBrowser.unsecuredAfter")}
@@ -982,6 +1001,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       {subtitle(i)}
                       {filter.kind === "health" && health.reused.has(i.id) && t("items.vaultBrowser.usedTimes", { times: health.reused.get(i.id) ?? 0 })}
                       {filter.kind === "health" && pwned?.has(i.id) && ` · ${leakLabel(pwned.get(i.id))}`}
+                      {filter.kind === "health" && filter.which === "duplicates" && t("items.vaultBrowser.duplicateHint")}
                       {filter.kind === "health" && filter.which === "twofa" && twofa?.has(i.id) && ` · ${twofa.get(i.id)!.domain}`}
                       {filter.kind === "health" &&
                         filter.which === "unsecured" &&
@@ -1015,6 +1035,20 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       >
                         🔑
                       </button>
+                    )}
+                    {filter.kind === "health" &&
+                      (filter.which === "weak" || filter.which === "reused" || filter.which === "pwned") &&
+                      changePasswordUrlFor(i) && (
+                      <a
+                        className="btn btn-ghost"
+                        href={changePasswordUrlFor(i)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={t("items.vaultBrowser.changePassword")}
+                        aria-label={t("items.vaultBrowser.changePasswordOf", { name: i.name })}
+                      >
+                        🔁
+                      </a>
                     )}
                     {totpIds.has(i.id) && !i.reprompt && filter.kind !== "totp" && (
                       <button

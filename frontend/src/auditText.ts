@@ -268,6 +268,9 @@ const ACTIONS: Record<string, Phrase> = {
   "vault.emergency.revoke": fixed,
   "vault.emergency.view": fixed,
   "vault.emergency.takeover": fixed,
+  "vault.recovery_key.create": fixed,
+  "vault.recovery_key.delete": fixed,
+  "vault.recovery_key.use": fixed,
 
   // Notities en Configs-kluis
   "vault.note.create": fixed,

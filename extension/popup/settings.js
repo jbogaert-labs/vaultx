@@ -312,6 +312,29 @@
     );
   }
 
+  /** Ontgrendelen met vingerafdruk, Windows Hello of Touch ID (bg/biometrie.js). */
+  function bioBox(status, err) {
+    const bio = status.bio || {};
+    if (!bio.set) {
+      return h("div", {},
+        h("button", { type: "button", onclick: () => call("vx-bio-open", { mode: "setup" }).catch((ex) => showError(err, ex)) }, t("Ontgrendelen met vingerafdruk instellen")),
+        h("p", { class: "muted small" }, t("Windows Hello, Touch ID, je telefoon of een beveiligingssleutel. Werkt ook na het opnieuw starten van de browser.")));
+    }
+    return h("div", {},
+      h("p", { class: "small" }, icon("check", 14), " ", bio.usable
+        ? t("Ontgrendelen met vingerafdruk staat aan op deze browser.")
+        : t("Je master password of sleutel veranderde: ontgrendelen met vingerafdruk is uitgezet. Ontgrendel met je master password en stel het opnieuw in.")),
+      h("button", { type: "button", onclick: async () => {
+        try {
+          await call("vx-bio-remove");
+          VXP.toast(t("Ontgrendelen met vingerafdruk uitgezet"));
+          await VXP.show({ view: "settings" });
+        } catch (ex) {
+          showError(err, ex);
+        }
+      } }, t("Uitzetten")));
+  }
+
   function pinBox(status, err) {
     const pin = status.pin || {};
     if (!pin.set) {
@@ -500,7 +523,8 @@
       choose("lockAction", t("Na de time-out"), tr([["lock", nl("Vergrendelen")], ["logout", nl("Afmelden")]]), false),
       choose("clearClipboard", t("Klembord leegmaken"), tr(CLIPBOARD)),
       h("p", { class: "muted small" }, t("Na een tijd zonder activiteit (dit venster of invullen). Ontgrendelen met Authentik opent de kluis daarna vanzelf weer, behalve als je zelf vergrendelde.")),
-      pinBox(status, err));
+      pinBox(status, err),
+      bioBox(status, err));
 
     const autofill = card(t("Invullen"),
       toggle("autofill", t("Op nieuwe sites automatisch invullen")),
@@ -512,6 +536,8 @@
       toggle("askUpdate", t("Vragen om gewijzigde wachtwoorden bij te werken")),
       toggle("askInPage", t("Die vragen ook in de pagina zelf tonen")),
       toggle("contextMenu", t("VaultX in het contextmenu (rechtermuisknop)")),
+      toggle("healthWarnings", t("Melden als een ingevuld wachtwoord gelekt, zwak of hergebruikt is")),
+      toggle("phishWarnings", t("Waarschuwen als je een kluiswachtwoord intypt op een andere site")),
       toggle("passkeys", t("Aanmelden met een passkey uit de kluis")),
       h("p", { class: "muted small" }, t("Gebruikt de Bitwarden-extensie in deze browser ook passkeys? Zet het dan in één van beide uit.")),
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "neverDomains" }) }, icon("x", 16), h("span", {}, t("Nooit vragen om op te slaan")), icon("chevron", 14)));

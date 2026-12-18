@@ -208,6 +208,24 @@ def account_keys_json(account: VaultAccount) -> dict[str, Any]:
         },
         "object": "privateKeys",
     }
+    # Bitwarden-v2-account (XAES-256-GCM, signing key, ondertekende security state): zoals
+    # PrivateKeysResponseModel van Bitwarden. VaultX maakt zelf geen v2-accounts (featureStates staat leeg,
+    # dus de apps registreren of upgraden niet naar v2); staat de blob er toch, dan geven we hem volledig
+    # door in plaats van een half account dat de apps als "InconsistentState" weigeren.
+    v2 = account.account_keys_v2 or {}
+    signature = v2.get("signatureKeyPair") or {}
+    state = v2.get("securityState") or {}
+    if signature.get("wrappedSigningKey") and v2.get("signedPublicKey") and state.get("securityState"):
+        keys["publicKeyEncryptionKeyPair"]["signedPublicKey"] = v2["signedPublicKey"]
+        keys["signatureKeyPair"] = {
+            "wrappedSigningKey": signature["wrappedSigningKey"],
+            "verifyingKey": signature.get("verifyingKey"),
+            "object": "signatureKeyPair",
+        }
+        keys["securityState"] = {
+            "securityState": state["securityState"],
+            "securityVersion": int(state.get("securityVersion") or 2),
+        }
     return keys
 
 

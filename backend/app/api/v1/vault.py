@@ -12,6 +12,11 @@ from app.core.errors import NotFoundError
 from app.core.i18n import _
 from app.repositories import VaultAccountRepository
 from app.schemas.vault import (
+    RecoveryKeyCreate,
+    RecoveryKeyFinish,
+    RecoveryKeyStart,
+    RecoveryKeyStartOut,
+    RecoveryKeyStatus,
     SecurityKeyAdd,
     SecurityKeyAdded,
     SecurityKeyOptions,
@@ -35,6 +40,7 @@ from app.services import ntfy, push_relay
 from app.services.passkey_unlock import PLUGIN as PASSKEY_PLUGIN
 from app.services.passkey_unlock import PasskeyUnlockService
 from app.services.principal import Actor
+from app.services.recovery_key import RecoveryKeyService
 from app.services.vault import VaultService
 from app.services.vault_auth import device_type_name
 from app.services.vault_domains import groups_of, save_groups
@@ -407,3 +413,64 @@ async def save_vault_domains(
         db, account, body.groups, Actor.for_user(p.user, p.meta), now=datetime.now(UTC)
     )
     return DomainGroups(groups=groups)
+
+
+# --- Herstelsleutel (grote update 18/12, punt 7; app/services/recovery_key.py) -------------------
+
+
+@router.get("/recovery-key", response_model=RecoveryKeyStatus, summary="Is there a recovery key for this vault?")
+async def recovery_key_status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> RecoveryKeyStatus:
+    return await RecoveryKeyService(db, settings).status(p)
+
+
+@router.post(
+    "/recovery-key",
+    response_model=RecoveryKeyStatus,
+    summary="Create (or replace) the recovery key: the user key wrapped by the browser, and a proof hash",
+)
+async def recovery_key_create(
+    body: RecoveryKeyCreate, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
+) -> RecoveryKeyStatus:
+    if not settings.vault_enabled:
+        raise NotFoundError(_("The vault is switched off on this server"))
+    return await RecoveryKeyService(db, settings).create(p, body)
+
+
+@router.delete("/recovery-key", status_code=status.HTTP_204_NO_CONTENT, summary="Remove the recovery key")
+async def recovery_key_delete(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
+    await RecoveryKeyService(db, settings).delete(p)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/recovery-key/start",
+    response_model=RecoveryKeyStartOut,
+    summary="Forgot the master password, step 1: prove the recovery key, get the wrapped user key",
+)
+async def recovery_key_start(
+    body: RecoveryKeyStart, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
+) -> RecoveryKeyStartOut:
+    if not settings.vault_enabled:
+        raise NotFoundError(_("The vault is switched off on this server"))
+    account, row = await RecoveryKeyService(db, settings).start(p, body.auth)
+    return RecoveryKeyStartOut(
+        enc_user_key=row.enc_user_key,
+        kdf=account.kdf_type,
+        kdf_iterations=account.kdf_iterations,
+        kdf_memory=account.kdf_memory,
+        kdf_parallelism=account.kdf_parallelism,
+    )
+
+
+@router.post(
+    "/recovery-key/finish",
+    response_model=VaultStatusOut,
+    summary="Forgot the master password, step 2: set a new master password (all devices are signed out)",
+)
+async def recovery_key_finish(
+    body: RecoveryKeyFinish, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
+) -> VaultStatusOut:
+    if not settings.vault_enabled:
+        raise NotFoundError(_("The vault is switched off on this server"))
+    await RecoveryKeyService(db, settings).finish(p, body)
+    return await _status(p, db, settings)

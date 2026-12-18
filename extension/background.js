@@ -15,7 +15,7 @@
 // De volledige kluis voor het popupvenster (lijst, bekijken, bewerken, mappen, bijlagen, generator)
 // staat in bg/kluis.js; dat script laadt na dit bestand in dezelfde scope.
 
-/* global importScripts, VXBw, VXMatch, VXTotp, VXProfile, VXVault, VXI18n, pinStatus, scheduleMenus */
+/* global importScripts, VXBw, VXMatch, VXTotp, VXProfile, VXVault, VXI18n, pinStatus, scheduleMenus, refreshLeaks, healthAfterFill, bioStatus */
 if (typeof importScripts === "function") {
   importScripts(
     "lib/vendor/argon2.umd.min.js",
@@ -33,6 +33,7 @@ if (typeof importScripts === "function") {
     "lib/links.js",
     "lib/bar.js",
     "lib/copyqueue.js",
+    "lib/health.js",
   );
 }
 
@@ -304,7 +305,7 @@ async function setUnlocked(userKey, via = "password") {
   // ontgrendelen met Authentik, als dat kan. Na een herstart van de browser is de toestelhelft weg
   // (enkel in storage.session) en komt er hier een nieuwe. Op de achtergrond; mislukt het, dan
   // blijft alles gewoon werken.
-  if (via === "password" || via === "pin") registerDevice(userKey.slice()).catch(() => undefined);
+  if (via === "password" || via === "pin" || via === "biometrie") registerDevice(userKey.slice()).catch(() => undefined);
   userKey.fill(0);
   clearCaches();
   await scheduleLock();
@@ -412,6 +413,9 @@ async function logout() {
     await local.remove("sends");
     await local.remove("domains");
     await local.remove("pin");
+    await local.remove("bio");
+    await local.remove("leaks");
+    await local.remove("phishOk");
     await local.remove("genHistory");
     // "Dit apparaat 30 dagen onthouden" (tweestapsverificatie van de kluis) geldt niet na afmelden:
     // wie daarna aanmeldt, typt de code opnieuw (Invuller ronde 2, punt 6).
@@ -691,6 +695,8 @@ async function syncOnce() {
   await refreshLdapHosts();
   await refreshAutofillAccounts();
   await refreshPlugins();
+  // Welke items gelekt zijn (bg/gezondheid.js, plugin wachtwoordgezondheid).
+  if (typeof refreshLeaks === "function") await refreshLeaks();
   await refreshLatestVersion();
   return { count: ciphers.filter((c) => !c.deletedDate).length };
 }
@@ -934,6 +940,10 @@ function pageKey(sender, stage) {
 //   passkeys              aanmelden met een passkey uit de kluis (bg/passkey.js; ook plugin passkeys
 //                         moet in VaultX aan staan). Uit in één van beide als ook de Bitwarden-extensie
 //                         in deze browser passkeys gebruikt
+//   healthWarnings        na het invullen melden dat het wachtwoord gelekt, zwak of hergebruikt is,
+//                         met Wachtwoord wijzigen (bg/gezondheid.js)
+//   phishWarnings         waarschuwen als je een kluiswachtwoord zelf intypt op een andere site
+//                         (bg/phishing.js)
 const SETTINGS = {
   autofill: { type: "bool", def: false, sync: true },
   autoEnter: { type: "bool", def: true, sync: true },
@@ -954,6 +964,8 @@ const SETTINGS = {
   badgeCount: { type: "bool", def: true, sync: true },
   contextMenu: { type: "bool", def: true, sync: true },
   passkeys: { type: "bool", def: true, sync: true },
+  healthWarnings: { type: "bool", def: true, sync: true },
+  phishWarnings: { type: "bool", def: true, sync: true },
 };
 const DEFAULT_SETTINGS = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.def]));
 const SYNCED_SETTINGS = Object.keys(SETTINGS).filter((k) => SETTINGS[k].sync);
@@ -1243,6 +1255,8 @@ async function fillAnswer(item, stage, sender, chosenByUser, ldap = false, verif
   if (submit) submits.set(pageKey(sender, stage), { at: Date.now(), itemId: item.id });
   await reportFill(item, sender, "fill");
   touch().catch(() => undefined);
+  // Gelekt, zwak of hergebruikt: een melding met Wachtwoord wijzigen (bg/gezondheid.js), na het invullen.
+  if (stage !== "totp" && typeof healthAfterFill === "function") setTimeout(() => healthAfterFill(item, sender).catch(() => undefined), 300);
   return { mode: "fill", item: publicItem(item), creds, submit, chosenByUser };
 }
 
@@ -1294,6 +1308,8 @@ async function status() {
     signedOut: auth ? null : known((await session.get("signedOut")) || null),
     manualLock: !unlocked && Boolean(await session.get("manualLock")),
     pin: typeof pinStatus === "function" ? await pinStatus() : { set: false, usable: false },
+    // Ontgrendelen met vingerafdruk, Windows Hello of Touch ID (bg/biometrie.js).
+    bio: typeof bioStatus === "function" ? await bioStatus() : { set: false, usable: false },
     configured: Boolean(auth),
     server: cfg.server || "",
     serverLocked: Boolean(managed.server),
@@ -1764,7 +1780,7 @@ connectHub();
 
 // De volledige kluis (popupvenster): zelfde scope, na alles hierboven. Firefox laadt het via
 // background.scripts in manifest.json.
-if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js");
+if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js", "bg/biometrie.js", "bg/phishing.js");
 
 // Voor de tests (Node): de functies zonder browser.
 if (typeof module !== "undefined" && module.exports) module.exports = { normalizeServer };

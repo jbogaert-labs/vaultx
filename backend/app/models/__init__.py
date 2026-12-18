@@ -25,6 +25,7 @@ from app.models.integration import IntegrationSetting
 from app.models.inventory import InventoryApp, VaultAppMark
 from app.models.ldap_setup import LdapSetup
 from app.models.leaks import VaultLeakCheck, VaultLeakMark
+from app.models.recovery_key import VaultRecoveryKey
 from app.models.links import (
     Link,
     LinkArchive,
@@ -91,6 +92,7 @@ __all__ = [
     "ExpiryReminder",
     "VaultExpiryMark",
     "VaultLeakCheck",
+    "VaultRecoveryKey",
     "VaultLeakMark",
     "NtfyOutbox",
     "NtfyState",

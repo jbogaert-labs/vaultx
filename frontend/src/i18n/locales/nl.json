@@ -1019,7 +1019,8 @@
       "deriving": "Sleutel afleiden…",
       "submit": "Ontgrendelen",
       "withPasskey": "Ontgrendelen met een passkey",
-      "linked": "Gekoppeld: {names}"
+      "linked": "Gekoppeld: {names}",
+      "forgot": "Master password vergeten?"
     },
     "session": {
       "secondStep": "Bevestig met je tweede stap.",
@@ -1063,6 +1064,39 @@
       "putty": "Een PuTTY-sleutel (.ppk): zet hem eerst om naar OpenSSH met PuTTYgen (Conversions > Export OpenSSH key)",
       "notRecognised": "Geen private SSH-sleutel herkend (verwacht -----BEGIN … PRIVATE KEY-----)",
       "wrongPem": "Geen private SSH-sleutel ({label})"
+    },
+    "recoveryKey": {
+      "badFormat": "Dit is geen geldige herstelsleutel: 52 letters en cijfers, zoals op het afgedrukte blad.",
+      "title": "Herstelsleutel",
+      "active": "Aan",
+      "invalid": "Werkt niet meer",
+      "intro": "Vergeet je je master password, dan kan niemand je kluis nog openen, ook VaultX niet. Met een herstelsleutel stel je dan zelf een nieuw master password in. Druk hem af en bewaar hem op een veilige plek, niet op deze computer.",
+      "recovered": "Nieuw master password ingesteld. Alle apparaten zijn afgemeld: meld je overal opnieuw aan met je nieuwe master password.",
+      "onlyOnce": "Je ziet deze sleutel maar één keer. Druk hem nu af of schrijf hem over. Wie hem heeft én in je VaultX-account kan, kan je master password vervangen.",
+      "print": "Afdrukken",
+      "copy": "Kopiëren",
+      "stored": "Ik heb hem bewaard",
+      "createdAt": "Gemaakt op {date}.",
+      "usedAt": "Laatst gebruikt op {date}.",
+      "invalidHint": "De sleutel van je kluis werd sindsdien vervangen: maak een nieuwe herstelsleutel.",
+      "masterPassword": "Master password",
+      "making": "Bezig…",
+      "create": "Herstelsleutel maken",
+      "replace": "Nieuwe herstelsleutel maken",
+      "confirmReplace": "Een nieuwe herstelsleutel maken? De vorige werkt daarna niet meer.",
+      "delete": "Verwijderen",
+      "confirmDelete": "Herstelsleutel verwijderen? Vergeet je daarna je master password, dan is je kluis verloren (behalve met noodtoegang).",
+      "forgot": "Master password vergeten?",
+      "forgotIntro": "Typ de herstelsleutel van je afgedrukte blad en kies een nieuw master password. Dit kan enkel kort nadat je je bij VaultX aanmeldde; meld je anders eerst opnieuw aan. Alle apparaten worden daarna afgemeld.",
+      "keyLabel": "Herstelsleutel",
+      "newPassword": "Nieuw master password",
+      "repeat": "Herhaal het nieuwe master password",
+      "mismatch": "De wachtwoorden zijn niet gelijk",
+      "setNew": "Nieuw master password instellen",
+      "printTitle": "VaultX-herstelsleutel",
+      "printFor": "Kluis van {email} op {server}, gemaakt op {date}.",
+      "printHow": "Master password vergeten? Meld je aan bij VaultX, ga naar Mijn kluis > Apps, apparaten en beveiliging > Herstelsleutel > Master password vergeten?, typ deze sleutel en kies een nieuw master password.",
+      "printKeep": "Bewaar dit blad op een veilige plek, apart van je computer. Wie deze sleutel heeft én in je VaultX-account kan, kan je master password vervangen."
     }
   },
   "access": {
