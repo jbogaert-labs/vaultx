@@ -222,6 +222,10 @@
       "name": "Reading list in Links",
       "description": "Put links on Read later, like Pocket and Wallabag: Reading list in the Links sidebar shows what you haven't read yet (latest added first), and Read what you already read. A link is also marked read when you read its readable copy to the end. Also in Select, Add link and Export. Everything stays in VaultX. Off = no reading list (what is on it is kept)."
     },
+    "links-bladwijzerbalk": {
+      "name": "Bookmarks bar in Links",
+      "description": "VaultX Invuller keeps your browser's bookmarks bar in sync with a collection in Links, both ways: a folder on the bar is a subcollection, a bookmark a link, in the same order. What you add, rename, move or delete on the bar is in Links within a minute, and what you change in Links is on the bar of every browser at its next round. Tags, readable copies and highlights stay with a link. Switch it on per browser in the extension's window. Unlike the VaultX profile, the bar is not end-to-end encrypted: like the rest of Links, the server can read the addresses."
+    },
     "links-samenwerken": {
       "name": "Share collections with people in Links",
       "description": "Share a collection with a user or a team of your organization, with View or Edit, like the members of a collection in Linkwarden. It also applies to the subcollections. Whoever got a collection shared sees it under Shared with me in the Links sidebar; with Edit they can add, change and delete links in it. Only the owner changes or deletes the collection and shares it further. Your reading list, pinned links and highlights stay yours. Off = nobody sees what was shared any more (the members are kept)."

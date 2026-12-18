@@ -335,6 +335,15 @@ const ACTIONS: Record<string, Phrase> = {
       some(d.archives_moved, "archivesMoved"),
       strings(d.hosts).length > 0 && strings(d.hosts).slice(0, 5).join(", ") + (strings(d.hosts).length > 5 ? " …" : ""),
     ),
+  // Plugin links-bladwijzerbalk: een ronde van de Invuller die iets veranderde (enkel hosts, nooit adressen).
+  "links.bar.sync": (d, action) =>
+    sum(
+      act(action),
+      some(d.added, "newLinks"),
+      some(d.removed, "linksRemoved"),
+      some(d.folders, "barFolders"),
+      strings(d.hosts).length > 0 && strings(d.hosts).slice(0, 5).join(", ") + (strings(d.hosts).length > 5 ? " …" : ""),
+    ),
   "links.check": (d, action) => {
     const result = str(d.uitkomst);
     return sum(act(action), str(d.host), result && (known("checkResult", result) ?? result));

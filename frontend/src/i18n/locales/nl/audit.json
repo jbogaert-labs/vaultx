@@ -113,6 +113,7 @@
     "links.bulk": "Meerdere links tegelijk wijzigen",
     "links.merge": "Dubbele links samenvoegen",
     "links.merge/groups": "Dubbele links samenvoegen in {n} groepen",
+    "links.bar.sync": "Bladwijzerbalk syncen met Links",
     "links.check": "Link opnieuw nakijken",
     "links.collection.create": "Linkcollectie aanmaken",
     "links.collection.delete": "Linkcollectie verwijderen",
@@ -394,6 +395,10 @@
     "archivesMoved": {
       "one": "{count} kopie verhuisd",
       "other": "{count} kopieën verhuisd"
+    },
+    "barFolders": {
+      "one": "{count} map gewijzigd",
+      "other": "{count} mappen gewijzigd"
     },
     "newLinks": {
       "one": "{count} nieuwe link",

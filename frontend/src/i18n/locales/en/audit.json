@@ -113,6 +113,7 @@
     "links.bulk": "Change several links at once",
     "links.merge": "Merge duplicate links",
     "links.merge/groups": "Merge duplicate links in {n} groups",
+    "links.bar.sync": "Sync the bookmarks bar with Links",
     "links.check": "Check link again",
     "links.collection.create": "Create link collection",
     "links.collection.delete": "Delete link collection",
@@ -394,6 +395,10 @@
     "archivesMoved": {
       "one": "{count} copy moved",
       "other": "{count} copies moved"
+    },
+    "barFolders": {
+      "one": "{count} folder changed",
+      "other": "{count} folders changed"
     },
     "newLinks": {
       "one": "{count} new link",

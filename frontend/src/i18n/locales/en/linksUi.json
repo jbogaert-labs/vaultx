@@ -238,7 +238,9 @@
     "withTag": "With tag",
     "withVSubcollections": " with {v} subcollections",
     "withoutCollection": "Without collection",
-    "topLevel": "(top level)"
+    "topLevel": "(top level)",
+    "bookmarksBar": "Bookmarks bar",
+    "barOrder": "Order of the bar"
   },
   "quickOpen": {
     "pinned": "pinned",

@@ -238,7 +238,9 @@
     "withTag": "Met tag",
     "withVSubcollections": " met {v} subcollecties",
     "withoutCollection": "Zonder collectie",
-    "topLevel": "(hoogste niveau)"
+    "topLevel": "(hoogste niveau)",
+    "bookmarksBar": "Bladwijzerbalk",
+    "barOrder": "Volgorde van de balk"
   },
   "quickOpen": {
     "pinned": "vastgepind",

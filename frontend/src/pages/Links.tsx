@@ -72,7 +72,7 @@ const archiveLabels: Record<LinkArchiveKind, string> = {
   get preview() { return tx("linksUi.links.preview"); },
 };
 
-type Sort = "newest" | "oldest" | "name" | "name_desc";
+type Sort = "newest" | "oldest" | "name" | "name_desc" | "bar";
 
 interface TreeNode {
   col: LinkCollection;
@@ -94,7 +94,9 @@ function flatten(cols: LinkCollection[]): TreeNode[] {
   }
   const out: TreeNode[] = [];
   const walk = (parent: string | null, depth: number) => {
-    for (const c of (children.get(parent) ?? []).sort((a, b) => a.name.localeCompare(b.name))) {
+    // Plugin links-bladwijzerbalk: mappen van de balk in de volgorde van de balk, de rest op naam.
+    const place = (c: LinkCollection) => c.position ?? Number.MAX_SAFE_INTEGER;
+    for (const c of (children.get(parent) ?? []).sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name))) {
       out.push({ col: c, depth });
       walk(c.id, depth + 1);
     }
@@ -301,6 +303,16 @@ export function LinksPage() {
   const cols = collections.data ?? NO_COLLECTIONS;
   const tree = useMemo(() => flatten(cols), [cols]);
   const colById = useMemo(() => new Map(cols.map((c) => [c.id, c])), [cols]);
+  // Plugin links-bladwijzerbalk: in de collectie van de balk (of een map erin) standaard de volgorde van de balk.
+  const barIds = useMemo(() => {
+    const bar = cols.find((c) => c.browser_bar);
+    return bar ? descendants(cols, bar.id) : new Set<string>();
+  }, [cols]);
+  const inBar = barIds.has(view);
+  useEffect(() => {
+    if (inBar) setSort("bar");
+    else setSort((s) => (s === "bar" ? "newest" : s));
+  }, [inBar]);
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const order = items.map((l) => l.id);
   const total = feed.data?.pages[0]?.total ?? 0;
@@ -462,6 +474,7 @@ export function LinksPage() {
                       <circle cx="5" cy="5" r="5" fill={col.color} />
                     </svg>
                     {col.name}
+                    {col.browser_bar && <span className="muted"> · {tx("linksUi.links.bookmarksBar")}</span>}
                   </span>
                   <span className="count">{col.link_count || ""}</span>
                 </button>
@@ -654,6 +667,7 @@ export function LinksPage() {
                   <option value="oldest">{tx("linksUi.links.oldestFirst")}</option>
                   <option value="name">{tx("linksUi.links.nameAZ")}</option>
                   <option value="name_desc">{tx("linksUi.links.nameZA")}</option>
+                  {inBar && <option value="bar">{tx("linksUi.links.barOrder")}</option>}
                 </select>
               </>
             )}
