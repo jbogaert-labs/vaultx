@@ -15,7 +15,7 @@
 // De volledige kluis voor het popupvenster (lijst, bekijken, bewerken, mappen, bijlagen, generator)
 // staat in bg/kluis.js; dat script laadt na dit bestand in dezelfde scope.
 
-/* global importScripts, VXBw, VXMatch, VXTotp, VXProfile, VXVault, VXI18n, pinStatus, scheduleMenus, refreshLeaks, healthAfterFill */
+/* global importScripts, VXBw, VXMatch, VXTotp, VXProfile, VXVault, VXI18n, pinStatus, scheduleMenus, refreshLeaks, healthAfterFill, bioStatus */
 if (typeof importScripts === "function") {
   importScripts(
     "lib/vendor/argon2.umd.min.js",
@@ -305,7 +305,7 @@ async function setUnlocked(userKey, via = "password") {
   // ontgrendelen met Authentik, als dat kan. Na een herstart van de browser is de toestelhelft weg
   // (enkel in storage.session) en komt er hier een nieuwe. Op de achtergrond; mislukt het, dan
   // blijft alles gewoon werken.
-  if (via === "password" || via === "pin") registerDevice(userKey.slice()).catch(() => undefined);
+  if (via === "password" || via === "pin" || via === "biometrie") registerDevice(userKey.slice()).catch(() => undefined);
   userKey.fill(0);
   clearCaches();
   await scheduleLock();
@@ -413,6 +413,8 @@ async function logout() {
     await local.remove("sends");
     await local.remove("domains");
     await local.remove("pin");
+    await local.remove("bio");
+    await local.remove("leaks");
     await local.remove("genHistory");
     // "Dit apparaat 30 dagen onthouden" (tweestapsverificatie van de kluis) geldt niet na afmelden:
     // wie daarna aanmeldt, typt de code opnieuw (Invuller ronde 2, punt 6).
@@ -1302,6 +1304,8 @@ async function status() {
     signedOut: auth ? null : known((await session.get("signedOut")) || null),
     manualLock: !unlocked && Boolean(await session.get("manualLock")),
     pin: typeof pinStatus === "function" ? await pinStatus() : { set: false, usable: false },
+    // Ontgrendelen met vingerafdruk, Windows Hello of Touch ID (bg/biometrie.js).
+    bio: typeof bioStatus === "function" ? await bioStatus() : { set: false, usable: false },
     configured: Boolean(auth),
     server: cfg.server || "",
     serverLocked: Boolean(managed.server),
@@ -1772,7 +1776,7 @@ connectHub();
 
 // De volledige kluis (popupvenster): zelfde scope, na alles hierboven. Firefox laadt het via
 // background.scripts in manifest.json.
-if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js");
+if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js", "bg/biometrie.js");
 
 // Voor de tests (Node): de functies zonder browser.
 if (typeof module !== "undefined" && module.exports) module.exports = { normalizeServer };

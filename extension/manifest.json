@@ -68,7 +68,8 @@
       "bg/passkey.js",
       "bg/links.js",
       "bg/bar.js",
-      "bg/gezondheid.js"
+      "bg/gezondheid.js",
+      "bg/biometrie.js"
     ]
   },
   "permissions": [
