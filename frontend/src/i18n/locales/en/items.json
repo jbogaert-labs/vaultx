@@ -52,6 +52,8 @@
     "searchLabel": "Search the vault",
     "select": "Select",
     "weakHint": "Short, predictable or a common word. This is only an overview: VaultX never refuses a password.",
+    "changePassword": "Change the password on the site",
+    "changePasswordOf": "Change the password of {{name}} on the site",
     "reusedHint": "The same password on more than one item: if one leaks, they are all exposed.",
     "exposedHint": "Looked up at Have I Been Pwned. Only the first 5 characters of the SHA-1 hash go to VaultX and HIBP; your password and the full hash never leave this browser. This happens automatically once a day while your vault is open; VaultX only remembers which items were exposed and reports a new leak via ntfy.",
     "lastChecked": "Last checked: {date}.",

@@ -721,6 +721,75 @@
     queueToast = { ui, timer: setTimeout(done, 2500) };
   }
 
+  // ---------------------------------------------------------------- wachtwoordgezondheid na het invullen
+  //
+  // Na het invullen van een gelekt, zwak of hergebruikt wachtwoord (bg/gezondheid.js): rechtsonder
+  // een kleine melding met *Wachtwoord wijzigen*. Enkel in het hoofdframe, zonder naam, gebruikersnaam
+  // of wachtwoord, en enkel een echte klik telt (zoals bij Opslaan in VaultX?). De achtergrond opent
+  // de wijzigpagina van deze site (/.well-known/change-password) in een nieuw tabblad.
+  let healthNotice = null;
+  function closeHealthNotice() {
+    if (!healthNotice) return;
+    clearTimeout(healthNotice.timer);
+    unguard(healthNotice.ui);
+    healthNotice.ui.el.remove();
+    healthNotice = null;
+  }
+
+  function showHealthNotice(msg) {
+    if (window !== window.top || !document.documentElement) return;
+    closeHealthNotice();
+    const ui = host(`${PROMPT_CSS}.box{width:320px}.head{background:#b54708}`);
+    ui.el.setAttribute("role", "status");
+    ui.el.setAttribute("aria-label", msg.text);
+    place(ui, { bottom: 16, right: 16 });
+    const make = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text != null) el.textContent = text;
+      return el;
+    };
+    const box = make("div", "box");
+    const head = make("div", "head");
+    const x = make("button", "x", "×");
+    x.type = "button";
+    x.title = String(msg.later || "");
+    x.setAttribute("aria-label", x.title);
+    head.append(make("span", "t", "VaultX"), x);
+    const body = make("div", "body");
+    const note = make("p", "msg");
+    note.hidden = true;
+    const row = make("div", "row");
+    const change = make("button", "b p", String(msg.button || ""));
+    change.type = "button";
+    const later = make("button", "b", String(msg.later || ""));
+    later.type = "button";
+    row.append(change, later);
+    body.append(make("p", "who", String(msg.text || "")), note, row);
+    box.append(head, body);
+    ui.shadow.append(box);
+    const dismiss = (e) => {
+      if (!e.isTrusted) return;
+      ext.runtime.sendMessage({ type: "vx-health-dismiss" }).catch(() => undefined);
+      closeHealthNotice();
+    };
+    x.addEventListener("click", dismiss);
+    later.addEventListener("click", dismiss);
+    change.addEventListener("click", (e) => {
+      const problem = clickProblem(ui, e);
+      if (problem) {
+        if (problem === "verborgen") {
+          note.textContent = t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het VaultX-icoon in de werkbalk.");
+          note.hidden = false;
+        }
+        return;
+      }
+      ext.runtime.sendMessage({ type: "vx-change-password" }).catch(() => undefined);
+      closeHealthNotice();
+    });
+    healthNotice = { ui, timer: setTimeout(closeHealthNotice, 20000) };
+  }
+
   // ---------------------------------------------------------------- login opslaan of bijwerken
 
   /** Zichtbaar op het scherm (ook als de pagina het veld tijdens het versturen uitschakelt). */
@@ -1133,6 +1202,8 @@
     } else if (msg?.type === "vx-save-prompt" && msg.view && window === window.top) {
       if (msg.lang && i18n) i18n.setLang(msg.lang);
       showSavePrompt(msg.view);
+    } else if (msg?.type === "vx-health-notice" && typeof msg.text === "string" && window === window.top) {
+      showHealthNotice(msg);
     } else if (msg?.type === "vx-queue-toast" && typeof msg.text === "string" && window === window.top) {
       showQueueToast(msg.text);
     } else if (msg?.type === "vx-save-prompt-close" && window === window.top) {

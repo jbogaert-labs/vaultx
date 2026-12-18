@@ -715,6 +715,17 @@
     "Onverwachte organisatiesleutel": "Unexpected organization key",
     "Fout {status}": "Error {status}",
     "Kopiëren en het klembord leegmaken": "Copying and clearing the clipboard",
+    // Grote update 18/12: wachtwoordgezondheid bij het invullen (bg/gezondheid.js)
+    "Dit wachtwoord staat in een bekend datalek. Wijzig het.": "This password appears in a known data breach. Change it.",
+    "Dit wachtwoord gebruik je ook voor een andere login. Wijzig het.": "You also use this password for another login. Change it.",
+    "Dit wachtwoord is zwak. Wijzig het in een sterker wachtwoord.": "This password is weak. Change it to a stronger one.",
+    "Wachtwoord wijzigen": "Change password",
+    "Later": "Later",
+    "gelekt": "leaked",
+    "zwak": "weak",
+    "hergebruikt": "reused",
+    "Wachtwoord: {problems}.": "Password: {problems}.",
+    "Melden als een ingevuld wachtwoord gelekt, zwak of hergebruikt is": "Warn when a filled-in password is leaked, weak or reused",
   };
 
   const api = { LANGS, EN, t, tn, nl, detect, setLang, getLang, locale };

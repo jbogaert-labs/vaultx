@@ -52,6 +52,7 @@ import { fetchAttachment, uploadAttachment } from "../vault/attachmentFiles";
 import {
   LEAKS_KEY,
   analyze,
+  changePasswordUrlFor,
   checkPwned,
   knownLeaks,
   leakLabel,
@@ -1015,6 +1016,20 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       >
                         🔑
                       </button>
+                    )}
+                    {filter.kind === "health" &&
+                      (filter.which === "weak" || filter.which === "reused" || filter.which === "pwned") &&
+                      changePasswordUrlFor(i) && (
+                      <a
+                        className="btn btn-ghost"
+                        href={changePasswordUrlFor(i)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={t("items.vaultBrowser.changePassword")}
+                        aria-label={t("items.vaultBrowser.changePasswordOf", { name: i.name })}
+                      >
+                        🔁
+                      </a>
                     )}
                     {totpIds.has(i.id) && !i.reprompt && filter.kind !== "totp" && (
                       <button

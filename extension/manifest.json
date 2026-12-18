@@ -59,6 +59,7 @@
       "lib/links.js",
       "lib/bar.js",
       "lib/copyqueue.js",
+      "lib/health.js",
       "background.js",
       "bg/kluis.js",
       "bg/send.js",
@@ -66,7 +67,8 @@
       "bg/beveiliging.js",
       "bg/passkey.js",
       "bg/links.js",
-      "bg/bar.js"
+      "bg/bar.js",
+      "bg/gezondheid.js"
     ]
   },
   "permissions": [

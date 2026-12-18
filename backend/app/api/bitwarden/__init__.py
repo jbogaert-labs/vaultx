@@ -14,6 +14,7 @@ from app.api.bitwarden import (
     link_bar,
     links,
     notifications,
+    password_health,
     sends,
     sso,
 )
@@ -30,5 +31,7 @@ router.include_router(sends.router)
 # VaultX Invuller: pagina bewaren in Links (plugin links, backlog 211).
 router.include_router(link_bar.router)
 router.include_router(links.router)
+# VaultX Invuller: welke items gelekt zijn (plugin wachtwoordgezondheid).
+router.include_router(password_health.router)
 router.include_router(icons.router)
 router.include_router(notifications.router)

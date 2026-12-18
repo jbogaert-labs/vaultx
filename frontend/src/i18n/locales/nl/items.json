@@ -52,6 +52,8 @@
     "searchLabel": "Zoeken in de kluis",
     "select": "Selecteren",
     "weakHint": "Kort, voorspelbaar of een bekend woord. Dit is enkel een overzicht: VaultX weigert nooit een wachtwoord.",
+    "changePassword": "Wachtwoord wijzigen op de site",
+    "changePasswordOf": "Wachtwoord van {{name}} wijzigen op de site",
     "reusedHint": "Hetzelfde wachtwoord bij meer dan één item: lekt er één, dan zijn ze allemaal open.",
     "exposedHint": "Opzoeken bij Have I Been Pwned. Enkel de eerste 5 tekens van de SHA-1-hash gaan naar VaultX en HIBP; je wachtwoord en de volledige hash verlaten deze browser niet. Dat gebeurt vanzelf eens per dag als je kluis open is; VaultX onthoudt enkel welke items gelekt zijn en meldt een nieuw lek via ntfy.",
     "lastChecked": "Laatst gecontroleerd: {date}.",
