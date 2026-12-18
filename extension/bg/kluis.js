@@ -438,6 +438,8 @@ async function addGenHistory({ value, kind }) {
  */
 async function generateWithSaved(field) {
   const opts = VXGenerator.normalize(await local.get("genOptions"));
+  // Een wachtwoordveld krijgt nooit een gebruikersnaam, ook als die laatst in de generator gekozen werd.
+  if (field?.password && opts.kind === "username") opts.kind = "password";
   if (opts.kind === "username" && !opts.username.email) opts.username.email = ((await local.get("cfg")) || {}).email || "";
   const value = VXGenerator.generate(opts, field ? VXGenerator.fieldRules(field) : null);
   await addGenHistory({ value, kind: opts.kind });

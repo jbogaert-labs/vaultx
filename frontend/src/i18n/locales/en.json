@@ -1019,7 +1019,8 @@
       "deriving": "Deriving key…",
       "submit": "Unlock",
       "withPasskey": "Unlock with a passkey",
-      "linked": "Linked: {names}"
+      "linked": "Linked: {names}",
+      "forgot": "Forgot your master password?"
     },
     "session": {
       "secondStep": "Confirm with your second step.",
@@ -1063,6 +1064,39 @@
       "putty": "A PuTTY key (.ppk): first convert it to OpenSSH with PuTTYgen (Conversions > Export OpenSSH key)",
       "notRecognised": "No private SSH key recognised (expected -----BEGIN … PRIVATE KEY-----)",
       "wrongPem": "Not a private SSH key ({label})"
+    },
+    "recoveryKey": {
+      "badFormat": "This is not a valid recovery key: 52 letters and digits, as on the printed sheet.",
+      "title": "Recovery key",
+      "active": "On",
+      "invalid": "No longer works",
+      "intro": "If you forget your master password, nobody can open your vault any more, not even VaultX. With a recovery key you can set a new master password yourself. Print it and keep it somewhere safe, not on this computer.",
+      "recovered": "New master password set. All devices were signed out: sign in everywhere again with your new master password.",
+      "onlyOnce": "You see this key only once. Print it or write it down now. Anyone who has it and can get into your VaultX account can replace your master password.",
+      "print": "Print",
+      "copy": "Copy",
+      "stored": "I've stored it",
+      "createdAt": "Created on {date}.",
+      "usedAt": "Last used on {date}.",
+      "invalidHint": "Your vault key was replaced since: create a new recovery key.",
+      "masterPassword": "Master password",
+      "making": "Working…",
+      "create": "Create recovery key",
+      "replace": "Create a new recovery key",
+      "confirmReplace": "Create a new recovery key? The previous one stops working.",
+      "delete": "Delete",
+      "confirmDelete": "Delete the recovery key? If you then forget your master password, your vault is lost (unless you have emergency access).",
+      "forgot": "Forgot your master password?",
+      "forgotIntro": "Type the recovery key from your printed sheet and choose a new master password. This only works shortly after you signed in to VaultX; otherwise sign in again first. All devices are signed out afterwards.",
+      "keyLabel": "Recovery key",
+      "newPassword": "New master password",
+      "repeat": "Repeat the new master password",
+      "mismatch": "The passwords don't match",
+      "setNew": "Set new master password",
+      "printTitle": "VaultX recovery key",
+      "printFor": "Vault of {email} on {server}, created on {date}.",
+      "printHow": "Forgot your master password? Sign in to VaultX, go to My vault > Apps, devices and security > Recovery key > Forgot your master password?, type this key and choose a new master password.",
+      "printKeep": "Keep this sheet somewhere safe, away from your computer. Anyone who has this key and can get into your VaultX account can replace your master password."
     }
   },
   "access": {

@@ -956,6 +956,7 @@
       minLength: el.minLength > 0 ? el.minLength : 0,
       pattern: el instanceof HTMLInputElement ? attr("pattern") : "",
       passwordrules: attr("passwordrules"),
+      password: el instanceof HTMLInputElement && el.type === "password",
     };
   }
 

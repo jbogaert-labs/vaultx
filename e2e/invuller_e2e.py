@@ -2403,7 +2403,13 @@ def main() -> None:
             nav(popup, "Instellingen")
             expect(popup.get_by_text("Zonder toestemming voor je bladwijzers", exact=False)).to_be_visible(timeout=15000)
             expect(popup.get_by_role("button", name="Bladwijzers ook syncen")).to_be_visible()
-            popup.get_by_text("Zonder toestemming voor je bladwijzers", exact=False).scroll_into_view_if_needed()
+            # Het profielvak en de balk-kaart laden los van elkaar: de instellingen kunnen nog eens tekenen.
+            for _ in range(5):
+                try:
+                    popup.get_by_text("Zonder toestemming voor je bladwijzers", exact=False).scroll_into_view_if_needed(timeout=3000)
+                    break
+                except Exception:
+                    popup.wait_for_timeout(300)
             shot(popup, "20b-profiel-zonder-bladwijzers")
             popup.close()
             worker.evaluate(

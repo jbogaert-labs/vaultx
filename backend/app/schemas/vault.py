@@ -363,3 +363,105 @@ class VaultReset(BaseModel):
 
 
 VaultStatusOut.model_rebuild()
+
+
+# --- Herstelsleutel (grote update 18/12, punt 7) -------------------------------------------------
+
+
+def _check_auth(v: str) -> str:
+    try:
+        raw = base64.b64decode(v, validate=True)
+    except ValueError as exc:
+        raise ValueError(_("the recovery proof is not valid base64")) from exc
+    if len(raw) != 32:
+        raise ValueError(_("the recovery proof must be 32 bytes"))
+    return v
+
+
+class RecoveryKeyCreate(BaseModel):
+    """Een herstelsleutel maken: je master password, de user key ingepakt met de sleutel uit de
+    herstelsleutel, en het bewijs (32 bytes, base64) waarvan VaultX enkel een SHA-256 bewaart."""
+
+    master_password_hash: str = Field(max_length=128)
+    enc_user_key: str = Field(max_length=1024)
+    auth: str = Field(max_length=64)
+
+    @field_validator("master_password_hash")
+    @classmethod
+    def _hash_is_32_bytes(cls, v: str) -> str:
+        return _check_hash(v)
+
+    @field_validator("auth")
+    @classmethod
+    def _auth(cls, v: str) -> str:
+        return _check_auth(v)
+
+    @field_validator("enc_user_key")
+    @classmethod
+    def _enc_string(cls, v: str) -> str:
+        if not ENC_STRING_TYPE2.match(v):
+            raise ValueError(_("expected an EncString of type 2 (AES-256-CBC-HMAC)"))
+        return v
+
+
+class RecoveryKeyStatus(BaseModel):
+    exists: bool
+    valid: bool = False
+    created_at: datetime | None = None
+    used_at: datetime | None = None
+
+
+class RecoveryKeyStart(BaseModel):
+    """Stap 1 van herstellen: het bewijs uit de herstelsleutel. VaultX geeft de ingepakte user key."""
+
+    auth: str = Field(max_length=64)
+
+    @field_validator("auth")
+    @classmethod
+    def _auth(cls, v: str) -> str:
+        return _check_auth(v)
+
+
+class RecoveryKeyStartOut(BaseModel):
+    enc_user_key: str
+    kdf: int
+    kdf_iterations: int
+    kdf_memory: int | None = None
+    kdf_parallelism: int | None = None
+
+
+class RecoveryKeyFinish(BaseModel):
+    """Stap 2: het bewijs nog eens, en het nieuwe master password (hash en dezelfde user key, ingepakt
+    met de nieuwe master key), zoals bij het wijzigen van je master password."""
+
+    auth: str = Field(max_length=64)
+    kdf: Literal[0, 1]
+    kdf_iterations: int
+    kdf_memory: int | None = None
+    kdf_parallelism: int | None = None
+    master_password_hash: str = Field(max_length=128)
+    user_key: str = Field(max_length=1024)
+
+    @field_validator("auth")
+    @classmethod
+    def _auth(cls, v: str) -> str:
+        return _check_auth(v)
+
+    @field_validator("master_password_hash")
+    @classmethod
+    def _hash_is_32_bytes(cls, v: str) -> str:
+        return _check_hash(v)
+
+    @field_validator("user_key")
+    @classmethod
+    def _enc_string(cls, v: str) -> str:
+        if not ENC_STRING_TYPE2.match(v):
+            raise ValueError(_("expected an EncString of type 2 (AES-256-CBC-HMAC)"))
+        return v
+
+    @model_validator(mode="after")
+    def _kdf_minimums(self) -> "RecoveryKeyFinish":
+        self.kdf_memory, self.kdf_parallelism = check_kdf(
+            self.kdf, self.kdf_iterations, self.kdf_memory, self.kdf_parallelism
+        )
+        return self
