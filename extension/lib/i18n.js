@@ -726,6 +726,16 @@
     "hergebruikt": "reused",
     "Wachtwoord: {problems}.": "Password: {problems}.",
     "Melden als een ingevuld wachtwoord gelekt, zwak of hergebruikt is": "Warn when a filled-in password is leaked, weak or reused",
+    // Grote update 18/12: passkeys aanmaken (bg/passkey.js, passkey/window.js)
+    "Kies waar de passkey komt": "Choose where the passkey goes",
+    "vervangt de passkey voor deze site": "replaces the passkey for this site",
+    "Nieuwe login": "New login",
+    "Bewaren in VaultX": "Save in VaultX",
+    "{host} wil een passkey maken voor {user}.": "{host} wants to create a passkey for {user}.",
+    "{host} wil een passkey maken.": "{host} wants to create a passkey.",
+    "Bewaren bij": "Save with",
+    "De nieuwe sleutel komt versleuteld in je kluis, zoals een wachtwoord. Je meldt je er later mee aan vanuit elke browser met VaultX Invuller of de Bitwarden-apps.": "The new key is stored encrypted in your vault, like a password. You can sign in with it later from any browser with VaultX Invuller or the Bitwarden apps.",
+    "Passkey bewaren": "Save passkey",
   };
 
   const api = { LANGS, EN, t, tn, nl, detect, setLang, getLang, locale };
