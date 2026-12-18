@@ -31,6 +31,7 @@ if (typeof importScripts === "function") {
     "lib/export.js",
     "lib/passkey.js",
     "lib/links.js",
+    "lib/bar.js",
     "lib/copyqueue.js",
   );
 }
@@ -914,6 +915,8 @@ function pageKey(sender, stage) {
 //                         7/12): meldingen gaan straks via ntfy; een mislukte login staat ook zonder
 //                         melding op Mijn kluis
 //   profileSync           VaultX-profiel (bladwijzers en instellingen syncen), per browser
+//   barSync               bladwijzerbalk als collectie in Links (plugin links-bladwijzerbalk, bg/bar.js),
+//                         per browser. Aan = het profiel synct de balk niet meer
 //   language, theme       taal (auto = die van de browser) en kleuren
 //   lockAfter, lockAction vergrendelen na zoveel minuten zonder activiteit (-1 = als de browser sluit,
 //                         -2 = als de computer vergrendelt), en dan vergrendelen of afmelden.
@@ -936,6 +939,7 @@ const SETTINGS = {
   autoEnter: { type: "bool", def: true, sync: true },
   notices: { type: "bool", def: false, sync: true },
   profileSync: { type: "bool", def: false },
+  barSync: { type: "bool", def: false },
   language: { type: ["auto", "nl", "en"], def: "auto", sync: true },
   theme: { type: ["system", "light", "dark"], def: "system", sync: true },
   lockAfter: { type: [1, 5, 15, 30, 60, 240, 720, -1, -2], def: 60 },
@@ -1497,6 +1501,10 @@ async function profileRound(opts) {
     const edits = bookmarkEdits;
     const tree = await ext.bookmarks.getTree();
     const localTree = VXProfile.readTree(tree);
+    // De balk synct bg/bar.js met Links (plugin links-bladwijzerbalk): het profiel laat hem dan staan
+    // (in VaultX blijft de laatste versie van de balk, voor browsers zonder die instelling).
+    const skip = cfg.barSync ? ["balk"] : [];
+    for (const kind of skip) delete localTree[kind];
     const ok = VXProfile.supported(browserFamily(), st.failed);
     const base = opts.overwrite ? remoteTree : opts.fromVaultX ? null : (st.base && st.base.bladwijzers) || null;
     const merged = VXProfile.mergeTree(base, localTree, remoteTree, ok);
@@ -1512,7 +1520,7 @@ async function profileRound(opts) {
       if (bookmarkEdits !== edits) return profileRound(opts); // je wijzigde net iets: opnieuw lezen
       applyingBookmarks = true;
       try {
-        const failed = await VXProfile.applyTree(ext.bookmarks, tree, merged, ok);
+        const failed = await VXProfile.applyTree(ext.bookmarks, tree, merged, ok, skip);
         if (failed.length) st.failed = [...new Set([...(st.failed || []), ...failed])].slice(-500);
       } finally {
         applyingBookmarks = false;
@@ -1568,7 +1576,7 @@ async function profileRestore(section, revision) {
     const ok = VXProfile.supported(browserFamily(), st.failed);
     applyingBookmarks = true;
     try {
-      await VXProfile.applyTree(ext.bookmarks, tree, content.roots || {}, ok);
+      await VXProfile.applyTree(ext.bookmarks, tree, content.roots || {}, ok, (await settings()).barSync ? ["balk"] : []);
     } finally {
       applyingBookmarks = false;
     }
@@ -1613,6 +1621,7 @@ function watchBookmarks() {
     if (applyingBookmarks) return;
     bookmarkEdits++;
     scheduleProfile();
+    if (typeof scheduleBar === "function") scheduleBar();
   };
   for (const ev of ["onCreated", "onRemoved", "onChanged", "onMoved", "onChildrenReordered"]) ext.bookmarks[ev]?.addListener(onBookmarkEdit);
 }
@@ -1622,6 +1631,7 @@ ext.permissions?.onAdded?.addListener((p) => {
   if (!(p.permissions || []).includes("bookmarks")) return;
   watchBookmarks();
   scheduleProfile(0.05);
+  if (typeof scheduleBar === "function") scheduleBar(0.05);
 });
 
 // ------------------------------------------------------------------ berichten
@@ -1639,6 +1649,8 @@ async function setSettings(m) {
   for (const k of SYNCED_SETTINGS) if (next[k] !== undefined && next[k] !== cur[k]) await logSetting(`set:${k}`, next[k]);
   if (next.profileSync === true && !cur.profileSync) scheduleProfile(0.05);
   if (next.profileSync === false && cur.profileSync) await local.remove("profile"); // opnieuw aan = opnieuw samenvoegen
+  if (next.barSync === true && !cur.barSync) scheduleBar(0.05);
+  if (next.barSync === false && cur.barSync) await local.remove("bar"); // opnieuw aan = opnieuw samenvoegen
   if (next.language !== cur.language) await applyLanguage();
   if (next.lockAfter !== cur.lockAfter) await scheduleLock();
   vaultChanged();
@@ -1703,9 +1715,11 @@ ext.alarms.onAlarm.addListener(async (alarm) => {
     else await scheduleLock();
   }
   if (alarm.name === "profile" && (await local.get("auth"))) profileSync().catch(() => undefined);
+  if (alarm.name === "bar" && (await local.get("auth"))) barSync().catch(() => undefined);
   if (alarm.name === "sync" && (await local.get("auth"))) {
     sync().catch(() => undefined);
     profileSync().catch(() => undefined);
+    barSync().catch(() => undefined);
     checkAuthentikUnlock().catch(() => undefined);
     flushFills().catch(() => undefined);
   }
@@ -1750,7 +1764,7 @@ connectHub();
 
 // De volledige kluis (popupvenster): zelfde scope, na alles hierboven. Firefox laadt het via
 // background.scripts in manifest.json.
-if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js");
+if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js");
 
 // Voor de tests (Node): de functies zonder browser.
 if (typeof module !== "undefined" && module.exports) module.exports = { normalizeServer };

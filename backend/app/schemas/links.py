@@ -66,6 +66,9 @@ class CollectionOut(ORMModel):
     created_at: datetime
     updated_at: datetime
     link_count: int = 0
+    # Plugin links-bladwijzerbalk: de collectie van de bladwijzerbalk, en de plaats in haar map.
+    browser_bar: bool = False
+    position: int | None = None
 
 
 class TagOut(BaseModel):
@@ -333,7 +336,7 @@ class QuickLinks(BaseModel):
     truncated: bool
 
 
-LinkSort = Literal["newest", "oldest", "name", "name_desc"]
+LinkSort = Literal["newest", "oldest", "name", "name_desc", "bar"]
 
 
 class LinkImportIn(BaseModel):
@@ -466,3 +469,61 @@ class LinkReadingIn(BaseModel):
 class LinkReadingSummary(BaseModel):
     later: int = Field(description="On the reading list: put on Read later and not read yet")
     read: int = Field(description="Read")
+
+
+# Plugin links-bladwijzerbalk: de bladwijzerbalk van de browser als collectie in Links. Zelfde vorm als
+# de boom van het VaultX-profiel (extension/lib/profile.js): map { t, c }, bladwijzer { t, u }.
+BAR_MAX_NODES = 20_000
+BAR_MAX_DEPTH = 30
+
+
+class BarNode(BaseModel):
+    t: str = Field(max_length=2000, description="Title of the folder or bookmark")
+    u: str | None = Field(None, max_length=MAX_URL, description="Address (bookmark)")
+    c: list["BarNode"] | None = Field(None, description="Contents (folder)")
+
+    @model_validator(mode="after")
+    def _kind(self) -> "BarNode":
+        if (self.u is None) == (self.c is None):
+            raise ValueError(_("A bookmark has either an address or contents"))
+        if self.c is not None:
+            # Een collectie heeft een naam van 1 tot 255 tekens (zonder spaties ervoor of erna).
+            if not self.t.strip() or len(self.t) > 255 or self.t != self.t.strip():
+                raise ValueError(_("A folder needs a name of at most 255 characters"))
+        elif _check_url(self.u) != self.u:
+            raise ValueError(_("expected an http(s) address"))
+        return self
+
+
+def _bar_check(nodes: list[BarNode]) -> list[BarNode]:
+    count = 0
+    stack = [(n, 1) for n in nodes]
+    while stack:
+        n, depth = stack.pop()
+        count += 1
+        if count > BAR_MAX_NODES:
+            raise ValueError(_("Too many bookmarks (at most {n})", n=BAR_MAX_NODES))
+        if depth > BAR_MAX_DEPTH:
+            raise ValueError(_("Folders nested too deep (at most {n})", n=BAR_MAX_DEPTH))
+        stack.extend((x, depth + 1) for x in n.c or [])
+    return nodes
+
+
+class BarIn(BaseModel):
+    base_revision: str = Field(max_length=64, description="Revision from GET; 409 if it is no longer current")
+    tree: list[BarNode] = Field(default_factory=list)
+
+    @field_validator("tree")
+    @classmethod
+    def _tree(cls, v: list[BarNode]) -> list[BarNode]:
+        return _bar_check(v)
+
+    def plain(self) -> list[dict]:
+        return self.model_dump(exclude_none=True)["tree"]
+
+
+class BarOut(BaseModel):
+    collection_id: UUID | None = Field(description="The collection of the bar; null until the first PUT")
+    name: str | None
+    revision: str
+    tree: list[dict]

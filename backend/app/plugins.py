@@ -676,6 +676,22 @@ PLUGINS: tuple[Plugin, ...] = (
         requires=("links",),
     ),
     Plugin(
+        "links-bladwijzerbalk",
+        "Bookmarks bar in Links",
+        (
+            "VaultX Invuller keeps your browser's bookmarks bar in sync with a collection in Links, both "
+            "ways: a folder on the bar is a subcollection, a bookmark a link, in the same order. What you"
+            " add, rename, move or delete on the bar is in Links within a minute, and what you change in "
+            "Links is on the bar of every browser at its next round. Tags, readable copies and highlights"
+            " stay with a link. Switch it on per browser in the extension's window. Unlike the VaultX "
+            "profile, the bar is not end-to-end encrypted: like the rest of Links, the server can read "
+            "the addresses."
+        ),
+        "kennis",
+        requires=("links",),
+        experimental=True,
+    ),
+    Plugin(
         "links-samenwerken",
         "Share collections with people in Links",
         (

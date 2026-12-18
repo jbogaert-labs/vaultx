@@ -28,6 +28,10 @@
       "title": "VaultX-profiel: bladwijzers en instellingen syncen",
       "type": "boolean"
     },
+    "barSync": {
+      "title": "Bladwijzerbalk syncen met een collectie in Links",
+      "type": "boolean"
+    },
     "language": {
       "title": "Taal",
       "description": "auto (taal van de browser), nl of en.",

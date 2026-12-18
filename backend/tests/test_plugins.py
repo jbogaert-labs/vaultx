@@ -166,6 +166,7 @@ async def test_experimental_plugins_are_marked(admin):
         "kluis-passkey",
         "notities-publiceren",
         "links-linkwarden",
+        "links-bladwijzerbalk",
         "media-sync",
     }
     # Wat VaultX belooft (kluis, Invuller, NPM, Authentik, notities, links) is niet experimenteel.
