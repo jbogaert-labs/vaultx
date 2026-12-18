@@ -33,7 +33,11 @@ gebouwd met de webinterface naar `/extensies/`):
 3. **Uitgepakte extensie laden** en kies de map `vaultx-invuller`.
 4. Maak de extensie vast in de werkbalk (puzzelstukje → punaise).
 
-Bijwerken: de nieuwe zip uitpakken over dezelfde map en op ↻ klikken; je blijft aangemeld. De
+Bijwerken: de nieuwe zip uitpakken over dezelfde map en op ↻ klikken; je blijft aangemeld. Sinds
+0.9.17 heeft de uitgepakte extensie een vast ID (`cknibemnkmmjdcnbknddiffjahcfapea`, uit `key` in de
+manifest): laad je een nieuwe versie uit een andere map, dan vervangt Chrome de oude in plaats van er
+een tweede naast te zetten. Eén keer, bij de overstap naar 0.9.17, krijg je nog een nieuwe extensie:
+verwijder de oude en meld opnieuw aan. De
 extensie meldt zelf wanneer er een nieuwere is ([updatekanaal en melding](#bijwerken-updatekanaal-en-melding-097));
 uit de Chrome Web Store of Edge Add-ons werkt ze zichzelf bij ([invuller-store.md](invuller-store.md)).
 
