@@ -1812,13 +1812,15 @@ def update_steps(ctx, worker, sites: Sites, api: str, account, headers: dict, vi
     info = prompt(ctx, site, "status")
     assert "zwak" in info["label"] and "Wachtwoord wijzigen" in info["buttons"], info
     shot(site, "30-gezondheid-melding")
-    before = len(ctx.pages)
     prompt_click(ctx, site, "Wachtwoord wijzigen", "status")
-    wait_until(lambda: len(ctx.pages) > before, "tabblad om het wachtwoord te wijzigen")
-    changed = ctx.pages[-1]
-    wait_until(lambda: "/.well-known/change-password" in changed.url, "wijzigpagina van de site")
-    assert changed.url.startswith(sites.url("zwak", "/.well-known/change-password")), changed.url
-    changed.close()
+    change_url = sites.url("zwak", "/.well-known/change-password")
+    # De extensie opent het tabblad (tabs.create); Playwright ziet zo'n tabblad niet altijd als pagina,
+    # dus via de extensie zelf nakijken en sluiten.
+    find_tab = "(async (u) => (await chrome.tabs.query({})).find((x) => (x.url || x.pendingUrl || '').startsWith(u)) || null)"
+    wait_until(lambda: worker.evaluate(find_tab, change_url), "tabblad met de wijzigpagina van de site")
+    tab = worker.evaluate(find_tab, change_url)
+    assert tab.get("openerTabId") is not None or tab["index"] >= 1, tab
+    worker.evaluate("(id) => chrome.tabs.remove(id)", tab["id"])
     site.close()
 
     step("Phishing: het wachtwoord van een andere site zelf intypen geeft meteen een waarschuwing")
@@ -2474,7 +2476,16 @@ def main() -> None:
             # "Dit apparaat 30 dagen onthouden" van de tweestapsverificatie: weg na afmelden (ronde 2, punt 6).
             worker.evaluate("local.set('twoFactorRemember', { 'e2e@example.com': 'onthoud-token' })")
             web.post("/auth/logout-everywhere").raise_for_status()
-            worker.evaluate("sync().catch(() => null)")
+            try:
+                worker.evaluate("sync().catch(() => null)")
+            except Exception as exc:  # Chromium start de service worker soms opnieuw (MV3): dan de nieuwe nemen
+                if "restarted" not in str(exc) and "closed" not in str(exc):
+                    raise
+                time.sleep(1)
+                worker = extension_worker(ctx)
+                # Headless Chromium geeft een herstarte worker soms "en" als taal van de browser.
+                worker.evaluate("ready.then(() => setSettings({ settings: { language: 'nl' } }))")
+                worker.evaluate("sync().catch(() => null)")
             wait_until(lambda: worker.evaluate("status()")["configured"] is False, "de extensie meldt af")
             st = worker.evaluate("status()")
             assert st["signedOut"] and st["signedOut"].startswith("Je bent afgemeld bij VaultX"), st
