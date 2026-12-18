@@ -14,7 +14,7 @@
 /* global VXMatch, VXSave, VXTotp, VXVault, VXI18n, t, nl, ext, local, session, settings, items, candidatesFor,
    preferredFor, frameIsTrusted, serverUrl, fillTab, lock, unlockWithAuthentik, handlers, POPUP_ONLY, lockHooks,
    changeHooks, withKey, vaultData, findRaw, orgKeysFor, checkReprompt, saveItem, copyFromBackground,
-   generateWithSaved, touch, browserName, ApiError, addLinkMenus, saveFromMenu */
+   generateWithSaved, touch, browserName, ApiError, addLinkMenus, saveFromMenu, phishCheck */
 
 const PROPOSAL_TTL_MS = 10 * 60_000;
 const USERNAME_TTL_MS = 10 * 60_000;
@@ -73,6 +73,8 @@ async function onSubmitted(msg, sender) {
   const password = String(msg.password || "").slice(0, 2048);
   const newPassword = String(msg.newPassword || "").slice(0, 2048);
   if (!password && !newPassword) return { ok: false };
+  // Een kluiswachtwoord op een andere site (bg/phishing.js): waarschuwen, los van opslaan.
+  if (password && typeof phishCheck === "function") phishCheck(password, sender);
   // Eén verzending kan als submit, Enter en klik binnenkomen: maar één keer bekijken.
   const sig = `${origin}|${username}|${password}|${newPassword}`;
   const prev = lastSubmit.get(tabId);

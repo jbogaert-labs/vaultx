@@ -758,6 +758,11 @@
     "Ontgrendelen met vingerafdruk uitgezet": "Unlock with fingerprint turned off",
     "Uitzetten": "Turn off",
     "Vingerafdruk of Windows Hello": "Fingerprint or Windows Hello",
+    // Grote update 18/12: waarschuwen tegen phishing (bg/phishing.js)
+    "Dit is de juiste site": "This is the right site",
+    "Let op: ander adres": "Careful: different address",
+    "Je typte het wachtwoord van {name} op {host}. Is dit wel de echte site? Op een nagemaakte site is je wachtwoord nu misschien gestolen: wijzig het dan meteen op de echte site.": "You typed the password of {name} on {host}. Is this really the right site? On a fake site your password may now be stolen: then change it right away on the real site.",
+    "Waarschuwen als je een kluiswachtwoord intypt op een andere site": "Warn when you type a vault password on another site",
   };
 
   const api = { LANGS, EN, t, tn, nl, detect, setLang, getLang, locale };

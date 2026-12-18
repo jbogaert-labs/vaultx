@@ -721,27 +721,28 @@
     queueToast = { ui, timer: setTimeout(done, 2500) };
   }
 
-  // ---------------------------------------------------------------- wachtwoordgezondheid na het invullen
+  // ---------------------------------------------------------------- meldingen met knoppen
   //
-  // Na het invullen van een gelekt, zwak of hergebruikt wachtwoord (bg/gezondheid.js): rechtsonder
-  // een kleine melding met *Wachtwoord wijzigen*. Enkel in het hoofdframe, zonder naam, gebruikersnaam
-  // of wachtwoord, en enkel een echte klik telt (zoals bij Opslaan in VaultX?). De achtergrond opent
-  // de wijzigpagina van deze site (/.well-known/change-password) in een nieuw tabblad.
-  let healthNotice = null;
-  function closeHealthNotice() {
-    if (!healthNotice) return;
-    clearTimeout(healthNotice.timer);
-    unguard(healthNotice.ui);
-    healthNotice.ui.el.remove();
-    healthNotice = null;
+  // Rechtsonder een kleine melding met knoppen (bg/gezondheid.js: gelekt, zwak of hergebruikt
+  // wachtwoord; bg/phishing.js: een kluiswachtwoord op een andere site). Enkel in het hoofdframe,
+  // nooit een wachtwoord, en enkel een echte klik telt (zoals bij Opslaan in VaultX?). Wat een knop
+  // doet, beslist de achtergrond (vx-notice-action met de naam van de knop).
+  let notice = null;
+  function closeNotice() {
+    if (!notice) return;
+    clearTimeout(notice.timer);
+    unguard(notice.ui);
+    notice.ui.el.remove();
+    notice = null;
   }
 
-  function showHealthNotice(msg) {
+  function showNotice(msg) {
     if (window !== window.top || !document.documentElement) return;
-    closeHealthNotice();
-    const ui = host(`${PROMPT_CSS}.box{width:320px}.head{background:#b54708}`);
-    ui.el.setAttribute("role", "status");
-    ui.el.setAttribute("aria-label", msg.text);
+    closeNotice();
+    const warn = msg.tone === "danger" ? "#b42318" : "#b54708";
+    const ui = host(`${PROMPT_CSS}.box{width:330px}.head{background:${warn}}`);
+    ui.el.setAttribute("role", msg.tone === "danger" ? "alertdialog" : "status");
+    ui.el.setAttribute("aria-label", String(msg.text || ""));
     place(ui, { bottom: 16, right: 16 });
     const make = (tag, cls, text) => {
       const el = document.createElement(tag);
@@ -749,46 +750,60 @@
       if (text != null) el.textContent = text;
       return el;
     };
+    const id = String(msg.id || "");
+    const act = (action) => ext.runtime.sendMessage({ type: "vx-notice-action", id, action }).catch(() => undefined);
     const box = make("div", "box");
     const head = make("div", "head");
     const x = make("button", "x", "×");
     x.type = "button";
-    x.title = String(msg.later || "");
+    x.title = String(msg.close || "");
     x.setAttribute("aria-label", x.title);
-    head.append(make("span", "t", "VaultX"), x);
+    head.append(make("span", "t", String(msg.title || "VaultX")), x);
     const body = make("div", "body");
     const note = make("p", "msg");
     note.hidden = true;
     const row = make("div", "row");
-    const change = make("button", "b p", String(msg.button || ""));
-    change.type = "button";
-    const later = make("button", "b", String(msg.later || ""));
-    later.type = "button";
-    row.append(change, later);
+    for (const b of Array.isArray(msg.buttons) ? msg.buttons.slice(0, 3) : []) {
+      const btn = make("button", b.primary ? "b p" : "b", String(b.label || ""));
+      btn.type = "button";
+      btn.addEventListener("click", (e) => {
+        const problem = clickProblem(ui, e);
+        if (problem) {
+          if (problem === "verborgen") {
+            note.textContent = t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het VaultX-icoon in de werkbalk.");
+            note.hidden = false;
+          }
+          return;
+        }
+        act(String(b.action || ""));
+        closeNotice();
+      });
+      row.append(btn);
+    }
     body.append(make("p", "who", String(msg.text || "")), note, row);
     box.append(head, body);
     ui.shadow.append(box);
-    const dismiss = (e) => {
+    x.addEventListener("click", (e) => {
       if (!e.isTrusted) return;
-      ext.runtime.sendMessage({ type: "vx-health-dismiss" }).catch(() => undefined);
-      closeHealthNotice();
-    };
-    x.addEventListener("click", dismiss);
-    later.addEventListener("click", dismiss);
-    change.addEventListener("click", (e) => {
-      const problem = clickProblem(ui, e);
-      if (problem) {
-        if (problem === "verborgen") {
-          note.textContent = t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het VaultX-icoon in de werkbalk.");
-          note.hidden = false;
-        }
-        return;
-      }
-      ext.runtime.sendMessage({ type: "vx-change-password" }).catch(() => undefined);
-      closeHealthNotice();
+      act("close");
+      closeNotice();
     });
-    healthNotice = { ui, timer: setTimeout(closeHealthNotice, 20000) };
+    notice = { ui, timer: msg.tone === "danger" ? 0 : setTimeout(closeNotice, 20000) };
   }
+
+  // Een wachtwoord dat je zelf typte (niet door de Invuller ingevuld): de achtergrond kijkt of het
+  // bij een item van een andere site hoort (bg/phishing.js). Bij het verlaten van het veld, zodat
+  // de waarschuwing er staat voor je verstuurt; bij het versturen nog eens via vx-submitted.
+  const typedSeen = new WeakMap();
+  document.addEventListener("change", (e) => {
+    if (!e.isTrusted) return;
+    const el = e.composedPath()[0];
+    if (!(el instanceof HTMLInputElement) || el.type !== "password") return;
+    const v = el.value;
+    if (!v || v.length < 4 || v.length > 2048 || typedSeen.get(el) === v) return;
+    typedSeen.set(el, v);
+    send({ type: "vx-typed-password", password: v }).catch(() => undefined);
+  }, true);
 
   // ---------------------------------------------------------------- login opslaan of bijwerken
 
@@ -1202,8 +1217,8 @@
     } else if (msg?.type === "vx-save-prompt" && msg.view && window === window.top) {
       if (msg.lang && i18n) i18n.setLang(msg.lang);
       showSavePrompt(msg.view);
-    } else if (msg?.type === "vx-health-notice" && typeof msg.text === "string" && window === window.top) {
-      showHealthNotice(msg);
+    } else if (msg?.type === "vx-notice" && typeof msg.text === "string" && window === window.top) {
+      showNotice(msg);
     } else if (msg?.type === "vx-queue-toast" && typeof msg.text === "string" && window === window.top) {
       showQueueToast(msg.text);
     } else if (msg?.type === "vx-save-prompt-close" && window === window.top) {

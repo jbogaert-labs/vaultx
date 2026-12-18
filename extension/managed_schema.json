@@ -128,6 +128,10 @@
     "healthWarnings": {
       "title": "Na het invullen melden dat een wachtwoord gelekt, zwak of hergebruikt is",
       "type": "boolean"
+    },
+    "phishWarnings": {
+      "title": "Waarschuwen als je een kluiswachtwoord intypt op een andere site",
+      "type": "boolean"
     }
   }
 }

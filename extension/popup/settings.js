@@ -537,6 +537,7 @@
       toggle("askInPage", t("Die vragen ook in de pagina zelf tonen")),
       toggle("contextMenu", t("VaultX in het contextmenu (rechtermuisknop)")),
       toggle("healthWarnings", t("Melden als een ingevuld wachtwoord gelekt, zwak of hergebruikt is")),
+      toggle("phishWarnings", t("Waarschuwen als je een kluiswachtwoord intypt op een andere site")),
       toggle("passkeys", t("Aanmelden met een passkey uit de kluis")),
       h("p", { class: "muted small" }, t("Gebruikt de Bitwarden-extensie in deze browser ook passkeys? Zet het dan in één van beide uit.")),
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "neverDomains" }) }, icon("x", 16), h("span", {}, t("Nooit vragen om op te slaan")), icon("chevron", 14)));

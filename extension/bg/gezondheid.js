@@ -20,6 +20,36 @@ const HEALTH_NOTICE_EVERY_MS = 24 * 3600 * 1000;
 const HEALTH_FOLLOW_MS = 30 * 1000;
 
 let healthCache = null; // { rev, leaks, problems }: enkel in het geheugen
+
+// ------------------------------------------------------------------ meldingen in de pagina
+//
+// Een melding rechtsonder met knoppen (content.js, showNotice), ook gebruikt door bg/phishing.js.
+// Wat een knop doet, staat hier (per melding een id); de pagina stuurt enkel de naam van de knop.
+const pageNotices = new Map(); // id -> { tabId, actions, at }
+const NOTICE_TTL_MS = 10 * 60 * 1000;
+
+async function showPageNotice(tabId, view, actions = {}) {
+  const now = Date.now();
+  for (const [id, n] of pageNotices) if (now - n.at > NOTICE_TTL_MS || n.tabId === tabId) pageNotices.delete(id);
+  const id = crypto.randomUUID();
+  pageNotices.set(id, { tabId, actions, at: now });
+  try {
+    await ext.tabs.sendMessage(tabId, { type: "vx-notice", id, close: t("Sluiten"), ...view }, { frameId: 0 });
+    return true;
+  } catch {
+    pageNotices.delete(id);
+    return false;
+  }
+}
+
+async function noticeAction(msg, sender) {
+  const n = pageNotices.get(String(msg.id || ""));
+  if (!n || n.tabId !== sender.tab.id) return { ok: false };
+  pageNotices.delete(String(msg.id));
+  const fn = n.actions[String(msg.action || "")];
+  if (typeof fn === "function") await fn(sender);
+  return { ok: true };
+}
 const healthPending = new Map(); // tabId -> { itemId, origin, at }
 lockHooks.push(() => {
   healthCache = null;
@@ -84,17 +114,14 @@ function healthText(problems) {
 async function showHealthNotice(tabId, itemId) {
   const problems = ((await healthProblems()) || {})[itemId] || [];
   if (!problems.length) return false;
-  try {
-    await ext.tabs.sendMessage(tabId, {
-      type: "vx-health-notice",
-      text: healthText(problems),
-      button: t("Wachtwoord wijzigen"),
-      later: t("Later"),
-    }, { frameId: 0 });
-    return true;
-  } catch {
-    return false;
-  }
+  return showPageNotice(tabId, {
+    text: healthText(problems),
+    buttons: [{ action: "change", label: t("Wachtwoord wijzigen"), primary: true }, { action: "later", label: t("Later") }],
+  }, {
+    change: (sender) => openChangePassword(sender),
+    later: (sender) => healthPending.delete(sender.tab.id),
+    close: (sender) => healthPending.delete(sender.tab.id),
+  });
 }
 
 /** Na een invulling (background.js, fillAnswer): melden als het wachtwoord een probleem heeft. */
@@ -124,12 +151,12 @@ ext.tabs.onUpdated.addListener((tabId, info, tab) => {
 ext.tabs.onRemoved.addListener((tabId) => healthPending.delete(tabId));
 
 /**
- * De knop *Wachtwoord wijzigen* in de melding (content script, enkel een echte klik): de
- * wijzigpagina van de site waar je bent, in een nieuw tabblad ernaast.
+ * De knop *Wachtwoord wijzigen* in de melding (enkel een echte klik): de wijzigpagina van de site
+ * waar je bent (of van pageUrl), in een nieuw tabblad ernaast.
  */
-async function openChangePassword(msg, sender) {
+async function openChangePassword(sender, pageUrl) {
   healthPending.delete(sender.tab.id);
-  const url = VXHealth.changePasswordUrl(sender.tab.url || "");
+  const url = VXHealth.changePasswordUrl(pageUrl || sender.tab.url || "");
   if (!url) return { ok: false };
   await ext.tabs.create({ url, index: (sender.tab.index ?? 0) + 1, openerTabId: sender.tab.id });
   return { ok: true };
@@ -137,10 +164,6 @@ async function openChangePassword(msg, sender) {
 
 Object.assign(handlers, {
   "vx-item-health": (m) => itemHealth(m),
-  "vx-change-password": (m, sender) => openChangePassword(m, sender),
-  "vx-health-dismiss": (m, sender) => {
-    healthPending.delete(sender.tab.id);
-    return { ok: true };
-  },
+  "vx-notice-action": (m, sender) => noticeAction(m, sender),
 });
 POPUP_ONLY.add("vx-item-health");

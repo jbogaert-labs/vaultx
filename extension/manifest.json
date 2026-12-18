@@ -69,7 +69,8 @@
       "bg/links.js",
       "bg/bar.js",
       "bg/gezondheid.js",
-      "bg/biometrie.js"
+      "bg/biometrie.js",
+      "bg/phishing.js"
     ]
   },
   "permissions": [

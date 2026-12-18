@@ -415,6 +415,7 @@ async function logout() {
     await local.remove("pin");
     await local.remove("bio");
     await local.remove("leaks");
+    await local.remove("phishOk");
     await local.remove("genHistory");
     // "Dit apparaat 30 dagen onthouden" (tweestapsverificatie van de kluis) geldt niet na afmelden:
     // wie daarna aanmeldt, typt de code opnieuw (Invuller ronde 2, punt 6).
@@ -941,6 +942,8 @@ function pageKey(sender, stage) {
 //                         in deze browser passkeys gebruikt
 //   healthWarnings        na het invullen melden dat het wachtwoord gelekt, zwak of hergebruikt is,
 //                         met Wachtwoord wijzigen (bg/gezondheid.js)
+//   phishWarnings         waarschuwen als je een kluiswachtwoord zelf intypt op een andere site
+//                         (bg/phishing.js)
 const SETTINGS = {
   autofill: { type: "bool", def: false, sync: true },
   autoEnter: { type: "bool", def: true, sync: true },
@@ -962,6 +965,7 @@ const SETTINGS = {
   contextMenu: { type: "bool", def: true, sync: true },
   passkeys: { type: "bool", def: true, sync: true },
   healthWarnings: { type: "bool", def: true, sync: true },
+  phishWarnings: { type: "bool", def: true, sync: true },
 };
 const DEFAULT_SETTINGS = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.def]));
 const SYNCED_SETTINGS = Object.keys(SETTINGS).filter((k) => SETTINGS[k].sync);
@@ -1776,7 +1780,7 @@ connectHub();
 
 // De volledige kluis (popupvenster): zelfde scope, na alles hierboven. Firefox laadt het via
 // background.scripts in manifest.json.
-if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js", "bg/biometrie.js");
+if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js", "bg/biometrie.js", "bg/phishing.js");
 
 // Voor de tests (Node): de functies zonder browser.
 if (typeof module !== "undefined" && module.exports) module.exports = { normalizeServer };
