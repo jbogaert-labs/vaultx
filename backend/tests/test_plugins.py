@@ -172,7 +172,8 @@ async def test_experimental_plugins_are_marked(admin):
     # Wat VaultX belooft (kluis, Invuller, NPM, Authentik, notities, links) is niet experimenteel.
     for key in ("npm", "authentik", "invuller", "passkeys", "notities", "links", "over-updates"):
         assert flags[key] is False, key
-    assert "Kluis ontgrendelen met een passkey *(experimenteel)*" in plugins.docs_table()
+    # docs/plugins.md is sinds de vertaling (#1) een Engelse tabel.
+    assert "Unlock the vault with a passkey *(experimental)*" in plugins.docs_table()
     assert "| Nginx Proxy Manager |" in plugins.docs_table()
 
 

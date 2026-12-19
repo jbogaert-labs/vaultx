@@ -496,7 +496,8 @@ async def resolved(
         title, _priority, old_click = found
         pid = problem_id(key)
         msg = Message(
-            _("Resolved: {title}", title=title),
+            # De titel is bewaard zoals de beller ze gaf (vaak een N_()-constante, Engels): eerst vertalen.
+            _("Resolved: {title}", title=_(title)),
             _("{value}\nProblem ID: {pid}", value=text or _("The problem is gone."), pid=pid),
             RESOLVED_PRIORITY,
             ("white_check_mark", "opgelost"),
