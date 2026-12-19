@@ -106,7 +106,8 @@
       "notes": "Release-notes",
       "noNotes": "Geen release-notes.",
       "prerelease": "pre-release",
-      "onGithub": "Bekijken op GitHub"
+      "onGithub": "Bekijken op GitHub",
+      "summary": "Hier draait {version} · nieuwste {tag}"
     },
     "cf": {
       "warning": "Niet via hier updaten: deze installatie wordt beheerd door ClusterForge.",
@@ -141,7 +142,9 @@
         "teruggezet": "teruggezet",
         "mislukt": "mislukt",
         "onbekend": "onbekend"
-      }
+      },
+      "liveLog": "Updatelogboek (live)",
+      "follow": "Einde volgen"
     },
     "help": {
       "title": "Hulp en ondersteuning",
@@ -153,6 +156,34 @@
       "text": "Koop me een koffie als je updates, nieuwe features en projecten wil blijven ontvangen.",
       "sponsor": "💖 Sponsor op GitHub",
       "link": "☕ Buy me a coffee"
+    },
+    "crash": {
+      "title": "Crashrapporten",
+      "intro": "Bewaar fouten die VaultX niet opving, in de server (een 500 in de API) en in de browser: hoe vaak, waar en de stack. Exporteer ze, of meld er een als bug op GitHub met het formulier al ingevuld.",
+      "privacy": "Geen request-bodies, cookies, headers of querystrings; tekst die op een e-mailadres, token of sleutel lijkt, gaat weg voor hij bewaard wordt. Hoogstens 500 rapporten. Niets verlaat VaultX tenzij je het zelf exporteert of meldt.",
+      "turnOn": "Crashrapporten aanzetten",
+      "turnOff": "Uitzetten",
+      "on": "Aan: VaultX bewaart fouten die het niet opving (hoogstens {max}).",
+      "none": "Geen crashrapporten. Goed nieuws.",
+      "export": "Exporteren (JSON)",
+      "clear": "Wissen",
+      "clearConfirm": "Alle crashrapporten wissen?",
+      "reportBug": "🐞 Bug melden op GitHub",
+      "reportThis": "Dit melden op GitHub",
+      "seen": "{count}× · laatst {when}",
+      "noMessage": "(geen bericht)",
+      "details": "Eerst {first} · VaultX {version} · node {node} · request {request}",
+      "source": {
+        "server": "Server",
+        "browser": "Browser"
+      }
+    },
+    "cfHint": {
+      "summary": "Draait VaultX in ClusterForge?",
+      "text": "Werk dan nooit hier bij, met Nu bijwerken of update.sh op een node: de nodes zouden andere code draaien op dezelfde database en de cluster kan stukgaan. Werk bij via ClusterForge:"
+    },
+    "support": {
+      "title": "VaultX steunen"
     }
   },
   "login": {

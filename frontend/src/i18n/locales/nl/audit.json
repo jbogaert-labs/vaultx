@@ -300,7 +300,9 @@
     "sso_plugin.delete": "Toestel verwijderen bij SSO-plugins",
     "sso_plugin.host_key": "SSH-hostsleutel van een toestel ophalen of bevestigen",
     "sso_plugin.rollout": "SSO-plugin uitrollen of verwijderen",
-    "sso_plugin.check": "Loginpagina en SSO-knop van een toestel controleren"
+    "sso_plugin.check": "Loginpagina en SSO-knop van een toestel controleren",
+    "system.crash_reports.clear": "Crashrapporten wissen",
+    "system.crash_reports.clear/n": "{n} crashrapporten wissen"
   },
   "n": {
     "files": {

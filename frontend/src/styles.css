@@ -1146,7 +1146,16 @@ th.pick, td.pick { width: 1%; padding-right: 0; }
 .release-notes { font-size: 13.5px; }
 .release-notes h1, .release-notes h2, .release-notes h3 { font-size: 14px; margin: 8px 0 4px; }
 pre.log { max-height: 260px; overflow: auto; font-size: 12px; white-space: pre-wrap; }
-.coffee { margin-top: 14px; }
+.coffee { margin-top: 0; }
+.release-summary { font-weight: 600; }
+.cf-hint { margin-top: 10px; }
+.cf-hint > summary { cursor: pointer; font-size: 13.5px; }
+.live-log { margin-top: 8px; }
+.live-log .row { justify-content: space-between; align-items: center; }
+.live-log pre.log { max-height: 340px; background: var(--surface-2); padding: 8px 10px; border-radius: 6px; }
+.crash-list > li { border-top: 1px solid var(--border); padding: 6px 0; }
+.crash-list summary { cursor: pointer; }
+.crash-list pre.log { background: var(--surface-2); padding: 8px 10px; border-radius: 6px; }
 .locale-select { margin: 6px 0; max-width: 100%; }
 .checksums ul { list-style: none; padding: 0; margin: 4px 0; }
 .checksums li { margin: 2px 0; }

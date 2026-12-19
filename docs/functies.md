@@ -38,6 +38,8 @@ Alle handleidingen: [README.md](README.md). Nieuw? Begin met
 - De beveiligingsmeldingen van Vaultwarden in 2026, per melding nagekeken tegen VaultX: geen enkele treft VaultX rechtstreeks ([vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md))
 - Runbook voor als de server overgenomen is: waaraan je het merkt, wat je clients dan nog beschermt en wat je in welke volgorde doet, van afsluiten tot terugzetten uit een dump ([runbook-server-overgenomen.md](runbook-server-overgenomen.md))
 - Updates via ClusterForge met een preflight vooraf (welke migraties, wat je moet doen en wat goed is om te weten) ([clusterforge.md](clusterforge.md))
+- *Over & updates* (Beheer): de versie die hier draait en de nieuwste, de release-notes per versie, de zelfupdate met de **uitvoer live** terwijl hij loopt, uitleg voor wie ClusterForge gebruikt (zodat je het cluster niet beschadigt) en de knoppen om VaultX te steunen ([over-updates.md](over-updates.md))
+- *Crashrapporten* (plugin `crashrapporten`, standaard uit): fouten van de server en van de webinterface verzamelen, zonder wachtwoorden, tokens of kluisinhoud; exporteren als JSON en per fout een ingevuld bugrapport op GitHub openen ([crashrapporten.md](crashrapporten.md))
 
 **Obsidian en sync met media**
 

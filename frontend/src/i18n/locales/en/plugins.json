@@ -265,6 +265,10 @@
       "name": "About & updates",
       "description": "Menu About & updates (instance administrators only): version, commit and build date, the releases on GitHub with their release notes (only after Check), the documentation and the buttons Sponsor on GitHub and Buy me a coffee (all configurable). Without ClusterForge also Update now: backup, update, health check and automatic rollback if it goes wrong (deploy/debian/selfupdate.sh). With ClusterForge: Managed by ClusterForge, no button."
     },
+    "crashrapporten": {
+      "name": "Crash reports",
+      "description": "Errors VaultX did not catch, in the server (a 500 in the API) and in the browser, on About & updates: how often, where and the stack, to export or report as a bug on GitHub. No request bodies, cookies, headers or query strings; text that looks like an e-mail address, token or key is removed before it is stored. At most 500 reports. Off: nothing is recorded."
+    },
     "dashboard-api": {
       "name": "Dashboard API",
       "description": "Readable numbers for your own dashboard (GET /api/v1/stats with an API key)."

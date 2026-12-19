@@ -476,6 +476,8 @@ const ACTIONS: Record<string, Phrase> = {
       strings(d.cleared).length > 0 && w("part.cleared", { keys: strings(d.cleared).join(", ") }),
     ),
   "config_export.create": fixed,
+  "system.crash_reports.clear": (d) =>
+    num(d.deleted) !== null ? act("system.crash_reports.clear/n", { n: num(d.deleted) ?? 0 }) : act("system.crash_reports.clear"),
   "system.selfupdate": (d) =>
     str(d.tag) ? act("system.selfupdate/tag", { tag: str(d.tag) ?? "" }) : act("system.selfupdate"),
   "config_export.download": fixed,

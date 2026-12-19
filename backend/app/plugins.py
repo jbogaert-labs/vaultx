@@ -842,6 +842,19 @@ PLUGINS: tuple[Plugin, ...] = (
         ),
     ),
     Plugin(
+        "crashrapporten",
+        "Crash reports",
+        (
+            "Errors VaultX did not catch, in the server (a 500 in the API) and in the browser, on About & "
+            "updates: how often, where and the stack, to export or report as a bug on GitHub. No request "
+            "bodies, cookies, headers or query strings; text that looks like an e-mail address, token or "
+            "key is removed before it is stored. At most 500 reports. Off: nothing is recorded."
+        ),
+        "beheer",
+        requires=("over-updates",),
+        default_enabled=False,
+    ),
+    Plugin(
         "dashboard-api",
         "Dashboard API",
         "Readable numbers for your own dashboard (GET /api/v1/stats with an API key).",

@@ -106,7 +106,8 @@
       "notes": "Release notes",
       "noNotes": "No release notes.",
       "prerelease": "pre-release",
-      "onGithub": "View on GitHub"
+      "onGithub": "View on GitHub",
+      "summary": "Running {version} · newest {tag}"
     },
     "cf": {
       "warning": "Do not update from here: this installation is managed by ClusterForge.",
@@ -141,7 +142,9 @@
         "teruggezet": "rolled back",
         "mislukt": "failed",
         "onbekend": "unknown"
-      }
+      },
+      "liveLog": "Update log (live)",
+      "follow": "Follow the end"
     },
     "help": {
       "title": "Help and support",
@@ -153,6 +156,34 @@
       "text": "Buy me a coffee if you want to keep receiving updates, new features and projects.",
       "sponsor": "💖 Sponsor on GitHub",
       "link": "☕ Buy me a coffee"
+    },
+    "crash": {
+      "title": "Crash reports",
+      "intro": "Keep errors VaultX did not catch, in the server (a 500 in the API) and in the browser: how often, where and the stack. Export them, or report one as a bug on GitHub with the form already filled in.",
+      "privacy": "No request bodies, cookies, headers or query strings; text that looks like an e-mail address, token or key is removed before it is stored. At most 500 reports. Nothing leaves VaultX unless you export or report it yourself.",
+      "turnOn": "Turn on crash reports",
+      "turnOff": "Turn off",
+      "on": "On: VaultX keeps errors it did not catch (at most {max}).",
+      "none": "No crash reports. Good news.",
+      "export": "Export (JSON)",
+      "clear": "Clear",
+      "clearConfirm": "Delete all crash reports?",
+      "reportBug": "🐞 Report a bug on GitHub",
+      "reportThis": "Report this on GitHub",
+      "seen": "{count}× · last {when}",
+      "noMessage": "(no message)",
+      "details": "First {first} · VaultX {version} · node {node} · request {request}",
+      "source": {
+        "server": "Server",
+        "browser": "Browser"
+      }
+    },
+    "cfHint": {
+      "summary": "Does VaultX run in ClusterForge?",
+      "text": "Then never update here, with Update now or update.sh on a node: the nodes would run different code against the same database and the cluster can break. Update through ClusterForge instead:"
+    },
+    "support": {
+      "title": "Support VaultX"
     }
   },
   "login": {

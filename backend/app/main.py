@@ -14,6 +14,7 @@ from app.core.compression import VaultGZipMiddleware
 from app.core.config import get_settings
 from app.core.context import RequestIdMiddleware
 from app.core.cors import DashboardCORSMiddleware
+from app.core.crash import CrashReportMiddleware
 from app.core.db import dispose_engine
 from app.core.errors import install_error_handlers
 from app.core.headers import SecurityHeadersMiddleware
@@ -141,6 +142,8 @@ def create_app() -> FastAPI:
     app.add_middleware(IntegrationRefreshMiddleware)
     app.add_middleware(SchemaGuardMiddleware)
     app.add_middleware(VaultGZipMiddleware)
+    # Binnen RequestIdMiddleware: een crashrapport krijgt het request-ID.
+    app.add_middleware(CrashReportMiddleware)
     app.add_middleware(RequestIdMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(MetricsMiddleware)
