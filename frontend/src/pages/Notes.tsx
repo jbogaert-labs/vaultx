@@ -61,6 +61,8 @@ import type { DrawingKind, DrawingResult } from "../notes/excalidraw";
 import { runDataview, type LiveBody } from "../notes/dataview";
 import { allTasks, appendTask, locateTask, parseTaskRef, runQuery, taskLine, toggleTaskAt, type Task } from "../notes/tasks";
 import { TasksView } from "../notes/TasksView";
+import { CommandPalette } from "../notes/CommandPalette";
+import { randomNote, titleFromSelection, type Command } from "../notes/commands";
 import { ObsidianDialog } from "../notes/ObsidianDialog";
 import { parseTypes, typesFileWith, TYPES_FILE, type PropertyType, type PropertyTypes } from "../notes/propertyTypes";
 import type { UserKey } from "../vault/crypto";
@@ -159,6 +161,15 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   const [query, setQuery] = useState("");
   const [sideTab, setSideTab] = useState<"files" | "tags" | "attachments">("files");
   const [switcher, setSwitcher] = useState(false);
+  const [palette, setPaletteState] = useState(false);
+  // De selectie in de editor op het moment dat het palet opende (voor "Selectie naar nieuwe notitie").
+  const paletteSel = useRef<{ start: number; end: number; text: string } | null>(null);
+  const setPalette = (open: boolean) => {
+    if (open) paletteSel.current = editor.current?.selection() ?? null;
+    setPaletteState(open);
+  };
+  const searchInput = useRef<HTMLInputElement>(null);
+  const importInput = useRef<HTMLInputElement>(null);
   const [history, setHistory] = useState(false);
   const [menu, setMenu] = useState(false);
   const [obsidian, setObsidian] = useState(false);
@@ -705,6 +716,10 @@ function Workspace({ userKey }: { userKey: UserKey }) {
       if (mod && (e.key === "o" || e.key === "k")) {
         e.preventDefault();
         setSwitcher(true);
+      } else if (mod && !e.shiftKey && !e.altKey && e.key === "p") {
+        // Zoals Obsidian: Ctrl+P is het commandopalet (afdrukken kan nog via het menu van de browser).
+        e.preventDefault();
+        setPalette(true);
       } else if (mod && e.key === "e" && current) {
         e.preventDefault();
         if (showBoard) setMarkdownOf(current.id);
@@ -865,6 +880,110 @@ function Workspace({ userKey }: { userKey: UserKey }) {
     [index, apps, files.files],
   );
 
+  // ------------------------------------------------------------ commandopalet
+
+  /** Willekeurige notitie (kernplugin Random note van Obsidian): niet de open notitie, geen prullenbak. */
+  const openRandom = () => {
+    const n = randomNote(index.notes, currentId);
+    if (n) openNote(n.id);
+    else flash(tx("notesUi.commands.noOtherNotes"));
+  };
+
+  /**
+   * Selectie naar nieuwe notitie (zoals *Note composer* in Obsidian, "Extract current selection"): de
+   * geselecteerde tekst wordt een nieuwe notitie in dezelfde map, en in de plaats komt `[[Titel]]`.
+   */
+  const extractSelection = () => {
+    const ed = editor.current;
+    const d = draftRef.current;
+    if (!ed || !d || !current) return;
+    const live = ed.selection();
+    const sel = live.text.trim() ? live : (paletteSel.current ?? live);
+    if (!sel.text.trim()) return flash(tx("notesUi.commands.extractEmpty"));
+    const asked = prompt(tx("notesUi.commands.extractTitle"), titleFromSelection(sel.text) || tx("notesUi.notes.untitled"));
+    if (asked === null) return;
+    const folder = d.doc.folder;
+    const title = uniqueTitle(index, cleanTitle(asked) || tx("notesUi.notes.untitled"), cleanFolder(folder));
+    const link = folder && index.notes.some((n) => n.title.toLowerCase() === title.toLowerCase()) ? `[[${notePath({ title, folder })}|${title}]]` : `[[${title}]]`;
+    void run(async () => {
+      await store.create(emptyDoc(title, folder, sel.text.replace(/^\n+|\s+$/g, "") + "\n"));
+      const body = d.doc.body;
+      // Enkel vervangen als de selectie nog op dezelfde plaats staat (niet intussen getypt).
+      if (draftRef.current?.id === d.id && body.slice(sel.start, sel.end) === sel.text) {
+        edit({ body: body.slice(0, sel.start) + link + body.slice(sel.end) });
+      }
+      flash(tx("notesUi.commands.extracted", { title }));
+    });
+  };
+
+  const copyLink = () => {
+    if (!current) return;
+    const link = `[[${current.title}]]`;
+    void navigator.clipboard?.writeText(link).then(() => flash(tx("notesUi.commands.linkCopied", { link })));
+  };
+
+  /** Alle commando's die nu kunnen (enkel opgebouwd als het palet open staat). */
+  const commands = (): Command[] => {
+    const c = (id: string, name: string, run: () => void, hotkey?: string): Command => ({ id, name, run, hotkey });
+    const k = (key: string) => tx(`notesUi.commands.${key}`);
+    const list: Command[] = [
+      c("note:new", k("newNote"), newNote),
+      c("canvas:new", k("newCanvas"), newCanvas),
+    ];
+    if (kanbanOn) list.push(c("board:new", k("newBoard"), newBoard));
+    if (dailyOn && dailyCfg.data) list.push(c("daily:today", k("today"), openToday), c("daily:calendar", k("calendar"), () => setCalendar(!calendar)));
+    list.push(
+      c("switcher", k("switcher"), () => setSwitcher(true), "Ctrl+O"),
+      c("search", k("search"), () => searchInput.current?.focus()),
+      c("note:random", k("random"), openRandom),
+      c("view:graph", k("graph"), () => setView("graph")),
+      c("view:tasks", k("tasks"), () => setView("tasks")),
+      c("view:trash", k("trash"), () => setView("trash")),
+    );
+    const doc = view === "note" && current && draft ? draft : null;
+    if (doc && current) {
+      const text = !isCanvas(doc);
+      if (text) {
+        if (isBoard) list.push(c("view:board", k("viewBoard"), () => setMarkdownOf(null)));
+        const setView_ = (m: Mode) => () => {
+          setMode(m);
+          if (isBoard) setMarkdownOf(current.id);
+        };
+        list.push(
+          c("view:edit", k("viewEdit"), setView_("edit")),
+          c("view:split", k("viewSplit"), setView_("split")),
+          c("view:read", k("viewRead"), setView_("read"), "Ctrl+E"),
+        );
+      }
+      const editing = text && !showBoard && mode !== "read";
+      if (editing) {
+        list.push(
+          c("editor:find", k("find"), () => editor.current?.find(false), "Ctrl+F"),
+          c("editor:replace", k("replace"), () => editor.current?.find(true), "Ctrl+H"),
+          c("editor:extract", k("extract"), extractSelection),
+        );
+        for (const t of templates) list.push(c(`template:${t.id}`, tx("notesUi.commands.template", { name: t.title }), () => editor.current?.insert(applyTemplate(t.body, doc.title))));
+      }
+      list.push(
+        c("note:bookmark", k("bookmark"), togglePin),
+        c("note:copy-link", k("copyLink"), copyLink),
+        c("note:history", k("history"), () => (void flush(), setHistory(true))),
+      );
+      if (publishOn && text) list.push(c("note:publish", k("publish"), () => (void flush(), setPublishing(true))));
+      list.push(c("note:delete", k("delete"), () => void trashCurrent()));
+    }
+    list.push(
+      c("note:save", k("save"), () => void flush(), "Ctrl+S"),
+      c("import", k("import"), () => importInput.current?.click()),
+      c("export", k("export"), doExport),
+    );
+    if (dailyOn) list.push(c("daily:settings", k("dailySettings"), () => setDailyDialog(true)));
+    if (obsidianOn) list.push(c("obsidian", k("obsidian"), () => setObsidian(true)));
+    if (publishOn) list.push(c("published", k("published"), () => setPublishedList(true)));
+    list.push(c("lock", k("lock"), () => void flush().then(lock)));
+    return list;
+  };
+
   // ------------------------------------------------------------ weergave
 
   if (store.loadError) return <ErrorBox error={store.loadError} />;
@@ -920,10 +1039,9 @@ function Workspace({ userKey }: { userKey: UserKey }) {
                     {tx("notesUi.notes.newKanbanBoard")}
                   </button>
                 )}
-                <label className="menu-item">
+                <button className="menu-item" onClick={() => importInput.current?.click()}>
                   {tx("notesUi.notes.importMarkdownFiles")}
-                  <input type="file" accept=".md,.markdown,.txt,.canvas" multiple hidden onChange={(e) => startImport(e.target.files)} />
-                </label>
+                </button>
                 <label className="menu-item">
                   {tx("notesUi.notes.importObsidianVaultFolder")}
                   <input
@@ -942,6 +1060,12 @@ function Workspace({ userKey }: { userKey: UserKey }) {
                 </button>
                 <button className="menu-item" onClick={() => (setMenu(false), setSwitcher(true))}>
                   {tx("notesUi.notes.quickSwitcher")} <span className="muted small">Ctrl+O</span>
+                </button>
+                <button className="menu-item" onClick={() => (setMenu(false), setPalette(true))}>
+                  {tx("notesUi.commands.title")} <span className="muted small">Ctrl+P</span>
+                </button>
+                <button className="menu-item" onClick={() => (setMenu(false), openRandom())}>
+                  {tx("notesUi.commands.random")}
                 </button>
                 {obsidianOn && (
                   <button className="menu-item" onClick={() => (setMenu(false), setObsidian(true))}>
@@ -996,6 +1120,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
           />
         )}
         <input
+          ref={searchInput}
           className="notes-search"
           type="search"
           placeholder={tx("notesUi.notes.searchTagFolderXWord")}
@@ -1329,6 +1454,19 @@ function Workspace({ userKey }: { userKey: UserKey }) {
         onOpen={openNote}
         onCreate={(title) => void run(() => createNote(title))}
         currentId={current?.id ?? null}
+      />
+      <CommandPalette open={palette} commands={palette ? commands() : []} onClose={() => setPalette(false)} />
+      {/* "Markdown-bestanden importeren", uit het menu ⋯ en uit het commandopalet. */}
+      <input
+        ref={importInput}
+        type="file"
+        accept=".md,.markdown,.txt,.canvas"
+        multiple
+        hidden
+        onChange={(e) => {
+          startImport(e.target.files);
+          e.target.value = "";
+        }}
       />
       <ImportDialog plan={importPlan} progress={importing} onCancel={() => setImportPlan(null)} onConfirm={doImport} />
     </div>

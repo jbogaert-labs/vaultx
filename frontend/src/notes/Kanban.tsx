@@ -11,13 +11,19 @@ import {
 } from "react";
 import {
   addCard,
+  addLane,
   archiveCard,
   boardIndent,
   cardMarkdown,
   editCard,
+  laneTitleOk,
   moveCard,
+  moveLane,
   parseKanban,
   removeCard,
+  removeLane,
+  renameLane,
+  setLaneComplete,
   toggleCard,
   toggleTaskLine,
   type CardRef,
@@ -83,6 +89,8 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
   const [menu, setMenu] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
+  // Kolom die je hernoemt (index), of "new" voor een nieuwe kolom achteraan.
+  const [laneEdit, setLaneEdit] = useState<number | "new" | null>(null);
   const [live, setLive] = useState("");
   const focusKey = useRef<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -295,6 +303,35 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
     } else if (what === "markdown") onMarkdown(card.start);
   };
 
+  /** Acties op een kolom (menu ⋯ in de kop): hernoemen, Complete, verplaatsen, verwijderen. */
+  const laneAct = (what: string, li: number) => {
+    setMenu(null);
+    const lane = board.lanes[li];
+    if (!lane) return;
+    const name = laneName(lane);
+    if (what === "rename") setLaneEdit(li);
+    else if (what === "complete") {
+      change(setLaneComplete(body, lane, !lane.complete));
+      setLive(lane.complete ? tx("notesUi.kanban.laneCompleteOff", { lane: name }) : tx("notesUi.kanban.laneCompleteOn", { lane: name }));
+    } else if (what === "left" || what === "right") {
+      change(moveLane(body, board, lane, what === "left" ? -1 : 1));
+      setLive(tx("notesUi.kanban.laneMoved", { lane: name, n: li + (what === "left" ? 0 : 2), count: board.lanes.length }));
+    } else if (what === "delete") {
+      if (lane.cards.length && !confirm(tx("notesUi.kanban.deleteLaneConfirm", { lane: name, count: lane.cards.length }))) return;
+      change(removeLane(body, board, lane));
+      setLive(tx("notesUi.kanban.laneDeleted", { lane: name }));
+    }
+  };
+
+  const saveLane = (title: string, max: number) => {
+    const target = laneEdit;
+    setLaneEdit(null);
+    if (target === "new") {
+      change(addLane(body, board, title, max));
+      setLive(tx("notesUi.kanban.laneAdded", { lane: title.trim() }));
+    } else if (target !== null && board.lanes[target]) change(renameLane(body, board.lanes[target], title, max));
+  };
+
   // ------------------------------------------------------------ weergave
 
   const dragged = drag ? board.lanes[drag.lane]?.cards[drag.index] : undefined;
@@ -311,7 +348,17 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
           return (
             <div key={li} className={`kanban-lane${dropHere >= 0 ? " drop" : ""}`} role="group" aria-labelledby={`${ids}-l${li}`}>
               <header className="kanban-lane-head">
-                <h2 id={`${ids}-l${li}`}>{laneName(lane)}</h2>
+                {laneEdit === li ? (
+                  <LaneEditor
+                    title={lane.title}
+                    max={lane.max}
+                    label={tx("notesUi.kanban.renameLane", { lane: laneName(lane) })}
+                    onSave={saveLane}
+                    onCancel={() => setLaneEdit(null)}
+                  />
+                ) : (
+                  <h2 id={`${ids}-l${li}`} onDoubleClick={() => setLaneEdit(li)}>{laneName(lane)}</h2>
+                )}
                 {!hideCount && (
                   <span className={`kanban-count${over ? " over" : ""}`} title={lane.max ? tx("notesUi.kanban.atMostMaxCards", { max: lane.max }) : undefined}>
                     {lane.cards.length}
@@ -324,6 +371,51 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
                     ✓<span className="sr-only"> {tx("notesUi.kanban.cardsThatComeHereAre2")}</span>
                   </span>
                 )}
+                <div
+                  className="menu-wrap kanban-lane-menu"
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu((m) => (m === `lane:${li}` ? null : m));
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape" && menu === `lane:${li}`) {
+                      e.stopPropagation();
+                      setMenu(null);
+                      (e.currentTarget.querySelector("button") as HTMLButtonElement | null)?.focus();
+                    }
+                  }}
+                >
+                  <button
+                    className="btn btn-ghost"
+                    aria-label={tx("notesUi.kanban.actionsForLane", { lane: laneName(lane) })}
+                    aria-expanded={menu === `lane:${li}`}
+                    onClick={() => setMenu(menu === `lane:${li}` ? null : `lane:${li}`)}
+                  >
+                    ⋯
+                  </button>
+                  {menu === `lane:${li}` && (
+                    <div className="menu menu-right">
+                      <button className="menu-item" onClick={() => laneAct("rename", li)}>
+                        {tx("notesUi.kanban.renameLaneMenu")}
+                      </button>
+                      <button className="menu-item" onClick={() => laneAct("complete", li)}>
+                        {lane.complete ? tx("notesUi.kanban.completeOffMenu") : tx("notesUi.kanban.completeOnMenu")}
+                      </button>
+                      {li > 0 && (
+                        <button className="menu-item" onClick={() => laneAct("left", li)}>
+                          {tx("notesUi.kanban.laneLeft")}
+                        </button>
+                      )}
+                      {li < board.lanes.length - 1 && (
+                        <button className="menu-item" onClick={() => laneAct("right", li)}>
+                          {tx("notesUi.kanban.laneRight")}
+                        </button>
+                      )}
+                      <button className="menu-item btn-danger-text" onClick={() => laneAct("delete", li)}>
+                        {tx("notesUi.kanban.deleteLane")}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </header>
               <ul className={`kanban-cards${dropHere === lane.cards.length ? " drop-end" : ""}`}>
                 {lane.cards.map((card, ci) => {
@@ -450,6 +542,15 @@ export default function KanbanBoard({ body, ctx, onChange, onContentClick, onMar
             </div>
           );
         })}
+        <div className="kanban-lane-new">
+          {laneEdit === "new" ? (
+            <LaneEditor title="" max={0} label={tx("notesUi.kanban.newLane")} onSave={saveLane} onCancel={() => setLaneEdit(null)} />
+          ) : (
+            <button className="btn btn-ghost kanban-add" onClick={() => setLaneEdit("new")}>
+              {tx("notesUi.kanban.addLane")}
+            </button>
+          )}
+        </div>
         {board.lanes.length === 0 && (
           <p className="muted">
             {tx("notesUi.kanban.thisBoardHasNoColumns")} <code>{tx("notesUi.kanban.toDo")}</code> {tx("notesUi.kanban.withCardsUnderIt")}<code>{tx("notesUi.kanban.firstCard")}</code>).
@@ -552,6 +653,73 @@ function AddCard({ lane, onAdd, onClose }: { lane: string; onAdd: (text: string)
           {tx("notesUi.kanban.close")}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Naam en maximum van een kolom: Enter bewaart, Escape annuleert. Een lege naam of "Archive" kan niet. */
+function LaneEditor({
+  title,
+  max,
+  label: name,
+  onSave,
+  onCancel,
+}: {
+  title: string;
+  max: number;
+  label: string;
+  onSave: (title: string, max: number) => void;
+  onCancel: () => void;
+}) {
+  const [text, setText] = useState(title);
+  const [limit, setLimit] = useState(max > 0 ? String(max) : "");
+  const ok = laneTitleOk(text);
+  const save = () => {
+    if (!ok) return;
+    const n = Number.parseInt(limit, 10);
+    onSave(text, Number.isFinite(n) && n > 0 ? n : 0);
+  };
+  const keys = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      save();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      onCancel();
+    }
+  };
+  return (
+    <div className="kanban-lane-editor" role="group" aria-label={name}>
+      <input
+        aria-label={tx("notesUi.kanban.laneName")}
+        placeholder={tx("notesUi.kanban.laneName")}
+        autoFocus
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={keys}
+      />
+      <input
+        className="kanban-lane-max"
+        type="number"
+        min={0}
+        inputMode="numeric"
+        aria-label={tx("notesUi.kanban.laneMax")}
+        placeholder={tx("notesUi.kanban.laneMaxShort")}
+        title={tx("notesUi.kanban.laneMax")}
+        value={limit}
+        onChange={(e) => setLimit(e.target.value)}
+        onKeyDown={keys}
+      />
+      <div className="row">
+        <button className="btn btn-primary" onClick={save} disabled={!ok}>
+          {tx("notesUi.kanban.save")}
+        </button>
+        <button className="btn btn-ghost" onClick={onCancel}>
+          {tx("notesUi.kanban.cancel")}
+        </button>
+      </div>
+      {!ok && text.trim() !== "" && <p className="muted small">{tx("notesUi.kanban.laneNameArchive")}</p>}
     </div>
   );
 }

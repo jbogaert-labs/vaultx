@@ -42,7 +42,7 @@ Alle handleidingen: [README.md](README.md). Nieuw? Begin met
 **Obsidian en sync met media**
 
 - Obsidian-plugin *VaultX Sync*: je Obsidian-kluis end-to-end versleuteld gesynchroniseerd met je VaultX-notities, zodat al je Obsidian-plugins werken; downloaden via *Notities* > ⋯ ([obsidian.md](obsidian.md))
-- In VaultX zelf: blokverwijzingen `^id`, inline voetnoten, takenstatussen, ```` ```dataview ````-blokken (Dataview-lite) Bases (```` ```base ```` en `![[X.base]]`, als tabel) en Kanban-borden (verslepen en afvinken, dezelfde Markdown als de Kanban-plugin) en Excalidraw-tekeningen (alleen lezen, de export uit Obsidian of een eenvoudige eigen weergave) zoals in Obsidian ([notes.md](notes.md))
+- In VaultX zelf: blokverwijzingen `^id`, inline voetnoten, takenstatussen, ```` ```dataview ````-blokken (Dataview-lite) Bases (```` ```base ```` en `![[X.base]]`, als tabel) en Kanban-borden (verslepen en afvinken, kolommen toevoegen, hernoemen, verplaatsen en verwijderen, dezelfde Markdown als de Kanban-plugin) en Excalidraw-tekeningen (alleen lezen, de export uit Obsidian of een eenvoudige eigen weergave) zoals in Obsidian ([notes.md](notes.md))
 - Sync met media: af en toe een versleutelde, alleen-lezen snapshot van kluizen en notities naar je media-server, met een viewer in de browser, bewaking (dashboard, ntfy, `doctor`, metrics) en terugzetten in een lege VaultX vanuit de webinterface ([media-sync.md](media-sync.md))
 - Noodkit: een versleutelde Bitwarden-export, optioneel met je notities, plus een blad om af te drukken ([bitwarden.md](bitwarden.md#noodkit))
 - Exporteren als `.zip` met bijlagen (zoals Bitwarden) of als `.json`, met of zonder wachtwoord, en zo'n export (ook van Bitwarden) weer importeren in de webkluis, bijlagen inbegrepen (plugin `kluis-export`, [bitwarden.md](bitwarden.md#exporteren-en-importeren-met-bijlagen))
@@ -127,7 +127,7 @@ Alle handleidingen: [README.md](README.md). Nieuw? Begin met
 
 **Notities (zoals Obsidian)**
 
-- "Notities" in het menu: Markdown-notities met [[wikilinks]], backlinks, niet-gelinkte vermeldingen, #tags (ook genest), eigenschappen (frontmatter), callouts, taken, voetnoten, wiskunde, Mermaid-diagrammen, code-kleuren, ingesloten notities, canvassen (JSON Canvas zoals Obsidian), een grafiek, dagnotities, sjablonen, bladwijzers, snelkiezer (Ctrl+O) en zoeken
+- "Notities" in het menu: Markdown-notities met [[wikilinks]], backlinks, niet-gelinkte vermeldingen, #tags (ook genest), eigenschappen (frontmatter), callouts, taken, voetnoten, wiskunde, Mermaid-diagrammen, code-kleuren, ingesloten notities, canvassen (JSON Canvas zoals Obsidian), een grafiek, dagnotities, sjablonen, bladwijzers, snelkiezer (Ctrl+O), commandopalet (Ctrl+P), zoeken en vervangen in een notitie (Ctrl+F, Ctrl+H, ook met reguliere uitdrukkingen), selectie naar nieuwe notitie, willekeurige notitie en zoeken
 - End-to-end versleuteld met de sleutel van je kluis: de browser ontgrendelt met je master password, de server ziet enkel versleutelde tekst; automatisch vergrendelen na 15 minuten
 - Voor deze kluis: [[app:Naam]] linkt naar een app uit de catalogus, ||geheim|| blijft wazig tot je klikt, versiegeschiedenis, prullenbak, import van een Obsidian-kluis en export als zip
 - Bijlagen: plak of sleep een afbeelding of bestand in een notitie (`![[foto.png]]`); inhoud en naam worden in de browser versleuteld (max. 25 MB per bestand, 1 GB per gebruiker)
