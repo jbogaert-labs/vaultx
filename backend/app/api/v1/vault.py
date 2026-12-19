@@ -418,7 +418,9 @@ async def save_vault_domains(
 # --- Herstelsleutel (grote update 18/12, punt 7; app/services/recovery_key.py) -------------------
 
 
-@router.get("/recovery-key", response_model=RecoveryKeyStatus, summary="Is there a recovery key for this vault?")
+@router.get(
+    "/recovery-key", response_model=RecoveryKeyStatus, summary="Is there a recovery key for this vault?"
+)
 async def recovery_key_status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> RecoveryKeyStatus:
     return await RecoveryKeyService(db, settings).status(p)
 

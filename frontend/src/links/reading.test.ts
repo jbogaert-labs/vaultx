@@ -88,8 +88,8 @@ describe("leeslijst (backlog 258)", () => {
   });
 
   it("de melding na een bulkactie", () => {
-    expect(bulkDone("later", 1)).toBe("1 link added to the reading list.");
-    expect(bulkDone("read", 3)).toBe("3 links marked as read.");
+    expect(bulkDone("later", 1)).toBe("1 link op de leeslijst gezet.");
+    expect(bulkDone("read", 3)).toBe("3 links gelezen.");
     expect(bulkDone("read", 0)).toBe("Niets veranderd: de selectie stond al zo.");
   });
 });

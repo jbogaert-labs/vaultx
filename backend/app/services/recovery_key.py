@@ -115,7 +115,9 @@ class RecoveryKeyService:
         if row is None:
             raise NotFoundError(_("There is no recovery key"))
         await self.db.delete(row)
-        await self.audit.record("vault.recovery_key.delete", p.actor, target_type="vault", target_id=p.user.id)
+        await self.audit.record(
+            "vault.recovery_key.delete", p.actor, target_type="vault", target_id=p.user.id
+        )
         await self.db.commit()
 
     async def _check(self, p: Principal, auth: str, step: str) -> tuple[VaultAccount, VaultRecoveryKey]:
@@ -144,7 +146,10 @@ class RecoveryKeyService:
             raise PermissionDeniedError(_("Too many wrong recovery keys. Try again in a quarter of an hour."))
         if row.key_generation != account.key_generation:
             raise InvalidOperationError(
-                _("This recovery key belongs to an earlier key of your vault (key rotation). It no longer works.")
+                _(
+                    "This recovery key belongs to an earlier key of your vault (key rotation). "
+                    "It no longer works."
+                )
             )
         if not hmac.compare_digest(row.auth_hash, auth_hash(auth)):
             row.failures = (row.failures or 0) + 1

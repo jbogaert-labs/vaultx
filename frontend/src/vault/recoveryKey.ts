@@ -10,7 +10,14 @@
 
 import { api } from "../api/client";
 import { t } from "../i18n/core";
-import { deriveLogin, newPasswordFromWrapped, wrapUserKeyWithKey, type UnlockParams } from "./crypto";
+import {
+  ARGON2_DEFAULTS,
+  deriveLogin,
+  newPasswordFromWrapped,
+  PBKDF2_ITERATIONS,
+  wrapUserKeyWithKey,
+  type UnlockParams,
+} from "./crypto";
 
 export const RECOVERY_BASE = "/api/v1/me/vault/recovery-key";
 
@@ -140,8 +147,31 @@ interface StartOut {
 }
 
 /**
+ * De sleutelafleiding voor het nieuwe master password: dezelfde als nu, behalve als die onder de
+ * ondergrens van de server ligt (een oude kluis met 100.000 PBKDF2-iteraties, of een import). VaultX
+ * weigert dan het nieuwe master password, dus herstellen zou nooit lukken; dan de standaard van nu.
+ */
+export function recoveryKdf(start: Pick<StartOut, "kdf" | "kdf_iterations" | "kdf_memory" | "kdf_parallelism">): Omit<UnlockParams, "salt"> {
+  if (start.kdf === 1) {
+    const ok =
+      start.kdf_iterations >= 2 &&
+      start.kdf_iterations <= 10 &&
+      start.kdf_memory != null &&
+      start.kdf_memory >= 16 &&
+      start.kdf_memory <= 1024 &&
+      start.kdf_parallelism != null &&
+      start.kdf_parallelism >= 1 &&
+      start.kdf_parallelism <= 16;
+    return ok
+      ? { kdf: 1, iterations: start.kdf_iterations, memory: start.kdf_memory, parallelism: start.kdf_parallelism }
+      : { kdf: 1, ...ARGON2_DEFAULTS };
+  }
+  return { kdf: 0, iterations: Math.min(Math.max(start.kdf_iterations, PBKDF2_ITERATIONS), 2_000_000) };
+}
+
+/**
  * Master password vergeten: met de herstelsleutel een nieuw master password instellen. De sleutelafleiding
- * blijft zoals ze was. Alle apparaten worden afgemeld; de herstelsleutel blijft geldig.
+ * blijft zoals ze was (zie recoveryKdf). Alle apparaten worden afgemeld; de herstelsleutel blijft geldig.
  */
 export async function recoverWithKey(salt: string, keyText: string, newPassword: string): Promise<void> {
   const secret = parseRecoveryKey(keyText);
@@ -150,12 +180,7 @@ export async function recoverWithKey(salt: string, keyText: string, newPassword:
     const derived = await deriveRecovery(secret);
     wrap = derived.wrap;
     const start = await api.post<StartOut>(`${RECOVERY_BASE}/start`, { auth: derived.auth });
-    const payload = await newPasswordFromWrapped(start.enc_user_key, wrap, salt, newPassword, {
-      kdf: start.kdf,
-      iterations: start.kdf_iterations,
-      memory: start.kdf_memory,
-      parallelism: start.kdf_parallelism,
-    });
+    const payload = await newPasswordFromWrapped(start.enc_user_key, wrap, salt, newPassword, recoveryKdf(start));
     await api.post(`${RECOVERY_BASE}/finish`, { auth: derived.auth, ...payload });
   } finally {
     secret.fill(0);

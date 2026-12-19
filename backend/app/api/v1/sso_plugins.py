@@ -6,7 +6,7 @@ Enkel instantiebeheerders. Het SSH-wachtwoord zit enkel in de aanvraag van één
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -512,4 +512,4 @@ async def check_target(target_id: UUID, p: CurrentPrincipal, db: DbSession, sett
     t = await _get(db, target_id)
     web = await sp.check(t, sp.get_plugin(t.plugin_key))
     await db.commit()
-    return {"web": web, "target": _target_out(t, settings), "checked_at": datetime.now().isoformat()}
+    return {"web": web, "target": _target_out(t, settings), "checked_at": datetime.now(UTC).isoformat()}

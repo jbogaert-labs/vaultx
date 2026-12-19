@@ -36,7 +36,9 @@ async def test_recovery_key_sets_a_new_master_password_and_keeps_the_items(make_
     c = await make_client()
     account = await enroll(c, "jonas")
     h = await bearer(c, account)
-    item = (await c.post("/api/ciphers", json=login_item(account, "NAS", "admin", "geheim"), headers=h)).json()
+    item = (
+        await c.post("/api/ciphers", json=login_item(account, "NAS", "admin", "geheim"), headers=h)
+    ).json()
 
     assert (await c.get(URL)).json() == {"exists": False, "valid": False, "created_at": None, "used_at": None}
     raw = os.urandom(32)

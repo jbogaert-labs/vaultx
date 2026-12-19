@@ -148,7 +148,11 @@ export function planMerge(items: ItemView[]): MergePlan {
     if (n && !notes.includes(n)) notes.push(n);
     if (!totp && o.login.totp) totp = o.login.totp;
     if (!username && o.login.username) username = o.login.username;
-    if (!password && o.login.password) password = o.login.password;
+    if (!password && o.login.password) {
+      // Het overgenomen wachtwoord wordt het wachtwoord van het item, niet ook nog eens geschiedenis.
+      password = o.login.password;
+      seenPw.add(password);
+    }
     // Elk ander wachtwoord gaat de geschiedenis in, met de datum van dat item.
     const pws: HistoryView[] = [
       ...(o.login.password ? [{ password: o.login.password, lastUsedDate: o.login.passwordRevisionDate || o.revisionDate }] : []),
