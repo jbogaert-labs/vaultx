@@ -139,13 +139,40 @@ def _templates(code: str) -> tuple[tuple[re.Pattern[str], tuple[str, ...], str],
     return tuple(out)
 
 
+def _literal(text: str) -> str:
+    return "".join(_PLACEHOLDER.split(text)[::2])
+
+
+@cache
+def _translated(code: str) -> tuple[frozenset[str], tuple[re.Pattern[str], ...]]:
+    """The translations themselves: exact texts, and patterns for those with placeholders whose fixed
+    words differ from the English ("{label}: {value}" says nothing about the language)."""
+    texts = frozenset(catalog(code).values())
+    patterns = []
+    for msgid, text in catalog(code).items():
+        if not _PLACEHOLDER.search(text) or _literal(text) == _literal(msgid):
+            continue
+        parts = _PLACEHOLDER.split(text)
+        pattern = "".join("(.+?)" if i % 2 else re.escape(p) for i, p in enumerate(parts))
+        patterns.append(re.compile(f"^{pattern}$", re.S))
+    return texts, tuple(patterns)
+
+
+def _already_translated(code: str, msgid: str) -> bool:
+    """A text that is already in ``code`` (an error translated where it was raised, then passed through
+    ``_()`` again). Without this check, Dutch text with "of" (or) matched the English template
+    "{label}: {bad} of {value}" and became "... van ..."."""
+    texts, patterns = _translated(code)
+    return msgid in texts or any(p.match(msgid) for p in patterns)
+
+
 @lru_cache(maxsize=4096)
 def _lookup(code: str, msgid: str) -> str:
     found = catalog(code).get(msgid)
     if found is not None:
         return found
     # A constant that was filled in at import (f-string), e.g. the name of a right: match it on the template.
-    if len(msgid) < 2000 and "{" not in msgid:
+    if len(msgid) < 2000 and "{" not in msgid and not _already_translated(code, msgid):
         for pattern, names, text in _templates(code):
             m = pattern.match(msgid)
             if m:

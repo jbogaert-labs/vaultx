@@ -231,7 +231,8 @@ async def test_ntfy_fields_topic_and_minimum_priority(admin):
     settings = get_settings()
     r = await admin.get("/api/v1/integrations")
     group = next(g for g in r.json()["groups"] if g["id"] == "ntfy")
-    assert group["label"] == "Meldingen (ntfy)"
+    # Het label komt Engels van de server; de webinterface vertaalt het (integrations.groups.ntfy).
+    assert group["label"] == "Notifications (ntfy)"
     keys = [f["key"] for f in group["fields"]]
     assert keys == ["ntfy_url", "ntfy_token", "ntfy_topic", "ntfy_min_priority", "ntfy_exports", "ntfy_infra"]
     url, token, topic, prio, exports, infra = group["fields"]

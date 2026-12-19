@@ -25,7 +25,6 @@ from app.models.integration import IntegrationSetting
 from app.models.inventory import InventoryApp, VaultAppMark
 from app.models.ldap_setup import LdapSetup
 from app.models.leaks import VaultLeakCheck, VaultLeakMark
-from app.models.recovery_key import VaultRecoveryKey
 from app.models.links import (
     Link,
     LinkArchive,
@@ -53,6 +52,7 @@ from app.models.notes import (
 from app.models.ntfy import NtfyOutbox, NtfyState
 from app.models.organization import Organization, Team
 from app.models.plugin import PluginState
+from app.models.recovery_key import VaultRecoveryKey
 from app.models.release import VaultxRelease, VaultxReleaseSeen
 from app.models.session import OidcLogoutToken, UserSession
 from app.models.sso_beheer import SsoAppSetting, SsoAutofillAccount

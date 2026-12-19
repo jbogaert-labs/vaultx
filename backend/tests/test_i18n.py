@@ -67,6 +67,18 @@ def test_translate_fills_placeholders_and_falls_back_to_english():
     assert i18n.translate("nl", filled) == i18n.translate("nl", "No vault for {email}", email="a@b.c")
     # Translating a text that is already translated changes nothing.
     assert i18n.translate("nl", "Niet ingelogd") == "Niet ingelogd"
+    # Also not when Dutch text matches an English template: "of" (or) once became "van" (of) through
+    # "{label}: {bad} of {value}", e.g. an error translated where it was raised and again in DomainError.
+    for done in (
+        i18n.translate("nl", "This link doesn't exist (any more): revoked, or sharing is off."),
+        i18n.translate(
+            "nl",
+            "Couldn't save the page: {message}",
+            message=i18n.translate("nl", "only http or https addresses"),
+        ),
+    ):
+        assert " of " in done
+        assert i18n.translate("nl", done) == done
 
 
 def test_language_codes_and_accept_language():

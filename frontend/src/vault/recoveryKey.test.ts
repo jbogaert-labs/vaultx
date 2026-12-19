@@ -9,6 +9,7 @@ import {
   RECOVERY_BASE,
   RecoveryKeyFormatError,
   recoverWithKey,
+  recoveryKdf,
 } from "./recoveryKey";
 
 afterEach(() => vi.restoreAllMocks());
@@ -92,5 +93,25 @@ describe("herstelsleutel: maken en een nieuw master password instellen", () => {
     expect(server.hash).toBe(fresh.loginHash);
     const newKey = await openUserKey(fresh.masterKey, server.user_key);
     expect(await decryptText(secretItem, newKey)).toBe("geheim");
+  });
+});
+
+describe("herstelsleutel: sleutelafleiding", () => {
+  it("houdt een geldige afleiding, en tilt een te zwakke op tot wat de server aanvaardt", () => {
+    const pb = (kdf_iterations: number) => ({ kdf: 0, kdf_iterations, kdf_memory: null, kdf_parallelism: null });
+    expect(recoveryKdf(pb(800_000))).toEqual({ kdf: 0, iterations: 800_000 });
+    expect(recoveryKdf(pb(100_000))).toEqual({ kdf: 0, iterations: 600_000 });
+    expect(recoveryKdf({ kdf: 1, kdf_iterations: 4, kdf_memory: 128, kdf_parallelism: 2 })).toEqual({
+      kdf: 1,
+      iterations: 4,
+      memory: 128,
+      parallelism: 2,
+    });
+    expect(recoveryKdf({ kdf: 1, kdf_iterations: 1, kdf_memory: 8, kdf_parallelism: 1 })).toEqual({
+      kdf: 1,
+      iterations: 3,
+      memory: 64,
+      parallelism: 4,
+    });
   });
 });

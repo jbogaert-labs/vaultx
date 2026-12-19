@@ -59,6 +59,15 @@ describe("dubbele items", () => {
     expect(plan.merged.passwordHistory.map((h) => h.password)).toEqual(["oud-wachtwoord"]);
   });
 
+  it("samenvoegen zonder wachtwoord: het overgenomen wachtwoord staat niet ook in de geschiedenis", () => {
+    const withPw = login("Oud", "jonas", "het-wachtwoord", ["https://example.net"]);
+    const empty = login("Nieuw", "jonas", "", ["https://example.net"]);
+    const plan = planMerge([withPw, empty]);
+    expect(plan.merged.id).toBe(empty.id);
+    expect(plan.merged.login.password).toBe("het-wachtwoord");
+    expect(plan.merged.passwordHistory).toEqual([]);
+  });
+
   it("een item met bijlagen blijft staan", () => {
     const file = { id: "f", fileName: "x.txt", size: "1", sizeName: "1 B", url: null, key: null } as unknown as ItemView["attachments"][number];
     const withFile = login("Met bijlage", "jonas", "a", ["https://example.org"], { attachments: [file] });

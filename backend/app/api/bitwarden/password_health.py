@@ -1,4 +1,5 @@
-"""VaultX Invuller: welke items gelekt zijn, met het kluis-token van de extensie (plugin wachtwoordgezondheid).
+"""VaultX Invuller: welke items gelekt zijn, met het kluis-token van de extensie
+(plugin wachtwoordgezondheid).
 
 De webkluis controleert de wachtwoorden bij Have I Been Pwned en geeft enkel door *welke items* gelekt
 zijn (app/services/leaks.py). De Invuller leest die lijst om bij het invullen en in het popupvenster te

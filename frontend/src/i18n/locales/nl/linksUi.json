@@ -56,7 +56,9 @@
     "toCollection": "Naar collectie",
     "unpin": "Losmaken",
     "vDeleted": "{v} verwijderd.",
+    "vMoved": "{v} verplaatst.",
     "vPinned": "{v} vastgepind.",
+    "vUnpinned": "{v} losgemaakt.",
     "withoutCollection": "Zonder collectie"
   },
   "check": {

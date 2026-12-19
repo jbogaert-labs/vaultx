@@ -56,7 +56,9 @@
     "toCollection": "To collection",
     "unpin": "Unpin",
     "vDeleted": "{v} deleted.",
+    "vMoved": "{v} moved.",
     "vPinned": "{v} pinned.",
+    "vUnpinned": "{v} unpinned.",
     "withoutCollection": "Without collection"
   },
   "check": {

@@ -26,7 +26,7 @@ export function bulkDone(action: LinkBulkAction, changed: number): string {
   if (changed === 0) return tx("linksUi.bulk.nothingChangedTheSelectionAlready");
   switch (action) {
     case "move":
-      return `${links(changed)} verplaatst.`;
+      return tx("linksUi.bulk.vMoved", { v: links(changed) });
     case "tag":
       return tx("linksUi.bulk.tagAddedToV", { v: links(changed) });
     case "untag":
@@ -34,7 +34,7 @@ export function bulkDone(action: LinkBulkAction, changed: number): string {
     case "pin":
       return tx("linksUi.bulk.vPinned", { v: links(changed) });
     case "unpin":
-      return `${links(changed)} losgemaakt.`;
+      return tx("linksUi.bulk.vUnpinned", { v: links(changed) });
     case "delete":
       return tx("linksUi.bulk.vDeleted", { v: links(changed) });
     case "later":
