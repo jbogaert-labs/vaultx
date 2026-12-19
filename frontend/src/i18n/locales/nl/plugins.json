@@ -265,6 +265,10 @@
       "name": "Over & updates",
       "description": "Menu Over & updates (enkel instantiebeheerders): versie, commit en builddatum, de releases op GitHub met hun release-notes (enkel na Controleren), de documentatie en de knoppen Sponsor on GitHub en Buy me a coffee (alles instelbaar). Zonder ClusterForge ook Nu bijwerken: back-up, update, healthcheck en automatisch terug als het misgaat (deploy/debian/selfupdate.sh). Met ClusterForge: Beheerd door ClusterForge, geen knop."
     },
+    "crashrapporten": {
+      "name": "Crashrapporten",
+      "description": "Fouten die VaultX niet opving, in de server (een 500 in de API) en in de browser, op Over & updates: hoe vaak, waar en de stack, om te exporteren of als bug op GitHub te melden. Geen request-bodies, cookies, headers of querystrings; tekst die op een e-mailadres, token of sleutel lijkt, gaat weg voor hij bewaard wordt. Hoogstens 500 rapporten. Uit: niets wordt bijgehouden."
+    },
     "dashboard-api": {
       "name": "Dashboard-API",
       "description": "Leesbare cijfers voor je eigen dashboard (GET /api/v1/stats met een API-sleutel)."

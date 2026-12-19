@@ -2446,5 +2446,7 @@
   "{what}: give a full http(s) address, e.g. https://app.example.org": "{what}: geef een volledig http(s)-adres, bv. https://app.example.org",
   "{which} no longer exists in Authentik: set it up again on the SSO migration page": "{which} bestaat niet meer in Authentik: zet hem op de SSO-migratiepagina opnieuw op",
   "{why}: security keys and passkeys only work on a domain name. The second step then goes through the authenticator app or the recovery code. If you do want them: give VaultX a domain name (e.g. through NPM) and set it in VAULTX_PUBLIC_URL.": "{why}: beveiligingssleutels en passkeys werken enkel op een domeinnaam. De tweede stap loopt dan via de authenticator-app of de herstelcode. Wil je ze wel: geef VaultX een domeinnaam (bv. via NPM) en zet die in VAULTX_PUBLIC_URL.",
-  "{with_archives} links have archives in Linkwarden (screenshot, pdf, ...). Pass --files with the Linkwarden folder (STORAGE_FOLDER, default data) to bring them along.": "{with_archives} links hebben archieven in Linkwarden (screenshot, pdf, ...). Geef --files mee met de map van Linkwarden (STORAGE_FOLDER, standaard data) om ze mee te nemen."
+  "{with_archives} links have archives in Linkwarden (screenshot, pdf, ...). Pass --files with the Linkwarden folder (STORAGE_FOLDER, default data) to bring them along.": "{with_archives} links hebben archieven in Linkwarden (screenshot, pdf, ...). Geef --files mee met de map van Linkwarden (STORAGE_FOLDER, standaard data) om ze mee te nemen.",
+  "Only instance administrators see crash reports.": "Enkel instantiebeheerders zien crashrapporten.",
+  "Too many crash reports from this browser; try again later.": "Te veel crashrapporten uit deze browser; probeer het later opnieuw."
 }

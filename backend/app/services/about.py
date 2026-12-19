@@ -360,9 +360,28 @@ def status(settings: Settings) -> dict[str, Any] | None:
         return None
     keep = ("state", "step", "from", "to", "started_at", "finished_at", "message", "backup", "log")
     out = {k: data.get(k) for k in keep if isinstance(data.get(k), (str, int, type(None)))}
+    # Live: het logboek zelf (selfupdate.sh schrijft het regel per regel via tee), status.json pas
+    # bij elke stap.
+    live = _read_log(Path(settings.selfupdate_state_dir) / "update.log")
+    if live is not None:
+        out["log"] = live
     if isinstance(out.get("log"), str):
         out["log"] = out["log"][-8000:]
     return out
+
+
+def _read_log(path: Path, limit: int = 8000) -> str | None:
+    """De laatste ``limit`` tekens van het updatelogboek, of None (geen bestand, of een link)."""
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        with path.open("rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - limit * 4))
+            return f.read().decode("utf-8", errors="replace")[-limit:]
+    except OSError:
+        return None
 
 
 def pending(settings: Settings) -> str | None:

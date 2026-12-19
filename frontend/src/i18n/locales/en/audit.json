@@ -300,7 +300,9 @@
     "sso_plugin.delete": "Delete device in SSO plugins",
     "sso_plugin.host_key": "Fetch or confirm a device's SSH host key",
     "sso_plugin.rollout": "Roll out or remove SSO plugin",
-    "sso_plugin.check": "Check a device's login page and SSO button"
+    "sso_plugin.check": "Check a device's login page and SSO button",
+    "system.crash_reports.clear": "Delete crash reports",
+    "system.crash_reports.clear/n": "Delete {n} crash reports"
   },
   "n": {
     "files": {

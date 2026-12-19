@@ -28,6 +28,7 @@ async def test_all_plugins_on_by_default_and_overview_for_admin(admin):
     # 226; notities-publiceren: een notitie via een geheime link, 263).
     off = {
         "push",
+        "crashrapporten",
         "bitwarden-sso",
         "updates",
         "links-rss",
