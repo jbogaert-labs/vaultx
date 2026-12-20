@@ -1,40 +1,40 @@
-# LDAP-outpost van Authentik (SSO stap 2)
+# Authentik LDAP outpost (SSO step 2)
 
-Apps die geen OpenID Connect kennen (OPNsense, TrueNAS) melden aan via LDAP. Er komt geen aparte
-OpenLDAP: de **LDAP-outpost van Authentik** beantwoordt de LDAP-vragen met de gebruikers en groepen
-uit Authentik. Je LDAP-account en je SSO-account zijn dus hetzelfde, met hetzelfde wachtwoord.
+Apps that do not know OpenID Connect (OPNsense, TrueNAS) sign in via LDAP. There is no separate
+OpenLDAP: **Authentik's LDAP outpost** answers the LDAP queries with the users and groups from
+Authentik. Your LDAP account and your SSO account are therefore the same, with the same password.
 
-VaultX zet dat per organisatie op, vanaf de pagina **SSO-migratie** (kaart *LDAP-outpost*, zichtbaar
-zodra een app van die organisatie LDAP als doel heeft).
+VaultX sets that up per organization, from the **SSO migration** page (card *LDAP outpost*, visible
+as soon as an app of that organization has LDAP as target).
 
-## Wat VaultX in Authentik aanmaakt
+## What VaultX creates in Authentik
 
-Eerst toont *Dry-run* alles wat zou gebeuren en wat het tegenhoudt; er verandert niets. Daarna
-maakt *LDAP-outpost opzetten* in één keer (en draait alles terug als een stap mislukt):
+First *Dry run* shows everything that would happen and what stands in the way; nothing changes.
+Then *Set up LDAP outpost* creates in one go (and rolls everything back if a step fails):
 
-1. Een **LDAP-provider** "VaultX LDAP" (met een nummer erbij als die naam al bestaat) met de gekozen base DN, binden en zoeken
-   *cached* en MFA-ondersteuning aan (`wachtwoord;123456` als je TOTP gebruikt).
-2. Een **applicatie** `vaultx-ldap-<organisatie>` met bindingen voor de groep `vaultx:<organisatie>`
-   (of de gekozen groepen). Enkel die gebruikers kunnen binden.
-3. Een **bind-account** `vaultx-ldap-bind-<organisatie>`: een serviceaccount zonder groepen, met een
-   app-wachtwoord als bindwachtwoord en exact één recht: *zoeken in de hele directory* op deze ene
-   provider (objectrecht `search_full_directory`, via een eigen rol `vaultx-ldap-bind-<organisatie>`).
-   Geen beheerrechten, geen andere providers.
-4. Een **outpost** "VaultX LDAP-outpost" van het type LDAP met die provider.
+1. An **LDAP provider** "VaultX LDAP" (with a number added if that name exists) with the chosen
+   base DN, bind and search mode *cached* and MFA support on (`password;123456` if you use TOTP).
+2. An **application** `vaultx-ldap-<organization>` with bindings for the group
+   `vaultx:<organization>` (or the chosen groups). Only those users can bind.
+3. A **bind account** `vaultx-ldap-bind-<organization>`: a service account without groups, with an
+   app password as bind password and exactly one permission: *search the full directory* on this
+   one provider (object permission `search_full_directory`, via its own role
+   `vaultx-ldap-bind-<organization>`). No admin rights, no other providers.
+4. An **outpost** "VaultX LDAP-outpost" of type LDAP with that provider.
 
-VaultX bewaart het bindwachtwoord versleuteld; opvragen staat in de auditlog.
+VaultX stores the bind password encrypted; retrieving it is recorded in the audit log.
 
-## De outpost laten draaien
+## Running the outpost
 
-- **Met een service connection** (Docker of Kubernetes, ingesteld in Authentik): kies die bij het
-  opzetten. Authentik start de container zelf.
-- **Zonder** (aanbevolen in het homelab): *Uitrollen en status* geeft een `docker compose`-fragment met het
-  outpost-token, voor de host naast Authentik:
+- **With a service connection** (Docker or Kubernetes, configured in Authentik): choose it when
+  setting up. Authentik starts the container itself.
+- **Without** (recommended in the homelab): *Deploy and status* gives a `docker compose` snippet
+  with the outpost token, for the host next to Authentik:
 
   ```yaml
   services:
     authentik-ldap:
-      image: ghcr.io/goauthentik/ldap:<versie van je Authentik>
+      image: ghcr.io/goauthentik/ldap:<version of your Authentik>
       restart: unless-stopped
       ports:
         - "389:3389"
@@ -45,49 +45,49 @@ VaultX bewaart het bindwachtwoord versleuteld; opvragen staat in de auditlog.
         AUTHENTIK_TOKEN: <outpost-token>
   ```
 
-  `docker compose up -d`, en *Uitrollen en status* toont daarna wanneer de outpost zich het laatst meldde.
-  Voor LDAPS (636) kies je in Authentik bij de provider een certificaat; zonder certificaat werkt
-  enkel `ldap://` op 389 (VaultX waarschuwt daarvoor).
+  `docker compose up -d`, and *Deploy and status* then shows when the outpost last checked in. For
+  LDAPS (636), choose a certificate on the provider in Authentik; without a certificate only
+  `ldap://` on 389 works (VaultX warns about that).
 
-## Testen
+## Testing
 
-Vul onder *Adres van de outpost* in hoe VaultX en de apps de outpost bereiken
-(bv. `ldaps://192.168.1.162:636`). *Bind testen* bindt met het bind-account en telt de gebruikers
-en groepen die het ziet. Met een gebruikersnaam en wachtwoord bindt het ook als die gebruiker, zoals
-OPNsense dat doet. Pas na een geslaagde test kan een app op de SSO-migratiepagina naar LDAP.
+Under *Address of the outpost*, fill in how VaultX and the apps reach the outpost (e.g.
+`ldaps://192.168.1.162:636`). *Test bind* binds with the bind account and counts the users and
+groups it sees. With a username and password it also binds as that user, as OPNsense does. Only
+after a successful test can an app go to LDAP on the SSO migration page.
 
-## Bewaking
+## Monitoring
 
-Elke 10 minuten bindt VaultX zelf als het bind-account op de outpost (zoals *Bind testen*, zonder
-testgebruiker). De kaart toont onder *Bewaking* of de outpost antwoordt en sinds wanneer niet.
-Antwoordt hij niet, dan staat er bovenaan het dashboard een waarschuwing met een link naar de
-pagina. Enkel een wissel (werkt naar plat en terug) komt in de auditlog (`ldap.health`). Met
-meerdere nodes controleert er per ronde maar één. Een ander interval:
-`VAULTX_LDAP_CHECK_INTERVAL_MINUTES` (0 zet het uit). *Systeemstatus* en `python -m app.cli doctor
---only ldap` doen dezelfde bind op vraag en kijken ook of Authentik een draaiende instantie van de
-outpost ziet en in welke versie (zie [bewaking.md](bewaking.md)). Wat je doet als het plat ligt:
-[runbook-ldap-login.md](runbook-ldap-login.md) (enkel LDAP) en
-[runbook-authentik-plat.md](runbook-authentik-plat.md) (heel Authentik).
+Every 10 minutes VaultX itself binds as the bind account on the outpost (like *Test bind*, without
+a test user). The card shows under *Monitoring* whether the outpost answers and since when it does
+not. If it does not answer, a warning with a link to the page appears at the top of the dashboard.
+Only a change (working to down and back) goes into the audit log (`ldap.health`). With several
+nodes only one checks per round. A different interval: `VAULTX_LDAP_CHECK_INTERVAL_MINUTES` (0
+turns it off). *System status* and `python -m app.cli doctor --only ldap` do the same bind on
+request and also check whether Authentik sees a running instance of the outpost and in which version
+(see [bewaking.md](bewaking.md)). What to do when it is down:
+[runbook-ldap-login.md](runbook-ldap-login.md) (LDAP only) and
+[runbook-authentik-plat.md](runbook-authentik-plat.md) (all of Authentik).
 
-## Instellingen voor de apps
+## Settings for the apps
 
-*LDAP-instellingen tonen* geeft alles om over te nemen, met kopieerknop en *In mijn kluis bewaren*
-(kluisitem "LDAP-bindaccount (Authentik)", niet automatisch ingevuld):
+*Show LDAP settings* gives everything to copy over, with a copy button and *Store in my vault*
+(vault item "LDAP-bindaccount (Authentik)", not filled in automatically):
 
 | | OPNsense (System > Access > Servers) | TrueNAS (Credentials > Directory Services > LDAP) |
 |---|---|---|
-| Server | host en poort van de outpost, *SSL - Encrypted* voor 636 | hostname van de outpost, SSL *ON* |
-| Base DN | de base DN | de base DN |
-| Bind | bind DN en bindwachtwoord | bind DN en bindwachtwoord |
-| Gebruikers | *User naming attribute* `cn`, *Authentication containers* `ou=users,<base DN>` | |
-| Groepen | *Read properties*, *Synchronize groups* aan | groepsprivileges op `vaultx:<organisatie>` |
+| Server | host and port of the outpost, *SSL - Encrypted* for 636 | hostname of the outpost, SSL *ON* |
+| Base DN | the base DN | the base DN |
+| Bind | bind DN and bind password | bind DN and bind password |
+| Users | *User naming attribute* `cn`, *Authentication containers* `ou=users,<base DN>` | |
+| Groups | *Read properties*, *Synchronize groups* on | group privileges on `vaultx:<organization>` |
 
-OPNsense blijft als laatste: zet het pas om als alle andere apps werken en het break-glass account
-getest is.
+OPNsense stays last: only convert it when all other apps work and the break-glass account has been
+tested.
 
-## Rechten van het VaultX-serviceaccount in Authentik
+## Permissions of the VaultX service account in Authentik
 
-Bovenop de rechten uit [npm.md](npm.md) en [autologin.md](autologin.md):
+On top of the permissions from [npm.md](npm.md) and [autologin.md](autologin.md):
 
 ```
 authentik_providers_ldap.view_ldapprovider
@@ -109,45 +109,44 @@ authentik_core.view_token
 authentik_core.view_token_key
 ```
 
-Rechten lopen in Authentik via rollen: VaultX maakt per organisatie een rol
-`vaultx-ldap-bind-<organisatie>` met enkel `search_full_directory` op deze ene provider en zet
-alleen het bind-account in die rol. Gebruik je een token van een beheerder, dan heb je deze lijst
-niet nodig.
+Permissions in Authentik go through roles: VaultX creates a role `vaultx-ldap-bind-<organization>`
+per organization with only `search_full_directory` on this one provider and puts only the bind
+account in that role. If you use an admin's token, you do not need this list.
 
-## MFA op de LDAP-outpost
+## MFA on the LDAP outpost
 
-De provider die VaultX maakt, heeft MFA-ondersteuning aan. Of een tweede factor ook *verplicht*
-is, bepaalt de bindflow. De standaardflow van Authentik vraagt enkel een tweede factor aan wie al
-een authenticator heeft; wie er geen heeft, bindt met enkel het wachtwoord. De kaart toont onder
-*Tweede factor bij LDAP-login* hoe het nu staat: **geen**, **optioneel** of **verplicht**, en of dat
-met een code, een Duo-push of allebei werkt.
+The provider VaultX creates has MFA support on. Whether a second factor is also *required* depends
+on the bind flow. Authentik's default flow only asks a second factor from those who already have an
+authenticator; whoever has none binds with just the password. The card shows under *Second factor
+for LDAP login* how it is now: **none**, **optional** or **required**, and whether it works with a
+code, a Duo push or both.
 
-Zo log je in op een LDAP-app:
+This is how you sign in to an LDAP app:
 
-- **Code**: wachtwoord, puntkomma, de 6 cijfers uit je authenticator-app: `wachtwoord;123456`.
-  Een herstelcode van Authentik werkt ook.
-- **Push (Duo)**: enkel het wachtwoord; Authentik stuurt een push die je goedkeurt.
-- WebAuthn/FIDO2 kan niet over LDAP.
+- **Code**: password, semicolon, the 6 digits from your authenticator app: `password;123456`. An
+  Authentik recovery code works too.
+- **Push (Duo)**: only the password; Authentik sends a push that you approve.
+- WebAuthn/FIDO2 is not possible over LDAP.
 
-*MFA verplicht maken…* toont eerst wat VaultX doet en maakt dan na *Ja* een eigen flow
-`vaultx-ldap-mfa-<organisatie>`: identificatie, wachtwoord (ook app-wachtwoorden), authenticatorcontrole
-(code, herstelcode of Duo; zonder authenticator: geweigerd) en aanmelden. Het bind-account van VaultX
-is een serviceaccount en slaat de authenticatorcontrole over (expressiebeleid
-`vaultx-ldap-mfa-<organisatie>-geen-serviceaccounts`); anders zou de bewaking falen. Mislukt een
-stap, dan ruimt VaultX alles weer op en blijft de oude flow staan.
+*Make MFA required…* first shows what VaultX does and, after *Yes*, creates its own flow
+`vaultx-ldap-mfa-<organization>`: identification, password (app passwords too), authenticator
+validation (code, recovery code or Duo; without authenticator: refused) and login. VaultX's bind
+account is a service account and skips the authenticator validation (expression policy
+`vaultx-ldap-mfa-<organization>-geen-serviceaccounts`); otherwise monitoring would fail. If a step
+fails, VaultX cleans everything up again and the old flow stays.
 
-Let op: wie in Authentik nog geen authenticator heeft, kan daarna niet meer via LDAP inloggen. Zet
-eerst een authenticator op in Authentik (*Instellingen > MFA-apparaten*). Het break-glass account
-van de app blijft werken.
+Note: whoever has no authenticator in Authentik yet can no longer sign in via LDAP afterwards. Set
+up an authenticator in Authentik first (*Settings > MFA devices*). The app's break-glass account
+keeps working.
 
-*Vorige flow terugzetten* zet de flow van daarvoor terug en verwijdert de flow, de stappen en het
-beleid van VaultX. *Weghalen* van de outpost ruimt ze ook op. Zette je de bindflow met de hand in
-Authentik terug (bv. omdat VaultX plat lag), dan toont de kaart **Flow van VaultX opruimen**: dat
-ruimt enkel op en laat jouw keuze staan. Zie [runbook-ldap-login.md](runbook-ldap-login.md).
+*Restore previous flow* puts back the flow from before and deletes VaultX's flow, stages and
+policy. *Remove* on the outpost cleans them up too. If you put the bind flow back by hand in
+Authentik (e.g. because VaultX was down), the card shows **Clean up VaultX flow**: that only cleans
+up and leaves your choice in place. See [runbook-ldap-login.md](runbook-ldap-login.md).
 
-De invuller vult `wachtwoord;code` zelf in (zie [invuller.md](invuller.md), LDAP-apps).
+The Invuller fills in `password;code` by itself (see [invuller.md](invuller.md), LDAP apps).
 
-Extra rechten voor het VaultX-serviceaccount:
+Extra permissions for the VaultX service account:
 
 ```
 authentik_providers_ldap.change_ldapprovider
@@ -170,39 +169,39 @@ authentik_policies_expression.delete_expressionpolicy
 authentik_policies.add_policybinding
 ```
 
-## Weghalen
+## Removing
 
-*Weghalen* verwijdert outpost, bind-account, applicatie en provider in Authentik. Draaide de
-outpost met de hand, stop dan ook de container. Apps die via LDAP aanmelden, werken daarna niet meer;
-het break-glass account blijft.
+*Remove* deletes outpost, bind account, application and provider in Authentik. If the outpost ran
+by hand, also stop the container. Apps that sign in via LDAP stop working afterwards; the
+break-glass account stays.
 
-## Test tegen echte Authentik
+## Test against a real Authentik
 
-`e2e/ldap_outpost_e2e.py` (CI-job *autologin-e2e*): serviceaccount met exact de rechten hierboven,
-opzetten, de outpost-container starten met het fragment uit VaultX, binden met het bind-account,
-alice (lid) wel en eve (geen lid) niet, en weghalen.
+`e2e/ldap_outpost_e2e.py` (CI job *autologin-e2e*): service account with exactly the permissions
+above, set up, start the outpost container with the snippet from VaultX, bind with the bind account,
+alice (member) can and eve (not a member) cannot, and remove.
 
-## Inloggen in VaultX via LDAP (FR-606)
+## Signing in to VaultX via LDAP (FR-606)
 
-Naast *Inloggen met Authentik* (OIDC) kan je op de loginpagina kiezen voor **Authentik (LDAP)**:
-gebruikersnaam en wachtwoord van je Authentik-account, en de code uit je authenticator-app als je
-MFA gebruikt (VaultX bindt dan met `wachtwoord;code`). Handig als de webflow van Authentik niet
-werkt maar de outpost wel (die cachet gebruikers), en op het LAN zonder doorsturen.
+Next to *Sign in with Authentik* (OIDC) you can choose **Authentik (LDAP)** on the login page:
+username and password of your Authentik account, and the code from your authenticator app if you
+use MFA (VaultX then binds with `password;code`). Handy when Authentik's web flow does not work but
+the outpost does (it caches users), and on the LAN without forwarding.
 
-- **Welke outpost:** `VAULTX_LDAP_URL` en `VAULTX_LDAP_BASE_DN` (en `VAULTX_LDAP_VERIFY_TLS`) als je
-  die zet; anders de eerste LDAP-outpost van de SSO-migratiepagina die getest is. Zonder outpost
-  toont de loginpagina de keuze niet. Uitzetten: `VAULTX_LDAP_LOGIN_ENABLED=false`.
-- **Hetzelfde account als via OIDC:** de `uid` die de outpost geeft, is de `sub` die Authentik
-  standaard in OIDC meegeeft (*hashed user ID*), dus er komt geen tweede account bij. VaultX koppelt
-  bewust enkel op die uid, niet op e-mail of gebruikersnaam (die kan een gebruiker soms zelf
-  wijzigen). Staat de OIDC-provider van VaultX op een ander *Subject mode*, zet hem dan op
-  *Based on the User's hashed ID*.
-- **Groepensync:** `memberOf` geeft dezelfde groepen als OIDC: `vaultx:<org>`, rollen en teams, en
-  `VAULTX_OIDC_ADMIN_GROUPS` voor beheerders, bij elke login bijgewerkt.
-- **E-mail als login:** VaultX zoekt het e-mailadres op met het bind-account van de outpost (enkel
-  bij een outpost van de SSO-migratiepagina).
-- **Raden:** na 5 foute pogingen per gebruikersnaam (20 per IP) een kwartier geen pogingen meer
-  (`VAULTX_LDAP_LOGIN_MAX_FAILED`, `VAULTX_LDAP_LOGIN_LOCKOUT_MINUTES`); alles in de auditlog met
-  `method: ldap`.
-- Een LDAP-login opent de kluis niet via Authentik (*Kluis openen met Authentik* vraagt een
-  OIDC-login met MFA); je master password werkt zoals altijd.
+- **Which outpost:** `VAULTX_LDAP_URL` and `VAULTX_LDAP_BASE_DN` (and `VAULTX_LDAP_VERIFY_TLS`) if
+  you set them; otherwise the first LDAP outpost from the SSO migration page that was tested. Without
+  an outpost the login page does not show the choice. Turning it off:
+  `VAULTX_LDAP_LOGIN_ENABLED=false`.
+- **The same account as via OIDC:** the `uid` the outpost returns is the `sub` Authentik sends in
+  OIDC by default (*hashed user ID*), so no second account appears. VaultX deliberately links only on
+  that uid, not on e-mail or username (a user can sometimes change those). If VaultX's OIDC provider
+  uses another *Subject mode*, set it to *Based on the User's hashed ID*.
+- **Group sync:** `memberOf` gives the same groups as OIDC: `vaultx:<org>`, roles and teams, and
+  `VAULTX_OIDC_ADMIN_GROUPS` for admins, updated on every sign-in.
+- **E-mail as login:** VaultX looks up the e-mail address with the outpost's bind account (only for
+  an outpost from the SSO migration page).
+- **Guessing:** after 5 wrong attempts per username (20 per IP) no more attempts for a quarter of an
+  hour (`VAULTX_LDAP_LOGIN_MAX_FAILED`, `VAULTX_LDAP_LOGIN_LOCKOUT_MINUTES`); everything in the audit
+  log with `method: ldap`.
+- An LDAP sign-in does not open the vault via Authentik (*Open vault with Authentik* needs an OIDC
+  sign-in with MFA); your master password works as always.

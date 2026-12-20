@@ -405,7 +405,7 @@ Voorbeelden van alarmen: `vaultx_migrations_ok == 0` (een node draait nog oude c
 
 ## Zie ook
 
-- LDAP-outpost: [ldap-outpost.md](ldap-outpost.md#bewaking)
+- LDAP-outpost: [ldap-outpost.md](ldap-outpost.md#monitoring)
 - Nachtelijke config-export: [config-export.md](config-export.md)
 - Als Authentik plat ligt: [runbook-authentik-plat.md](runbook-authentik-plat.md)
 
