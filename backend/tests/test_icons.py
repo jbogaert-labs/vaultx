@@ -182,3 +182,66 @@ async def test_route_passes_npm_upstream_and_catalog_port(app, admin, fake_npm):
     await admin.get("/icons/pve.lab.be/icon.png")
     assert "https://192.168.1.20:443/" in seen["nas.lab.be"]
     assert seen["pve.lab.be"] == ("https://pve.lab.be:8006/",)
+
+
+async def test_slow_icon_does_not_hold_the_request(app, make_client, monkeypatch):
+    """Webcheck 20/12: a page with 91 icons of apps that no longer exist kept every other page of
+    VaultX waiting. A request now waits ROUTE_WAIT at most and gets a short-lived fallback; the fetch
+    goes on in the background and the next request gets the icon."""
+    from app.api.bitwarden import icons as route
+
+    monkeypatch.setattr(route, "ROUTE_WAIT", 0.05)
+    release = asyncio.Event()
+
+    async def fetcher(domain, allow):
+        await release.wait()
+        return Icon(PNG, "image/png")
+
+    app.state.icon_fetcher = fetcher
+    c = await make_client()
+    r = await c.get("/icons/slow.example.com/icon.png")
+    assert r.status_code == 200 and r.headers["x-vaultx-icon"] == "pending"
+    assert r.headers["cache-control"] == "public, max-age=60"
+    release.set()
+    for _ in range(50):
+        r = await c.get("/icons/slow.example.com/icon.png")
+        if r.content == PNG:
+            break
+        await asyncio.sleep(0.01)
+    assert r.content == PNG and "x-vaultx-icon" not in r.headers
+
+
+async def test_icon_request_holds_no_database_connection_while_fetching(app, make_client, monkeypatch):
+    from app.api.bitwarden import icons as route
+    from app.core.db import get_engine
+
+    monkeypatch.setattr(route, "ROUTE_WAIT", 5.0)
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def fetcher(domain, allow):
+        started.set()
+        await release.wait()
+        return None
+
+    app.state.icon_fetcher = fetcher
+    c = await make_client()
+    pending = asyncio.create_task(c.get("/icons/hang.example.com/icon.png"))
+    await asyncio.wait_for(started.wait(), 5)
+    assert get_engine().pool.checkedout() == 0
+    release.set()
+    r = await pending
+    assert r.headers["x-vaultx-icon"] == "fallback"
+
+
+async def test_a_fetch_is_cut_off_and_remembered_as_a_miss(monkeypatch):
+    monkeypatch.setattr(icons, "TOTAL_SECONDS", 0.05)
+    calls: list[str] = []
+
+    async def fetcher(domain, allow):
+        calls.append(domain)
+        await asyncio.sleep(60)
+
+    cache = IconCache(fetcher)
+    assert await cache.get("gone.example", lambda h: False) is None
+    assert await cache.get("gone.example", lambda h: False) is None
+    assert calls == ["gone.example"]
