@@ -92,7 +92,7 @@ domains for which the apps request an **icon** (`/icons/<domain>/icon.png`, see
   A note you publish (plugin `notities-publiceren`, off by default) is also on the server as a
   readable page: title, text and images as your browser prepared them, without
   attachments, secrets, properties or links to other notes. Of the link VaultX only stores a
-  hash. See [notes.md](notes.md#publiceren).
+  hash. See [notes.md](notes.md#publishing).
 - **Configs vault**: path, language and content together in one EncString, with the file's id in it (so the
   server cannot swap two files unnoticed). Paths never appear in the address bar. See
   [configs-kluis.md](configs-kluis.md#what-the-server-sees).
@@ -117,7 +117,7 @@ pages and fetches pages and feeds itself. *Save in Links* in the Invuller sends 
 the title and the selected text. So an address with a token or password in it belongs in the vault,
 not in Links. A collection you share (plugin `links-delen`, off by default) can also be read by the people
 with the link: titles, addresses, descriptions and tags. Of that link VaultX only stores a hash. See
-[links.md](links.md#een-collectie-delen-plugin-links-delen).
+[links.md](links.md#sharing-a-collection-plugin-links-delen).
 
 ### Audit log
 

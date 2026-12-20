@@ -1,116 +1,116 @@
-# Notities (zoals Obsidian)
+# Notes (like Obsidian)
 
-"Notities" in het menu is een Markdown-kennisbank in je persoonlijke kluis, met
-de functies die je van Obsidian kent. Alles is end-to-end versleuteld met de
-sleutel van je kluis.
+"Notes" in the menu is a Markdown knowledge base in your personal vault, with
+the features you know from Obsidian. Everything is end-to-end encrypted with
+your vault key.
 
-## Versleuteling
+## Encryption
 
-- Je kluis moet geactiveerd zijn (Mijn kluis). Notities openen vraagt je master
-  password; de browser leidt er je master key uit af, bewijst het wachtwoord aan
-  VaultX met dezelfde afgeleide hash als een Bitwarden-app
-  (`POST /api/v1/me/vault/unlock`) en krijgt dan de versleutelde user key terug,
-  die hij zelf uitpakt. Mislukte pogingen tellen mee met die van de apps: na 10
-  fouten is de kluis 15 minuten vergrendeld (`VAULTX_VAULT_MAX_FAILED_LOGINS`,
-  `VAULTX_VAULT_LOCKOUT_MINUTES`). Elke poging staat in de auditlog
+- Your vault must be activated (My vault). Opening Notes asks for your master
+  password; the browser derives your master key from it, proves the password to
+  VaultX with the same derived hash as a Bitwarden app
+  (`POST /api/v1/me/vault/unlock`) and then gets the encrypted user key back,
+  which it unwraps itself. Failed attempts count together with those of the apps: after 10
+  failures the vault is locked for 15 minutes (`VAULTX_VAULT_MAX_FAILED_LOGINS`,
+  `VAULTX_VAULT_LOCKOUT_MINUTES`). Every attempt is in the audit log
   (`vault.unlock`).
-- De user key blijft enkel in het geheugen van het tabblad, als niet-exporteerbare
-  WebCrypto-sleutel. Herladen, "Vergrendelen" of 15 minuten niets doen gooit hem
-  weg.
-- Per notitie versleutelt de browser titel, map, tekst en bladwijzer samen
-  (EncString type 2: AES-256-CBC met HMAC-SHA256, hetzelfde formaat als de
-  Bitwarden-items). De server bewaart enkel die blob, een revisienummer en
-  tijdstempels. Links, tags, zoeken en de grafiek rekent de browser uit.
-- De browser kiest het id van een nieuwe notitie zelf en versleutelt het mee. Geeft
-  de server bij een id de inhoud van een andere notitie terug, dan weigert de
-  browser die ("konden niet ontsleuteld worden"). Notities van voor deze controle
-  krijgen het id bij de eerstvolgende wijziging. Een oudere versie van dezelfde
-  notitie terugzetten kan een kwaadwillige server nog wel.
-- Bijlagen versleutelt de browser met dezelfde sleutel, in het formaat dat
-  Bitwarden voor bijlagen gebruikt (één byte type 2, IV, MAC, ciphertext); de
-  bestandsnaam is een aparte EncString. De server kent enkel de grootte.
-- Bitwarden-apps zien de notities niet; het zijn geen kluisitems.
-- Kluis verwijderen (Mijn kluis) verwijdert ook alle notities en bijlagen.
+- The user key only stays in the tab's memory, as a non-exportable
+  WebCrypto key. Reloading, "Lock" or 15 minutes of inactivity throws it
+  away.
+- Per note the browser encrypts title, folder, text and bookmark together
+  (EncString type 2: AES-256-CBC with HMAC-SHA256, the same format as the
+  Bitwarden items). The server only stores that blob, a revision number and
+  timestamps. Links, tags, search and the graph are computed by the browser.
+- The browser chooses the id of a new note itself and encrypts it along. If
+  the server returns the content of another note for an id, the browser refuses
+  it ("could not be decrypted"). Notes from before this check
+  get the id at their next change. A malicious server can still restore an older version of the same
+  note.
+- The browser encrypts attachments with the same key, in the format
+  Bitwarden uses for attachments (one byte type 2, IV, MAC, ciphertext); the
+  file name is a separate EncString. The server only knows the size.
+- Bitwarden apps do not see the notes; they are not vault items.
+- Deleting the vault (My vault) also deletes all notes and attachments.
 
-## Wat je kan
+## What you can do
 
-| Functie | Hoe |
+| Feature | How |
 | --- | --- |
-| Links | `[[Titel]]`, `[[Map/Titel]]`, `[[Titel#Kop]]`, `[[Titel\|eigen tekst]]`. Een link naar een notitie die nog niet bestaat, maakt haar aan bij een klik. `[[` in de editor geeft suggesties. |
-| Ingesloten notitie | `![[Titel]]` of `![[Titel#Kop]]` (twee niveaus diep) |
-| Blokverwijzing | Zet ` ^id` achter een alinea of lijstitem (of `^id` op een eigen regel na een tabel of citaat), zoals in Obsidian. `[[Titel#^id]]` springt ernaartoe, `![[Titel#^id]]` sluit enkel dat blok in. Het ID zelf zie je niet in de weergave. |
-| Bijlagen | Plak (Ctrl+V) of sleep een afbeelding of bestand in de editor, of gebruik "Bijlage" in de werkbalk. Dat zet `![[naam.png]]` in de tekst. Afbeeldingen worden getoond, andere bestanden worden een 📎-link die ontsleutelt en downloadt. `![[foto.png\|300]]` zet de breedte, `![](foto.png)` werkt ook. Het tabblad "Bijlagen" links toont alles met gebruik en opslag; *Opruimen…* toont wat geen notitie gebruikt ([Bijlagen opruimen](#bijlagen-opruimen)). |
-| Canvas | Menu ⋯ → "Nieuw canvas": een oneindig bord met tekstkaarten (Markdown), notities, bijlagen, weblinks en groepen. Dubbelklik maakt een kaart, sleep vanaf een bolletje op de rand om te verbinden (dubbelklik op een pijl voor een label), kleuren, Ctrl+Z, Ctrl+scroll zoomt. Formaat is JSON Canvas van Obsidian: `.canvas`-bestanden importeren en exporteren gaat gewoon. Notities op een canvas krijgen het canvas als backlink. |
-| Catalogus-app | `[[app:Grafana]]` linkt naar de app in de VaultX-catalogus |
-| Backlinks | Rechts: wie naar deze notitie linkt, met de regel errond, en niet-gelinkte vermeldingen met "Link maken" |
-| Hernoemen | Een titel wijzigen past `[[links]]` in andere notities automatisch aan |
-| Tags | `#tag`, geneste tags `#infra/proxmox`, of `tags: [a, b]` in de eigenschappen. Klik op een tag om te zoeken. |
-| Eigenschappen | YAML-frontmatter tussen `---`-regels, met een veld per eigenschap (zie [Eigenschappen](#eigenschappen)); `aliases` telt mee voor links |
-| Opmaak | GitHub-Markdown (tabellen, ~~doorhalen~~, taken), `==markeren==`, `%%commentaar%%`, callouts `> [!note]`, `> [!warning]-` (dichtgeklapt), voetnoten `[^1]`, wiskunde `$E=mc^2$` en `$$…$$` (KaTeX, als MathML), Mermaid-diagrammen in een ` ```mermaid `-blok, code-kleuren met een kopieerknop. Inline voetnoten `tekst^[uitleg]`. Een enkel regeleinde blijft een regeleinde, zoals in Obsidian. |
-| Taken | `- [ ] taak`; afvinken kan in de leesweergave. Datums, prioriteit en herhaling zoals de Obsidian-plugin Tasks, zie [Taken](#taken). Statussen `[/]` (bezig) en `[-]` (geannuleerd) worden getoond; afvinken kan enkel bij `[ ]` en `[x]`. |
-| Geheim | `\|\|pincode\|\|` blijft wazig tot je erop klikt (handig bij schermdelen) |
-| Zoeken | Links boven: woorden, `"exacte zin"`, `#tag`, `map:Runbooks`, `-uitsluiten` |
-| Snelkiezer | Ctrl+O of Ctrl+K: notitie openen of aanmaken. Zonder zoekterm staan de recent geopende notities bovenaan (per toestel, nieuwste eerst, de open notitie niet: Ctrl+O en Enter springt terug naar de vorige), daarna de rest. De browser bewaart daarvoor enkel de id's van de laatste 30, nooit titels of inhoud. Pijltjes kiezen, Enter opent; een schermlezer leest de gekozen notitie voor (combobox met lijst). |
-| Commandopalet | Ctrl+P (of ⋯ > *Commandopalet*), zoals het kernplugin *Command palette* van Obsidian: alle acties in één lijst, op naam te zoeken (alle woorden tellen, in elke volgorde). Nieuwe notitie, canvas of bord, Vandaag, weergave wisselen, bladwijzer, geschiedenis, publiceren, zoeken en vervangen, een sjabloon invoegen, link kopiëren, importeren, exporteren, vergrendelen, ... Enkel wat nu kan staat erin. Recent gebruikte commando's staan bovenaan; de browser bewaart daarvoor enkel hun id's (zoals `note:new`), nooit titels. |
-| Zoeken en vervangen | In de editor Ctrl+F (zoeken) of Ctrl+H (vervangen), zoals in Obsidian. Alle treffers krijgen een markering, de huidige een andere kleur; Enter en Shift+Enter (of F3) springen verder en terug, Escape sluit en zet de cursor op de treffer. **Aa** telt hoofdletters, **W** enkel hele woorden, **.\*** maakt er een reguliere uitdrukking van (JavaScript, met `$1` en `$<naam>` in de vervanging). *Vervangen* doet de huidige treffer, *Alles vervangen* (of Ctrl+Enter) alles in één keer. *Ongedaan maken* in het paneel zet de laatste vervanging terug zolang je niets anders wijzigde (Ctrl+Z in de editor kent ze niet). |
-| Selectie naar nieuwe notitie | Selecteer tekst in de editor en kies in het commandopalet *Selectie naar nieuwe notitie*, zoals *Note composer* in Obsidian: VaultX stelt de eerste kop (of regel) als titel voor, maakt de notitie in dezelfde map en zet `[[Titel]]` in de plaats van de selectie. |
-| Willekeurige notitie | ⋯ > *Willekeurige notitie openen* of in het commandopalet, zoals het kernplugin *Random note*: nooit de notitie die open staat. |
-| Grafiek | Alle notities en links, optioneel tags en niet-bestaande notities, of enkel rond de huidige notitie. Rechts ook een lokale grafiek. |
-| Dagnotitie | "Vandaag" opent of maakt de notitie van vandaag, zoals *Daily notes* in Obsidian: map, formaat en sjabloon naar keuze. "Kalender" toont een maand met een stip bij elke dag met een dagnotitie, zoals de plugin *Calendar* (plugin `dagnotitie`, zie [Dagnotitie](#dagnotitie)) |
-| Sjablonen | Notities in de map `Sjablonen`; invoegen via de werkbalk. `{{title}}`, `{{date}}`, `{{time}}` worden ingevuld. |
-| Bladwijzers | ☆ bij de titel |
-| Mappen | Pad bovenaan de notitie, of sleep een notitie naar een map in de boom |
-| Versies | "Geschiedenis": VaultX bewaart een versie als je een notitie na minstens 10 minuten opnieuw wijzigt (max. 50 per notitie), ook versleuteld. Per versie: *Wijzigingen in deze versie* (ten opzichte van de vorige), *Verschil met nu*, *Vergelijk met…* (twee willekeurige versies, altijd van oud naar nieuw, ook een andere titel) en *Volledige tekst*; daarna *Deze versie terugzetten*. Het verschil rekent je browser uit, de server ziet enkel versleutelde tekst |
-| Prullenbak | Verwijderen zet in de prullenbak (menu ⋯), terugzetten of definitief verwijderen |
-| Import | Menu ⋯: losse `.md`-bestanden of een hele Obsidian-kluis (map). Andere bestanden (afbeeldingen, pdf's) worden bijlagen met hun pad als naam; `.obsidian` en verborgen mappen worden overgeslagen. |
-| Export | Menu ⋯: zip met één `.md`-bestand per notitie in de mappenstructuur, plus de bijlagen. **Niet versleuteld.** De auditlog krijgt `vault.note.export` met enkel de aantallen. |
-| Sneltoetsen | Ctrl+P commandopalet, Ctrl+O snelkiezer, Ctrl+F zoeken en Ctrl+H vervangen in de notitie, Ctrl+S bewaren, Ctrl+E lezen/bewerken, Ctrl+B/I vet/cursief, Tab/Shift+Tab inspringen, Enter zet lijsten voort |
+| Links | `[[Title]]`, `[[Folder/Title]]`, `[[Title#Heading]]`, `[[Title\|own text]]`. A link to a note that does not exist yet creates it on a click. `[[` in the editor gives suggestions. |
+| Embedded note | `![[Title]]` or `![[Title#Heading]]` (two levels deep) |
+| Block reference | Put ` ^id` after a paragraph or list item (or `^id` on its own line after a table or quote), as in Obsidian. `[[Title#^id]]` jumps to it, `![[Title#^id]]` embeds only that block. You do not see the ID itself in the view. |
+| Attachments | Paste (Ctrl+V) or drop an image or file into the editor, or use "Attachment" in the toolbar. That puts `![[name.png]]` in the text. Images are shown, other files become a 📎 link that decrypts and downloads. `![[photo.png\|300]]` sets the width, `![](photo.png)` works too. The "Attachments" tab on the left shows everything with usage and storage; *Clean up…* shows what no note uses ([Cleaning up attachments](#cleaning-up-attachments)). |
+| Canvas | Menu ⋯ → "New canvas": an infinite board with text cards (Markdown), notes, attachments, web links and groups. Double-click creates a card, drag from a dot on the edge to connect (double-click an arrow for a label), colours, Ctrl+Z, Ctrl+scroll zooms. The format is Obsidian's JSON Canvas: importing and exporting `.canvas` files just works. Notes on a canvas get the canvas as a backlink. |
+| Catalogue app | `[[app:Grafana]]` links to the app in the VaultX catalogue |
+| Backlinks | On the right: who links to this note, with the surrounding line, and unlinked mentions with "Create link" |
+| Renaming | Changing a title updates `[[links]]` in other notes automatically |
+| Tags | `#tag`, nested tags `#infra/proxmox`, or `tags: [a, b]` in the properties. Click a tag to search. |
+| Properties | YAML frontmatter between `---` lines, with a field per property (see [Properties](#properties)); `aliases` counts for links |
+| Formatting | GitHub Markdown (tables, ~~strikethrough~~, tasks), `==highlight==`, `%%comment%%`, callouts `> [!note]`, `> [!warning]-` (collapsed), footnotes `[^1]`, maths `$E=mc^2$` and `$$…$$` (KaTeX, as MathML), Mermaid diagrams in a ` ```mermaid ` block, code colours with a copy button. Inline footnotes `text^[explanation]`. A single line break stays a line break, as in Obsidian. |
+| Tasks | `- [ ] task`; you can tick it off in the reading view. Dates, priority and recurrence like the Obsidian plugin Tasks, see [Tasks](#tasks). States `[/]` (in progress) and `[-]` (cancelled) are shown; ticking off only works for `[ ]` and `[x]`. |
+| Secret | `\|\|pin code\|\|` stays blurred until you click it (handy when sharing your screen) |
+| Search | Top left: words, `"exact phrase"`, `#tag`, `map:Runbooks` (folder), `-exclude` |
+| Quick switcher | Ctrl+O or Ctrl+K: open or create a note. Without a search term the recently opened notes come first (per device, newest first, not the open note: Ctrl+O and Enter jumps back to the previous one), then the rest. The browser only keeps the ids of the last 30 for this, never titles or content. Arrow keys choose, Enter opens; a screen reader reads out the chosen note (combobox with list). |
+| Command palette | Ctrl+P (or ⋯ > *Command palette*), like Obsidian's core plugin *Command palette*: all actions in one list, searchable by name (all words count, in any order). New note, canvas or board, Today, switch view, bookmark, history, publish, find and replace, insert a template, copy link, import, export, lock, ... Only what is possible now is listed. Recently used commands come first; the browser only keeps their ids for this (such as `note:new`), never titles. |
+| Find and replace | In the editor Ctrl+F (find) or Ctrl+H (replace), as in Obsidian. All hits are highlighted, the current one in another colour; Enter and Shift+Enter (or F3) jump forward and back, Escape closes and puts the cursor on the hit. **Aa** matches case, **W** whole words only, **.\*** makes it a regular expression (JavaScript, with `$1` and `$<name>` in the replacement). *Replace* does the current hit, *Replace all* (or Ctrl+Enter) everything at once. *Undo* in the panel reverts the last replacement as long as you changed nothing else (Ctrl+Z in the editor does not know it). |
+| Selection to new note | Select text in the editor and choose *Selection to new note* in the command palette, like *Note composer* in Obsidian: VaultX suggests the first heading (or line) as title, creates the note in the same folder and puts `[[Title]]` in place of the selection. |
+| Random note | ⋯ > *Open random note* or in the command palette, like the core plugin *Random note*: never the note that is open. |
+| Graph | All notes and links, optionally tags and non-existent notes, or only around the current note. On the right also a local graph. |
+| Daily note | "Today" opens or creates today's note, like *Daily notes* in Obsidian: folder, format and template of your choice. "Calendar" shows a month with a dot on every day with a daily note, like the plugin *Calendar* (plugin `dagnotitie`, see [Daily note](#daily-note)) |
+| Templates | Notes in the `Sjablonen` (templates) folder; insert through the toolbar. `{{title}}`, `{{date}}`, `{{time}}` are filled in. |
+| Bookmarks | ☆ next to the title |
+| Folders | Path at the top of the note, or drag a note onto a folder in the tree |
+| Versions | "History": VaultX keeps a version when you change a note again after at least 10 minutes (max. 50 per note), also encrypted. Per version: *Changes in this version* (compared with the previous one), *Difference with now*, *Compare with…* (any two versions, always from old to new, also a different title) and *Full text*; then *Restore this version*. Your browser computes the difference; the server only sees encrypted text |
+| Trash | Deleting moves to the trash (menu ⋯), restore or delete permanently |
+| Import | Menu ⋯: single `.md` files or a whole Obsidian vault (folder). Other files (images, PDFs) become attachments with their path as name; `.obsidian` and hidden folders are skipped. |
+| Export | Menu ⋯: zip with one `.md` file per note in the folder structure, plus the attachments. **Not encrypted.** The audit log gets `vault.note.export` with only the counts. |
+| Shortcuts | Ctrl+P command palette, Ctrl+O quick switcher, Ctrl+F find and Ctrl+H replace in the note, Ctrl+S save, Ctrl+E read/edit, Ctrl+B/I bold/italic, Tab/Shift+Tab indent, Enter continues lists |
 
-De editor bewaart automatisch (na een seconde stilte). Wijzig je dezelfde notitie
-in twee tabbladen, dan krijg je de keuze welke versie blijft.
+The editor saves automatically (after a second of silence). If you change the same note
+in two tabs, you get to choose which version stays.
 
-Externe afbeeldingen worden niet geladen: de Content-Security-Policy van VaultX
-staat dat niet toe, zodat een notitie niets naar buiten lekt. Eigen bijlagen wel.
-Mermaid wordt pas geladen als een notitie een diagram bevat en tekent het als
-afbeelding (een SVG in een `<img>` kan geen scripts uitvoeren of iets laden).
+External images are not loaded: VaultX's Content-Security-Policy
+does not allow it, so a note leaks nothing outside. Your own attachments do load.
+Mermaid is only loaded when a note contains a diagram and draws it as an
+image (an SVG in an `<img>` cannot run scripts or load anything).
 
-Bijlagen mogen standaard 25 MB per bestand zijn en samen 1 GB per gebruiker
-(`VAULTX_VAULT_NOTE_FILE_MAX_MB`, `VAULTX_VAULT_NOTE_STORAGE_MB`). Ze staan
-versleuteld in PostgreSQL. De meegeleverde nginx-configuratie laat voor
-`/api/v1/me/notes` uploads tot 30 MB toe (de rest van de API blijft op 1 MB);
-verhoog je de limiet, pas dan ook `client_max_body_size` daar aan. Werk je een
-bestaande installatie bij, gebruik dan `deploy/debian/update.sh` (zie
-[debian-ct.md](debian-ct.md#updating)): dat kopieert ook de nieuwe nginx-configuratie,
-anders krijgen grote notities en bijlagen een 413.
+By default attachments may be 25 MB per file and 1 GB together per user
+(`VAULTX_VAULT_NOTE_FILE_MAX_MB`, `VAULTX_VAULT_NOTE_STORAGE_MB`). They are stored
+encrypted in PostgreSQL. The bundled nginx configuration allows uploads up to 30 MB for
+`/api/v1/me/notes` (the rest of the API stays at 1 MB);
+if you raise the limit, also change `client_max_body_size` there. If you update an
+existing installation, use `deploy/debian/update.sh` (see
+[debian-ct.md](debian-ct.md#updating)): it also copies the new nginx configuration,
+otherwise large notes and attachments get a 413.
 
-## Taken
+## Tasks
 
-Zoals de Obsidian-plugin **Tasks**: taken blijven gewone Markdown-regels in je notities
-(dus ook in een export of in Obsidian zelf leesbaar), met de tekens van Tasks:
+Like the Obsidian plugin **Tasks**: tasks stay plain Markdown lines in your notes
+(so they are readable in an export or in Obsidian itself too), with the Tasks symbols:
 
 ```markdown
-- [ ] Back-up testen ⏫ 🔁 every month 🛫 2026-12-01 ⏳ 2026-12-03 📅 2026-12-05 #homelab
-- [x] Certificaat vernieuwen ✅ 2026-11-30
+- [ ] Test the backup ⏫ 🔁 every month 🛫 2026-12-01 ⏳ 2026-12-03 📅 2026-12-05 #homelab
+- [x] Renew the certificate ✅ 2026-11-30
 ```
 
-| Teken | Betekenis |
+| Symbol | Meaning |
 | --- | --- |
-| `📅` | deadline |
-| `⏳` | gepland |
-| `🛫` | start (tot dan staat de taak onder "Later") |
-| `✅` | gedaan op (zet VaultX bij het afvinken) |
-| `🔺 ⏫ 🔼 🔽 ⏬` | prioriteit hoogste, hoog, gemiddeld, laag, laagste |
-| `🔁` | herhalen: `every day`, `every 2 weeks`, `every month`, `every year`, `every weekday`, met `when done` om vanaf de afvinkdatum te rekenen. Nederlands mag ook: `elke week`, `elke 3 dagen`, `elke maand na afronden`. |
+| `📅` | due |
+| `⏳` | scheduled |
+| `🛫` | start (until then the task is under "Later") |
+| `✅` | done on (VaultX sets it when ticking off) |
+| `🔺 ⏫ 🔼 🔽 ⏬` | priority highest, high, medium, low, lowest |
+| `🔁` | recurrence: `every day`, `every 2 weeks`, `every month`, `every year`, `every weekday`, with `when done` to count from the completion date. Dutch works too: `elke week`, `elke 3 dagen`, `elke maand na afronden`. |
 
-- **Overzicht:** de knop *Taken* links toont alle open taken uit alle notities: te laat, vandaag,
-  komende 7 dagen, later, zonder datum en wat je de laatste week afvinkte. Filteren op tekst,
-  `#tag` of notitie. *Toevoegen* zet een taak onderaan de notitie `Taken` (die wordt gemaakt als
-  ze niet bestaat).
-- **Afvinken** (in het overzicht, in de leesweergave of in een zoekblok) schrijft in de notitie
-  zelf: `[x]` en `✅` met de datum. Een herhalende taak krijgt erboven een nieuwe regel met de
-  volgende datums, net als in Tasks.
-- **Zoekblok:** een ` ```tasks `-blok in een notitie toont taken uit alle notities. Elke regel
-  is een filter (allemaal moeten ze kloppen):
+- **Overview:** the *Tasks* button on the left shows all open tasks from all notes: overdue, today,
+  next 7 days, later, without a date and what you ticked off in the last week. Filter on text,
+  `#tag` or note. *Add* puts a task at the bottom of the note `Taken` (tasks), which is created if
+  it does not exist.
+- **Ticking off** (in the overview, in the reading view or in a query block) writes into the note
+  itself: `[x]` and `✅` with the date. A recurring task gets a new line above it with the
+  next dates, just as in Tasks.
+- **Query block:** a ` ```tasks ` block in a note shows tasks from all notes. Every line
+  is a filter (all of them must match):
 
   ```tasks
   not done
@@ -121,123 +121,123 @@ Zoals de Obsidian-plugin **Tasks**: taken blijven gewone Markdown-regels in je n
   limit 20
   ```
 
-  Filters: `not done`, `done`, `due|scheduled|starts|happens|done|created [before|after|on|on or before|on or after] <datum>`
-  (datum: `today`, `tomorrow`, `yesterday`, `next week`, `in 3 days`, `2026-12-05`, ook in het
-  Nederlands), `has/no due date`, `is recurring`, `priority is [above|below|not] high`,
-  `tag|path|folder|filename|description includes|does not include <tekst>`. Verder
+  Filters: `not done`, `done`, `due|scheduled|starts|happens|done|created [before|after|on|on or before|on or after] <date>`
+  (date: `today`, `tomorrow`, `yesterday`, `next week`, `in 3 days`, `2026-12-05`, also in
+  Dutch), `has/no due date`, `is recurring`, `priority is [above|below|not] high`,
+  `tag|path|folder|filename|description includes|does not include <text>`. Further
   `sort by due|scheduled|start|done|priority|path|description|status|happens [reverse]`,
-  `group by due|scheduled|start|happens|priority|path|folder|filename|tags` en `limit N`.
-  `hide …`/`show …` worden genegeerd; een onbekende regel staat in rood boven het resultaat. Geen
-  `AND`/`OR`-combinaties.
+  `group by due|scheduled|start|happens|priority|path|folder|filename|tags` and `limit N`.
+  `hide …`/`show …` are ignored; an unknown line is shown in red above the result. No
+  `AND`/`OR` combinations.
 
-Alles gebeurt in de browser: de server ziet ook de taken enkel versleuteld.
+Everything happens in the browser: the server only sees the tasks encrypted too.
 
 ## Dataview-lite
 
-Met de plugin *Dataview-lite* (*Instellingen > Plugins*, standaard aan) toont VaultX de
-blokken ```` ```dataview ```` uit Obsidian, alleen-lezen:
+With the *Dataview-lite* plugin (*Settings > Plugins*, on by default) VaultX shows
+Obsidian's ```` ```dataview ```` blocks, read-only:
 
 ```
-TABLE status AS "Stand", prioriteit
-FROM "Infra" and -#archief
-WHERE status != "klaar" and contains(file.tags, "#server")
-SORT prioriteit DESC
+TABLE status AS "State", priority
+FROM "Infra" and -#archive
+WHERE status != "done" and contains(file.tags, "#server")
+SORT priority DESC
 LIMIT 20
 ```
 
-- `LIST [veld]` of `TABLE [WITHOUT ID] veld [AS "naam"], …`
-- `FROM`: `#tag` (ook geneste tags), `"map"`, `[[notitie]]` (notities die ernaar linken),
-  gecombineerd met `and`/`or`, met `-` of `!` ervoor om uit te sluiten
-- `WHERE`: `=`, `!=`, `<`, `>`, `<=`, `>=`, `contains(veld, "x")`, een veld op zich (ingevuld),
-  `!` ervoor, `and`/`or`, haakjes; waarden `"tekst"`, getallen, `true`/`false`, `date(2026-12-06)`
-- `SORT veld [ASC|DESC], …` en `LIMIT n`
-- velden: de eigenschappen (frontmatter) en `file.name`, `file.folder`, `file.path`,
-  `file.ctime`, `file.mtime`, `file.cday`, `file.mday`, `file.tags`, en inline velden zoals in
-  Dataview: `sleutel:: waarde` op een eigen regel (ook in een lijst of vet) of `[sleutel:: waarde]`
-  in een zin; komt een veld meer keer voor, dan is het een lijst
-- de open notitie telt zoals je ze nu ziet: velden, inline velden en tags uit het concept, ook als
-  je nog niet bewaarde (zoals Obsidian). Links uit het concept tellen pas na bewaren
-  (`FROM [[notitie]]`)
+- `LIST [field]` or `TABLE [WITHOUT ID] field [AS "name"], …`
+- `FROM`: `#tag` (also nested tags), `"folder"`, `[[note]]` (notes that link to it),
+  combined with `and`/`or`, with `-` or `!` in front to exclude
+- `WHERE`: `=`, `!=`, `<`, `>`, `<=`, `>=`, `contains(field, "x")`, a field on its own (filled in),
+  `!` in front, `and`/`or`, parentheses; values `"text"`, numbers, `true`/`false`, `date(2026-12-06)`
+- `SORT field [ASC|DESC], …` and `LIMIT n`
+- fields: the properties (frontmatter) and `file.name`, `file.folder`, `file.path`,
+  `file.ctime`, `file.mtime`, `file.cday`, `file.mday`, `file.tags`, and inline fields as in
+  Dataview: `key:: value` on its own line (also in a list or bold) or `[key:: value]`
+  in a sentence; if a field occurs more than once, it is a list
+- the open note counts as you see it now: fields, inline fields and tags from the draft, even if
+  you have not saved yet (like Obsidian). Links from the draft only count after saving
+  (`FROM [[note]]`)
 
-`TASK` toont de taken van de gekozen notities, gegroepeerd per notitie. Een vinkje in het resultaat
-vinkt de taak af in de notitie waar ze staat, net als in een ```` ```tasks ````-blok (met ✅ en de
-datum; een herhalende taak krijgt een nieuwe regel). VaultX onthoudt per vinkje de regel én de tekst
-van die regel: staat de taak intussen elders (regels erbij of eraf, ook nog niet bewaard in de open
-notitie), dan vinkt het die regel af; is de taak zelf gewijzigd, dan vinkt het niets af en zegt het dat.
-In een ingesloten notitie (`![[…]]`) of een canvaskaart werkt dat ook. In `WHERE` en `SORT` gelden de taakvelden
+`TASK` shows the tasks of the chosen notes, grouped per note. A checkbox in the result
+ticks off the task in the note where it is, just as in a ```` ```tasks ```` block (with ✅ and the
+date; a recurring task gets a new line). VaultX remembers per checkbox the line and the text
+of that line: if the task has moved in the meantime (lines added or removed, also unsaved in the open
+note), it ticks off that line; if the task itself changed, it ticks off nothing and says so.
+That also works in an embedded note (`![[…]]`) or a canvas card. In `WHERE` and `SORT` the task fields
 `completed`, `checked`, `status` (`" "`, `x`, `/`, `-`), `text`, `due`, `scheduled`, `start`,
-`completion`, `created`, `priority` en `tags`; andere velden komen van de notitie. Bijvoorbeeld
-`TASK FROM #werk WHERE !completed SORT due`. DataviewJS wordt niet ondersteund.
-Staat de plugin uit, dan zie je de broncode van het blok, zoals in Obsidian zonder Dataview.
+`completion`, `created`, `priority` and `tags` apply; other fields come from the note. For example
+`TASK FROM #work WHERE !completed SORT due`. DataviewJS is not supported.
+If the plugin is off, you see the block's source, as in Obsidian without Dataview.
 
 ## Obsidian Bases
 
-Met de plugin *Obsidian Bases* (*Instellingen > Plugins*, standaard aan) toont VaultX
-[Bases](https://help.obsidian.md/bases) uit Obsidian als tabel, alleen lezen:
+With the *Obsidian Bases* plugin (*Settings > Plugins*, on by default) VaultX shows
+[Bases](https://help.obsidian.md/bases) from Obsidian as a table, read-only:
 
-- een ```` ```base ````-blok in een notitie (zelfde YAML als een `.base`-bestand)
-- een ingesloten `.base`-bestand: `![[Boeken.base]]`, of één weergave met `![[Boeken.base#Gelezen]]`.
-  Een `.base` uit Obsidian komt via VaultX Sync of de import als **bijlage** binnen (geen notitie);
-  de browser ontsleutelt hem pas als een notitie hem insluit. De Bases-engine zelf laadt ook pas dan.
+- a ```` ```base ```` block in a note (the same YAML as a `.base` file)
+- an embedded `.base` file: `![[Books.base]]`, or one view with `![[Books.base#Read]]`.
+  A `.base` from Obsidian arrives through VaultX Sync or the import as an **attachment** (not a note);
+  the browser only decrypts it when a note embeds it. The Bases engine itself also only loads then.
 
 ```yaml
 filters:
   and:
-    - file.hasTag("boek")
-    - 'status != "gelezen"'
+    - file.hasTag("book")
+    - 'status != "read"'
 formulas:
-  prijs: 'if(price, price.toFixed(2) + " euro")'
+  price: 'if(price, price.toFixed(2) + " euro")'
 properties:
-  formula.prijs:
-    displayName: Prijs
+  formula.price:
+    displayName: Price
 views:
   - type: table
-    name: Te lezen
-    order: [file.name, auteur, formula.prijs]
+    name: To read
+    order: [file.name, author, formula.price]
     sort:
       - property: rating
         direction: DESC
     groupBy:
       property: genre
     summaries:
-      formula.prijs: Sum
+      formula.price: Sum
     limit: 50
 ```
 
-Wat werkt:
+What works:
 
-- `filters` voor de hele base en per weergave, met `and`, `or` en `not` (ook genest) en
-  uitdrukkingen met `==` `!=` `>` `<` `>=` `<=` `&&` `||` `!` `+` `-` `*` `/` `%` en haakjes
-- eigenschappen als `status` of `note.status`, `file.name`, `file.basename`, `file.path`,
+- `filters` for the whole base and per view, with `and`, `or` and `not` (also nested) and
+  expressions with `==` `!=` `>` `<` `>=` `<=` `&&` `||` `!` `+` `-` `*` `/` `%` and parentheses
+- properties such as `status` or `note.status`, `file.name`, `file.basename`, `file.path`,
   `file.folder`, `file.ext`, `file.size`, `file.ctime`, `file.mtime`, `file.tags`, `file.links`,
-  `file.embeds`, `file.backlinks`, `file.properties`, `formula.naam` en `this` (de notitie waarin de
-  base staat). Tekst als `"[[Notitie]]"` is een link en `2026-12-08` een datum, zoals in Obsidian
-- functies `if`, `date`, `now`, `today`, `number`, `list`, `link`, `file`, `max`, `min`, `duration`,
-  en methoden zoals `file.hasTag()` (ook geneste tags), `file.inFolder()`, `file.hasLink()`,
+  `file.embeds`, `file.backlinks`, `file.properties`, `formula.name` and `this` (the note in which the
+  base is). Text like `"[[Note]]"` is a link and `2026-12-08` a date, as in Obsidian
+- functions `if`, `date`, `now`, `today`, `number`, `list`, `link`, `file`, `max`, `min`, `duration`,
+  and methods such as `file.hasTag()` (also nested tags), `file.inFolder()`, `file.hasLink()`,
   `file.hasProperty()`, `.contains()`, `.startsWith()`, `.lower()`, `.replace()`, `.split()`,
   `.join()`, `.filter()`, `.map()`, `.reduce()`, `.sort()`, `.unique()`, `.toFixed()`, `.round()`,
-  `.format("D MMMM YYYY")` en `.relative()` voor datums; datum min datum geeft milliseconden en
-  datum plus `"1 week"` (of `"3d"`, `"1M"`, `"1y"`) een nieuwe datum
-- per weergave `order` (kolommen), `sort` (meerdere kolommen, lege waarden achteraan), `groupBy`,
-  `groupOrder`, `limit` en de vaste samenvattingen (`Sum`, `Average`, `Min`, `Max`, `Range`,
+  `.format("D MMMM YYYY")` and `.relative()` for dates; date minus date gives milliseconds and
+  date plus `"1 week"` (or `"3d"`, `"1M"`, `"1y"`) a new date
+- per view `order` (columns), `sort` (several columns, empty values last), `groupBy`,
+  `groupOrder`, `limit` and the fixed summaries (`Sum`, `Average`, `Min`, `Max`, `Range`,
   `Median`, `Stddev`, `Earliest`, `Latest`, `Checked`, `Unchecked`, `Empty`, `Filled`, `Unique`)
-- `displayName` uit `properties` als kolomnaam; de naamkolom linkt naar de notitie
-- de open notitie telt zoals je ze nu ziet (eigenschappen en tags uit het concept), net als bij
+- `displayName` from `properties` as column name; the name column links to the note
+- the open note counts as you see it now (properties and tags from the draft), just as with
   Dataview-lite
 
-Wat VaultX anders doet: een weergave als kaarten, lijst of kaart toont het als tabel; eigen
-samenvattingen (`summaries` bovenaan), `html()`, `image()`, `icon()`, reguliere uitdrukkingen en
-onbekende functies tellen niet mee. Dat staat telkens onder de tabel, met de reden; de rest van de base
-werkt gewoon. Rijen zijn je notities en canvassen, geen bijlagen. Een base bewerk je in Obsidian (of
-als tekst in het blok); VaultX schrijft niets terug. Staat de plugin uit, dan zie je de broncode van
-het blok en een link naar de bijlage, zoals in Obsidian zonder Bases.
+What VaultX does differently: a view as cards, list or map is shown as a table; custom
+summaries (`summaries` at the top), `html()`, `image()`, `icon()`, regular expressions and
+unknown functions do not count. That is always stated below the table, with the reason; the rest of the base
+just works. Rows are your notes and canvases, not attachments. You edit a base in Obsidian (or
+as text in the block); VaultX writes nothing back. If the plugin is off, you see the block's source and
+a link to the attachment, as in Obsidian without Bases.
 
 ## Obsidian Kanban
 
-Met de plugin *Obsidian Kanban* (*Instellingen > Plugins*, standaard aan) toont VaultX een bord van
-de [Kanban-plugin](https://github.com/mgmeyers/obsidian-kanban) van Obsidian als bord. Zo'n notitie
-heeft `kanban-plugin: board` (of `basic`) in haar eigenschappen; de kolommen zijn koppen en de kaarten
-de lijst onder elke kop. Een nieuw bord maak je met ⋯ > *Nieuw Kanban-bord*.
+With the *Obsidian Kanban* plugin (*Settings > Plugins*, on by default) VaultX shows a board of
+Obsidian's [Kanban plugin](https://github.com/mgmeyers/obsidian-kanban) as a board. Such a note
+has `kanban-plugin: board` (or `basic`) in its properties; the columns are headings and the cards
+the list under each heading. You create a new board with ⋯ > *New Kanban board*.
 
 ```markdown
 ---
@@ -246,257 +246,257 @@ kanban-plugin: board
 
 ---
 
-## Te doen
+## To do
 
-- [ ] Back-up testen
-- [ ] Certificaat vernieuwen @{2026-12-24}
-	met een tweede regel op dezelfde kaart
+- [ ] Test the backup
+- [ ] Renew the certificate @{2026-12-24}
+	with a second line on the same card
 
 
-## Klaar
+## Done
 
 **Complete**
-- [x] NPM opgeruimd
+- [x] Cleaned up NPM
 ```
 
-Wat werkt:
+What works:
 
-- Bovenaan kies je *Bord*, *Bewerken*, *Naast elkaar* of *Lezen*. Een bord opent als bord; kies je
-  een andere weergave, dan blijft die voor die notitie tot je weer *Bord* kiest.
-- Kaarten verslepen, tussen kolommen en binnen een kolom (muis of pen). Met het toetsenbord kiezen de
-  pijltjes een kaart, verplaatsen Alt+pijltjes ze, bewerkt Enter de tekst en vinkt spatie af. Via ⋯
-  op een kaart: bewerken, omhoog of omlaag, naar een andere kolom, archiveren, tonen in de Markdown en
-  verwijderen. Op een gsm of tablet verplaats je kaarten via ⋯ (slepen met de vinger scrolt).
-- Een kolom met `**Complete**` onder de kop vinkt de kaarten af die er binnenkomen; een kaart die zo'n
-  kolom verlaat, is weer open. Zo doet de plugin het ook. Het vinkje op een kaart staat er altijd, ook
-  als *Show checkboxes* in Obsidian uit staat.
-- `Bezig (3)` is een kolom van hoogstens drie kaarten: het maximum staat naast het aantal en kleurt
-  rood als er meer kaarten in staan.
-- Nieuwe kaarten komen onderaan, of bovenaan als het bord dat zo instelt
-  (`new-card-insertion-method`). Shift+Enter geeft een kaart meerdere regels.
-- Archiveren zet de kaart onder `***` en `## Archive`, zoals de plugin (de sectie komt er als ze er
-  nog niet is), met de datum erbij als `archive-with-date` aan staat. Onderaan het bord klap je het
-  archief open.
-- Op een kaart werken links, tags, bijlagen, geheimen en taken zoals in een notitie; `@{2026-12-24}`
-  en `@@{09:30}` tonen als 📅 en 🕓. Kaarten zijn gewone taken, dus ze staan ook in *Taken*.
-- **Kolommen** beheer je in de kop van een kolom (⋯) en met *+ Kolom toevoegen* rechts, zoals in de
-  plugin: toevoegen (met een naam en optioneel een maximum), hernoemen en het maximum wijzigen (ook met
-  een dubbelklik op de naam), naar links of rechts, *Kaarten hier afvinken* (`**Complete**` aan of uit;
-  kaarten die er al staan, blijven zoals ze zijn) en verwijderen (met de kaarten erin; heeft de kolom
-  kaarten, dan vraagt VaultX het eerst, en de *Geschiedenis* van de notitie houdt ze bij). Een kolom
-  heet niet `Archive`: dat is de naam van het archief. Of een kolom in Obsidian ingeklapt is
-  (`list-collapse` in de instellingen), gaat mee met de kolom.
-- `lane-width` en `hide-card-count` uit de instellingen van het bord tellen mee.
+- At the top you choose *Board*, *Edit*, *Side by side* or *Read*. A board opens as a board; if you choose
+  another view, it stays for that note until you choose *Board* again.
+- Drag cards, between columns and within a column (mouse or pen). With the keyboard the
+  arrow keys choose a card, Alt+arrows move it, Enter edits the text and space ticks it off. Through ⋯
+  on a card: edit, up or down, to another column, archive, show in the Markdown and
+  delete. On a phone or tablet you move cards through ⋯ (dragging with a finger scrolls).
+- A column with `**Complete**` under the heading ticks off the cards that come in; a card that leaves such a
+  column is open again. That is how the plugin does it too. The checkbox on a card is always there, even
+  when *Show checkboxes* is off in Obsidian.
+- `In progress (3)` is a column of at most three cards: the maximum is shown next to the count and turns
+  red when there are more cards in it.
+- New cards go at the bottom, or at the top if the board is set up that way
+  (`new-card-insertion-method`). Shift+Enter gives a card several lines.
+- Archiving puts the card under `***` and `## Archive`, like the plugin (the section is created if it is
+  not there yet), with the date if `archive-with-date` is on. At the bottom of the board you expand the
+  archive.
+- On a card links, tags, attachments, secrets and tasks work as in a note; `@{2026-12-24}`
+  and `@@{09:30}` show as 📅 and 🕓. Cards are regular tasks, so they also show up in *Tasks*.
+- **Columns** are managed in a column's header (⋯) and with *+ Add column* on the right, as in the
+  plugin: add (with a name and optionally a maximum), rename and change the maximum (also with
+  a double-click on the name), move left or right, *Tick off cards here* (`**Complete**` on or off;
+  cards already there stay as they are) and delete (with the cards in it; if the column has
+  cards, VaultX asks first, and the note's *History* keeps them). A column cannot be
+  called `Archive`: that is the archive's name. Whether a column is collapsed in Obsidian
+  (`list-collapse` in the settings) moves along with the column.
+- `lane-width` and `hide-card-count` from the board's settings count.
 
-VaultX verandert enkel de regels van de kaart die je verplaatst of wijzigt (afvinken is één teken), of
-van de kolom die je toevoegt, hernoemt, verplaatst of verwijdert. De rest van het bestand blijft byte
-voor byte gelijk; `%% kanban:settings` enkel als `list-collapse` mee moet, en dan schrijft VaultX de
-JSON op één regel zoals de plugin. Obsidian opent het bord zoals het was, en via VaultX Sync gaat de
-wijziging gewoon mee.
+VaultX only changes the lines of the card you move or change (ticking off is one character), or
+of the column you add, rename, move or delete. The rest of the file stays byte
+for byte the same; `%% kanban:settings` only if `list-collapse` has to change, and then VaultX writes the
+JSON on one line like the plugin. Obsidian opens the board as it was, and through VaultX Sync the
+change just goes along.
 
-Nog niet in VaultX (dat doe je in Obsidian of in de Markdown): kolommen verslepen met de muis (wel
-naar links of rechts via ⋯), de tabel- en lijstweergave van de plugin (VaultX toont altijd het bord), zoeken op het
-bord, een datum kiezen en de instellingen van het bord wijzigen. Staat de plugin uit, dan zie je de
-Markdown, zoals in Obsidian zonder Kanban.
+Not in VaultX yet (do it in Obsidian or in the Markdown): dragging columns with the mouse (moving
+left or right through ⋯ does work), the plugin's table and list view (VaultX always shows the board), searching on the
+board, picking a date and changing the board's settings. If the plugin is off, you see the
+Markdown, as in Obsidian without Kanban.
 
 ## Obsidian Excalidraw
 
-Met de plugin *Obsidian Excalidraw* (*Instellingen > Plugins*, standaard aan) toont VaultX de
-tekeningen van de [Excalidraw-plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin) van
-Obsidian, **alleen lezen**. Tekenen en wijzigen doe je in Obsidian; via VaultX Sync komt de tekening mee.
+With the *Obsidian Excalidraw* plugin (*Settings > Plugins*, on by default) VaultX shows the
+drawings of Obsidian's [Excalidraw plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin),
+**read-only**. Drawing and changing happens in Obsidian; the drawing comes along through VaultX Sync.
 
-- **Een tekening openen.** `Schets.excalidraw.md` heet in VaultX *Schets.excalidraw* en toont de
-  tekening, met de tekst die je zelf boven de tekening schreef eronder. De data van de plugin
-  (*Excalidraw Data*, *Text Elements*, de gecomprimeerde scène) staat niet in de weergave en niet in
-  *Inhoud*; *Bewerken* toont het bestand zoals het is.
-- **Ingesloten.** `![[Schets.excalidraw]]` in een notitie (met `|300` voor de breedte) en een tekening
-  op een canvas tonen de tekening, met een link naar de notitie. Het oudere formaat, een bestand
-  `Schets.excalidraw` met enkel JSON, gaat via VaultX Sync mee als bijlage en werkt ook.
-- **De echte tekening.** Zet je in Obsidian Excalidraw bij *Embedding Excalidraw into your Notes and
-  Exporting* > *Auto-export Settings* de optie **Auto-export SVG** (of *PNG*) aan, dan bewaart de plugin
-  naast elke tekening een afbeelding: `Schets.excalidraw.svg` (of `.png`, `.light.svg`, `.dark.svg`)
-  naast `Schets.excalidraw.md`, en `Schets.svg` naast een oudere `Schets.excalidraw`. Die afbeelding
-  komt via VaultX Sync mee en VaultX toont ze, met het handgetekende lettertype en alles erop en eraan.
-  Per tekening kan het ook, met `excalidraw-autoexport: svg` in de eigenschappen.
-- **Zonder export** tekent VaultX zelf een eenvoudige versie: rechthoeken, ellipsen, ruiten, lijnen,
-  pijlen met hun punten, vrije lijnen, tekst, kaders, arceringen, draaiing en doorzichtigheid, en
-  afbeeldingen uit *Embedded Files* (bijlagen in je notities). Strak in plaats van handgetekend, met
-  het lettertype van je toestel. Wat ze niet toont (ingesloten webpagina's, afbeeldingen die niet in
-  je notities staan, onbekende elementen), staat onder de tekening. Onder *Tekst in de tekening*
-  staan alle teksten, ook voor een schermlezer.
+- **Opening a drawing.** `Sketch.excalidraw.md` is called *Sketch.excalidraw* in VaultX and shows the
+  drawing, with the text you wrote above the drawing yourself below it. The plugin's data
+  (*Excalidraw Data*, *Text Elements*, the compressed scene) is not in the view and not in
+  *Contents*; *Edit* shows the file as it is.
+- **Embedded.** `![[Sketch.excalidraw]]` in a note (with `|300` for the width) and a drawing
+  on a canvas show the drawing, with a link to the note. The older format, a file
+  `Sketch.excalidraw` with only JSON, comes along through VaultX Sync as an attachment and works too.
+- **The real drawing.** If you turn on **Auto-export SVG** (or *PNG*) in Obsidian Excalidraw under *Embedding Excalidraw into your Notes and
+  Exporting* > *Auto-export Settings*, the plugin keeps an image
+  next to every drawing: `Sketch.excalidraw.svg` (or `.png`, `.light.svg`, `.dark.svg`)
+  next to `Sketch.excalidraw.md`, and `Sketch.svg` next to an older `Sketch.excalidraw`. That image
+  comes along through VaultX Sync and VaultX shows it, with the hand-drawn font and all.
+  It also works per drawing, with `excalidraw-autoexport: svg` in the properties.
+- **Without an export** VaultX draws a simple version itself: rectangles, ellipses, diamonds, lines,
+  arrows with their points, freehand lines, text, frames, hatching, rotation and transparency, and
+  images from *Embedded Files* (attachments in your notes). Crisp instead of hand-drawn, with
+  your device's font. What it does not show (embedded web pages, images that are not in
+  your notes, unknown elements) is listed below the drawing. Under *Text in the drawing*
+  are all texts, also for a screen reader.
 
-De tekening wordt in je browser getekend en als afbeelding getoond: wat er ook in staat, er loopt geen
-code en er laadt niets van buiten. De tekenmodule laadt pas als een notitie een tekening toont. Staat
-de plugin uit, dan zie je de Markdown, zoals in Obsidian zonder Excalidraw.
+The drawing is drawn in your browser and shown as an image: whatever is in it, no
+code runs and nothing loads from outside. The drawing module only loads when a note shows a drawing. If
+the plugin is off, you see the Markdown, as in Obsidian without Excalidraw.
 
-## Dagnotitie
+## Daily note
 
-Plugin `dagnotitie` (staat aan). **Vandaag** opent de notitie van vandaag of maakt ze, zoals de
-kernplugin *Daily notes* van Obsidian. Instellen via menu ⋯ > **Dagnotitie instellen…**:
+Plugin `dagnotitie` (on). **Today** opens today's note or creates it, like Obsidian's
+core plugin *Daily notes*. Set it up through menu ⋯ > **Set up daily note…**:
 
-| Instelling | Betekenis |
+| Setting | Meaning |
 |---|---|
-| Map | Waar nieuwe dagnotities komen; leeg = de hoofdmap |
-| Formaat | De naam, in het formaat van Obsidian (moment.js): `YYYY-MM-DD` (standaard), `DD-MM-YYYY`, `YYYY/MM/YYYY-MM-DD` (een `/` maakt submappen), `dddd D MMMM YYYY`, `GGGG-[W]WW` (weeknummer), tekst tussen `[ ]` blijft staan |
-| Taal | Dag- en maandnamen in het Engels (zoals Obsidian standaard) of het Nederlands (Obsidian in het Nederlands) |
-| Sjabloon | Een notitie, bv. `Sjablonen/Dagnotitie`. Ingevuld zoals Obsidian: `{{date}}` en `{{title}}` (de naam), `{{time}}`, `{{date:dddd D MMMM}}`, `{{date+1d:YYYY-MM-DD}}` (ook `-1w`, `+1M`, ...), `{{yesterday}}` en `{{tomorrow}}` |
-| Openen bij het starten | De dagnotitie opent als je Notities opent (zonder andere notitie in de adresbalk) |
+| Folder | Where new daily notes go; empty = the root folder |
+| Format | The name, in Obsidian's format (moment.js): `YYYY-MM-DD` (default), `DD-MM-YYYY`, `YYYY/MM/YYYY-MM-DD` (a `/` creates subfolders), `dddd D MMMM YYYY`, `GGGG-[W]WW` (week number); text between `[ ]` stays as is |
+| Language | Day and month names in English (like Obsidian by default) or Dutch (Obsidian in Dutch) |
+| Template | A note, e.g. `Sjablonen/Dagnotitie`. Filled in like Obsidian: `{{date}}` and `{{title}}` (the name), `{{time}}`, `{{date:dddd D MMMM}}`, `{{date+1d:YYYY-MM-DD}}` (also `-1w`, `+1M`, ...), `{{yesterday}}` and `{{tomorrow}}` |
+| Open on start-up | The daily note opens when you open Notes (without another note in the address bar) |
 
-VaultX bewaart deze instellingen in **hetzelfde bestand als Obsidian**, `.obsidian/daily-notes.json`,
-versleuteld zoals elke bijlage (de server ziet enkel een blob). Zet je in VaultX Sync *Instellingen en
-plugins meesynchroniseren* aan (of `vaultx-notes --config`), dan gebruiken Obsidian en VaultX dezelfde
-map, naam en sjabloon, en maken ze dus dezelfde notitie. Een Obsidian-kluis importeren (menu ⋯) neemt het bestand mee als VaultX er nog geen
-heeft; exporteren zet het in de zip.
+VaultX keeps these settings in **the same file as Obsidian**, `.obsidian/daily-notes.json`,
+encrypted like every attachment (the server only sees a blob). If you turn on *Sync settings and
+plugins* in VaultX Sync (or `vaultx-notes --config`), Obsidian and VaultX use the same
+folder, name and template, and so create the same note. Importing an Obsidian vault (menu ⋯) brings the file along if VaultX does not have one
+yet; exporting puts it in the zip.
 
-Zonder dat bestand doet VaultX wat het altijd deed: `Dagboek/JJJJ-MM-DD`, met sjabloon
-`Sjablonen/Dagnotitie` als dat bestaat. Staat het sjabloon uit de instellingen er niet, dan maakt VaultX
-een lege dagnotitie en zegt het dat. Staat de plugin uit, dan is er geen knop Vandaag en geen kalender.
+Without that file VaultX does what it always did: `Dagboek/YYYY-MM-DD`, with the template
+`Sjablonen/Dagnotitie` if it exists. If the template from the settings does not exist, VaultX creates
+an empty daily note and says so. If the plugin is off, there is no Today button and no calendar.
 
-### Kalender
+### Calendar
 
-**Kalender** (naast Vandaag) toont boven de zoekbalk een maand, zoals de community-plugin *Calendar* van
-Obsidian: een stip bij elke dag met een dagnotitie, vandaag in kleur en de dag die open staat
-gemarkeerd. Welke notitie bij een dag hoort, rekent VaultX uit met dezelfde map en hetzelfde formaat als
-Vandaag, dus ook dagnotities die Obsidian of VaultX Sync maakte krijgen een stip.
+**Calendar** (next to Today) shows a month above the search bar, like Obsidian's community plugin *Calendar*:
+a dot on every day with a daily note, today in colour and the day that is open
+highlighted. Which note belongs to a day, VaultX works out with the same folder and the same format as
+Today, so daily notes created by Obsidian or VaultX Sync also get a dot.
 
-- Een dag met een dagnotitie opent ze meteen.
-- Een dag zonder vraagt eerst *Maken?* (zoals Calendar standaard doet) en maakt ze dan met het sjabloon
-  van Vandaag: `{{date}}`, `{{title}}`, `{{yesterday}}` en `{{tomorrow}}` horen bij die dag, `{{time}}`
-  is het uur van nu.
-- Met het toetsenbord zoals een datumkiezer: pijltjes per dag en per week, Home en End naar het begin en
-  einde van de week, Page Up en Page Down een maand terug of verder, Enter opent, Escape annuleert de vraag.
-  Een schermlezer leest bij elke dag de datum voluit en of er een dagnotitie is.
-- De week begint op maandag. Of de kalender open staat, onthoudt je browser (zoals de weergave).
+- A day with a daily note opens it at once.
+- A day without one first asks *Create?* (as Calendar does by default) and then creates it with the template
+  of Today: `{{date}}`, `{{title}}`, `{{yesterday}}` and `{{tomorrow}}` belong to that day, `{{time}}`
+  is the current time.
+- With the keyboard like a date picker: arrow keys per day and per week, Home and End to the start and
+  end of the week, Page Up and Page Down a month back or forward, Enter opens, Escape cancels the question.
+  A screen reader reads out the full date for every day and whether there is a daily note.
+- The week starts on Monday. Your browser remembers whether the calendar is open (like the view).
 
-## Eigenschappen
+## Properties
 
-Plugin `eigenschappen` (staat aan), zoals *Properties* in Obsidian. Boven de weergave (*Naast elkaar* en
-*Lezen*) staat een veld per eigenschap uit de frontmatter, volgens zijn type:
+Plugin `eigenschappen` (on), like *Properties* in Obsidian. Above the view (*Side by side* and
+*Read*) there is a field per property from the frontmatter, by its type:
 
-| Type | Veld | In de frontmatter |
+| Type | Field | In the frontmatter |
 |---|---|---|
-| Tekst | tekstveld (tekstvak bij tekst over meer regels) | `bron: https://example.com` |
-| Lijst, tags, aliassen | een label per waarde; Enter of een komma voegt toe, × haalt weg (een `#` voor een tag valt weg) | `tags:` met `  - homelab` per regel |
-| Getal | getalveld | `prijs: 79.5` |
-| Vinkje | vinkje | `klaar: true` |
-| Datum, datum en tijd | datumkiezer | `datum: 2026-12-13`, `gepland: 2026-12-14T09:30` |
+| Text | text field (text area for text over several lines) | `source: https://example.com` |
+| List, tags, aliases | a label per value; Enter or a comma adds, × removes (a `#` before a tag is dropped) | `tags:` with `  - homelab` per line |
+| Number | number field | `price: 79.5` |
+| Checkbox | checkbox | `done: true` |
+| Date, date and time | date picker | `date: 2026-12-13`, `scheduled: 2026-12-14T09:30` |
 
-Het type komt uit **`.obsidian/types.json`**, het bestand waarin Obsidian de types van je kluis bewaart
-(`tags`, `aliases` en `cssclasses` kent Obsidian zelf). Staat een eigenschap er niet in, dan leidt VaultX
-het type af uit de waarde, zoals Obsidian. Past een waarde niet bij haar type (bv. tekst bij een getal) of
-is ze genest (een eigenschap met eigenschappen eronder), dan toont het veld dat en pas je ze aan in de
-tekst.
+The type comes from **`.obsidian/types.json`**, the file in which Obsidian keeps the types of your vault
+(`tags`, `aliases` and `cssclasses` Obsidian knows itself). If a property is not in it, VaultX derives
+the type from the value, like Obsidian. If a value does not fit its type (e.g. text for a number) or
+it is nested (a property with properties below it), the field shows that and you change it in the
+text.
 
-**Eigenschap toevoegen** vraagt een naam (met de namen uit je andere notities als suggestie) en een type;
-een naam met een type in `types.json` krijgt dat type. Een nieuw getal, een nieuwe datum of datum en tijd
-zonder waarde zet VaultX in `types.json`, want anders zou Obsidian het als tekst lezen (wat er al in staat,
-blijft staan). **×** haalt een eigenschap weg; is het de laatste, dan gaat de hele frontmatter weg.
+**Add property** asks for a name (with the names from your other notes as suggestions) and a type;
+a name with a type in `types.json` gets that type. A new number, a new date or date and time
+without a value VaultX puts in `types.json`, because otherwise Obsidian would read it as text (what is already in it
+stays). **×** removes a property; if it is the last one, the whole frontmatter goes.
 
-Elke wijziging herschrijft **enkel de regels van die eigenschap**: de andere eigenschappen, commentaar
-(`#`), de volgorde, Windows-regeleinden en alles onder de frontmatter blijven zoals ze waren. Waarden
-krijgen aanhalingstekens als YAML ze anders als iets anders zou lezen (`"42"`, `"true"`, `"a: b"`). Is de
-frontmatter geen geldige YAML, dan zegt VaultX waar het misloopt en bewerk je ze in de tekst. Bewerken in
-de tekst zelf blijft altijd kunnen; de velden volgen. Zet je in VaultX Sync *Instellingen en plugins
-meesynchroniseren* aan, dan delen Obsidian en VaultX `types.json`; importeren en exporteren nemen het mee.
-Staat de plugin uit, dan toont VaultX de eigenschappen enkel.
+Every change rewrites **only the lines of that property**: the other properties, comments
+(`#`), the order, Windows line endings and everything below the frontmatter stay as they were. Values
+get quotes if YAML would otherwise read them as something else (`"42"`, `"true"`, `"a: b"`). If the
+frontmatter is not valid YAML, VaultX says where it goes wrong and you edit it in the text. Editing in
+the text itself always stays possible; the fields follow. If you turn on *Sync settings and plugins*
+in VaultX Sync, Obsidian and VaultX share `types.json`; importing and exporting bring it along.
+If the plugin is off, VaultX only shows the properties.
 
-## Bijlagen opruimen
+## Cleaning up attachments
 
-*Bijlagen* (links) > **Opruimen…** toont de bijlagen die geen enkele notitie noemt, om ze aan te vinken
-en in één keer te verwijderen. Zoals de plugins *Clear Unused Images* en *Find orphaned files* in
-Obsidian, maar voorzichtiger: liever een bijlage te veel laten staan dan er een te veel voorstellen.
+*Attachments* (left) > **Clean up…** shows the attachments no note mentions, to tick them
+and delete them in one go. Like the plugins *Clear Unused Images* and *Find orphaned files* in
+Obsidian, but more careful: better to leave one attachment too many than to suggest one too many.
 
-- **Gebruikt** telt elke vermelding van de bestandsnaam in een notitie: `![[foto.png]]`,
-  `[[schema.pdf|...]]`, `[tekst](map/foto%20zee.jpg)`, `<img src="foto.png">`, een
-  `obsidian://open?...file=...`-link, de frontmatter (`banner: foto.png`, `cover: "[[foto.png]]"`), een inline
-  veld (`foto:: foto.png`), een Canvas (kaart met een bestand, achtergrond van een groep) en de
-  *Embedded Files* van een tekening. Ook notities in de prullenbak tellen mee: een notitie terugzetten
-  breekt dan niets. Hetzelfde bestand in twee mappen telt samen (Obsidian kiest zelf welke een link
-  bedoelt).
-- De **export van een tekening** (Auto-export van Obsidian Excalidraw: `X.excalidraw.svg`, `.png`,
-  `.dark.svg`, … en `X.svg` naast een oudere tekening `X.excalidraw`) blijft staan zolang de tekening er is.
-- Enkel **afbeeldingen, geluid, video, pdf's, documenten** (Word, Excel, PowerPoint, OpenDocument, RTF)
-  **en archieven** kunnen weg. Andere bestanden (`.base`, `.css`, `.json`, scripts, tekst) en alles in een
-  verborgen map (`.obsidian/`, `.trash/`) komen er nooit bij: die gebruikt Obsidian of een plugin soms
-  zonder link.
-- Afbeeldingen, geluid en video staan **aangevinkt** (meestal geplakt in een notitie); een pdf,
-  document of archief bewaar je soms los in je kluis, die vink je zelf aan.
-- **Verwijderen…** vraagt het één keer voor alles (met het aantal en de grootte) en verwijdert dan een
-  voor een, zoals *Verwijderen* bij een bijlage: definitief, met een regel in de auditlog per bijlage.
-  Met VaultX Sync gaan ze in Obsidian naar de prullenbak.
-- Kon een notitie **niet ontsleuteld** worden, dan kan *Opruimen…* niet: dan is niet zeker wat
-  ongebruikt is.
-- Wat het **niet** ziet: een verwijzing vanuit een andere bijlage (een `.base`, een HTML-bestand) of uit
-  een oudere versie van een notitie. Kijk de lijst dus na voor je verwijdert.
-- Alles gebeurt in de browser: de server ziet geen namen, enkel welke bijlagen weg moeten.
+- **Used** counts every mention of the file name in a note: `![[photo.png]]`,
+  `[[diagram.pdf|...]]`, `[text](folder/photo%20sea.jpg)`, `<img src="photo.png">`, an
+  `obsidian://open?...file=...` link, the frontmatter (`banner: photo.png`, `cover: "[[photo.png]]"`), an inline
+  field (`photo:: photo.png`), a Canvas (card with a file, background of a group) and the
+  *Embedded Files* of a drawing. Notes in the trash count too: restoring a note
+  then breaks nothing. The same file in two folders counts together (Obsidian itself picks which one a link
+  means).
+- The **export of a drawing** (Obsidian Excalidraw's auto-export: `X.excalidraw.svg`, `.png`,
+  `.dark.svg`, … and `X.svg` next to an older drawing `X.excalidraw`) stays as long as the drawing exists.
+- Only **images, audio, video, PDFs, documents** (Word, Excel, PowerPoint, OpenDocument, RTF)
+  **and archives** can go. Other files (`.base`, `.css`, `.json`, scripts, text) and everything in a
+  hidden folder (`.obsidian/`, `.trash/`) are never listed: Obsidian or a plugin sometimes uses those
+  without a link.
+- Images, audio and video are **ticked** (usually pasted into a note); a PDF,
+  document or archive you sometimes keep separately in your vault, so you tick those yourself.
+- **Delete…** asks once for everything (with the count and the size) and then deletes them one
+  by one, like *Delete* on an attachment: permanently, with an audit log row per attachment.
+  With VaultX Sync they go to the trash in Obsidian.
+- If a note **could not be decrypted**, *Clean up…* is not possible: then it is not certain what is
+  unused.
+- What it does **not** see: a reference from another attachment (a `.base`, an HTML file) or from
+  an older version of a note. So check the list before you delete.
+- Everything happens in the browser: the server sees no names, only which attachments must go.
 
-## Publiceren
+## Publishing
 
-Plugin `notities-publiceren`, **standaard uit** (aan = wie een link heeft, leest die notitie zonder
-in te loggen). Zoals Obsidian Publish, maar met een geheime link: **Publiceren** boven een notitie maakt er
-een alleen-lezen pagina van, `<publieke URL>/gepubliceerd#<token>`.
+Plugin `notities-publiceren`, **off by default** (on = whoever has a link reads that note without
+signing in). Like Obsidian Publish, but with a secret link: **Publish** above a note turns it into
+a read-only page, `<public URL>/gepubliceerd#<token>`.
 
-- **Wat er op de pagina komt**: wat je in *Lezen* ziet, gemaakt door je browser: de tekst met opmaak,
-  afbeeldingen (grote foto's verkleind), Mermaid-diagrammen, wiskunde, tabellen van Dataview en Bases.
-  Een notitie die je met `![[…]]` insluit, komt mee; het venster zegt het vooraf, met een voorbeeld.
-- **Wat er niet op komt**: links naar andere notities en tags worden gewone tekst, bijlagen die geen
-  afbeelding zijn (enkel hun naam blijft staan), `||geheime||` stukken (*[verborgen]*), eigenschappen,
-  `%%commentaar%%` en ids. Afbeeldingen van een andere site toont de pagina nooit. Hoogstens 781 kB per
-  pagina: wat niet past, laat de browser weg (de grootste afbeelding eerst).
-- **Wat de server ziet**: enkel die leesbare versie (titel en HTML). De notitie zelf, haar versies en
-  bijlagen blijven end-to-end versleuteld. De publieke pagina zuivert de HTML opnieuw (DOMPurify) en
-  laadt niets van elders.
-- **De link** zie je één keer: VaultX bewaart enkel een hash. Kwijt? *Nieuwe link* (de oude werkt dan
-  niet meer). Elke link verloopt (een dag tot een jaar); **Bijwerken** zet de huidige versie op de
-  pagina, met dezelfde link en een nieuwe vervaldatum. **Niet meer publiceren** haalt de pagina weg.
-- **Overzicht**: ⋯ > *Gepubliceerde notities* toont alles wat je publiceerde, met hoe vaak het geopend
-  werd. Een notitie in de prullenbak is niet zichtbaar (terugzetten maakt ze weer zichtbaar); definitief
-  verwijderen haalt de pagina mee weg, net als de plugin uitzetten (de publicaties blijven dan bewaard).
-- Zoekmachines nemen de pagina niet op (`noindex`, ook in de API). De auditlog krijgt nooit de titel,
-  de tekst of de link: enkel welke notitie, hoe lang en hoe groot.
+- **What goes on the page**: what you see in *Read*, made by your browser: the formatted text,
+  images (large photos scaled down), Mermaid diagrams, maths, Dataview and Bases tables.
+  A note you embed with `![[…]]` comes along; the dialog says so beforehand, with a preview.
+- **What does not go on it**: links to other notes and tags become plain text, attachments that are not
+  images (only their name stays), `||secret||` parts (*[hidden]*), properties,
+  `%%comments%%` and ids. The page never shows images from another site. At most 781 kB per
+  page: what does not fit, the browser leaves out (largest image first).
+- **What the server sees**: only that readable version (title and HTML). The note itself, its versions and
+  attachments stay end-to-end encrypted. The public page sanitises the HTML again (DOMPurify) and
+  loads nothing from elsewhere.
+- **The link** is shown once: VaultX only keeps a hash. Lost it? *New link* (the old one then stops
+  working). Every link expires (a day to a year); **Update** puts the current version on the
+  page, with the same link and a new expiry date. **Stop publishing** removes the page.
+- **Overview**: ⋯ > *Published notes* shows everything you published, with how often it was
+  opened. A note in the trash is not visible (restoring makes it visible again); deleting it permanently
+  removes the page too, as does turning the plugin off (the publications are then kept).
+- Search engines do not index the page (`noindex`, also in the API). The audit log never gets the title,
+  the text or the link: only which note, how long and how big.
 
 ## Obsidian
 
-Wil je je notities in Obsidian zelf bewerken, met al je community-plugins, gebruik dan de
-Obsidian-plugin VaultX Sync: zie [obsidian.md](obsidian.md).
+If you want to edit your notes in Obsidian itself, with all your community plugins, use the
+Obsidian plugin VaultX Sync: see [obsidian.md](obsidian.md).
 
-## Nog niet
+## Not yet
 
-- Notities delen met een team of organisatie (vraagt organisatiesleutels, zie
-  "Gedeelde kluizen")
-- Notities in de Bitwarden-apps (offline op je telefoon kan via Obsidian en VaultX Sync)
+- Sharing notes with a team or organisation (needs organisation keys, see
+  "Shared vaults")
+- Notes in the Bitwarden apps (offline on your phone works through Obsidian and VaultX Sync)
 
 ## API
 
-Alles onder `/api/v1/me/notes`, met de VaultX-sessie (cookie + CSRF-header):
+Everything under `/api/v1/me/notes`, with the VaultX session (cookie + CSRF header):
 
-| Methode | Pad | |
+| Method | Path | |
 | --- | --- | --- |
-| GET | `/api/v1/me/notes` | alle notities (versleuteld), ook in de prullenbak; met `ETag` (stuur die mee in `If-None-Match`: 304 als er niets veranderde) |
-| GET | `/api/v1/me/notes/changes?since=<cursor>` | enkel wat veranderde sinds de vorige vraag, plus de ids van wat definitief weg is (`{cursor, full, notes, deleted}`); zonder `since` of na meer dan 90 dagen de hele lijst met `full: true`. Een notitie kan twee keer meekomen: vergelijk de revisie |
+| GET | `/api/v1/me/notes` | all notes (encrypted), also in the trash; with `ETag` (send it in `If-None-Match`: 304 if nothing changed) |
+| GET | `/api/v1/me/notes/changes?since=<cursor>` | only what changed since the previous request, plus the ids of what is permanently gone (`{cursor, full, notes, deleted}`); without `since` or after more than 90 days the full list with `full: true`. A note can come along twice: compare the revision |
 | POST | `/api/v1/me/notes` | `{content}` |
-| POST | `/api/v1/me/notes/import` | `{notes: [{content}]}`, max. 200 per keer |
-| PUT | `/api/v1/me/notes/{id}` | `{content, base_revision}`; 409 met `current` als iemand anders intussen bewaarde |
-| POST | `/api/v1/me/notes/{id}/trash` en `/restore` | prullenbak |
-| DELETE | `/api/v1/me/notes/{id}` | definitief |
-| GET | `/api/v1/me/notes/{id}/versions` | eerdere versies (versleuteld) |
-| GET | `/api/v1/me/notes/files` | bijlagen (versleutelde namen, groottes, opslag en limieten); met `ETag` en 304 zoals de lijst |
-| POST | `/api/v1/me/notes/files` | body: de versleutelde bytes (`application/octet-stream`), header `X-VaultX-File-Name`: versleutelde naam |
-| GET | `/api/v1/me/notes/files/{id}` | versleutelde bytes |
-| DELETE | `/api/v1/me/notes/files/{id}` | bijlage verwijderen |
-| GET | `/api/v1/me/notes/publications` | gepubliceerde notities (plugin `notities-publiceren`) |
-| POST | `/api/v1/me/notes/publications` | `{note_id, title, html, days}`: publiceren; de link staat enkel in dit antwoord |
-| PUT | `/api/v1/me/notes/publications/{id}` | `{title, html, days}`: bijwerken, zelfde link |
-| POST | `/api/v1/me/notes/publications/{id}/link` | nieuwe link (de oude werkt niet meer) |
-| DELETE | `/api/v1/me/notes/publications/{id}` | niet meer publiceren |
-| POST | `/api/v1/gepubliceerd` | `{token}`, zonder login: `{title, html, updated_at, expires_at}` |
+| POST | `/api/v1/me/notes/import` | `{notes: [{content}]}`, max. 200 at a time |
+| PUT | `/api/v1/me/notes/{id}` | `{content, base_revision}`; 409 with `current` if someone else saved in the meantime |
+| POST | `/api/v1/me/notes/{id}/trash` and `/restore` | trash |
+| DELETE | `/api/v1/me/notes/{id}` | permanently |
+| GET | `/api/v1/me/notes/{id}/versions` | earlier versions (encrypted) |
+| GET | `/api/v1/me/notes/files` | attachments (encrypted names, sizes, storage and limits); with `ETag` and 304 like the list |
+| POST | `/api/v1/me/notes/files` | body: the encrypted bytes (`application/octet-stream`), header `X-VaultX-File-Name`: encrypted name |
+| GET | `/api/v1/me/notes/files/{id}` | encrypted bytes |
+| DELETE | `/api/v1/me/notes/files/{id}` | delete attachment |
+| GET | `/api/v1/me/notes/publications` | published notes (plugin `notities-publiceren`) |
+| POST | `/api/v1/me/notes/publications` | `{note_id, title, html, days}`: publish; the link is only in this answer |
+| PUT | `/api/v1/me/notes/publications/{id}` | `{title, html, days}`: update, same link |
+| POST | `/api/v1/me/notes/publications/{id}/link` | new link (the old one stops working) |
+| DELETE | `/api/v1/me/notes/publications/{id}` | stop publishing |
+| POST | `/api/v1/gepubliceerd` | `{token}`, without login: `{title, html, updated_at, expires_at}` |
 
-`content` is een EncString type 2 (`2.<iv>|<ciphertext>|<mac>`) van
-`{"v":1,"title","folder","body","pinned"}`, max. 2 MB. Opladen en verwijderen
-van bijlagen staat in de auditlog (`vault.note.file.upload`, `vault.note.file.delete`).
+`content` is an EncString type 2 (`2.<iv>|<ciphertext>|<mac>`) of
+`{"v":1,"title","folder","body","pinned"}`, max. 2 MB. Uploading and deleting
+attachments is in the audit log (`vault.note.file.upload`, `vault.note.file.delete`).
 
-## Testen
+## Testing
 
-`e2e/notes_e2e.py` doorloopt alles in Chromium en controleert daarna in
-PostgreSQL dat geen enkele notitie of versie klare tekst bevat. Zie
+`e2e/notes_e2e.py` goes through everything in Chromium and then checks in
+PostgreSQL that no note or version contains plain text. See
 [e2e/README.md](../e2e/README.md).
