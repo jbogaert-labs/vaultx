@@ -303,7 +303,7 @@ async def test_key_rotation_and_emergency_takeover_remove_passkeys(admin, make_c
     from tests.bw_crypto import unwrap_with, wrap_for, wrap_user_key
     from tests.test_key_rotation import ROT, _private_key, _user_id, commit_body, reenc, stage_all
     from tests.test_vault_emergency import BASE as EMERGENCY
-    from tests.test_vault_emergency import _grant
+    from tests.test_vault_emergency import _grant, _mp
     from tests.test_vault_orgs import _person
 
     await _plugins(admin, kluis_passkey=True)
@@ -327,10 +327,11 @@ async def test_key_rotation_and_emergency_takeover_remove_passkeys(admin, make_c
         "key_encrypted": wrap_for(cand["public_key"], account.user_key),
         "fingerprint": cand["fingerprint"],
         "access_type": "takeover",
+        **_mp(account),
     }
     assert (await jordan.post_json(EMERGENCY, body)).status_code == 201
     await bob.post_json(f"{EMERGENCY}/{row_id}/request", {})
-    await jordan.post_json(f"{EMERGENCY}/{row_id}/decision", {"approve": True})
+    await jordan.post_json(f"{EMERGENCY}/{row_id}/decision", {"approve": True, **_mp(account)})
     params = (await bob.get(f"{EMERGENCY}/{row_id}/takeover")).json()
     user_key = unwrap_with(bob_account, bob_payload["private_key"], params["key_encrypted"])
     new_pw = "nieuw wachtwoord voor jordan"

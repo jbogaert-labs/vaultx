@@ -43,6 +43,20 @@ def unlock(page: Page) -> None:
     expect(page.get_by_role("button", name="+ Nieuw")).to_be_visible(timeout=30_000)
 
 
+def approve_now(page: Page, banner) -> None:
+    """Nu goedkeuren slaat de wachttijd over en vraagt dus het master password (VX-07)."""
+    banner.get_by_role("button", name="Nu goedkeuren").click()
+    dialog = page.locator("dialog[open]")
+    dialog.get_by_role("button", name="Nu goedkeuren").first.click()
+    dialog.get_by_label("Master password voor noodtoegang").fill("fout-wachtwoord")
+    dialog.get_by_role("button", name="Nu goedkeuren").last.click()
+    expect(dialog.get_by_text("Master password is onjuist")).to_be_visible(timeout=30_000)
+    dialog.get_by_label("Master password voor noodtoegang").fill(PASSWORD)
+    dialog.get_by_role("button", name="Nu goedkeuren").last.click()
+    expect(dialog.get_by_label("Master password voor noodtoegang")).to_have_count(0, timeout=30_000)
+    dialog.get_by_role("button", name="Sluiten").first.click()
+
+
 def main() -> None:
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if shots:
@@ -172,7 +186,7 @@ def main() -> None:
             banner = jordan.get_by_role("alert").filter(has_text="vraagt noodtoegang")
             expect(banner).to_be_visible(timeout=30_000)
             shot(jordan, "03-aanvraag-melding")
-            banner.get_by_role("button", name="Nu goedkeuren").click()
+            approve_now(jordan, banner)
             expect(jordan.get_by_text("heeft noodtoegang tot je kluis")).to_be_visible(timeout=30_000)
 
             step("Bob bekijkt de kluis van Jordan, enkel lezen")
@@ -217,9 +231,7 @@ def main() -> None:
             bdialog.get_by_role("button", name="Sluiten").first.click()
             jordan.reload()
             unlock(jordan)
-            jordan.get_by_role("alert").filter(has_text="vraagt noodtoegang").get_by_role(
-                "button", name="Nu goedkeuren"
-            ).click()
+            approve_now(jordan, jordan.get_by_role("alert").filter(has_text="vraagt noodtoegang"))
             expect(jordan.get_by_text("heeft noodtoegang tot je kluis")).to_be_visible(timeout=30_000)
 
             step("Bob neemt de kluis van Jordan over met een nieuw master password")

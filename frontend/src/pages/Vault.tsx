@@ -25,7 +25,7 @@ import {
   deriveLogin,
   PBKDF2_ITERATIONS,
 } from "../vault/crypto";
-import { createCredential, getAssertion, webAuthnSupported } from "../webauthn";
+import { createCredential, webAuthnSupported } from "../webauthn";
 import { rotateVaultKey, type RotationProgress, type RotationResult } from "../vault/keyRotation";
 import {
   KeyRotationCard,
@@ -36,6 +36,7 @@ import {
   useLockAfterRotation,
 } from "../vault/keyRotationUi";
 import { t, useT } from "../i18n";
+import { secondStepProof, type SecondStep } from "../vault/stepUp";
 
 const BASE = "/api/v1/me/vault";
 // Backlog 264: de plugin kluis-passkey staat standaard uit; de kaart laadt enkel als ze aan staat.
@@ -502,18 +503,11 @@ function unlockParams(s: VaultStatus) {
 
 /** Bewijs dat je je tweede stap hebt, voor je er iets aan weghaalt: een gekoppelde sleutel,
  * een code uit de app of de herstelcode. */
-type Proof = { code?: string; security_key?: Record<string, unknown> };
+type Proof = SecondStep;
 
 function useProof(s: VaultStatus) {
-  return async (code: string): Promise<Proof> => {
-    if (code.trim()) return { code: code.trim() };
-    if (!s.security_keys.length || !webAuthnSupported())
-      throw new Error(t("myvault.useProof.needCode"));
-    const { options } = await api.post<{ options: WebAuthnOptions | null }>(`${BASE}/2fa/challenge`);
-    if (!options)
-      throw new Error(t("myvault.useProof.keyNoDomain"));
-    return { security_key: await getAssertion(options) };
-  };
+  // Hier altijd bewijzen: deze kaarten vragen het enkel als er een tweede stap is.
+  return (code: string): Promise<Proof> => secondStepProof({ ...s, two_factor_enabled: true }, code);
 }
 
 function TwoFactor({ s, onChange }: { s: VaultStatus; onChange: () => void }) {

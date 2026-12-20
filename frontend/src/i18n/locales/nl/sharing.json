@@ -81,6 +81,10 @@
     "understand": "Ik begrijp dat dit niet ongedaan te maken is",
     "submit": "Kluis overnemen"
   },
+  "approveForm": {
+    "title": "De aanvraag van {name} nu goedkeuren",
+    "intro": "Nu goedkeuren slaat de wachttijd over: {name} krijgt meteen toegang. Bevestig met je master password (en je tweede stap, als die aan staat)."
+  },
   "emergencyVault": {
     "noKeyPair": "Je kluis mist een sleutelpaar; log eens in met een Bitwarden-app.",
     "empty": "Deze kluis is leeg.",
