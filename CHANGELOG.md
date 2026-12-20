@@ -3,6 +3,32 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request (in Dutch), which VaultX itself reads for *What's new* and the update check.
 
+## [0.9.5] - 2026-12-19
+
+Everything released as 0.9.1 to 0.9.5 (16 to 19 December), in one place.
+
+### Highlights
+
+- **Fully bilingual (0.9.1, 0.9.2)**: every page, server message, the Obsidian plugin, `vaultx-notes` and
+  `vaultx-ssh-agent` in English and Dutch. Installer v2: HTTPS, ports and the first administrator account.
+- **Vault (0.9.3)**: a printable **recovery key** to set a new master password when you forget it (fresh
+  login, 5 attempts per 15 minutes, all devices signed out); **find and merge duplicate items**
+  (Health > Duplicate items, nothing is lost: other passwords go to the history, the rest to the trash).
+- **VaultX Invuller 0.9.15 to 0.9.17**: **create passkeys** and keep them in the vault; **unlock with a
+  fingerprint, Windows Hello or Touch ID** (passkey with PRF, local only); a warning after filling a weak,
+  reused or leaked password, with *Change password*; the generator follows the field's rules; a **phishing
+  warning** when you type a vault password on another site; a fixed extension ID in Chrome and Edge; the
+  **bookmarks bar as a collection in Links** (plugin `links-bladwijzerbalk`, experimental).
+- **Notes (0.9.5)**: command palette (Ctrl+P), find and replace, selection to a new note, random note,
+  manage Kanban columns.
+- **About & updates and crash reports (0.9.5)**: follow a self-update live; plugin `crashrapporten` (off by
+  default) collects unexpected server and browser errors without secrets or personal data.
+
+### Upgrading
+
+Migrations 0082 (bookmarks bar), 0083 (recovery keys) and 0084 (crash reports) run automatically. Install
+the new VaultX Invuller from *Browser extensions*; in Chrome and Edge remove the old one once (new fixed ID).
+
 ## [0.9.0] - 2026-12-14
 
 VaultX 0.9.0 is the first public release: a self-hosted server for the official Bitwarden apps,
@@ -98,6 +124,10 @@ de nachtelijke `pg_dump` in `/var/backups/vaultx` is dan van vóór de update.
 
 | PR | Wat | Migratie | Bij de update |
 |----|-----|----------|---------------|
+| #480 | **Publicatie weer mogelijk** (controle 20/12): `check-public-export.sh` blokkeerde de export op twee punten. Er stond geen sectie `## [0.9.5]` in deze changelog (de releases 0.9.1 tot 0.9.5 gebeurden rechtstreeks in de publieke repo); die staat er nu, in het Engels, met alles van 0.9.1 tot 0.9.5. En gitleaks zag de publieke sleutel van de Chromium-extensie (vast extensie-ID, `extension/build.mjs`) als geheim: gemarkeerd met `gitleaks:allow`. | - | niets |
+| #479 | **Engels/Nederlands: ruwe sleutels op Systeemstatus en bij gedeelde kluizen** (controle 20/12). De kaart *Controles* op *Systeemstatus* toonde sinds #468 sleutels zoals `systemStatus.checks.fix` in plaats van tekst (titel, kolomkoppen, de knop *Herstellen…* bij websockets), in beide talen: die teksten stonden onder dezelfde naam als de vertaalde meldingen van `doctor`, die ze overschreven. Hetzelfde bij *Activiteit* van een gedeelde kluis (sinds #444). Nu onder eigen namen. Een nieuwe test zoekt elke `t("…")` in de webinterface op in het Engels en het Nederlands, zodat een ontbrekende sleutel niet meer ongemerkt blijft. Haalt ook de rooktest (CI notes-e2e beheer) terug naar groen. | geen | niets |
+| #478 | **Dubbele items samenvoegen: geen passkey kwijt** (controle 20/12). Had een item dat naar de prullenbak ging een passkey die de browser niet kon ontsleutelen, dan ging die passkey niet mee naar het item dat blijft en was hij na 30 dagen prullenbak weg. Zo'n item blijft nu gewoon staan, zoals een item met bijlagen; de melding na het samenvoegen zegt het. | - | niets |
+| #477 | **Engels/Nederlands: laatste vaste teksten** (controle 20/12). *NPM beheren* (formulieren voor proxy host, redirect, stream en certificaat: domeinnamen, schema, doelhost, doelpoort, HTTP-code, X-Forwarded-Proto, pad), de titel *Config-back-up*, *RSS-feeds* in Links, *onbeperkt* bij een nieuwe Send en de knop *Vet* in Notities stonden nog vast in het Nederlands. Op de server gingen vier foutmeldingen niet door de vertaling: een fout master password via de Bitwarden-apps (*Master password is onjuist*, nu ook in het Engels), een beschadigde media-snapshot, een onbekende plugin en het break-glass-advies voor Proxmox Backup Server. Een nieuwe test eist dat elke foutmelding voor de gebruiker met vaste tekst door `_()` gaat. | - | niets |
 | #475 | **Over & updates en crashrapporten** (Jonas 19/12). Op *Beheer > Over & updates* staat bovenaan de releases nu *Hier draait X · nieuwste Y*; tijdens een zelfupdate volg je de **uitvoer live** (het einde van `update.log`, elke 2 seconden, met *Einde volgen*), en na afloop blijft het logboek open als de update mislukte of teruggedraaid werd. Wie niet via ClusterForge installeerde maar het wel gebruikt, krijgt uitleg hoe je dan updatet zonder het cluster te beschadigen (niet op één node zelf updaten). De twee knoppen om VaultX te steunen (GitHub Sponsors en Buy Me a Coffee) staan in een eigen kaart. Nieuw: plugin **`crashrapporten`** (standaard uit): onverwachte fouten van de server (500) en van de webinterface komen in een tabel, ontdubbeld per fout met een teller (hoogstens 500), zonder wachtwoorden, tokens, e-mailadressen, versleutelde waarden of querystrings; exporteren als JSON, wissen, en per fout **Dit melden op GitHub** met een ingevuld bugrapport. | 0084 | de migratie maakt de tabel `crash_reports` aan; zet de plugin `crashrapporten` aan als je fouten wilt verzamelen |
 | #474 | **Notities uitgebreid** (Jonas 19/12): een **commandopalet** (Ctrl+P, zoals in Obsidian) met alle acties op naam, recent gebruikte bovenaan (enkel id's in de browser); **zoeken en vervangen** in de editor (Ctrl+F, Ctrl+H) met markeringen, hoofdletters, hele woorden, reguliere uitdrukkingen met `$1`, *Alles vervangen* en *Ongedaan maken*; **selectie naar nieuwe notitie** (zoals Note composer: de selectie wordt een notitie, met `[[link]]` in de plaats); **willekeurige notitie**; en op een **Kanban-bord** kolommen toevoegen, hernoemen, het maximum wijzigen, *Complete* aan of uit, naar links of rechts en verwijderen, in dezelfde Markdown als de plugin (ingeklapte kolommen in `list-collapse` gaan mee). De e2e-test van Notities draait weer met Nederlandse teksten. | - | niets (gewone update van de webinterface) |
 | #473 | **Controle en bugfixes** (Jonas 19/12, algemene controle). **Foutmeldingen in het Nederlands**: een melding die al vertaald was en nog eens door de vertaling ging, kon verminkt raken: *of* werd *van* (via het Engelse sjabloon "{label}: {bad} of {value}"), zoals *enkel http- van https-adressen* of *ingetrokken, van delen staat uit*. **ntfy**: *Opgelost: …* had de titel van het probleem in het Engels. **Herstelsleutel**: een kluis met een oude, zwakke sleutelafleiding (minder dan 600.000 PBKDF2-iteraties, of Argon2id buiten de grenzen) kon niet herstellen, want VaultX weigerde het nieuwe master password; nu tilt de browser de afleiding op tot de standaard. **Dubbele items samenvoegen**: had het item dat blijft geen wachtwoord, dan stond het overgenomen wachtwoord ook nog eens in de geschiedenis. **Media-viewer**: de Markdown-weergave (`vaultx-markdown.iife.js`) was niet opnieuw gebouwd sinds de vertaling; opnieuw bouwen gaf alle talen en sleutels in plaats van tekst (816 KiB): nu enkel de Nederlandse teksten van Notities (154 KiB). **Links > Selecteren**: *verplaatst* en *losgemaakt* waren nog niet vertaald. **SSO-plugins > Nakijken**: het tijdstip had geen tijdzone. Verouderde tests sinds de vertaling (vier in de frontend, acht in de backend), een test die sinds 18/12 faalde door de echte datum (Links-controle), het script voor de geteste Bitwarden-versie (de README's noemen geen versie meer) en de ruff-meldingen van #471 rechtgezet. | - | - |
