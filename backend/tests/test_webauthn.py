@@ -14,9 +14,11 @@ from tests.test_vault import enroll, token
 VAULT = "/api/v1/me/vault"
 
 
-async def add_vault_key(c, account, key: SoftKey, name: str = "YubiKey 5C") -> dict:
+async def add_vault_key(
+    c, account, key: SoftKey, name: str = "YubiKey 5C", proof: dict | None = None
+) -> dict:
     r = await c.post_json(
-        f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash}
+        f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash, **(proof or {})}
     )
     assert r.status_code == 200, r.text
     options = r.json()["options"]
@@ -48,6 +50,11 @@ async def test_vault_security_key_with_bitwarden_client(make_client):
     # Dezelfde sleutel een tweede keer: geweigerd (excludeCredentials en de server zelf)
     r = await c.post_json(
         f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash}
+    )
+    assert r.status_code == 422, "VX-08: a new factor needs the existing second step"
+    r = await c.post_json(
+        f"{VAULT}/2fa/security-keys/options",
+        {"master_password_hash": account.password_hash, "code": added["recovery_code"]},
     )
     options = r.json()["options"]
     assert [x["id"] for x in options["excludeCredentials"]] == [key.create(options)["id"]]
@@ -130,7 +137,7 @@ async def test_app_and_key_together_and_removal_needs_proof(make_client):
     key = SoftKey()
     first = await add_vault_key(c, account, key)
     # De authenticator-app erbij: geen nieuwe herstelcode, de eerste blijft gelden
-    secret, recovery = await _enable_2fa(c, account)
+    secret, recovery = await _enable_2fa(c, account, {"code": first["recovery_code"]})
     assert recovery is None
     r = await token(c, account.email, account.password_hash)
     assert r.json()["TwoFactorProviders"] == [0, 7]

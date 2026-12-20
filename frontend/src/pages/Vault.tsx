@@ -397,17 +397,23 @@ function ResetVault({ s, onDone }: { s: VaultStatus; onDone: () => void }) {
 function ApiKeyCard({ s }: { s: VaultStatus }) {
   const t = useT();
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const proof = useProof(s);
   const [key, setKey] = useState<{ client_id: string; client_secret: string; created_at: string } | null>(null);
   const show = useMutation({
     mutationFn: async (rotate: boolean) => {
       const { loginHash } = await deriveLogin(unlockParams(s), password);
+      // De sleutel logt in zonder tweede stap: wie hem ziet, bewijst die stap eerst (VX-08).
+      const second = s.two_factor_enabled ? await proof(code) : {};
       return api.post<{ client_id: string; client_secret: string; created_at: string }>(`${BASE}/api-key`, {
         master_password_hash: loginHash,
         rotate,
+        ...second,
       });
     },
     onSuccess: (data) => {
       setPassword("");
+      setCode("");
       setKey(data);
     },
   });
@@ -454,6 +460,15 @@ function ApiKeyCard({ s }: { s: VaultStatus }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          {s.two_factor_enabled && (
+            <input
+              aria-label={secondStepLabel(t, s)}
+              placeholder={t("myvault.authenticator.codeOrRecovery")}
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          )}
           <button className="btn btn-primary" disabled={!password || show.isPending}>
             {t("myvault.apiKeyCard.show")}
           </button>
@@ -553,14 +568,17 @@ function SecurityKeys({
   const add = useMutation({
     mutationFn: async () => {
       const { loginHash } = await deriveLogin(unlockParams(s), password);
+      const second = s.two_factor_enabled ? await proof(code) : {};
       const { options } = await api.post<{ options: WebAuthnOptions }>(`${BASE}/2fa/security-keys/options`, {
         master_password_hash: loginHash,
+        ...second,
       });
       const credential = await createCredential(options);
       return api.post<{ recovery_code: string | null }>(`${BASE}/2fa/security-keys`, { name, credential });
     },
     onSuccess: (data) => {
       setPassword("");
+      setCode("");
       setAdding(false);
       onRecovery(data.recovery_code);
       onChange();
@@ -669,6 +687,7 @@ function SecurityKeys({
             <input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <MasterField value={password} onChange={setPassword} />
+          {s.two_factor_enabled && <SecondStepField s={s} value={code} onChange={setCode} />}
           <p className="muted small">{t("myvault.securityKeys.linkHint")}</p>
           <ErrorBox error={add.error} />
           <div className="form-actions">
@@ -695,6 +714,21 @@ function SecurityKeys({
         )
       )}
     </div>
+  );
+}
+
+/** Label voor de bestaande tweede stap: een code of de herstelcode, of leeg voor een gekoppelde sleutel. */
+function secondStepLabel(t: ReturnType<typeof useT>, s: VaultStatus): string {
+  return t("myvault.authenticator.codeOrRecovery") + (s.security_keys.length ? t("myvault.authenticator.orKey") : "");
+}
+
+function SecondStepField({ s, value, onChange }: { s: VaultStatus; value: string; onChange: (v: string) => void }) {
+  const t = useT();
+  return (
+    <label className="field">
+      <span>{secondStepLabel(t, s)}</span>
+      <input autoComplete="one-time-code" value={value} onChange={(e) => onChange(e.target.value)} />
+    </label>
   );
 }
 
@@ -728,15 +762,21 @@ function Authenticator({
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<{ secret: string; otpauth_uri: string } | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [current, setCurrent] = useState("");
   const proof = useProof(s);
 
   const start = useMutation({
     mutationFn: async () => {
       const { loginHash } = await deriveLogin(unlockParams(s), password);
-      return api.post<{ secret: string; otpauth_uri: string }>(`${BASE}/2fa/setup`, { master_password_hash: loginHash });
+      const second = s.two_factor_enabled ? await proof(current) : {};
+      return api.post<{ secret: string; otpauth_uri: string }>(`${BASE}/2fa/setup`, {
+        master_password_hash: loginHash,
+        ...second,
+      });
     },
     onSuccess: (data) => {
       setPassword("");
+      setCurrent("");
       setSetup(data);
     },
   });
@@ -853,6 +893,7 @@ function Authenticator({
           }}
         >
           <MasterField value={password} onChange={setPassword} />
+          {s.two_factor_enabled && <SecondStepField s={s} value={current} onChange={setCurrent} />}
           <ErrorBox error={start.error} />
           <div className="form-actions">
             <button className="btn" disabled={start.isPending || !password}>

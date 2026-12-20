@@ -234,10 +234,22 @@ class VaultPasswordChange(BaseModel):
         return self
 
 
-class TwoFactorSetup(BaseModel):
-    """Stap 1: master password bewijzen; VaultX maakt een nieuw TOTP-geheim aan."""
+class MasterPasswordProof(BaseModel):
+    """Master password plus, als de kluis een tweede stap heeft, een code uit de app, de
+    herstelcode of een antwoord van een gekoppelde sleutel."""
 
     master_password_hash: str = Field(max_length=128)
+    code: str | None = Field(
+        default=None, min_length=6, max_length=64, description="Code from the app or the recovery code"
+    )
+    security_key: dict[str, Any] | None = Field(
+        default=None, description="PublicKeyCredential (JSON) from navigator.credentials.get"
+    )
+
+
+class TwoFactorSetup(MasterPasswordProof):
+    """Stap 1: master password (en de bestaande tweede stap) bewijzen; VaultX maakt een nieuw
+    TOTP-geheim aan."""
 
 
 class TwoFactorSetupOut(BaseModel):
@@ -257,17 +269,8 @@ class TwoFactorEnableOut(BaseModel):
     recovery_code: str | None = None
 
 
-class TwoFactorDisable(BaseModel):
-    """Bewijs voor het weghalen van (een deel van) de tweede stap: master password plus
-    een code uit de app, de herstelcode of een antwoord van een gekoppelde sleutel."""
-
-    master_password_hash: str = Field(max_length=128)
-    code: str | None = Field(
-        default=None, min_length=6, max_length=64, description="Code from the app or the recovery code"
-    )
-    security_key: dict[str, Any] | None = Field(
-        default=None, description="PublicKeyCredential (JSON) from navigator.credentials.get"
-    )
+class TwoFactorDisable(MasterPasswordProof):
+    """Bewijs voor het weghalen van (een deel van) de tweede stap."""
 
 
 class SecurityKeyOut(BaseModel):
@@ -281,8 +284,8 @@ class SecurityKeyOut(BaseModel):
     backed_up: bool = False
 
 
-class SecurityKeyStart(BaseModel):
-    master_password_hash: str = Field(max_length=128)
+class SecurityKeyStart(MasterPasswordProof):
+    """Een sleutel koppelen: master password plus de bestaande tweede stap, als die er is."""
 
 
 class SecurityKeyOptions(BaseModel):

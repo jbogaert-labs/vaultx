@@ -12,6 +12,7 @@ from app.core.errors import NotFoundError
 from app.core.i18n import _
 from app.repositories import VaultAccountRepository
 from app.schemas.vault import (
+    MasterPasswordProof,
     RecoveryKeyCreate,
     RecoveryKeyFinish,
     RecoveryKeyStart,
@@ -202,7 +203,9 @@ async def change_password(
 async def two_factor_setup(
     body: TwoFactorSetup, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> TwoFactorSetupOut:
-    secret, uri = await VaultService(db).setup_two_factor(p, body.master_password_hash, settings)
+    secret, uri = await VaultService(db).setup_two_factor(
+        p, body.master_password_hash, settings, body.code, _key(body)
+    )
     return TwoFactorSetupOut(secret=secret, otpauth_uri=uri)
 
 
@@ -229,7 +232,7 @@ async def two_factor_disable(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-def _key(body: TwoFactorDisable) -> str | None:
+def _key(body: MasterPasswordProof) -> str | None:
     return json.dumps(body.security_key) if body.security_key else None
 
 
@@ -265,7 +268,9 @@ async def security_key_options(
     body: SecurityKeyStart, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> SecurityKeyOptions:
     return SecurityKeyOptions(
-        options=await VaultService(db).security_key_options(p, body.master_password_hash, settings)
+        options=await VaultService(db).security_key_options(
+            p, body.master_password_hash, settings, body.code, _key(body)
+        )
     )
 
 
@@ -315,8 +320,7 @@ async def revoke_device(device_id: UUID, p: CurrentPrincipal, db: DbSession) -> 
     return _device_out(await VaultService(db).revoke_device(p, device_id))
 
 
-class ApiKeyIn(BaseModel):
-    master_password_hash: str = Field(max_length=128)
+class ApiKeyIn(MasterPasswordProof):
     rotate: bool = False
 
 
@@ -329,13 +333,13 @@ class ApiKeyOut(BaseModel):
 @router.post(
     "/api-key",
     response_model=ApiKeyOut,
-    summary="View or renew the API key for `bw login --apikey` (after checking the master password)",
+    summary="View or renew the API key for `bw login --apikey` (master password + second step)",
 )
 async def vault_api_key(
     body: ApiKeyIn, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> ApiKeyOut:
     client_id, secret, created = await VaultService(db).api_key(
-        p, body.master_password_hash, settings, rotate=body.rotate
+        p, body.master_password_hash, settings, rotate=body.rotate, code=body.code, security_key=_key(body)
     )
     return ApiKeyOut(client_id=client_id, client_secret=secret, created_at=created)
 
