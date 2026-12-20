@@ -79,7 +79,8 @@ class Settings(BaseSettings):
     oidc_client_id: str = ""
     oidc_client_secret: SecretStr = SecretStr("")
     oidc_scopes: str = "openid email profile"
-    # Verwachte audience van bearer tokens voor API-clients. Leeg = client_id.
+    # Audience van bearer tokens voor API-clients. Leeg = geen tokens van Authentik op de API
+    # (enkel API-sleutels); de client-ID zelf zou ook ID-tokens aanvaarden (VX-09).
     oidc_api_audience: str | None = None
     # Authentik-groepen die VaultX-instantiebeheerder maken.
     oidc_admin_groups: Annotated[list[str], NoDecode] = ["vaultx-admins"]

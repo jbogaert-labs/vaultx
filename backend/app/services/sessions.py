@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -12,13 +13,42 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.context import RequestMeta
-from app.core.security import hash_token, new_token
+from app.core.security import SealedSecretError, hash_token, new_token, open_secret, seal_secret
 from app.models import OidcLogoutToken, User, UserSession, VaultDevice, VaultDeviceUnlock
 from app.repositories import SessionRepository, UserRepository
 from app.services.vault_push import PushType, publish
 
 # last_seen_at niet bij elke request wegschrijven.
 TOUCH_INTERVAL = timedelta(seconds=60)
+
+
+ID_TOKEN_PREFIX = "sealed:"
+
+
+def _id_token_context(user_id: UUID) -> str:
+    return f"user_session.id_token:{user_id}"
+
+
+def seal_id_token(settings: Settings, user_id: UUID, id_token: str) -> str:
+    """Het ID-token is enkel nodig als id_token_hint bij afmelden: versleuteld bewaren (VX-09), zodat
+    een kopie van de database of een back-up geen bruikbaar token bevat."""
+    sealed = seal_secret(settings.secret_key.get_secret_value(), id_token, _id_token_context(user_id))
+    return ID_TOKEN_PREFIX + base64.b64encode(sealed).decode()
+
+
+def open_id_token(settings: Settings, session: UserSession) -> str | None:
+    """Het ID-token van een sessie, of None (ook als het niet meer te openen is: afmelden lukt dan
+    zonder hint). Sessies van voor deze versie hebben het nog onversleuteld."""
+    raw = session.id_token
+    if not raw:
+        return None
+    if not raw.startswith(ID_TOKEN_PREFIX):
+        return raw
+    try:
+        sealed = base64.b64decode(raw[len(ID_TOKEN_PREFIX) :])
+        return open_secret(settings.secret_key.get_secret_value(), sealed, _id_token_context(session.user_id))
+    except (ValueError, SealedSecretError):
+        return None
 
 
 @dataclass(slots=True)
@@ -55,7 +85,7 @@ class SessionService:
                 user_id=user.id,
                 auth_method=auth_method,
                 oidc_sid=oidc_sid,
-                id_token=id_token,
+                id_token=seal_id_token(self.settings, user.id, id_token) if id_token else None,
                 mfa=mfa,
                 idp_auth_time=idp_auth_time,
                 ip_address=meta.ip_address,

@@ -49,7 +49,7 @@ from app.services.password_login import (
     SecondStep,
 )
 from app.services.principal import Actor
-from app.services.sessions import SessionService
+from app.services.sessions import SessionService, open_id_token
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -884,7 +884,7 @@ async def logout(
     password_session = False
     resolved = await sessions.resolve(token) if token else None
     if resolved:
-        id_token = resolved.session.id_token
+        id_token = open_id_token(settings, resolved.session)
         password_session = resolved.session.auth_method in ("password", "ldap")
         await sessions.revoke(resolved.session, "logout")
         await AuditService(db).record(
