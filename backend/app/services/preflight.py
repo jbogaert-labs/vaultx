@@ -54,8 +54,12 @@ _CELL = re.compile(r"(?<!\\)\|")
 _PR = re.compile(r"#(\d+)")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
-# "Bij de update" zonder iets te doen.
-_NOTHING = {"", "niets", "geen", "-", "—", "n.v.t"}
+# "Bij de update" (*On update*) zonder iets te doen. Nederlands voor de oudere CHANGELOG.md's die de
+# updatecheck nog van GitHub kan lezen, Engels sinds de changelog Engels is (20/12).
+_NOTHING = {"", "niets", "geen", "nothing", "none", "-", "—", "n.v.t", "n/a"}
+_NOTHING_START = re.compile(r"(niets|geen|nothing|none)\b")
+# Kolomkoppen: Engels (sinds 20/12) en Nederlands (oudere versies) naar dezelfde naam.
+_HEADER = {"what": "wat", "migration": "migratie", "on update": "bij de update", "date": "datum"}
 
 
 class PreflightError(ValueError):
@@ -277,7 +281,7 @@ def parse_changelog(text: str) -> list[dict[str, Any]]:
             continue
         cells = [c.strip().replace("\\|", "|") for c in _CELL.split(line.strip().strip("|"))]
         if header is None:
-            header = [c.lower() for c in cells]
+            header = [_HEADER.get(c.lower(), c.lower()) for c in cells]
             continue
         if all(set(c) <= set("-: ") for c in cells):
             continue  # scheidingsregel onder de kop
@@ -294,11 +298,17 @@ def parse_changelog(text: str) -> list[dict[str, Any]]:
             {
                 "pr": int(m.group(1)),
                 "title": _title(col("wat")),
-                "migration": _plain(col("migratie")),
+                "migration": _migration(col("migratie")),
                 "on_update": col("bij de update"),
             }
         )
     return rows
+
+
+def _migration(cell: str) -> str:
+    """De migratie van een rij, leeg als er geen is ("geen", "none", "-")."""
+    plain = _plain(cell)
+    return "" if plain.lower().rstrip(".") in _NOTHING else plain
 
 
 def update_kind(on_update: str) -> str:
@@ -308,7 +318,7 @@ def update_kind(on_update: str) -> str:
     plain = _plain(on_update).lower()
     if plain.rstrip(".") in _NOTHING:
         return "niets"
-    if re.match(r"(niets|geen)\b", plain):
+    if _NOTHING_START.match(plain):
         return "weten"
     return "doen"
 
