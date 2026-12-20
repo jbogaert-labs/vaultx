@@ -1,159 +1,160 @@
-# SSO-migratie: het homelab naar Authentik
+# SSO migration: the homelab to Authentik
 
-Doel: zo weinig mogelijk lokale accounts. Authentik blijft de enige gebruikersdirectory; apps
-melden aan via OpenID Connect, via LDAP (de LDAP-outpost van Authentik, zie [ldap-outpost.md](ldap-outpost.md)) of via
-forward-auth in NPM. Per app blijft er één lokaal **break-glass account** over, voor als
-Authentik niet werkt.
+Goal: as few local accounts as possible. Authentik stays the only user directory; apps sign in via
+OpenID Connect, via LDAP (Authentik's LDAP outpost, see [ldap-outpost.md](ldap-outpost.md)) or via
+forward auth in NPM. Per app one local **break-glass account** remains, for when Authentik does not
+work.
 
-De pagina staat in het menu onder **SSO-migratie** (enkel beheerders van een organisatie).
+The page is in the menu under **SSO migration** (organization admins only).
 
 ## Per app
 
-| Kolom | Betekenis |
+| Column | Meaning |
 | --- | --- |
-| Nu | Hoe de app vandaag aanmeldt: `lokaal`, `OIDC`, `LDAP` of `forward-auth`. VaultX leidt dit af uit de catalogus, de NPM-host en wat VaultX zelf in Authentik aanmaakte. |
-| Doel | De aanbevolen methode, of wat je zelf koos (inclusief `lokaal laten`). |
-| Break-glass | `ontbreekt`, `niet getest`, `getest` of `kluisitem weg`. |
-| Status | `lokaal`, `SSO actief` of `lokaal uitgezet`. |
+| Now | How the app signs in today: `local`, `OIDC`, `LDAP` or `forward auth`. VaultX derives this from the catalog, the NPM host and what VaultX itself created in Authentik. |
+| Target | The recommended method, or what you chose yourself (including `keep local`). |
+| Break-glass | `missing`, `not tested`, `tested` or `vault item gone`. |
+| Status | `local`, `SSO active` or `local disabled`. |
 
-Aanbevolen methodes:
+Recommended methods:
 
-| App | Methode | Opmerking |
+| App | Method | Note |
 | --- | --- | --- |
-| Proxmox VE, Proxmox Backup Server | OIDC | OpenID Connect-realm; redirect URI is de basis-URL van de app |
-| OPNsense | LDAP | altijd als laatste |
-| TrueNAS | LDAP | rollen via groepsprivileges |
-| Nginx Proxy Manager, Uptime Kuma, pentest-dashboard | forward-auth | via NPM |
+| Proxmox VE, Proxmox Backup Server | OIDC | OpenID Connect realm; the redirect URI is the base URL of the app |
+| OPNsense | LDAP | always last |
+| TrueNAS | LDAP | roles via group privileges |
+| Nginx Proxy Manager, Uptime Kuma, pentest dashboard | forward auth | via NPM |
 | Homepage, cssthema | OIDC | |
-| Home Assistant | OIDC | via de custom integratie `sso_login` ([SSO-plugin](sso-plugins.md#home-assistant-uitrol-via-clusterforge)); enkel via het domein, lokale login blijft |
-| andere apps met OIDC (Grafana, Gitea, Nextcloud, Immich, BookStack, ...) | OIDC | |
-| apps met LDAP maar zonder OIDC (Jellyfin, Zabbix, pfSense, DokuWiki, ...) | LDAP | via de LDAP-outpost |
-| apps zonder eigen login of met proxy-header (Prometheus, Sonarr, Frigate, ...) | forward-auth | |
-| apps die enkel SAML kennen | forward-auth | SAML staat als opmerking; VaultX maakt geen SAML-provider |
-| Plex, Overseerr, Keycloak | lokaal laten | loggen in met een account buiten je homelab |
-| andere apps | forward-auth | werkt voor elke app achter NPM |
-| Authentik, VaultX | lokaal laten | VaultX heeft een eigen stap |
+| Home Assistant | OIDC | via the custom integration `sso_login` ([SSO plugin](sso-plugins.md#home-assistant-uitrol-via-clusterforge)); only via the domain, local login stays |
+| other apps with OIDC (Grafana, Gitea, Nextcloud, Immich, BookStack, ...) | OIDC | |
+| apps with LDAP but without OIDC (Jellyfin, Zabbix, pfSense, DokuWiki, ...) | LDAP | via the LDAP outpost |
+| apps without their own login or with a proxy header (Prometheus, Sonarr, Frigate, ...) | forward auth | |
+| apps that only know SAML | forward auth | SAML is listed as a note; VaultX creates no SAML provider |
+| Plex, Overseerr, Keycloak | keep local | sign in with an account outside your homelab |
+| other apps | forward auth | works for every app behind NPM |
+| Authentik, VaultX | keep local | VaultX has its own step |
 
-## Forward-auth is geen OIDC
+## Forward auth is not OIDC
 
-Staat Authentik al voor de proxy host (forward-auth) van een app die zelf OIDC of LDAP kent (bv.
-Homepage), dan is die app **nog niet omgezet**: forward-auth beschermt de toegang, maar de app
-meldt zelf nog lokaal aan. De pagina biedt dan gewoon *Omzetten naar OIDC* en daarna *Instellingen
-tonen* aan. Forward-auth blijft staan; haal het weg op de NPM-pagina als je enkel OIDC wilt.
-Homepage: *Beveiliging > authentik*, callback `/api/auth/oidc/callback`.
+If Authentik already sits in front of the proxy host (forward auth) of an app that knows OIDC or
+LDAP itself (e.g. Homepage), that app is **not converted yet**: forward auth protects access, but
+the app itself still signs in locally. The page then simply offers *Convert to OIDC* and then *Show
+settings*. Forward auth stays; remove it on the NPM page if you only want OIDC. Homepage: *Security
+> authentik*, callback `/api/auth/oidc/callback`.
 
-## Proxmox-cluster
+## Proxmox cluster
 
-Staan de nodes van één Proxmox VE-cluster als aparte apps in de catalogus (bv. `pve1`, `pve2`,
-`pve-3` onder hetzelfde domein, of IP-adressen in hetzelfde /24), dan toont de pagina ze als één
-app: de eerste node draagt de rij, de andere staan eronder (*cluster · 3 nodes*). Je zet één
-OIDC-realm en één `breakglass@pve` op, want realms en gebruikers gelden voor het hele cluster. De
-OIDC-provider in Authentik krijgt de redirect-URI van elke node. VaultX praat niet met Proxmox
-zelf: de groepering is een gok op naam en adres. Proxmox Backup Server hoort er nooit bij.
+If the nodes of one Proxmox VE cluster are separate apps in the catalog (e.g. `pve1`, `pve2`,
+`pve-3` under the same domain, or IP addresses in the same /24), the page shows them as one app: the
+first node carries the row, the others are below it (*cluster · 3 nodes*). You set up one OIDC realm
+and one `breakglass@pve`, because realms and users apply to the whole cluster. The OIDC provider in
+Authentik gets the redirect URI of every node. VaultX does not talk to Proxmox itself: the grouping
+is a guess on name and address. Proxmox Backup Server never belongs to it.
 
-## Verouderde apps
+## Stale apps
 
-Staat geen enkele proxy host van een app nog in NPM (bv. Plex of Tautulli die je opgeruimd hebt),
-dan is ze **verouderd**: de pagina verbergt ze standaard, ze telt niet mee in de cijfers en houdt
-OPNsense niet tegen. Met *Verouderde apps tonen* zie je ze terug, met de datum waarop ze uit NPM
-verdween. Is ze echt weg, verwijder ze dan uit de catalogus. Komt de host terug in NPM, dan is de
-app na het volgende uitlezen weer gewoon actief. Apps die je met de hand in de catalogus zette
-(zonder NPM-host), worden nooit verouderd.
+If none of an app's proxy hosts is in NPM anymore (e.g. Plex or Tautulli that you cleaned up), it
+is **stale**: the page hides it by default, it does not count in the figures and does not hold up
+OPNsense. *Show stale apps* shows them again, with the date they disappeared from NPM. If it is
+really gone, delete it from the catalog. If the host comes back in NPM, the app is simply active
+again after the next read. Apps you put in the catalog by hand (without NPM host) never become
+stale.
 
-## Opruimen in Authentik
+## Cleaning up in Authentik
 
-Onderaan de pagina staat voor instantiebeheerders de kaart **Opruimen in Authentik**: wat in
-Authentik waarschijnlijk weg mag, met een link naar het object in de beheerinterface. VaultX leest
-enkel; verwijderen doe je in Authentik zelf.
+At the bottom of the page instance admins see the **Clean up in Authentik** card: what can probably
+go in Authentik, with a link to the object in the admin interface. VaultX only reads; you delete in
+Authentik itself.
 
-| Waarom | Wanneer |
+| Why | When |
 |---|---|
-| *staat niet meer in NPM* | een host van de applicatie (adres, external host, redirect URI of ACS-URL) stond als proxy host in NPM en is daar weg, en geen enkele host van die app staat nog in NPM (ook niet onder een wildcard). Apps die nooit achter NPM stonden, komen er niet in. |
-| *geen aanmelding in 90 dagen* | Authentik heeft geen `authorize_application`-gebeurtenis voor de app in 90 dagen (of nooit, binnen wat Authentik bewaart). Enkel voor OIDC, SAML en forward-auth: een LDAP-bind geeft die gebeurtenis niet. Bewaart Authentik gebeurtenissen korter dan 90 dagen (*System > Settings > Event retention*), dan zegt de kaart dat. |
-| *provider zonder applicatie* | een provider die aan geen applicatie hangt (backchannel-providers niet meegerekend). |
+| *no longer in NPM* | a host of the application (address, external host, redirect URI or ACS URL) was a proxy host in NPM and is gone there, and no host of that app is in NPM anymore (not under a wildcard either). Apps that were never behind NPM are not listed. |
+| *no sign-in in 90 days* | Authentik has no `authorize_application` event for the app in 90 days (or never, within what Authentik keeps). Only for OIDC, SAML and forward auth: an LDAP bind does not produce that event. If Authentik keeps events shorter than 90 days (*System > Settings > Event retention*), the card says so. |
+| *provider without application* | a provider not attached to any application (backchannel providers not counted). |
 
-Nooit in de lijst: de applicatie en provider waarmee je in VaultX aanmeldt (de slug uit
-`VAULTX_OIDC_ISSUER`) en wat Authentik zelf meebrengt (naam begint met *authentik*). Rechten van
-het token: lezen van applicaties en providers (al nodig voor de rest), plus
-`authentik_events.view_event` voor de aanmeldingen en `authentik_core.view_provider` voor de
-providers zonder applicatie. Mist er een, dan staat dat als waarschuwing op de kaart en valt enkel
-dat stuk weg. API: `GET /api/v1/sso-migration/opruimen`.
+Never in the list: the application and provider you sign in to VaultX with (the slug from
+`VAULTX_OIDC_ISSUER`) and what Authentik brings itself (name starts with *authentik*). Token
+permissions: reading applications and providers (already needed for the rest), plus
+`authentik_events.view_event` for the sign-ins and `authentik_core.view_provider` for the
+providers without application. If one is missing, the card shows a warning and only that part is
+left out. API: `GET /api/v1/sso-migration/opruimen`.
 
-## SSO-inventaris
+## SSO inventory
 
-Bovenaan de pagina staat de **SSO-inventaris**: hoeveel apps naar OIDC, de LDAP-outpost,
-forward-auth of "lokaal laten" gaan, en hoeveel daarvan nog te doen zijn. *Alle apps tonen* geeft
-per app wat ze kent (OIDC, SAML, LDAP, proxy-header, geen login) en waarom VaultX die doelmethode
-aanraadt. *CSV downloaden* geeft hetzelfde als bestand (puntkomma's, opent in Excel en LibreOffice).
+At the top of the page is the **SSO inventory**: how many apps go to OIDC, the LDAP outpost,
+forward auth or "keep local", and how many of those are still to do. *Show all apps* gives per app
+what it supports (OIDC, SAML, LDAP, proxy header, no login) and why VaultX recommends that target
+method. *Download CSV* gives the same as a file (semicolons, opens in Excel and LibreOffice).
 
-VaultX kent zo'n 100 gangbare self-hosted apps (`backend/app/services/sso_capabilities.py`) en
-herkent ze aan het type uit NPM, de naam of het domein. Een app die VaultX niet kent, krijgt
-forward-auth. Zet in NPM bij de proxy host `# vaultx.type = <app>` (bv. `jellyfin`) in het veld
-*Advanced* als VaultX hem verkeerd herkent, of kies zelf een doel. Apps met een mobiele app of
-API-clients (Home Assistant, Jellyfin, Nextcloud, Sonarr, ...) krijgen een waarschuwing:
-forward-auth blokkeert die clients.
+VaultX knows about 100 common self-hosted apps (`backend/app/services/sso_capabilities.py`) and
+recognizes them by the type from NPM, the name or the domain. An app VaultX does not know gets
+forward auth. Put `# vaultx.type = <app>` (e.g. `jellyfin`) in the *Advanced* field of the proxy
+host in NPM if VaultX recognizes it wrongly, or choose a target yourself. Apps with a mobile app or
+API clients (Home Assistant, Jellyfin, Nextcloud, Sonarr, ...) get a warning: forward auth blocks
+those clients.
 
-Is de catalogus leeg, dan koppel je eerst NPM (het blok *Catalogus vullen vanuit Nginx Proxy
-Manager*): elke proxy host wordt dan vanzelf een app in deze inventaris.
+If the catalog is empty, first connect NPM (the block *Fill catalog from Nginx Proxy Manager*):
+every proxy host then automatically becomes an app in this inventory.
 
-## Stappen
+## Steps
 
-1. **Break-glass account.** Ontgrendel je kluis (Mijn kluis), open de app op de migratiepagina
-   en klik *Wachtwoord maken en in de kluis bewaren*. De browser maakt een wachtwoord van 28
-   tekens en bewaart het als item `Break-glass: <app>` in je kluis, met het eigen veld
-   `vx:invullen = nee` (de VaultX Invuller vult het dus niet vanzelf in). De server krijgt enkel
-   het id van het item. Maak het account met dat wachtwoord aan in de app (de pagina zegt waar),
-   meld je er mee aan en klik *Ik ben met dit account binnen*.
-2. **Dry-run en omzetten.** *Dry-run* toont wat VaultX in Authentik (en bij forward-auth in NPM)
-   zou doen, en wat het tegenhoudt. Er verandert niets. *Omzetten* doet het daarna echt:
-   - OIDC: een OAuth2/OpenID-provider en applicatie in Authentik (zoals *Automatische login*).
-     *Instellingen tonen* geeft issuer, client ID en secret om in de app in te vullen.
-   - forward-auth: Authentik voor de proxy host in NPM, met controle en automatisch terugzetten
-     (zoals *Beschermen met Authentik*).
-   - LDAP: kan pas als de LDAP-outpost van de organisatie opgezet en getest is (kaart bovenaan
-     de pagina, zie [ldap-outpost.md](ldap-outpost.md)). Omzetten markeert de app dan als
-     *SSO actief*; de instellingen voor de app staan onder *LDAP-instellingen tonen*.
-3. **In de app zelf.** De pagina toont per app de stappen (bv. de realm in Proxmox).
-4. **Lokaal uitzetten.** Zet in de app de gewone lokale accounts uit en markeer *Lokaal
-   uitgezet*. Het break-glass account blijft.
+1. **Break-glass account.** Unlock your vault (My vault), open the app on the migration page and
+   click *Create password and store in the vault*. The browser creates a 28-character password and
+   stores it as item `Break-glass: <app>` in your vault, with the custom field `vx:invullen = nee`
+   (so VaultX Invuller does not fill it in by itself). The server only gets the id of the item.
+   Create the account with that password in the app (the page says where), sign in with it and
+   click *I am in with this account*.
+2. **Dry run and convert.** *Dry run* shows what VaultX would do in Authentik (and for forward auth
+   in NPM), and what stands in the way. Nothing changes. *Convert* then does it for real:
+   - OIDC: an OAuth2/OpenID provider and application in Authentik (as *Automatic sign-in*). *Show
+     settings* gives issuer, client ID and secret to fill in in the app.
+   - forward auth: Authentik in front of the proxy host in NPM, with check and automatic rollback
+     (as *Protect with Authentik*).
+   - LDAP: only possible once the organization's LDAP outpost is set up and tested (card at the top
+     of the page, see [ldap-outpost.md](ldap-outpost.md)). Converting then marks the app as *SSO
+     active*; the settings for the app are under *Show LDAP settings*.
+3. **In the app itself.** The page shows the steps per app (e.g. the realm in Proxmox).
+4. **Disable local.** Disable the regular local accounts in the app and mark *Local disabled*. The
+   break-glass account stays.
 
-## Terugdraaien
+## Rolling back
 
-*SSO terugdraaien…* (stap 3 van de app) toont eerst wat VaultX weghaalt; *Terugdraaien* doet het:
+*Roll back SSO…* (step 3 of the app) first shows what VaultX removes; *Roll back* does it:
 
-- OIDC: de provider en applicatie in Authentik weg (aanmelden via Authentik stopt meteen).
-- forward-auth: de Authentik-config van de proxy host in NPM weg, met controle en terugzetten
-  zoals bij elke NPM-wijziging. Dit heeft Authentik niet nodig.
-- LDAP: niets in Authentik (de outpost is gedeeld); zet de LDAP-server in de app zelf uit.
+- OIDC: the provider and application in Authentik are removed (signing in via Authentik stops
+  right away).
+- forward auth: the Authentik config of the proxy host in NPM is removed, with check and rollback as
+  for every NPM change. This does not need Authentik.
+- LDAP: nothing in Authentik (the outpost is shared); turn off the LDAP server in the app itself.
 
-Daarna staat de app weer op *lokaal*; het break-glass account en het kluisitem blijven. Staat de
-lokale login in de app uit (*Lokaal uitgezet*), dan weigert VaultX: zet hem eerst weer aan.
-Opnieuw omzetten kan daarna gewoon. Ligt Authentik plat, zie
+After that the app is *local* again; the break-glass account and the vault item stay. If local
+login in the app is off (*Local disabled*), VaultX refuses: turn it back on first. Converting again
+works fine afterwards. If Authentik is down, see
 [runbook-authentik-plat.md](runbook-authentik-plat.md).
 
-## Harde regels (ook op de server afgedwongen)
+## Hard rules (also enforced on the server)
 
-- Nooit omzetten of lokaal uitzetten zonder werkend break-glass account: het kluisitem moet
-  bestaan (niet in de prullenbak) en je moet bevestigd hebben dat het werkt.
-- OPNsense pas als elke andere app die omgezet moet worden, omgezet is (of op `lokaal laten`
-  staat).
-- Forward-auth wordt geweigerd op het domein waarlangs VaultX zelf met de NPM-API praat: zet de
-  NPM-koppeling eerst op het LAN-adres (poort 81).
-- SSH-sleutels vallen buiten deze migratie.
+- Never convert or disable local login without a working break-glass account: the vault item must
+  exist (not in the trash) and you must have confirmed that it works.
+- OPNsense only once every other app that needs converting has been converted (or is set to
+  `keep local`).
+- Forward auth is refused on the domain through which VaultX itself talks to the NPM API: point the
+  NPM connection at the LAN address (port 81) first.
+- SSH keys are outside this migration.
 
-Elke stap staat in de auditlog (`sso_migration.*`).
+Every step is in the audit log (`sso_migration.*`).
 
-## Authentik-token
+## Authentik token
 
-Hetzelfde token als voor *Beschermen met Authentik* en *Automatische login*. Je zet het in
-VaultX zelf: *Integraties* > *Authentik-API* ([integraties.md](integraties.md)), of als
-fallback met `VAULTX_AUTHENTIK_API_TOKEN` (rechten in [npm.md](npm.md#6-authentik-kant-automatisch-aanmaken)
-en [autologin.md](autologin.md)). Zonder token kun je break-glass accounts al klaarzetten.
+The same token as for *Protect with Authentik* and *Automatic sign-in*. You set it in VaultX
+itself: *Integrations* > *Authentik API* ([integraties.md](integraties.md)), or as a fallback with
+`VAULTX_AUTHENTIK_API_TOKEN` (permissions in [npm.md](npm.md#6-authentik-kant-automatisch-aanmaken)
+and [autologin.md](autologin.md)). Without a token you can already prepare break-glass accounts.
 
-## Dubbele login
+## Double login
 
-Meldt een app zelf aan via Authentik (OIDC, SAML of LDAP, omgezet via VaultX, met een automatische
-login, of door jou op *SSO actief* gezet) en staat er op haar proxy host nog forward-auth in NPM,
-dan meld je twee keer aan (zoals bij Zabbix met SAML). De migratiepagina toont dan de badge
-*dubbele login* en in de app de hosts waar de forward-auth nog staat. Haal die weg in NPM; de
-login van de app zelf blijft via Authentik lopen.
+If an app signs in via Authentik itself (OIDC, SAML or LDAP, converted via VaultX, with an
+automatic sign-in, or set to *SSO active* by you) and its proxy host still has forward auth in NPM,
+you sign in twice (as with Zabbix with SAML). The migration page then shows the badge *double
+login* and, in the app, the hosts where forward auth is still on. Remove it in NPM; the app's own
+sign-in keeps going through Authentik.

@@ -95,7 +95,7 @@ domeinen waarvan de apps een **pictogram** vragen (`/icons/<domein>/icon.png`, z
   hash. Zie [notes.md](notes.md#publiceren).
 - **Configs-kluis**: pad, taal en inhoud samen in één EncString, met het id van het bestand erin (de
   server kan twee bestanden dus niet ongemerkt omwisselen). Paden komen nooit in de adresbalk. Zie
-  [configs-kluis.md](configs-kluis.md#wat-de-server-ziet).
+  [configs-kluis.md](configs-kluis.md#what-the-server-sees).
 - **VaultX-profiel**: één versleutelde blob per onderdeel (bladwijzers, instellingen), met de naam
   van het toestel dat hem schreef.
 - **Ontgrendelen met Authentik** (Invuller): de user key, versleuteld met een willekeurige sleutel die
@@ -179,7 +179,7 @@ Een melding zegt **wat** er gebeurde, met aantallen, een probleem-ID en een link
 in VaultX. Nooit wie, vanaf welk IP-adres of met welke browser (dat staat in de auditlog achter de
 link), en geen namen van items of notities. VaultX haalt e-mailadressen en tokens er voor de
 zekerheid nog eens uit. Meldingen blijven 72 uur in de cache van ntfy. Zie
-[ntfy.md](ntfy.md#regels).
+[ntfy.md](ntfy.md#rules).
 
 ## Logs
 
