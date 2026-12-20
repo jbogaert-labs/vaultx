@@ -33,7 +33,7 @@ All guides: [README.md](README.md). New? Start with
 
 **Administration and security**
 
-- *System status* (plugin `systeemstatus`, instance administrators only): the `doctor` checks in the web interface (database, migrations, Authentik, NPM, ...) and every node of the cluster with its commit. A node that lags behind stands out, without SSH ([bewaking.md](bewaking.md#in-de-webinterface-systeemstatus))
+- *System status* (plugin `systeemstatus`, instance administrators only): the `doctor` checks in the web interface (database, migrations, Authentik, NPM, ...) and every node of the cluster with its commit. A node that lags behind stands out, without SSH ([bewaking.md](bewaking.md#in-the-web-interface-system-status))
 - Audit log in plain language: every action a short sentence with the details summarised; a test demands a sentence for every action the backend can write. VaultX recomputes the chain itself every day and reports a changed row ([audit.md](audit.md))
 - The 2026 Vaultwarden security advisories, each checked against VaultX: none of them affects VaultX directly ([vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md))
 - Runbook for when the server is compromised: how you notice, what still protects your clients and what to do in which order, from shutting down to restoring from a dump ([runbook-server-overgenomen.md](runbook-server-overgenomen.md))

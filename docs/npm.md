@@ -358,7 +358,7 @@ preview says so and VaultX changes nothing.
    superuser token: with that VaultX can do anything in Authentik. Faster: the blueprint
    `deploy/authentik/vaultx-rechten.yaml` creates the role, the group and the
    service account with these permissions and those of the other features
-   ([toegang.md](toegang.md#rechten-van-vaultx-in-authentik)).
+   ([toegang.md](toegang.md#vaultx-permissions-in-authentik)).
 2. **In VaultX**: *Integrations* (left menu) > *Authentik API*: fill in URL and token,
    *Test connection*, *Save* ([integraties.md](integraties.md)).
    Or on the server: `VAULTX_AUTHENTIK_API_TOKEN=<token>` and, if Authentik does not

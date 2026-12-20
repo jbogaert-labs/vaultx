@@ -18,7 +18,7 @@ from app.services import authentik_app_mfa, authentik_mfa
 ROOT = Path(__file__).resolve().parents[2]
 BLUEPRINT = ROOT / "deploy" / "authentik" / "vaultx-rechten.yaml"
 TABLE_DOC = ROOT / "docs" / "toegang.md"
-TABLE_HEADING = "## Rechten van VaultX in Authentik"
+TABLE_HEADING = "## VaultX permissions in Authentik"
 
 # Een recht van Authentik is <app_label>.<codename>. De auditacties van VaultX lijken erop
 # (authentik_group.sync, authentik_recovery.view) maar hebben geen werkwoord met een onderstreping.
@@ -104,7 +104,7 @@ def table() -> dict[str, set[str]]:
     per_role: dict[str, set[str]] = {}
     for line in section.splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) != 3 or cells[0] in ("Functie", "---"):
+        if len(cells) != 3 or cells[0] in ("Feature", "---"):
             continue
         rights = set(PERM.findall(cells[2]))
         assert rights, f"rij zonder rechten: {line}"

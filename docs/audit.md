@@ -77,7 +77,7 @@ What does a report mean?
 Search: action prefix `security.` on the *Audit* page.
 
 Whether the CSP and `Reporting-Endpoints` really reach the browser (and NPM does not add a second
-CSP) is checked by `doctor` with the `proxy` check ([bewaking.md](bewaking.md#na-een-update-doctor)).
+CSP) is checked by `doctor` with the `proxy` check ([bewaking.md](bewaking.md#after-an-update-doctor)).
 
 ## Verified every day
 
@@ -90,7 +90,7 @@ chain every day (backlog 198):
 - The check reads everything in one snapshot, so new rows or a cleanup during the check give no
   false alarm. If a chain looks broken, VaultX recomputes it once more while holding that chain's
   lock before it reports anything.
-- `doctor` and *System status* show the result as the `audit` check. They give **WARNING** when a
+- `doctor` and *System status* show the result as the `audit` check. They give **ATTENTION** when a
   chain is broken (with the first row number and why), or when the last check is older than 48
   hours. They never give an ERROR: a broken chain is evidence, not a reason to take a node out of
   the VIP.

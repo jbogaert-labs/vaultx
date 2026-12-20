@@ -95,7 +95,7 @@ OK      migraties        Migraties van deze code lopen zonder fout op de terugge
   profile, emergency access, organization keys, collections, unlock with Authentik and log in with
   device. Every value must be an EncString, and a file must start with the Bitwarden type; the
   message names per part how many rows are wrong, never a value.
-- **WARNING**: the dump is older than 48 hours (`--max-age-hours`), or newer than this code; or part
+- **ATTENTION**: the dump is older than 48 hours (`--max-age-hours`), or newer than this code; or part
   of the secrets does not open with the current key (they then do not open on the server either:
   see [A different `VAULTX_SECRET_KEY`](#a-different-vaultx_secret_key)).
 - `--upgrade` also runs this code's migrations on the copy: that way you know before an update that

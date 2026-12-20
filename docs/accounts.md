@@ -27,7 +27,7 @@ Authentik is briefly unreachable.
   it instead.
 - **Deactivating** (*Users* > the user > *Deactivate…*) ends all sessions in VaultX and signs out the
   Bitwarden apps; for someone who signs in through Authentik you can sign them out everywhere there too
-  ([toegang.md](toegang.md#bij-deactiveren-ook-afmelden-in-authentik)).
+  ([toegang.md](toegang.md#also-sign-out-in-authentik-when-deactivating)).
 - **Vault and Bitwarden apps** work the same way for regular accounts: activate the vault on
   *My vault*; the account's e-mail address becomes the vault address. The VaultX password is
   **not** your master password: choose a different password for the vault. The master password
@@ -109,7 +109,7 @@ through Authentik.
   *Revoke all sessions*.
 - Your session at Authentik itself stays: whoever signed in through Authentik gets back in
   with one click. To sign out there too: *Access* > *Sessions in Authentik* (see
-  [toegang.md](toegang.md#wie-is-aangemeld-in-authentik)). You sign out the Bitwarden apps and extension under
+  [toegang.md](toegang.md#who-is-signed-in-to-authentik)). You sign out the Bitwarden apps and extension under
   *My vault* > *Apps, devices and security* > *Devices*.
 - Every sign-out is in the audit log (*Sign out a session*, *End all other sessions*).
 

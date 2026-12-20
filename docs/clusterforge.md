@@ -68,7 +68,7 @@ alias vx='/opt/vaultx/venv/bin/python -m app.cli'
    **merge commit** (not `main`: ClusterForge only rebuilds when the value changes) >
    **Apply**. ClusterForge rebuilds node by node, sets the nginx config and runs the
    migrations under a lock (only one node at a time).
-6. **Check**, on every node or through the API (see [bewaking.md](bewaking.md#na-een-update-doctor)):
+6. **Check**, on every node or through the API (see [bewaking.md](bewaking.md#after-an-update-doctor)):
 
    ```bash
    vx doctor
@@ -76,13 +76,13 @@ alias vx='/opt/vaultx/venv/bin/python -m app.cli'
    ```
 
    Expect `OK` everywhere and `"migrations": "ok"`. The `nodes` check says whether every node runs the same
-   commit (and whether the service restarted here); a node that lags behind shows as *WARNING*,
+   commit (and whether the service restarted here); a node that lags behind shows as *ATTENTION*,
    also on the dashboard. Then *Sync* in the Bitwarden extension.
 
 **During** the update, old and new nodes briefly run side by side. A node with old code sees
 that the schema is already newer and then refuses changes with "VaultX is being updated" (503, the
 apps retry); reading, signing in and sync keep working. See
-[bewaking.md](bewaking.md#schrijven-tijdens-een-rollende-update).
+[bewaking.md](bewaking.md#writing-during-a-rolling-update).
 
 ### Preflight: what does the new commit bring?
 
@@ -344,14 +344,14 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<VIP>/health/ready      # 200, n
 |---|---|---|
 | `cf-vaultx` does not start after an update, `ModuleNotFoundError` in the log | the new version has Python packages the venv lacks (preflight: `pip_install: true`) | `/opt/vaultx/venv/bin/pip install -r /opt/vaultx/backend/requirements.txt && systemctl restart cf-vaultx` on that node |
 | "VaultX is being updated" stays | a node still runs old code on a newer schema | update that node in ClusterForge, or roll back (see above) |
-| `doctor`: **nodes WARNING**, nodes with another commit | the update was not applied on every node, or a service did not restart | have that node rebuilt in ClusterForge, or `systemctl restart cf-vaultx` on the node that lags behind |
+| `doctor`: **nodes ATTENTION**, nodes with another commit | the update was not applied on every node, or a service did not restart | have that node rebuilt in ClusterForge, or `systemctl restart cf-vaultx` on the node that lags behind |
 | `doctor`: **migrations ERROR** | code newer than the schema, the migration did not run | check the ClusterForge log; `alembic upgrade head` on one node |
 | `doctor`: **npm ... cannot be decrypted** | a different `VAULTX_SECRET_KEY` on this node | set the same key everywhere |
-| `doctor`: **live sync WARNING**, `GET /notifications/hub 404` in the log | a proxy drops the WebSocket upgrade: no live sync for the apps | if NPM is right (no **npm … websockets** notice), add a `location /notifications/` to the nginx template with `proxy_http_version 1.1`, `proxy_set_header Upgrade $http_upgrade` and `Connection` as in `deploy/debian/nginx-vaultx.conf` |
-| `doctor`: **proxy WARNING**, *VaultX sees requests as http* | the nginx on the nodes does not trust `X-Forwarded-Proto` from NPM | in the nginx template the map `$vaultx_proto` and `proxy_set_header X-Forwarded-Proto $vaultx_proto` as in `deploy/debian/nginx-vaultx.conf`, and NPM's IP in `set_real_ip_from` |
+| `doctor`: **live sync ATTENTION**, `GET /notifications/hub 404` in the log | a proxy drops the WebSocket upgrade: no live sync for the apps | if NPM is right (no **npm … websockets** notice), add a `location /notifications/` to the nginx template with `proxy_http_version 1.1`, `proxy_set_header Upgrade $http_upgrade` and `Connection` as in `deploy/debian/nginx-vaultx.conf` |
+| `doctor`: **proxy ATTENTION**, *VaultX sees requests as http* | the nginx on the nodes does not trust `X-Forwarded-Proto` from NPM | in the nginx template the map `$vaultx_proto` and `proxy_set_header X-Forwarded-Proto $vaultx_proto` as in `deploy/debian/nginx-vaultx.conf`, and NPM's IP in `set_real_ip_from` |
 | `doctor`: **proxy INFO**, *CSP reports nothing* or *Reporting-Endpoints* | what the browser blocks does not reach the audit | in the nginx template the CSP and `Reporting-Endpoints` of `location /` from `deploy/debian/nginx-vaultx.conf` |
 | `verify-backup`: **secret key ERROR** | the dump belongs to another `VAULTX_SECRET_KEY` | keep the `.env` of the same night with the dump |
-| `verify-backup`: **dump WARNING, older than 48 hours** | the nightly backup did not run | `systemctl status vaultx-backup.timer` on node 157 |
+| `verify-backup`: **dump ATTENTION, older than 48 hours** | the nightly backup did not run | `systemctl status vaultx-backup.timer` on node 157 |
 | *413* on an attachment or file Send | the node's nginx config does not allow such a large upload | in the nginx template the same `client_max_body_size 110m` for `/api/ciphers/.../attachment` and `/api/sends/<id>/file/` as in `deploy/debian/nginx-vaultx.conf` |
 | Apps ask to sign in again after a restore | sessions from after the dump no longer exist | just sign in again |
 
