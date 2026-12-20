@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 from fastapi import APIRouter
 
@@ -36,6 +38,17 @@ def test_scrub_removes_secrets_and_personal_data():
         assert secret not in out, (secret, out)
     assert "login" in out and "failed" in out and "https://[weg]@host.lan/x?[weg]" in out
     assert len(crash_reports.scrub("ab " * 2000)) == crash_reports.MAX_MESSAGE
+
+
+def test_scrub_is_linear_on_long_runs():
+    """A report of 20,000 slashes took seconds (quadratic backtracking) and blocked the event loop.
+    A query after a very long path is still scrubbed."""
+    started = time.perf_counter()
+    for text in ("/" * 20000, "/a" * 10000, "a." * 10000 + "@"):
+        crash_reports.scrub(text, crash_reports.MAX_STACK)
+    assert time.perf_counter() - started < 1.5
+    long_path = "/" + "segment/" * 300 + "page?token=abc"
+    assert "token=abc" not in crash_reports.scrub(long_path, 10000)
 
 
 def test_clean_path_drops_query_and_ids():
