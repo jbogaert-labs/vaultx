@@ -38,12 +38,15 @@ _SCRUB = [
     # Bearer- en basic-tokens
     re.compile(r"(?i)\b(bearer|basic|token|apikey|api_key|password|passwd|secret)([=:\s]+)\S+"),
     # e-mailadressen
-    re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"),
+    re.compile(r"[\w.+-]{1,64}@[\w-]+(\.[\w-]+)+"),
     # lange hex- of base64-reeksen (sleutels, hashes, tokens)
     re.compile(r"\b[A-Fa-f0-9]{32,}\b"),
     re.compile(r"(?<![\w/])[A-Za-z0-9+/_-]{40,}={0,2}"),
 ]
-_QUERY = re.compile(r"(https?://[^\s?#'\"]+|/[\w./-]*)\?[^\s'\")]*")
+# The repetitions before "?" and "@" are bounded: unbounded, a long run without "?" (20,000 slashes
+# in a browser report) made every start position scan to the end, seconds of CPU on the event loop.
+# A longer path or local part still gets its query or address scrubbed, from a later start.
+_QUERY = re.compile(r"(https?://[^\s?#'\"]{1,512}|/[\w./-]{0,512})\?[^\s'\")]*")
 _URL_USER = re.compile(r"(https?://)[^/\s:@]+:[^/\s@]+@")
 
 
