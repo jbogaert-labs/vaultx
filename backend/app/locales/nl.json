@@ -1277,6 +1277,7 @@
   "Test notification to ntfy from this node (plugin ntfy, docs/ntfy.md)": "Testmelding naar ntfy vanaf deze node (plugin ntfy, docs/ntfy.md)",
   "Test through the domain in a private window, mark 'SSO active' and register the device at SSO > SSO plugins for the daily check.": "Test via het domein in een privévenster, markeer 'SSO actief' en registreer het toestel bij SSO > SSO-plugins voor de dagelijkse controle.",
   "Test with System > Access > Tester, then in a private window.": "Test met System > Access > Tester, daarna in een privévenster.",
+  "Text may not contain a NUL character (\\u0000)": "Tekst mag geen NUL-teken (\\u0000) bevatten",
   "That NPM connection doesn't exist.": "Die NPM-koppeling bestaat niet.",
   "That application doesn't exist (any more) in Authentik": "Die applicatie bestaat niet (meer) in Authentik",
   "That certificate doesn't exist (any more) in NPM.": "Dat certificaat bestaat niet (meer) in NPM.",

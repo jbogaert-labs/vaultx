@@ -2,6 +2,7 @@
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 
 from app.core.i18n import _
 
@@ -64,7 +65,25 @@ class UpstreamError(VaultXError):
 LINKWARDEN_PATH = "/api/linkwarden/"
 
 
+NUL_TEXT = "PostgreSQL text fields cannot contain NUL"
+
+
+def is_nul_text_error(exc: BaseException) -> bool:
+    """PostgreSQL refuses a NUL character (\\u0000) in a text value. A client can send one in any
+    field or query parameter; that is a bad request, not a server error."""
+    return isinstance(exc, DBAPIError) and NUL_TEXT in str(exc.orig)
+
+
 def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(DBAPIError)
+    async def _handle_db(request: Request, exc: DBAPIError) -> JSONResponse:
+        if not is_nul_text_error(exc):
+            raise exc
+        error = InvalidOperationError(_("Text may not contain a NUL character (\\u0000)"))
+        error.status_code = 400
+        error.code = "bad_request"
+        return await _handle(request, error)
+
     @app.exception_handler(VaultXError)
     async def _handle(request: Request, exc: VaultXError) -> JSONResponse:
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else {}
