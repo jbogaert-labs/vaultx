@@ -792,17 +792,29 @@ async function accountFor(url) {
 }
 
 /**
- * Items voor deze pagina. Eerst de gewone regels (URI van het item, met je equivalente domeinen); past er geen, dan het
- * autofill-account uit SSO-beheer, en is dit een LDAP-app, je Authentik-login (items met "vx:ldap").
+ * Items voor deze pagina. Eerst de gewone regels (URI van het item, met je equivalente domeinen); past er geen, dan wat
+ * VaultX voorstelt: het autofill-account uit SSO-beheer, en is dit een LDAP-app, je Authentik-login (items met "vx:ldap").
+ * Zo'n voorstel komt van de server en valt buiten de versleuteling (security review VX-01): enkel op https en enkel een
+ * item dat je op deze site al eens koos telt mee (candidates); de rest staat in `hinted`, voor het keuzemenu na een klik.
  */
 async function candidatesFor(all, url, stage) {
   const direct = VXMatch.matchingItems(all, url, await local.get("domains"));
-  if (direct.length) return { candidates: direct, ldap: false };
-  const account = await accountFor(url);
-  const chosen = account ? all.filter((i) => i.id === account) : [];
-  if (chosen.length || stage === "totp") return { candidates: chosen, ldap: false };
-  if (!VXMatch.onLdapHost(await local.get("ldapHosts"), url)) return { candidates: [], ldap: false };
-  return { candidates: all.filter((i) => i.ldap), ldap: true };
+  if (direct.length) return { candidates: direct, hinted: [], ldap: false };
+  return VXMatch.hintedItems(all, url, {
+    accounts: await local.get("autofillAccounts"),
+    ldapHosts: await local.get("ldapHosts"),
+    approvals: await local.get("hintOk"),
+    stage,
+  });
+}
+
+/** Een voorstel van VaultX dat je zelf koos: voortaan een gewone kandidaat op deze site (enkel in deze browser). */
+async function approveHint(url, itemId) {
+  const origin = VXMatch.originOf(url);
+  if (!origin) return;
+  const ok = (await local.get("hintOk")) || [];
+  const key = `${origin}|${itemId}`;
+  if (!ok.includes(key)) await local.set("hintOk", [...ok, key].slice(-500));
 }
 
 /** Versie van de lokale kopie: elke sync en elke wijziging vanuit de extensie maakt een nieuwe. */
@@ -1234,20 +1246,30 @@ async function formAnswer(msg, sender) {
   if (!all && (await unlockWithAuthentik())) all = await items();
   if (!all) return { mode: "locked" };
   const stage = msg.stage;
-  let { candidates, ldap } = await candidatesFor(all, sender.url, stage);
+  let { candidates, hinted, ldap } = await candidatesFor(all, sender.url, stage);
   if (stage === "totp") candidates = candidates.filter((i) => i.totp && VXTotp.parseTotp(i.totp));
-  if (!candidates.length) return { mode: "none" };
 
   // Gekozen in het popupvenster of het keuzemenu: dat item, zonder de automatische regels (een
   // item met "master password opnieuw vragen" enkel na het master password in het popupvenster).
   // Een veld waarin al iets staat (passive): nooit invullen, hoogstens het icoon tonen.
   const chosen = msg.passive ? null : pending.get(sender.tab.id);
   if (chosen) {
-    const item = candidates.find((i) => i.id === chosen.itemId);
-    if (item && Date.now() - chosen.at < 60_000) {
+    let item = candidates.find((i) => i.id === chosen.itemId);
+    const hint = item ? null : hinted.find((i) => i.id === chosen.itemId);
+    if ((item || hint) && Date.now() - chosen.at < 60_000) {
       pending.delete(sender.tab.id);
+      if (hint) {
+        // Zelf gekozen in het popupvenster: dat is de toestemming voor deze site (VX-01), maar niet zelf verzenden.
+        await approveHint(sender.url, hint.id);
+        return fillAnswer(hint, stage, sender, true, ldap, chosen.verified === true, { noSubmit: true });
+      }
       return fillAnswer(item, stage, sender, true, ldap, chosen.verified === true);
     }
+  }
+  if (!candidates.length) {
+    // Enkel een voorstel van VaultX: nooit vanzelf, enkel het icoon; het menu zegt waar het voorstel vandaan komt.
+    const offered = stage === "totp" ? [] : menuItems(hinted, null);
+    return offered.length ? { mode: "icon", items: offered, hinted: true } : { mode: "none" };
   }
 
   const key = pageKey(sender, stage);
@@ -1273,11 +1295,11 @@ async function formAnswer(msg, sender) {
   return { mode: "choose", items: menuItems(candidates, preferred) };
 }
 
-async function fillAnswer(item, stage, sender, chosenByUser, ldap = false, verified = false) {
+async function fillAnswer(item, stage, sender, chosenByUser, ldap = false, verified = false, opts = {}) {
   if (item.reprompt && !verified) return { mode: "none", reason: "reprompt" };
   const creds = await credentialsFor(item, stage, ldap);
   if (!creds) return { mode: "none" };
-  const submit = VXMatch.shouldSubmit(item, await settings());
+  const submit = !opts.noSubmit && VXMatch.shouldSubmit(item, await settings());
   if (chosenByUser && !item.reprompt) await rememberChoice(sender.url, item.id);
   if (submit) submits.set(pageKey(sender, stage), { at: Date.now(), itemId: item.id });
   await reportFill(item, sender, "fill");
@@ -1292,8 +1314,14 @@ async function onChoose(msg, sender) {
   if (!(await frameIsTrusted(sender))) return { mode: "none" };
   const all = await items();
   if (!all) return { mode: "locked" };
-  const { candidates, ldap } = await candidatesFor(all, sender.url, msg.stage);
+  const { candidates, hinted, ldap } = await candidatesFor(all, sender.url, msg.stage);
   const item = candidates.find((i) => i.id === msg.itemId);
+  const hint = item ? null : hinted.find((i) => i.id === msg.itemId);
+  if (hint) {
+    // Een voorstel van VaultX dat je in het menu koos: toegestaan op deze site, deze keer niet zelf verzenden (VX-01).
+    await approveHint(sender.url, hint.id);
+    return { ...(await fillAnswer(hint, msg.stage, sender, true, ldap, false, { noSubmit: true })), lang: VXI18n.getLang() };
+  }
   if (!item) return { mode: "none" };
   // "Voortaan automatisch invullen op deze site" aangevinkt in het keuzemenu.
   if (msg.auto === true) await setSiteMode(VXMatch.originOf(sender.url), "auto");
@@ -1356,15 +1384,17 @@ async function tabItems(tabId) {
   const tab = await ext.tabs.get(tabId);
   const all = await items();
   if (!all || !tab?.url) return [];
-  const { candidates } = await candidatesFor(all, tab.url, "password");
+  const { candidates, hinted } = await candidatesFor(all, tab.url, "password");
   const preferred = candidates.length > 1 ? await preferredFor(tab.url) : null;
-  return candidates.map((i) => ({
+  const row = (i, hint) => ({
     ...publicItem(i),
     reprompt: i.reprompt,
     preferred: i.id === preferred,
     hasPassword: Boolean(i.password),
     hasTotp: Boolean(i.totp),
-  }));
+    hint,
+  });
+  return [...candidates.map((i) => row(i, false)), ...hinted.map((i) => row(i, true))];
 }
 
 /**

@@ -551,6 +551,9 @@
     "(zoals nieuwe sites: automatisch)": "(like new sites: automatically)",
     "(zoals nieuwe sites: pas na een klik)": "(like new sites: only after a click)",
     "VaultX: login kiezen": "VaultX: choose a login",
+    "Voorgesteld door VaultX voor deze site. Kies enkel als je het adres vertrouwt; daarna vult VaultX hier zoals gewoonlijk in.":
+      "Suggested by VaultX for this site. Only choose it if you trust this address; after that VaultX fills in here as usual.",
+    "Voorgesteld door VaultX": "Suggested by VaultX",
     "Voortaan automatisch invullen op deze site": "From now on fill in automatically on this site",
     "Daarna zelf op Enter drukken": "Then press Enter automatically",
     "Meldingen in de pagina tonen (bv. inloggen lukte niet)": "Show notices in the page (e.g. login failed)",

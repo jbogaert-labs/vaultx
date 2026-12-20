@@ -149,6 +149,35 @@
     return hit ? hit.cipher_id : null;
   }
 
+  /**
+   * Security review VX-01: what VaultX suggests for a page (the autofill account of SSO management, or
+   * your Authentik login on an LDAP app) is data from the server, outside the end-to-end encryption.
+   * A suggestion therefore never fills by itself: only on https, and only an item you allowed on this
+   * origin before (approvals: ["origin|itemId", ...], kept in this browser). The rest comes back as
+   * `hinted`, to offer in the menu after a click; choosing it there is the approval.
+   */
+  function hintedItems(all, pageUrl, { accounts, ldapHosts, approvals, stage } = {}) {
+    const none = { candidates: [], hinted: [], ldap: false };
+    const page = parse(pageUrl);
+    if (!page || page.scheme !== "https:" || !Array.isArray(all)) return none;
+    const origin = originOf(pageUrl);
+    const ok = new Set(Array.isArray(approvals) ? approvals : []);
+    let list = [];
+    let ldap = false;
+    const account = accountFor(accounts, pageUrl);
+    if (account) list = all.filter((i) => i.id === account);
+    else if (stage !== "totp" && onLdapHost(ldapHosts, pageUrl)) {
+      list = all.filter((i) => i.ldap);
+      ldap = true;
+    }
+    if (!list.length) return none;
+    return {
+      candidates: list.filter((i) => ok.has(`${origin}|${i.id}`)),
+      hinted: list.filter((i) => !ok.has(`${origin}|${i.id}`)),
+      ldap,
+    };
+  }
+
   /** De LDAP-outpost van Authentik met MFA verwacht "wachtwoord;code". */
   function ldapPassword(password, code) {
     return code ? `${password};${code}` : password;
@@ -201,6 +230,7 @@
     originOf,
     onLdapHost,
     accountFor,
+    hintedItems,
     ldapPassword,
     autoPick,
     shouldSubmit,

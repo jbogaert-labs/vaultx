@@ -485,6 +485,13 @@
     x.onclick = closeMenu;
     head.append(x);
     box.append(head);
+    if (opts.hinted) {
+      // Security review VX-01: geen URI van het item past, VaultX stelt deze login voor op deze site.
+      const note = document.createElement("div");
+      note.className = "hint";
+      note.textContent = t("Voorgesteld door VaultX voor deze site. Kies enkel als je het adres vertrouwt; daarna vult VaultX hier zoals gewoonlijk in.");
+      box.append(note);
+    }
     const hint = document.createElement("div");
     hint.className = "hint";
     hint.setAttribute("role", "status");
@@ -514,7 +521,7 @@
     }
     // Enkel samen met een gekozen item (een klik die het menu nagaat): het vinkje alleen doet niets.
     let autoBox = null;
-    if (opts.offerAuto) {
+    if (opts.offerAuto && !opts.hinted) {
       const label = document.createElement("label");
       label.className = "auto";
       autoBox = document.createElement("input");
@@ -608,7 +615,8 @@
     const ui = host(BADGE_CSS);
     badge = ui;
     ui.field = found.field;
-    const open = (focus) => showMenu(found, answer.items, { offerAuto: answer.offerAuto === true, focus });
+    const open = (focus) =>
+      showMenu(found, answer.items, { offerAuto: answer.offerAuto === true, hinted: answer.hinted === true, focus });
     const b = document.createElement("button");
     b.type = "button";
     b.title = t("VaultX: login kiezen");
