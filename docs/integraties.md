@@ -9,7 +9,7 @@ the web interface, without an env file and without ClusterForge. Menu on the lef
 | Authentik API | URL, API token, public URL, verify TLS | `VAULTX_AUTHENTIK_API_URL`, `VAULTX_AUTHENTIK_API_TOKEN`, `VAULTX_AUTHENTIK_PUBLIC_URL`, `VAULTX_AUTHENTIK_VERIFY_TLS` |
 | Notifications (ntfy) | server, access token, topic, minimum priority, notification on a full export, also report infrastructure | `NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC` (or `VAULTX_NTFY_*`), `VAULTX_NTFY_MIN_PRIORITY`, `VAULTX_NTFY_EXPORTS`, `VAULTX_NTFY_INFRA`; see [ntfy.md](ntfy.md) |
 | Have I Been Pwned | look up leaked passwords on/off | `VAULTX_HIBP_ENABLED` |
-| Push notifications on phones (Bitwarden relay) | region, installation id and key; only with the plugin *Push notifications on phones* (off by default) | `VAULTX_PUSH_REGION`, `VAULTX_PUSH_INSTALLATION_ID`, `VAULTX_PUSH_INSTALLATION_KEY`; see [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push) |
+| Push notifications on phones (Bitwarden relay) | region, installation id and key; only with the plugin *Push notifications on phones* (off by default) | `VAULTX_PUSH_REGION`, `VAULTX_PUSH_INSTALLATION_ID`, `VAULTX_PUSH_INSTALLATION_KEY`; see [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push) |
 
 **Nginx Proxy Manager** is on this page too: the existing connections with their status and a button
 *Test connection*, and a form to connect NPM (and fill the catalog at once), also with *Test

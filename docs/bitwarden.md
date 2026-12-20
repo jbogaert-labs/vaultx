@@ -506,7 +506,7 @@ master password blijft daarnaast altijd werken.
 | App | Stappen |
 |---|---|
 | Browserextensie, desktop-app | E-mailadres invullen, *Eenmalige aanmelding gebruiken*. Je browser opent VaultX en meteen Authentik (ben je daar al aangemeld, dan zie je niets). Daarna gaat de aanmelding terug naar de app; de extensie sluit het tabblad zelf. |
-| Gsm (Android, iPhone) | *Eenmalige aanmelding voor bedrijven*. De SSO-identificatie vult de app zelf in (`vaultx`); vraagt ze erom, typ dan `vaultx`. Zie ook [bitwarden-gsm.md](bitwarden-gsm.md#inloggen-via-authentik-plugin-bitwarden-sso). |
+| Gsm (Android, iPhone) | *Eenmalige aanmelding voor bedrijven*. De SSO-identificatie vult de app zelf in (`vaultx`); vraagt ze erom, typ dan `vaultx`. Zie ook [bitwarden-gsm.md](bitwarden-gsm.md#signing-in-through-authentik-plugin-bitwarden-sso). |
 | CLI | `bw login --sso`: de CLI opent je browser en wacht op `http://localhost:8065` (tot 8070). Op een server zonder browser: `bw login` of `bw login --apikey`. |
 
 Daarna vraagt de app je **master password** om te ontgrendelen: dat maakt je items open op je
@@ -1030,9 +1030,9 @@ openen, na ontgrendelen en periodiek.
 - **iPhone en Android** horen het via pushmeldingen van Apple en Google over de relay van
   Bitwarden: enkel met de plugin *Pushmeldingen op gsm* (standaard uit) en een gratis
   installatie-id en -sleutel van bitwarden.com/host (zie
-  [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push)). Zonder die plugin synchroniseren
+  [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push)). Zonder die plugin synchroniseren
   de mobiele apps bij inloggen, geregeld zolang ze ontgrendeld zijn, en met *Nu synchroniseren* (zie
-  [bitwarden-gsm.md](bitwarden-gsm.md#synchroniseren-zonder-push)).
+  [bitwarden-gsm.md](bitwarden-gsm.md#syncing-without-push)).
 
 ## Master password vergeten
 

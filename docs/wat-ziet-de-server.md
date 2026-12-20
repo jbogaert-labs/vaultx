@@ -149,7 +149,7 @@ Catalogus, NPM-koppelingen en hosts (met hun Advanced-config), het journaal van 
 de nachtelijke config-export van NPM en Authentik, SSO-migratie, SSO-beheer, teams en
 toegangsaanvragen staan leesbaar in de database, steeds **zonder** wachtwoorden, client secrets of
 tokens. Van een SSO-plugin bewaart VaultX het adres, de SSH-gebruiker en de bevestigde host key;
-het SSH-wachtwoord of de private key van een uitrol nooit ([sso-plugins.md](sso-plugins.md#het-ssh-wachtwoord-of-de-private-key)).
+het SSH-wachtwoord of de private key van een uitrol nooit ([sso-plugins.md](sso-plugins.md#the-ssh-password-or-private-key)).
 
 ## Met de sleutel van de server versleuteld
 

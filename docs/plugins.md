@@ -86,7 +86,7 @@ disappear.
 
 Most plugins are on by default; the ones that are off by default say so in the table (for example
 *Push notifications on phones* (`push`), which sends ids to Bitwarden's relay, so you turn it on
-yourself: see [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push)). A plugin that is
+yourself: see [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push)). A plugin that is
 off:
 
 - returns `404` on its API routes (with the message that the plugin is off),

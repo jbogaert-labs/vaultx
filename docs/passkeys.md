@@ -45,7 +45,7 @@ After your VaultX password the login page asks for the key; only then is there a
 - **Lost**: sign in with the recovery code or a code from your authenticator app, or an admin runs
   `python -m app.cli reset-login-2fa <username>`. Your password is still required.
 
-More: [accounts.md](accounts.md#beveiligingssleutel-na-het-wachtwoord).
+More: [accounts.md](accounts.md#security-key-after-the-password).
 
 ## 2. Second step of the vault
 
@@ -63,7 +63,7 @@ extension via a tab on VaultX (*Use security key*).
   has, never their names.
 
 More: [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn), and for the
-phone [bitwarden-gsm.md](bitwarden-gsm.md#tweede-stap-op-de-gsm).
+phone [bitwarden-gsm.md](bitwarden-gsm.md#second-step-on-the-phone).
 
 ## 3. Unlocking the vault (plugin `kluis-passkey`)
 
@@ -109,7 +109,7 @@ that website, not to VaultX.
 
 More: [bitwarden.md](bitwarden.md#passkeys-plugin-passkeys),
 [invuller.md](invuller.md#aanmelden-met-een-passkey-uit-de-kluis-080-plugin-passkeys) and
-[bitwarden-gsm.md](bitwarden-gsm.md#passkeys-voor-websites).
+[bitwarden-gsm.md](bitwarden-gsm.md#passkeys-for-websites).
 
 ## And Authentik?
 
