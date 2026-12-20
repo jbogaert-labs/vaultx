@@ -92,3 +92,18 @@ async def test_protection_broken_then_drifted(admin, fake_npm, fake_authentik):
     r = await admin.post_json(f"{base}/rollback", {})
     assert r.status_code == 200, r.text
     assert await _warnings(admin) == []
+
+
+async def test_health_messages_follow_the_language_of_the_reader(admin, fake_npm, fake_authentik):
+    """The check runs in the background; its message is shown in the language of whoever reads it,
+    not in the default language of the installation (a Dutch dashboard showed English messages)."""
+    await _npm_setup(admin, fake_npm, fake_authentik, ["status.domain.be"])
+    fake_npm.unreachable_upstreams.add("kuma")
+    for _ in range(2):
+        await _backdate()
+        await check_due_hosts(get_settings(), fake_npm.probe)
+    stored = (await admin.get("/api/v1/dashboard", headers={"X-VaultX-Locale": "en"})).json()["warnings"]
+    [en] = [w["message"] for w in stored]
+    assert en == "status.domain.be: returns 502: nginx doesn't reach the app or the Authentik outpost", en
+    [nl] = [w["message"] for w in await _warnings(admin)]
+    assert nl == "status.domain.be: geeft 502: nginx bereikt de app of de Authentik-outpost niet", nl
