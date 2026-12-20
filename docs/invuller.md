@@ -52,7 +52,7 @@ uit de Chrome Web Store of Edge Add-ons werkt ze zichzelf bij ([invuller-store.m
 
 **Ondertekenen voor Firefox** (eenmalig per versie, gratis en niet openbaar): maak een API-sleutel
 op addons.mozilla.org (Tools → Manage API Keys) en zet hem als repository-secrets
-`AMO_JWT_ISSUER` en `AMO_JWT_SECRET`; start dan de workflow **Invuller ondertekenen voor Firefox**
+`AMO_JWT_ISSUER` en `AMO_JWT_SECRET`; start dan de workflow **Sign Invuller for Firefox**
 (of draai `npx web-ext sign --channel=unlisted` in de uitgepakte Firefox-map). Laad het
 ondertekende .xpi op in VaultX (Browserextensies → Ondertekende Firefox-versie, beheerder). VaultX
 controleert dat het VaultX Invuller is en dat Mozilla tekende, en levert het openbaar uit op
@@ -498,7 +498,7 @@ elke dag `https://<je-vaultx>/api/v1/browser-extensions/updates.json` en install
 nieuwste ondertekende versie die in VaultX opgeladen is:
 
 1. **Browserextensies** (beheerder) toont het adres van het updatekanaal.
-2. Start de workflow **Invuller ondertekenen voor Firefox** met dat adres als `update_url`, of zet
+2. Start de workflow **Sign Invuller for Firefox** met dat adres als `update_url`, of zet
    het één keer als repository-variabele `INVULLER_UPDATE_URL`. `extension/build.mjs --update-url`
    zet het in `browser_specific_settings.gecko.update_url` van de Firefox-manifest (enkel https;
    het adres staat niet in de repo).

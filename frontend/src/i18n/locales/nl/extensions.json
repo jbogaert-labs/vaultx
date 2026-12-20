@@ -3,7 +3,7 @@
     "autoUpdate": "Werkt zichzelf bij",
     "autoUpdateOn": "ja, Firefox kijkt elke dag op dit adres",
     "autoUpdateOff": "nee: deze versie is ondertekend zonder updatekanaal",
-    "channel": "Updatekanaal voor Firefox. Start de workflow Invuller ondertekenen voor Firefox met dit adres als update_url (of zet het één keer als repository-variabele INVULLER_UPDATE_URL) en laad het ondertekende .xpi hier op. Vanaf dan kijkt Firefox elke dag zelf of hier een nieuwere ondertekende versie staat en installeert die."
+    "channel": "Updatekanaal voor Firefox. Start de workflow Sign Invuller for Firefox met dit adres als update_url (of zet het één keer als repository-variabele INVULLER_UPDATE_URL) en laad het ondertekende .xpi hier op. Vanaf dan kijkt Firefox elke dag zelf of hier een nieuwere ondertekende versie staat en installeert die."
   },
   "store": {
     "title": "Chrome Web Store en Edge Add-ons (beheerder)",

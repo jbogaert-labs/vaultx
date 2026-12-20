@@ -2,7 +2,7 @@
 
 VaultX hangt af van Python-pakketten (de backend op de nodes) en npm-pakketten (de webinterface,
 de VaultX Sync-plugin voor Obsidian en de testen). Elke maandag om 04:41 UTC kijkt de workflow
-**Afhankelijkheden-audit** (`.github/workflows/afhankelijkheden-audit.yml`, backlog 155) of daar
+**Dependency audit** (`.github/workflows/afhankelijkheden-audit.yml`, backlog 155) of daar
 een bekende kwetsbaarheid in zit:
 
 - **Python**: `pip-audit` op `backend/requirements.txt`, met de versies die `pip install` nu zou

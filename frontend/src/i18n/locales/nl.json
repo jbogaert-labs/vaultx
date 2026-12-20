@@ -1468,7 +1468,7 @@
       "yourBitwardenAppSignsIn": "Je Bitwarden-app meldt aan via Authentik. Even geduld…"
     },
     "browserExtensions": {
-      "signInvullerForFirefox": "Invuller ondertekenen voor Firefox"
+      "signInvullerForFirefox": "Sign Invuller for Firefox"
     },
     "catalog": {
       "add": "Toevoegen",

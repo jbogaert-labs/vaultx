@@ -1,14 +1,14 @@
-name: Nieuwste Bitwarden-CLI
+name: Latest Bitwarden CLI
 
-# Backlog 34: elke week de nieuwste @bitwarden/cli tegen VaultX, naast de vaste versie van ci.yml
-# (.github/bitwarden-cli-version). Zo valt een breuk op vóór de Bitwarden-apps op je toestellen
-# bijwerken. Faalt deze job, dan mailt GitHub de eigenaar van de repo; de samenvatting toont welke
-# endpoints de nieuwe client mist. Slaagt een nieuwere versie, dan opent de job "ophogen" een PR die
-# de vaste versie en BITWARDEN_TESTED samen ophoogt (backlog 112). Een versie komt pas aan de beurt
-# als ze 3 dagen op npm staat, en installeert zonder scripts (backlog 180, CVE-2026-42994).
+# Backlog 34: every week the newest @bitwarden/cli against VaultX, next to the pinned version of
+# ci.yml (.github/bitwarden-cli-version). A break shows up before the Bitwarden apps on your devices
+# update. If this job fails, GitHub mails the repository owner; the summary shows which endpoints the
+# new client misses. If a newer version passes, the job "bump" opens a PR that raises the pinned
+# version and BITWARDEN_TESTED together (backlog 112). A version only gets its turn after 3 days on
+# npm, and installs without scripts (backlog 180, CVE-2026-42994).
 on:
   schedule:
-    - cron: "17 5 * * 1" # maandag 05:17 UTC
+    - cron: "17 5 * * 1" # Monday 05:17 UTC
   workflow_dispatch:
   pull_request:
     paths:
@@ -50,15 +50,15 @@ jobs:
         with:
           node-version: "22"
       - run: pip install -r backend/requirements-dev.txt
-      - name: Nieuwste Bitwarden-CLI (minstens 3 dagen op npm, zonder installatiescripts)
+      - name: Newest Bitwarden CLI (at least 3 days on npm, without install scripts)
         id: cli
         run: |
-          # Backlog 180, CVE-2026-42994: @bitwarden/cli 2026.4.0 stond anderhalf uur op npm met
-          # malware in een preinstall-script. Daarom geen installatiescripts (de CLI heeft er geen
-          # nodig) en enkel wat al 3 dagen op npm staat, ook voor de afhankelijkheden (--before).
+          # Backlog 180, CVE-2026-42994: @bitwarden/cli 2026.4.0 was on npm for an hour and a half
+          # with malware in a preinstall script. So no install scripts (the CLI needs none) and only
+          # what has been on npm for 3 days, also for the dependencies (--before).
           before=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)
           npm install -g --ignore-scripts --before="$before" @bitwarden/cli@latest
-          # Uit package.json, vóór er iets van het pakket draait: nooit een gekende besmette versie.
+          # From package.json, before anything of the package runs: never a known infected version.
           latest=$(python -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' \
             "$(npm root -g)/@bitwarden/cli/package.json")
           python .github/scripts/bitwarden_tested.py --check "$latest"
@@ -74,19 +74,19 @@ jobs:
             echo "latest=$latest"
             echo "newer=$newer"
           } >> "$GITHUB_OUTPUT"
-          echo "Vaste versie: $pinned, nieuwste: $latest, nieuwer: $newer"
+          echo "Pinned: $pinned, latest: $latest, newer: $newer"
       - run: npm ci
         working-directory: frontend
       - run: npm ci
         working-directory: e2e
-      - name: Login, sync en items met de nieuwste bw
+      - name: Login, sync and items with the newest bw
         working-directory: backend
         env:
           VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
           E2E_SERVER_LOG: info
           E2E_SERVER_LOG_FILE: ${{ runner.temp }}/server.log
         run: python ../e2e/bitwarden_e2e.py
-      - name: Samenvatting
+      - name: Summary
         if: always()
         env:
           PINNED: ${{ steps.cli.outputs.pinned }}
@@ -94,11 +94,11 @@ jobs:
           LOG: ${{ runner.temp }}/server.log
         run: |
           {
-            echo "### Bitwarden-CLI $LATEST (vast in CI: $PINNED)"
-            if [ "$LATEST" = "$PINNED" ]; then echo "Geen nieuwe versie."; fi
+            echo "### Bitwarden CLI $LATEST (pinned in CI: $PINNED)"
+            if [ "$LATEST" = "$PINNED" ]; then echo "No new version."; fi
             echo
-            echo "Verzoeken met 404 of 405. Nieuwe regels hier zijn endpoints die de client verwacht en VaultX niet kent;"
-            echo "een paar zijn verwacht (de test opent bv. ook een Send die niet bestaat)."
+            echo "Requests with 404 or 405. New lines here are endpoints the client expects and VaultX doesn't know;"
+            echo "a few are expected (the test also opens a Send that doesn't exist, for example)."
             echo '```'
             if [ -f "$LOG" ]; then
               grep -E '" (404|405) ' "$LOG" | sed -E 's/.*"([A-Z]+ [^ ?]+)[^"]*" ([0-9]+).*/\2 \1/' | sort | uniq -c | sort -rn | head -n 30 || true
@@ -112,11 +112,11 @@ jobs:
           path: ${{ runner.temp }}/server.log
           if-no-files-found: ignore
 
-  ophogen:
-    # Backlog 112: de nieuwste CLI slaagde en is nieuwer dan de vaste versie. Een PR hoogt
-    # .github/bitwarden-cli-version en BITWARDEN_TESTED samen op (.github/scripts/bitwarden_tested.py).
-    # Aparte job: alleen deze mag schrijven, en ze installeert niets (de job hierboven draait de
-    # nieuwste bw van npm). Geen workflowbestand in de PR: dat mag GITHUB_TOKEN niet pushen.
+  bump:
+    # Backlog 112: the newest CLI passed and is newer than the pinned version. A PR raises
+    # .github/bitwarden-cli-version and BITWARDEN_TESTED together (.github/scripts/bitwarden_tested.py).
+    # Separate job: only this one may write, and it installs nothing (the job above runs the newest bw
+    # from npm). No workflow file in the PR: GITHUB_TOKEN may not push that.
     needs: bitwarden-latest
     if: github.event_name != 'pull_request' && needs.bitwarden-latest.outputs.newer == 'true'
     runs-on: ubuntu-latest
@@ -135,42 +135,42 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Versie ophogen, branch, PR en CI
+      - name: Bump the version, branch, PR and CI
         run: |
-          [[ "$LATEST" =~ ^20[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,3}$ ]] || { echo "::error::Geen geldige versie: $LATEST"; exit 1; }
+          [[ "$LATEST" =~ ^20[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,3}$ ]] || { echo "::error::Not a valid version: $LATEST"; exit 1; }
           branch="bitwarden-cli/$LATEST"
           if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
-            echo "Branch $branch bestaat al (een eerdere run): geen nieuwe PR." >> "$GITHUB_STEP_SUMMARY"
+            echo "Branch $branch already exists (an earlier run): no new PR." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           python .github/scripts/bitwarden_tested.py "$LATEST"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git commit -am "Bitwarden-CLI $LATEST als geteste versie" \
-            -m "bitwarden-latest slaagde met @bitwarden/cli@$LATEST (vast was $PINNED)."
+          git commit -am "Bitwarden CLI $LATEST as the tested version" \
+            -m "bitwarden-latest passed with @bitwarden/cli@$LATEST (pinned was $PINNED)."
           git push origin "$branch"
-          body=$(cat <<TEKST
-          De wekelijkse workflow *Nieuwste Bitwarden-CLI* slaagde met \`@bitwarden/cli@$LATEST\` (vast was $PINNED): [run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
+          body=$(cat <<TEXT
+          The weekly workflow *Latest Bitwarden CLI* passed with \`@bitwarden/cli@$LATEST\` (pinned was $PINNED): [run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID).
 
-          Deze PR hoogt de geteste versie samen op (backlog 112):
-          - \`.github/bitwarden-cli-version\`: CI test elke PR voortaan met $LATEST.
-          - \`BITWARDEN_TESTED\` in \`backend/app/services/vault_auth.py\`: *Mijn kluis* > apparaten toont *ouder dan getest* bij Bitwarden-apps ouder dan $LATEST.
+          This PR raises the tested version in both places (backlog 112):
+          - \`.github/bitwarden-cli-version\`: CI tests every PR with $LATEST from now on.
+          - \`BITWARDEN_TESTED\` in \`backend/app/services/vault_auth.py\`: *My vault* > devices shows *older than tested* for Bitwarden apps older than $LATEST.
 
-          CI is met de hand gestart op deze branch (een PR van GITHUB_TOKEN start zelf geen CI). Groen = mergen; geen migratie, geen pip.
-          TEKST
+          CI was started by hand on this branch (a PR from GITHUB_TOKEN does not start CI by itself). Green = merge; no migration, no pip.
+          TEXT
           )
-          if gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Bitwarden-CLI $LATEST als geteste versie" \
+          if gh api "repos/$GITHUB_REPOSITORY/pulls" -f title="Bitwarden CLI $LATEST as the tested version" \
               -f head="$branch" -f base="$BASE" -f body="$body" --jq .html_url > pr.txt 2> pr.err; then
-            echo "PR geopend: $(cat pr.txt)" >> "$GITHUB_STEP_SUMMARY"
+            echo "PR opened: $(cat pr.txt)" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::Geen PR geopend: $(tr '\n' ' ' < pr.err)"
+            echo "::warning::No PR opened: $(tr '\n' ' ' < pr.err)"
             {
-              echo "Branch $branch staat klaar, maar GitHub weigerde de PR: $(cat pr.err)"
+              echo "Branch $branch is ready, but GitHub refused the PR: $(cat pr.err)"
               echo
-              echo "Zet *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests* aan,"
-              echo "of open de PR zelf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch?expand=1"
+              echo "Turn on *Settings > Actions > General > Allow GitHub Actions to create and approve pull requests*,"
+              echo "or open the PR yourself: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch?expand=1"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-          # Een push of PR van GITHUB_TOKEN start geen workflow; workflow_dispatch wel.
+          # A push or PR from GITHUB_TOKEN starts no workflow; workflow_dispatch does.
           gh workflow run ci.yml --ref "$branch"
