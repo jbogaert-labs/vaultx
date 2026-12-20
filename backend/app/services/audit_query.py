@@ -339,7 +339,7 @@ class AuditQueryService:
                 DashboardWarning(
                     kind=f"host_{h.check_kind}",
                     organization_id=h.organization_id,
-                    message=f"{h.primary_domain}: {h.check_message}",
+                    message=f"{h.primary_domain}: {_(h.check_message or '')}",
                     since=h.check_failing_since,
                     link=f"/catalog/{h.organization_id}/{h.application_id}" if h.application_id else None,
                     ref=str(h.id),

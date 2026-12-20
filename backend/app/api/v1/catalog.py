@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response, status
 
 from app.api.deps import CurrentPrincipal, DbSession
+from app.core.i18n import _
 from app.models import Application, DiscoveredHost
 from app.schemas.catalog import (
     ApplicationCreate,
@@ -53,7 +54,7 @@ def app_out(a: Application) -> ApplicationOut:
                 removed_at=h.removed_at,
                 check_at=h.check_at,
                 check_ok=h.check_ok,
-                check_message=h.check_message,
+                check_message=_(h.check_message) if h.check_message else None,
                 check_failing_since=h.check_failing_since,
                 cert_name=h.cert_name,
                 cert_expires_at=h.cert_expires_at,

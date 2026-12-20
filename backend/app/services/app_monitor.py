@@ -34,7 +34,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.db import get_sessionmaker
-from app.core.i18n import _
+from app.core.i18n import _, source_language
 from app.models import AuthentikProtection, DiscoveredHost, NpmChange, NpmChangeStatus, NpmConnection
 from app.services import job_runs
 from app.services.audit import AuditService
@@ -145,7 +145,8 @@ async def _check_one(host_id, cutoff: datetime, prober: Prober) -> bool:
         if target is None:
             return False
         result = await prober(target)
-        kind, message = judge(result, protected)
+        with source_language():  # in English; translated for each reader when shown
+            kind, message = judge(result, protected)
         host = await db.get(DiscoveredHost, host_id)
         if host is None:
             return False

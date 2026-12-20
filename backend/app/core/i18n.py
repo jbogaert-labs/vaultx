@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache, lru_cache
 from pathlib import Path
@@ -111,6 +113,21 @@ def set_locale(code: str | None, *, explicit: bool = False) -> None:
         _current.set(found)
         if explicit:
             _explicit.set(True)
+
+
+@contextmanager
+def source_language() -> Iterator[None]:
+    """Write texts in English, the source language, for as long as the block runs.
+
+    For a text that is stored and shown later (a background health check): stored in English,
+    ``_()`` translates it into the reader's language when it is shown, because a filled-in English
+    text still matches its template. Stored in the default language instead, a Dutch installation
+    showed Dutch messages on an English page and the other way round."""
+    token = _current.set(SOURCE)
+    try:
+        yield
+    finally:
+        _current.reset(token)
 
 
 def set_user_locale(code: str | None) -> None:
