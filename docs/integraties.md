@@ -43,7 +43,7 @@ ClusterForge and dashboards use an API key from your account page.
 
 1. In Authentik: a service account with only the permissions VaultX uses. Fastest with the blueprint
    `deploy/authentik/vaultx-rechten.yaml` (roles, group and service account `vaultx-serviceaccount`,
-   see [toegang.md](toegang.md#rechten-van-vaultx-in-authentik)); the permissions per feature are in
+   see [toegang.md](toegang.md#vaultx-permissions-in-authentik)); the permissions per feature are in
    a table there. No superuser token.
 2. *Directory > Tokens and App passwords* > *Create* > intent **API**, user the service account. Copy
    the key.

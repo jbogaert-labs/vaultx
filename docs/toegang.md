@@ -1,73 +1,73 @@
-# Toegang: wie kan waar in
+# Access: who can get in where
 
-*Toegang* in het menu toont per organisatie een matrix van gebruikers en apps, en per app de
-"deuren" met wie erdoor mag. VaultX leest enkel uit Authentik en NPM; er verandert niets.
+*Access* in the menu shows a matrix of users and apps per organisation, and per app the
+"doors" with who may go through them. VaultX only reads from Authentik and NPM; nothing changes.
 
-Bovenaan staat de inhoud van de pagina (*Op deze pagina*), en elke kaart heeft een eigen adres om
-te bewaren of door te sturen. De pagina springt naar die kaart, ook als ze pas na het laden verschijnt:
+At the top is the page's table of contents (*On this page*), and every card has its own address to
+bookmark or pass on. The page jumps to that card, even when it only appears after loading:
 
-| Adres | Kaart |
+| Address | Card |
 |---|---|
-| `/toegang#tweede-factor` | [Wie heeft geen tweede factor?](#wie-heeft-geen-tweede-factor) |
-| `/toegang#tweede-factor-per-app` | [Welke apps vragen geen tweede factor?](#welke-apps-vragen-geen-tweede-factor) |
-| `/toegang#lang-niet-aangemeld` | [Wie meldt zich al lang niet meer aan?](#wie-meldt-zich-al-lang-niet-meer-aan) |
-| `/toegang#herstellink` | [Herstellink voor een gebruiker](#herstellink-voor-een-gebruiker) |
-| `/toegang#sessies` | [Wie is aangemeld in Authentik?](#wie-is-aangemeld-in-authentik) |
-| `/toegang#tokens` | [Tokens die nooit verlopen](#tokens-die-nooit-verlopen) |
-| `/toegang#reputatie` | [Mislukte aanmeldingen in Authentik](#mislukte-aanmeldingen-in-authentik) |
-| `/toegang#aanvragen` | [Toegangsaanvragen](#toegang-aanvragen-en-tijdelijke-toegang) (de melding op het dashboard en in ntfy linkt hierheen) |
-| `/toegang#gebruikers-en-apps` | de matrix van gebruikers en apps |
-| `/toegang#per-app` | per app de deuren en wie erdoor mag |
+| `/toegang#tweede-factor` | [Who has no second factor?](#who-has-no-second-factor) |
+| `/toegang#tweede-factor-per-app` | [Which apps do not ask for a second factor?](#which-apps-do-not-ask-for-a-second-factor) |
+| `/toegang#lang-niet-aangemeld` | [Who has not signed in for a long time?](#who-has-not-signed-in-for-a-long-time) |
+| `/toegang#herstellink` | [Recovery link for a user](#recovery-link-for-a-user) |
+| `/toegang#sessies` | [Who is signed in to Authentik?](#who-is-signed-in-to-authentik) |
+| `/toegang#tokens` | [Tokens that never expire](#tokens-that-never-expire) |
+| `/toegang#reputatie` | [Failed sign-ins in Authentik](#failed-sign-ins-in-authentik) |
+| `/toegang#aanvragen` | [Access requests](#requesting-access-and-temporary-access) (the notice on the dashboard and in ntfy links here) |
+| `/toegang#gebruikers-en-apps` | the matrix of users and apps |
+| `/toegang#per-app` | per app the doors and who may go through them |
 
-De eerste zeven zie je enkel als instantiebeheerder.
+You only see the first seven as an instance administrator.
 
-## Deuren
+## Doors
 
-| Deur | Waar VaultX het ziet | Wie mag erdoor |
+| Door | Where VaultX sees it | Who may go through |
 |---|---|---|
-| Authentik voor NPM | proxy host met `auth_request /outpost.goauthentik.io/...` | de Authentik-applicatie van de provider op dat domein, of van een domain-level provider via zijn cookie-domein |
-| Aanmelden via Authentik (OIDC) | automatische login of SSO-migratie | de Authentik-applicatie die VaultX aanmaakte |
-| LDAP via Authentik | app op LDAP in de SSO-migratie | de applicatie van de LDAP-outpost |
-| NPM access list | proxy host met een access list | IP- of basic-auth-regels in NPM, buiten Authentik |
-| Geen Authentik | proxy host zonder beide | iedereen die het adres kent; enkel de login van de app beslist |
+| Authentik in front of NPM | proxy host with `auth_request /outpost.goauthentik.io/...` | the Authentik application of the provider on that domain, or of a domain-level provider through its cookie domain |
+| Sign in through Authentik (OIDC) | automatic login or SSO migration | the Authentik application VaultX created |
+| LDAP through Authentik | app on LDAP in the SSO migration | the application of the LDAP outpost |
+| NPM access list | proxy host with an access list | IP or basic auth rules in NPM, outside Authentik |
+| No Authentik | proxy host without either | everyone who knows the address; only the app's login decides |
 
-## Hoe VaultX "wie" uitrekent
+## How VaultX works out "who"
 
-Zoals Authentik het doet:
+The way Authentik does it:
 
-- geen bindings op de applicatie = iedereen met een Authentik-account;
-- een groepsbinding telt ook de leden van subgroepen;
-- *Policy engine mode* "all": je moet aan elke binding voldoen, anders aan één;
-- een binding met *negate* draait om;
-- een policy (expressie, reputatie, ...) kan VaultX niet uitrekenen: in de matrix staat dan `?`;
-- serviceaccounts (zoals het bind-account van de LDAP-outpost) tellen niet mee.
+- no bindings on the application = everyone with an Authentik account;
+- a group binding also counts the members of subgroups;
+- *Policy engine mode* "all": you must satisfy every binding, otherwise one;
+- a binding with *negate* is inverted;
+- VaultX cannot evaluate a policy (expression, reputation, ...): the matrix then shows `?`;
+- service accounts (such as the LDAP outpost's bind account) do not count.
 
-In de matrix: `✓` = mag binnen via Authentik, `open` = bereikbaar zonder Authentik, `?` = hangt af
-van een policy, `·` = geen toegang.
+In the matrix: `✓` = may get in through Authentik, `open` = reachable without Authentik, `?` = depends
+on a policy, `·` = no access.
 
-## Wat je ermee doet
+## What you do with it
 
-- Een app op *zonder Authentik* of *deels zonder Authentik*: bescherm de proxy host (catalogus >
-  *Beschermen met Authentik*) of zet hem om op de *SSO-migratie*-pagina.
-- Iemand die nergens meer in hoort te kunnen: haal hem in Authentik uit de groep.
+- An app on *without Authentik* or *partly without Authentik*: protect the proxy host (catalogue >
+  *Protect with Authentik*) or convert it on the *SSO migration* page.
+- Someone who should no longer get in anywhere: remove them from the group in Authentik.
 
-Enkel instantie- en organisatiebeheerders zien de pagina. Ligt Authentik plat, dan toont ze enkel
-wat NPM weet.
+Only instance and organisation administrators see the page. If Authentik is down, it only shows
+what NPM knows.
 
-## Wie heeft geen tweede factor?
+## Who has no second factor?
 
-Instantiebeheerders zien bovenaan de kaart **Tweede factor in Authentik**: de actieve
-Authentik-gebruikers zonder tweede factor, de beheerders (superusers) eerst, met een link naar de
-gebruiker in Authentik. Er verandert niets.
+Instance administrators see the card **Second factor in Authentik** at the top: the active
+Authentik users without a second factor, administrators (superusers) first, with a link to the
+user in Authentik. Nothing changes.
 
-- Telt als tweede factor: een bevestigd toestel voor TOTP, WebAuthn (ook passkeys), Duo, sms of e-mail.
-- Telt niet: enkel herstelcodes, een toestel waarvan de inschrijving niet afgemaakt is, en het
-  vertrouwen in een toestel (Google Device Trust). De kaart zegt per persoon waarom.
-- Serviceaccounts (ook die van een outpost) staan er niet in; uitgeschakelde gebruikers ook niet.
-- Een tweede factor verplichten doe je in Authentik: in de MFA-stap (*Authenticator Validation*) van de
-  aanmeldflow zet je *Not configured action* op *Force the user to configure an authenticator*.
+- Counts as a second factor: a confirmed device for TOTP, WebAuthn (also passkeys), Duo, SMS or e-mail.
+- Does not count: only recovery codes, a device whose enrolment was not finished, and
+  device trust (Google Device Trust). The card says why per person.
+- Service accounts (also those of an outpost) are not listed; disabled users are not either.
+- Requiring a second factor is done in Authentik: in the MFA stage (*Authenticator Validation*) of the
+  authentication flow set *Not configured action* to *Force the user to configure an authenticator*.
 
-Rechten van het VaultX-serviceaccount (een token van een beheerder mag alles):
+Permissions of the VaultX service account (an administrator's token may do everything):
 
 ```
 authentik_core.view_user
@@ -79,43 +79,43 @@ authentik_stages_authenticator_email.view_emaildevice
 authentik_stages_authenticator_static.view_staticdevice
 ```
 
-Zonder die rechten laat Authentik toestellen stil weg uit de lijst, en zou iedereen zonder tweede
-factor lijken. VaultX kijkt daarom eerst na welke lijsten het token mag lezen en toont dan geen lijst,
-maar de rechten die ontbreken. API: `GET /api/v1/authentik-mfa` (enkel instantiebeheerders).
+Without those permissions Authentik silently leaves devices out of the list, and everyone would seem to have no
+second factor. So VaultX first checks which lists the token may read and then shows no list,
+but the missing permissions. API: `GET /api/v1/authentik-mfa` (instance administrators only).
 
-## Welke apps vragen geen tweede factor?
+## Which apps do not ask for a second factor?
 
-De kaart **Tweede factor per app** zegt per applicatie in Authentik of wie zich aanmeldt een tweede
-factor moet geven. Apps waar een wachtwoord volstaat, staan bovenaan. Alleen lezen; er verandert niets.
+The card **Second factor per app** says per application in Authentik whether whoever signs in must give a second
+factor. Apps where a password is enough are at the top. Read-only; nothing changes.
 
-| Uitkomst | Betekenis |
+| Outcome | Meaning |
 |---|---|
-| geen | De flow heeft geen MFA-stap: een wachtwoord volstaat. |
-| optioneel | De MFA-stap slaat over wie geen toestel heeft (*Not configured action* = *Continue*): enkel wie in Authentik een toestel heeft, moet het gebruiken. Wie er geen heeft, staat op de kaart *Tweede factor in Authentik*. |
-| een beleid beslist | Verplicht, maar er hangt een beleid, groep of gebruiker aan de MFA-stap: die loopt enkel als dat beleid slaagt. |
-| verplicht | Zonder tweede factor geen toegang (*Deny* of *Force the user to configure an authenticator*). |
-| verplicht, bij elke toegang | De autorisatieflow van de app heeft een verplichte MFA-stap: die loopt bij elke toegang, ook met een sessie. |
-| onbekend | De flow van de provider bestaat niet (meer) of is niet te lezen. |
+| none | The flow has no MFA stage: a password is enough. |
+| optional | The MFA stage skips whoever has no device (*Not configured action* = *Continue*): only whoever has a device in Authentik must use it. Whoever has none is on the card *Second factor in Authentik*. |
+| a policy decides | Required, but a policy, group or user is bound to the MFA stage: it only runs when that policy passes. |
+| required | No access without a second factor (*Deny* or *Force the user to configure an authenticator*). |
+| required, on every access | The app's authorization flow has a required MFA stage: it runs on every access, even with a session. |
+| unknown | The provider's flow does not exist (any more) or cannot be read. |
 
-Zo kiest Authentik de flow, en zo rekent VaultX:
+This is how Authentik picks the flow, and how VaultX calculates:
 
-- **Web-apps** (OIDC, SAML, proxy/forward-auth, extern bureaublad): wie nog niet aangemeld is, doorloopt de
-  aanmeldflow van de provider of, als die er geen heeft, die van de brand (meestal
-  `default-authentication-flow`; de kaart toont die bovenaan). **Een Authentik-sessie geldt voor alle
-  apps**: wie al aangemeld is, slaat de aanmeldflow van de app over. Een strengere aanmeldflow op één app
-  helpt dus niet zolang een andere aanmeldflow in gebruik minder vraagt; de kaart rekent dan met de zwakste
-  en zegt dat. Heeft een app een eigen aanmeldflow die minder vraagt dan die van de brand, dan staat er
-  bovenaan een waarschuwing.
-- **Per app strenger** gaat wel met een MFA-stap in de autorisatieflow van die app: die loopt bij elke
-  toegang (*verplicht, bij elke toegang*).
-- **LDAP en RADIUS** binden elke keer via hun bindflow, los van sessies. De kaart zegt ook als de MFA-stap
-  daar niet kan werken: enkel een code achter het wachtwoord (TOTP, herstelcode) of een Duo-push kan over
-  LDAP, en codes werken enkel met *MFA-ondersteuning* aan op de provider (zie [ldap-outpost.md](ldap-outpost.md)).
-- Apps zonder provider (enkel een link) en providers die enkel synchroniseren (SCIM) tellen niet mee.
-- Wat de kaart niet ziet: bronnen (bv. aanmelden met Google) en herstel- of inschrijfflows met een
-  aanmeldstap maken ook een sessie; beleid op een app zelf (wie mag erin) verandert niets aan de tweede factor.
+- **Web apps** (OIDC, SAML, proxy/forward auth, remote desktop): whoever is not signed in yet goes through the
+  provider's authentication flow or, if it has none, the brand's (usually
+  `default-authentication-flow`; the card shows it at the top). **One Authentik session counts for all
+  apps**: whoever is already signed in skips the app's authentication flow. So a stricter authentication flow on one app
+  does not help as long as another authentication flow in use asks for less; the card then calculates with the weakest
+  and says so. If an app has its own authentication flow that asks for less than the brand's, there is
+  a warning at the top.
+- **Stricter per app** does work with an MFA stage in that app's authorization flow: it runs on every
+  access (*required, on every access*).
+- **LDAP and RADIUS** bind through their bind flow every time, separate from sessions. The card also says when the MFA stage
+  cannot work there: only a code after the password (TOTP, recovery code) or a Duo push can work over
+  LDAP, and codes only work with *MFA support* on in the provider (see [ldap-outpost.md](ldap-outpost.md)).
+- Apps without a provider (just a link) and providers that only synchronise (SCIM) do not count.
+- What the card does not see: sources (e.g. sign in with Google) and recovery or enrolment flows with a
+  login stage also create a session; policy on an app itself (who may get in) does not change anything about the second factor.
 
-Rechten van het VaultX-serviceaccount (een token van een beheerder mag alles):
+Permissions of the VaultX service account (an administrator's token may do everything):
 
 ```
 authentik_core.view_provider
@@ -123,113 +123,113 @@ authentik_flows.view_flow
 authentik_flows.view_flowstagebinding
 authentik_stages_authenticator_validate.view_authenticatorvalidatestage
 authentik_policies.view_policybinding
-authentik_providers_ldap.view_ldapprovider      (enkel met LDAP-providers)
-authentik_providers_radius.view_radiusprovider  (enkel met RADIUS-providers)
+authentik_providers_ldap.view_ldapprovider      (only with LDAP providers)
+authentik_providers_radius.view_radiusprovider  (only with RADIUS providers)
 ```
 
-Zonder een van de eerste vijf toont de kaart geen lijst, maar de rechten die ontbreken: zonder
-MFA-stappen of beleid zou een app sterker of zwakker lijken dan ze is. Zonder de laatste twee blijft de
-lijst, met een opmerking bij die apps. API: `GET /api/v1/authentik-mfa/apps` (enkel instantiebeheerders).
+Without one of the first five the card shows no list, but the missing permissions: without
+MFA stages or policies an app would look stronger or weaker than it is. Without the last two the
+list stays, with a remark on those apps. API: `GET /api/v1/authentik-mfa/apps` (instance administrators only).
 
-## Wie meldt zich al lang niet meer aan?
+## Who has not signed in for a long time?
 
-De kaart **Lang niet aangemeld bij Authentik** toont de actieve Authentik-gebruikers die zich 90 dagen of
-langer niet aanmeldden, of nog nooit: de beheerders (superusers) eerst, dan wie nog nooit aanmeldde, dan
-de oudste aanmelding. Alleen lezen; er verandert niets. Zo vind je accounts van mensen die vertrokken zijn,
-of een beheerdersaccount dat niemand nog gebruikt.
+The card **Not signed in to Authentik for a long time** shows the active Authentik users who have not signed in for 90 days or
+longer, or never: administrators (superusers) first, then those who never signed in, then
+the oldest sign-in. Read-only; nothing changes. That way you find accounts of people who left,
+or an administrator account nobody uses any more.
 
-- *Laatst aangemeld* is het veld *Last login* van de gebruiker in Authentik.
-- *VaultX-account*: het account in VaultX dat bij deze Authentik-gebruiker hoort, via de eigen identiteit
-  of een gekoppelde (*Authentik-accounts* in het gebruikersmenu), zoals bij afmelden in Authentik. Nooit op
-  e-mailadres: dat is niet uniek. Een gedeactiveerd VaultX-account staat er met *gedeactiveerd* bij.
-- Serviceaccounts (ook die van een outpost) en uitgeschakelde gebruikers staan er niet in.
-- De *authentik Default Admin* (`akadmin`) staat er met een opmerking: dat is de ingebouwde beheerder,
-  vaak bewust ongebruikt als noodtoegang. Verwijder hem niet.
-- Iemand uitschakelen of verwijderen doe je in Authentik (*Openen in Authentik*). In VaultX deactiveer je
-  een account bij *Gebruikers*, met meteen afmelden in Authentik als je wil (zie
-  [Bij deactiveren ook afmelden in Authentik](#bij-deactiveren-ook-afmelden-in-authentik)).
+- *Last signed in* is the user's *Last login* field in Authentik.
+- *VaultX account*: the account in VaultX that belongs to this Authentik user, through its own identity
+  or a linked one (*Authentik accounts* in the user menu), as with signing out in Authentik. Never by
+  e-mail address: that is not unique. A deactivated VaultX account is shown with *deactivated*.
+- Service accounts (also those of an outpost) and disabled users are not listed.
+- The *authentik Default Admin* (`akadmin`) is listed with a remark: that is the built-in administrator,
+  often deliberately unused as emergency access. Do not delete it.
+- Disabling or deleting someone is done in Authentik (*Open in Authentik*). In VaultX you deactivate
+  an account under *Users*, with signing out in Authentik right away if you want (see
+  [Also sign out in Authentik when deactivating](#also-sign-out-in-authentik-when-deactivating)).
 
-Recht van het VaultX-serviceaccount: `authentik_core.view_user` (zit al in de rol **VaultX**). API:
-`GET /api/v1/authentik-inactive` (enkel instantiebeheerders).
+Permission of the VaultX service account: `authentik_core.view_user` (already in the **VaultX** role). API:
+`GET /api/v1/authentik-inactive` (instance administrators only).
 
-## Herstellink voor een gebruiker
+## Recovery link for a user
 
-Is iemand zijn wachtwoord of zijn tweede factor kwijt (gsm verloren, nieuw toestel)? Instantiebeheerders
-zien de kaart **Herstellink voor een gebruiker**: zoek de gebruiker (gebruikersnaam, naam of e-mailadres;
-enkel actieve accounts, geen serviceaccounts) en klik **Herstellink maken**. Dat is hetzelfde als *Create
-recovery link* in Authentik zelf: een eenmalige link naar de herstelflow, waar die persoon een nieuw
-wachtwoord of een nieuw toestel instelt.
+Has someone lost their password or their second factor (phone lost, new device)? Instance administrators
+see the card **Recovery link for a user**: search for the user (username, name or e-mail address;
+only active accounts, no service accounts) and click **Create recovery link**. That is the same as *Create
+recovery link* in Authentik itself: a one-time link to the recovery flow, where that person sets a new
+password or a new device.
 
-- **VaultX toont de link één keer**, met *Kopiëren* en *Verbergen*. Hij komt nooit in de database, de
-  auditlog, een log of een melding. Geef hem enkel aan die persoon, via een veilig kanaal: wie de link
-  heeft, stelt het wachtwoord en de tweede factor van dat account in.
-- De link werkt één keer. Hoe lang, bepaalt Authentik (*System* > *Settings* > *Default token
-  duration*). Een nieuwe link voor dezelfde gebruiker vervangt de vorige.
-- De auditlog krijgt een regel `authentik.recovery_link` met voor wie (ook als Authentik weigert, met de
-  reden). Staat ntfy aan, dan meldt VaultX dát er een herstellink gemaakt werd (prioriteit 3, zonder
-  naam), zodat een misbruikt beheerdersaccount opvalt.
-- Spreekt VaultX Authentik aan op een intern adres (*Integraties* > *Authentik-API*), dan bouwt Authentik
-  de link met dat adres. VaultX zet er dan het publieke adres van Authentik voor (*Publieke URL van
-  Authentik*, of het adres van de OIDC-issuer).
+- **VaultX shows the link once**, with *Copy* and *Hide*. It never goes into the database, the
+  audit log, a log or a notification. Only give it to that person, through a safe channel: whoever has the link
+  sets the password and second factor of that account.
+- The link works once. For how long is up to Authentik (*System* > *Settings* > *Default token
+  duration*). A new link for the same user replaces the previous one.
+- The audit log gets an `authentik.recovery_link` row with for whom (also when Authentik refuses, with the
+  reason). If ntfy is on, VaultX reports *that* a recovery link was created (priority 3, without a
+  name), so a misused administrator account stands out.
+- If VaultX talks to Authentik on an internal address (*Integrations* > *Authentik API*), Authentik builds
+  the link with that address. VaultX then puts Authentik's public address in front (*Public URL of
+  Authentik*, or the address of the OIDC issuer).
 
-**Zonder herstelflow maakt Authentik geen herstellink.** De kaart kijkt dat vooraf na: Authentik kiest de
-brand op het adres waarmee VaultX het aanspreekt, en heeft die brand geen herstelflow, dan zegt de kaart
-dat in plaats van het zoekveld. Importeer in Authentik een herstelflow (bv. het voorbeeld *Recovery with
-email verification*, of een eigen flow met een wachtwoord- en een MFA-stap; de e-mailstap is niet nodig
-voor een link die je zelf doorgeeft) en kies hem bij *System* > *Brands* > de brand > *Default flows* >
+**Without a recovery flow Authentik makes no recovery link.** The card checks that beforehand: Authentik picks the
+brand by the address VaultX uses to talk to it, and if that brand has no recovery flow, the card says
+so instead of showing the search field. Import a recovery flow in Authentik (e.g. the example *Recovery with
+email verification*, or your own flow with a password and an MFA stage; the e-mail stage is not needed
+for a link you pass on yourself) and choose it under *System* > *Brands* > the brand > *Default flows* >
 *Recovery flow*.
 
-Rechten van het VaultX-serviceaccount (een token van een beheerder mag alles):
+Permissions of the VaultX service account (an administrator's token may do everything):
 
 ```
 authentik_core.view_user
 authentik_core.reset_user_password
 ```
 
-Zonder die rechten zegt de kaart welk recht ontbreekt. API: `GET /api/v1/authentik-recovery` (is er een
-herstelflow?), `GET /api/v1/authentik-recovery/users?search=` en `POST
-/api/v1/authentik-recovery/users/{pk}` (geeft `username` en `link`, enkel in dat antwoord; enkel
-instantiebeheerders).
+Without those permissions the card says which permission is missing. API: `GET /api/v1/authentik-recovery` (is there a
+recovery flow?), `GET /api/v1/authentik-recovery/users?search=` and `POST
+/api/v1/authentik-recovery/users/{pk}` (returns `username` and `link`, only in that answer; instance
+administrators only).
 
-## Wie is aangemeld in Authentik?
+## Who is signed in to Authentik?
 
-Instantiebeheerders zien ook de kaart **Sessies in Authentik**: per gebruiker de sessies die Authentik
-nu kent, de laatst gebruikte eerst, met het toestel (browser en systeem), het IP-adres (met plaats en
-netwerk als Authentik GeoIP heeft), wanneer ze laatst gebruikt is en wanneer ze vervalt.
+Instance administrators also see the card **Sessions in Authentik**: per user the sessions Authentik
+knows now, the most recently used first, with the device (browser and system), the IP address (with place and
+network if Authentik has GeoIP), when it was last used and when it expires.
 
-- **Afmelden** beëindigt één sessie in Authentik (twee keer klikken: de knop vraagt *Zeker?*).
-  **Alles afmelden** doet dat voor alle sessies van die gebruiker, bv. bij een verloren laptop.
-- Wie de sessie gebruikte, moet opnieuw aanmelden in Authentik. Apps achter forward auth volgen meteen
-  (Authentik verwittigt zijn outposts), net als OIDC-apps met back-channel logout, zoals VaultX zelf
-  als je die volgens [authentik.md](authentik.md#signing-out) instelde: meld je je eigen sessie af, dan
-  ben je ook in VaultX afgemeld. Andere apps houden hun eigen sessie tot ze vervalt: meld de persoon
-  daar apart af als dat nodig is. Een kluis blijft hoe dan ook versleuteld.
-- Elke afmelding staat in de auditlog met de gebruikersnaam en het aantal sessies, zonder IP-adressen.
-  Loopt *Alles afmelden* halverwege mis (Authentik plat), dan staat wat al afgemeld is er ook in, als
-  *niet afgemaakt*.
-- Sessies in VaultX zelf staan hier niet: die trek je in via *Gebruikers* > de gebruiker > *Actieve
-  sessies* (je eigen: *Mijn kluis* > *Apps, apparaten en beveiliging* > *Overal afmelden*).
+- **Sign out** ends one session in Authentik (click twice: the button asks *Sure?*).
+  **Sign out all** does that for all sessions of that user, e.g. for a lost laptop.
+- Whoever used the session must sign in to Authentik again. Apps behind forward auth follow at once
+  (Authentik notifies its outposts), as do OIDC apps with back-channel logout, such as VaultX itself
+  if you set it up according to [authentik.md](authentik.md#signing-out): if you sign out your own session, you
+  are signed out of VaultX too. Other apps keep their own session until it expires: sign the person out
+  there separately if needed. A vault stays encrypted either way.
+- Every sign-out is in the audit log with the username and the number of sessions, without IP addresses.
+  If *Sign out all* fails halfway (Authentik down), what was already signed out is in it too, as
+  *not finished*.
+- Sessions in VaultX itself are not here: you revoke those under *Users* > the user > *Active
+  sessions* (your own: *My vault* > *Apps, devices and security* > *Sign out everywhere*).
 
-### Bij deactiveren ook afmelden in Authentik
+### Also sign out in Authentik when deactivating
 
-*Gebruikers* > de gebruiker > **Deactiveren…** zegt eerst wat er gebeurt: de persoon kan niet meer inloggen
-bij VaultX, alle sessies in VaultX stoppen en de Bitwarden-apps melden zich af; kluis, notities en links
-blijven bewaard. Logt de persoon via Authentik in, dan staat er een vakje **Ook overal afmelden in
-Authentik**. Enkel als je het aanvinkt:
+*Users* > the user > **Deactivate…** first says what happens: the person can no longer sign in
+to VaultX, all sessions in VaultX stop and the Bitwarden apps sign out; vault, notes and links
+are kept. If the person signs in through Authentik, there is a checkbox **Also sign out everywhere in
+Authentik**. Only if you tick it:
 
-- VaultX zoekt de Authentik-gebruikers bij de eigen identiteit van de persoon en bij de gekoppelde
-  (*Authentik-accounts koppelen*), via de OIDC-subject zoals bij de groepen (nooit via e-mail), en
-  beëindigt al hun sessies. Apps achter Authentik vragen dan opnieuw om aan te melden.
-- De **authentik Default Admin** (`akadmin`, of met die naam) slaat VaultX altijd over, ook als iemand hem
-  aan zijn account koppelde: dat is het vangnet van Authentik. Het venster zegt dat hij overgeslagen is.
-- Het Authentik-account zelf blijft actief. Wil je dat de persoon ook niet meer kan aanmelden bij de apps
-  achter Authentik, deactiveer de gebruiker dan ook in Authentik (*Directory* > *Users*).
-- Lukt het afmelden niet (Authentik plat, of het token mist een recht), dan blijft de gebruiker toch
-  gedeactiveerd en zegt de pagina wat er misliep, met **Opnieuw afmelden in Authentik**.
-- In de auditlog staat per Authentik-gebruiker een *Alle sessies in Authentik afmelden*, met de
-  VaultX-gebruiker erbij. Rechten van het token: dezelfde als hieronder.
+- VaultX finds the Authentik users for the person's own identity and the linked ones
+  (*Link Authentik accounts*), through the OIDC subject as with the groups (never by e-mail), and
+  ends all their sessions. Apps behind Authentik then ask to sign in again.
+- VaultX always skips the **authentik Default Admin** (`akadmin`, or by that name), even if someone
+  linked it to their account: that is Authentik's safety net. The dialog says it was skipped.
+- The Authentik account itself stays active. If you want the person to be unable to sign in to the apps
+  behind Authentik too, deactivate the user in Authentik as well (*Directory* > *Users*).
+- If signing out fails (Authentik down, or the token lacks a permission), the user is still
+  deactivated and the page says what went wrong, with **Sign out in Authentik again**.
+- The audit log has a *Sign out all sessions in Authentik* per Authentik user, with the
+  VaultX user. Token permissions: the same as below.
 
-Rechten van het VaultX-serviceaccount (een token van een beheerder mag alles):
+Permissions of the VaultX service account (an administrator's token may do everything):
 
 ```
 authentik_core.view_authenticatedsession
@@ -237,175 +237,171 @@ authentik_core.delete_authenticatedsession
 authentik_core.view_user
 ```
 
-Zonder het leesrecht geeft Authentik geen fout, maar stil enkel de eigen sessies van het token (een
-serviceaccount heeft er geen). Ziet VaultX enkel sessies van het token zelf, of geen, dan staat er een
-opmerking met dat recht bij de kaart in plaats van *Niemand is aangemeld*: VaultX kan niet zien of er echt
-niemand anders aangemeld is. Geeft Authentik een 403 (oudere versies, of zonder `authentik_core.view_user`),
-dan toont de kaart de rechten die ontbreken. Een token van een superuser ziet alles.
-Zonder het recht om te verwijderen zegt *Afmelden* welk recht ontbreekt. API: `GET /api/v1/authentik-sessions`,
-`DELETE /api/v1/authentik-sessions/{uuid}` en `POST /api/v1/authentik-sessions/users/{pk}/logout` (enkel
-instantiebeheerders).
+Without the read permission Authentik gives no error, but silently only the token's own sessions (a
+service account has none). If VaultX only sees sessions of the token itself, or none, the card shows a
+remark with that permission instead of *Nobody is signed in*: VaultX cannot see whether nobody else really
+is signed in. If Authentik returns a 403 (older versions, or without `authentik_core.view_user`),
+the card shows the missing permissions. A superuser's token sees everything.
+Without the delete permission *Sign out* says which permission is missing. API: `GET /api/v1/authentik-sessions`,
+`DELETE /api/v1/authentik-sessions/{uuid}` and `POST /api/v1/authentik-sessions/users/{pk}/logout` (instance
+administrators only).
 
-## Tokens die nooit verlopen
+## Tokens that never expire
 
-Instantiebeheerders zien ook de kaart **Tokens die nooit verlopen**: de API-tokens en app-wachtwoorden in
-Authentik zonder vervaldatum (*Expiring* uit) of die pas over meer dan een jaar verlopen, met de eigenaar
-(ook als die uitgeschakeld is) en een link naar die gebruiker in Authentik. Er verandert niets, en VaultX
-vraagt nooit de sleutels op.
+Instance administrators also see the card **Tokens that never expire**: the API tokens and app passwords in
+Authentik without an expiry date (*Expiring* off) or that only expire in more than a year, with the owner
+(also when disabled) and a link to that user in Authentik. Nothing changes, and VaultX
+never requests the keys.
 
-- Tokens die Authentik zelf beheert, zoals het token van elke outpost, staan er niet in: die horen zo.
-  Verlopen tokens ook niet, en herstel- of verificatietokens van een flow ook niet.
-- Het Authentik-token van VaultX zelf staat erbij als het nooit verloopt (badge *serviceaccount van
-  VaultX*). Het *Verloopoverzicht* waarschuwt op tijd als dat token wel verloopt.
-- Opruimen doe je in Authentik (*Directory* > *Tokens and App passwords*): zet *Expiring* aan met een
-  datum (tot dan blijft het token werken), of verwijder het als niemand het nog gebruikt.
-- Gewone gebruikers maken in Authentik standaard enkel tokens die verlopen. Met het attribuut
-  `goauthentik.io/user/token-maximum-lifetime` (bv. `days=90`) op een groep zet je in recente versies
-  een maximum.
+- Tokens Authentik manages itself, such as every outpost's token, are not listed: they are meant to be like that.
+  Expired tokens are not either, and neither are recovery or verification tokens of a flow.
+- VaultX's own Authentik token is listed if it never expires (badge *VaultX service
+  account*). The *Expiry overview* warns in time if that token does expire.
+- Cleaning up is done in Authentik (*Directory* > *Tokens and App passwords*): turn *Expiring* on with a
+  date (the token keeps working until then), or delete it if nobody uses it any more.
+- Regular users can only create expiring tokens in Authentik by default. With the attribute
+  `goauthentik.io/user/token-maximum-lifetime` (e.g. `days=90`) on a group you set a maximum in recent versions.
 
-Recht van het VaultX-serviceaccount (een token van een beheerder mag alles):
+Permission of the VaultX service account (an administrator's token may do everything):
 
 ```
 authentik_core.view_token
 ```
 
-Zonder dat recht geeft Authentik geen fout, maar stil enkel de tokens van het token zelf. Ziet VaultX
-enkel die, dan staat er een opmerking met het recht bij de kaart. API: `GET /api/v1/authentik-tokens`
-(enkel instantiebeheerders).
+Without that permission Authentik gives no error, but silently only the tokens of the token itself. If VaultX
+only sees those, the card shows a remark with the permission. API: `GET /api/v1/authentik-tokens`
+(instance administrators only).
 
-## Mislukte aanmeldingen in Authentik
+## Failed sign-ins in Authentik
 
-Instantiebeheerders zien ook de kaart **Mislukte aanmeldingen in Authentik**: de *reputation scores* van
-Authentik, per combinatie van gebruikersnaam en IP-adres, de laagste eerst. Zo zie je wie op Authentik
-probeert te raden, en van waar.
+Instance administrators also see the card **Failed sign-ins in Authentik**: Authentik's *reputation scores*,
+per combination of username and IP address, the lowest first. That way you see who is trying to guess
+on Authentik, and from where.
 
-- Authentik verlaagt de score met 1 bij elke mislukte aanmelding of onbekende gebruikersnaam (de naam die
-  iemand intypte, ook als die niet bestaat) en verhoogt ze met 1 bij een gelukte, binnen de grenzen van de
-  tenant (standaard -5 tot 5). De kaart toont enkel scores onder 0.
-- Bij elk IP-adres staan stad, land en provider als Authentik een GeoIP- en ASN-databank heeft.
-- **Score wissen** (twee keer klikken) haalt die rij weg, zoals in Authentik zelf (*Customization* >
-  *Policies* > *Reputation scores*): die combinatie begint weer bij 0. Handig als je jezelf buitensloot met
-  een *Reputation Policy*. Elke wissing staat in de auditlog, met gebruikersnaam, IP-adres en score.
-- Blokkeren of een captcha vragen doe je in Authentik met een *Reputation Policy* in de aanmeldflow; VaultX
-  leest enkel. Authentik ruimt oude scores zelf op (instelling `reputation.expiry`).
+- Authentik lowers the score by 1 on every failed sign-in or unknown username (the name someone
+  typed, even if it does not exist) and raises it by 1 on a successful one, within the
+  tenant's limits (-5 to 5 by default). The card only shows scores below 0.
+- Every IP address shows city, country and provider if Authentik has a GeoIP and ASN database.
+- **Clear score** (click twice) removes that row, as in Authentik itself (*Customization* >
+  *Policies* > *Reputation scores*): that combination starts at 0 again. Handy if you locked yourself out with
+  a *Reputation Policy*. Every clear is in the audit log, with username, IP address and score.
+- Blocking or asking for a captcha is done in Authentik with a *Reputation Policy* in the authentication flow; VaultX
+  only reads. Authentik cleans up old scores itself (setting `reputation.expiry`).
 
-Rechten van het VaultX-serviceaccount (een token van een beheerder mag alles):
+Permissions of the VaultX service account (an administrator's token may do everything):
 
 ```
 authentik_policies_reputation.view_reputation
 authentik_policies_reputation.delete_reputation
 ```
 
-Zonder het eerste zegt de kaart welk recht ontbreekt; zonder het tweede zegt *Score wissen* het. API:
-`GET /api/v1/authentik-reputation` en `DELETE /api/v1/authentik-reputation/{pk}` (enkel
-instantiebeheerders).
+Without the first the card says which permission is missing; without the second *Clear score* says so. API:
+`GET /api/v1/authentik-reputation` and `DELETE /api/v1/authentik-reputation/{pk}` (instance
+administrators only).
 
-## Mijn apps (voor elke gebruiker)
+## My apps (for every user)
 
-**Mijn apps** in het menu is de startpagina per gebruiker. Ze gebruikt dezelfde
-berekening als het toegangsoverzicht, maar toont enkel jouw apps:
+**My apps** in the menu is the start page per user. It uses the same
+calculation as the access overview, but only shows your apps:
 
-- **via Authentik**: Authentik laat je binnen (forward auth of OIDC), via een
-  groep, een subgroep, je eigen gebruiker, of omdat de app geen bindings heeft;
-- **Authentik-wachtwoord**: de app gebruikt de LDAP-outpost;
-- **misschien**: een policy beslist, of Authentik was niet bereikbaar;
-- **eigen login**: geen Authentik ervoor. Je wachtwoord zit dan misschien in je
-  kluis (de koppeling met kluisitems maakt de browser, de server leest je kluis
-  niet).
+- **through Authentik**: Authentik lets you in (forward auth or OIDC), through a
+  group, a subgroup, your own user, or because the app has no bindings;
+- **Authentik password**: the app uses the LDAP outpost;
+- **maybe**: a policy decides, or Authentik was unreachable;
+- **own login**: no Authentik in front. Your password may then be in your
+  vault (the browser links vault items; the server does not read your vault).
 
-Apps waar Authentik je zeker niet binnenlaat, staan er niet. Een klik opent de
-app in een nieuw tabblad.
+Apps where Authentik certainly does not let you in are not listed. A click opens the
+app in a new tab.
 
-VaultX vindt je Authentik-gebruiker via de OIDC-login (de `sub`, standaard de
-uid), nooit via je e-mailadres. Log je enkel met een VaultX-wachtwoord in, dan
-zie je enkel apps die iedereen mag openen en apps met een eigen login.
+VaultX finds your Authentik user through the OIDC login (the `sub`, by default the
+uid), never through your e-mail address. If you only sign in with a VaultX password, you
+only see apps everyone may open and apps with their own login.
 
 API: `GET /api/v1/me/apps`.
 
-## Toegang aanvragen en tijdelijke toegang
+## Requesting access and temporary access
 
-Onder **Mijn apps → Andere apps** staan de apps van je organisaties waar
-Authentik je niet binnenlaat. Met **Toegang aanvragen** (en optioneel een reden)
-vraag je erom. Eén openstaande aanvraag per app.
+Under **My apps → Other apps** are the apps of your organisations where
+Authentik does not let you in. With **Request access** (and optionally a reason)
+you ask for it. One open request per app.
 
-Beheerders van de organisatie zien de aanvragen op het dashboard en op
-**Toegang → Toegangsaanvragen**:
+Administrators of the organisation see the requests on the dashboard and on
+**Access → Access requests**:
 
-- **Goedkeuren**: kies een Authentik-groep die aan de app gebonden is (VaultX
-  toont enkel die) en een duur: zonder einddatum, of 1, 7, 30 of 90 dagen.
-  VaultX zet je Authentik-gebruiker meteen in die groep. Let op: een groep geeft
-  vaak toegang tot meer dan die ene app (kijk in de matrix hierboven wat de
-  groep nog opent). Wie niet meer actief is in de organisatie, kan je niet
-  goedkeuren.
-- **Weigeren**: er verandert niets in Authentik.
-- **Intrekken**: VaultX haalt de gebruiker nu uit de groep.
+- **Approve**: choose an Authentik group bound to the app (VaultX
+  only shows those) and a duration: without an end date, or 1, 7, 30 or 90 days.
+  VaultX puts your Authentik user into that group right away. Note: a group often gives
+  access to more than that one app (check in the matrix above what else the
+  group opens). You cannot approve someone who is no longer active in the organisation.
+- **Deny**: nothing changes in Authentik.
+- **Revoke**: VaultX removes the user from the group now.
 
-Na de einddatum haalt VaultX de gebruiker uit de groep (controle om de 10
-minuten; met meerdere nodes doet één node het). Zat de gebruiker al direct in
-die groep voor de aanvraag, dan haalt VaultX hem er nooit uit. Lukt het uit de
-groep halen niet (Authentik plat), dan probeert VaultX het bij de volgende ronde
-opnieuw.
+After the end date VaultX removes the user from the group (checked every 10
+minutes; with several nodes one node does it). If the user was already directly in
+that group before the request, VaultX never removes them. If removing from the
+group fails (Authentik down), VaultX tries again in the next round.
 
-Heeft een app geen groepsbinding (iedereen of enkel een policy), dan kan je hem
-niet via een aanvraag openzetten: bind eerst een groep in Authentik, of gebruik
-**Teams naar Authentik** ([teams-authentik.md](teams-authentik.md)).
+If an app has no group binding (everyone, or only a policy), you cannot open it
+through a request: first bind a group in Authentik, or use
+**Teams to Authentik** ([teams-authentik.md](teams-authentik.md)).
 
-VaultX koppelt de aanvrager aan zijn Authentik-gebruiker via de OIDC-login,
-nooit via e-mail. Het Authentik-token heeft daarvoor `authentik_core.view_user`,
-`view_group`, `add_user_to_group` en `remove_user_from_group` nodig (zelfde rechten
-als Teams naar Authentik; het recht om een groep te wijzigen volstaat niet om iemand erin te zetten).
+VaultX links the requester to their Authentik user through the OIDC login,
+never through e-mail. The Authentik token needs `authentik_core.view_user`,
+`view_group`, `add_user_to_group` and `remove_user_from_group` for this (the same permissions
+as Teams to Authentik; the permission to change a group is not enough to put someone in it).
 
-Alles staat in de auditlog: `access_request.create`, `.approve`, `.deny`,
-`.revoke` en `.expire`.
+Everything is in the audit log: `access_request.create`, `.approve`, `.deny`,
+`.revoke` and `.expire`.
 
-## Rechten van VaultX in Authentik
+## VaultX permissions in Authentik
 
-Alle rechten die VaultX met zijn Authentik-token gebruikt, staan in één blueprint:
-[`deploy/authentik/vaultx-rechten.yaml`](../deploy/authentik/vaultx-rechten.yaml). Een token van een
-beheerder (superuser) mag alles en heeft dit niet nodig; een serviceaccount met enkel deze rechten is
-veiliger.
+All permissions VaultX uses with its Authentik token are in one blueprint:
+[`deploy/authentik/vaultx-rechten.yaml`](../deploy/authentik/vaultx-rechten.yaml). An administrator's
+(superuser's) token may do everything and does not need this; a service account with only these permissions is
+safer.
 
-1. In Authentik als beheerder: open `/if/admin/#/blueprints/instances` (*Blueprints*) > **Import** >
-   *File upload* > `vaultx-rechten.yaml`. Dat maakt vier rollen, de groep `vaultx-serviceaccount` met
-   de rol **VaultX** en het serviceaccount `vaultx-serviceaccount` in die groep.
+1. In Authentik as administrator: open `/if/admin/#/blueprints/instances` (*Blueprints*) > **Import** >
+   *File upload* > `vaultx-rechten.yaml`. That creates four roles, the group `vaultx-serviceaccount` with
+   the role **VaultX** and the service account `vaultx-serviceaccount` in that group.
 2. *Directory* > *Tokens and App passwords* > **Create**: intent *API*, user `vaultx-serviceaccount`,
-   met een vervaldatum naar keuze (het *Verloopoverzicht* waarschuwt op tijd). Kopieer de key.
-3. In VaultX: *Integraties* > *Authentik-API* > het token > *Verbinding testen* > *Opslaan*.
-4. Gebruik je een herstellink, uitnodigingen of de LDAP-outpost via VaultX: zet de rol **VaultX
-   herstellink**, **VaultX uitnodigen** of **VaultX LDAP-outpost** erbij (*Directory* > *Groups* >
-   `vaultx-serviceaccount` > *Roles*). Die rollen geven het token veel macht (een herstellink voor elk
-   account, ook dat van een beheerder; nieuwe accounts laten aanmaken; of zelf rollen en gebruikers
-   aanmaken), dus enkel als je die functie gebruikt.
+   with an expiry date of your choice (the *Expiry overview* warns in time). Copy the key.
+3. In VaultX: *Integrations* > *Authentik API* > the token > *Test connection* > *Save*.
+4. If you use a recovery link, invitations or the LDAP outpost through VaultX: add the role **VaultX
+   herstellink**, **VaultX uitnodigen** or **VaultX LDAP-outpost** (*Directory* > *Groups* >
+   `vaultx-serviceaccount` > *Roles*). Those roles give the token a lot of power (a recovery link for any
+   account, including an administrator's; having new accounts created; or creating roles and users
+   itself), so only if you use that feature. (The role names are Dutch: recovery link, invite.)
 
-Opnieuw importeren na een update van VaultX voegt nieuwe rechten toe aan de rollen; de groep en het
-serviceaccount laat de import zoals ze zijn, ook de rollen die je erbij zette. Authentik haalt bij een
-import geen rechten weg. Mist het token een recht, dan zegt de kaart of *Systeemstatus* welk; met
-*Teams naar Authentik* kan het token mensen (ook zichzelf) in elke groep zetten behalve een groep met
-superuser, dus zet geen rol met meer rechten op een groep die niemand nodig heeft.
+Importing again after a VaultX update adds new permissions to the roles; the import leaves the group and the
+service account as they are, including the roles you added. Authentik never removes permissions on an
+import. If the token lacks a permission, the card or *System status* says which; with
+*Teams to Authentik* the token can put people (itself included) into any group except a group with
+superuser, so do not put a role with more permissions on a group nobody needs.
 
-| Functie | Rol | Rechten |
+| Feature | Role | Permissions |
 |---|---|---|
-| Beschermen met Authentik en App publiceren ([npm.md](npm.md#6-creating-the-authentik-side-automatically)) | VaultX | `authentik_providers_proxy.view_proxyprovider`, `authentik_providers_proxy.add_proxyprovider`, `authentik_providers_proxy.delete_proxyprovider`, `authentik_core.view_application`, `authentik_core.add_application`, `authentik_core.delete_application`, `authentik_core.view_group`, `authentik_policies.add_policybinding`, `authentik_outposts.view_outpost`, `authentik_outposts.change_outpost`, `authentik_flows.view_flow`; toegang wijzigen ook `authentik_policies.view_policybinding`, `authentik_policies.delete_policybinding` |
-| Automatische login ([autologin.md](autologin.md)) en de controle `authentik-provider` ([authentik.md](authentik.md)) | VaultX | `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_oauth2.add_oauth2provider`, `authentik_providers_oauth2.delete_oauth2provider`, `authentik_providers_oauth2.view_scopemapping`, `authentik_crypto.view_certificatekeypair` |
-| Teams naar Authentik ([teams-authentik.md](teams-authentik.md)) en toegang aanvragen (hierboven) | VaultX | `authentik_core.view_user`, `authentik_core.view_group`, `authentik_core.add_group`, `authentik_core.add_user_to_group`, `authentik_core.remove_user_from_group` |
-| SSO-beheer: de echte stand en aanpassen ([sso-beheer.md](sso-beheer.md)) | VaultX | `authentik_core.view_application`, `authentik_core.change_application`, `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_oauth2.change_oauth2provider`, `authentik_providers_proxy.view_proxyprovider`, `authentik_providers_proxy.change_proxyprovider`, `authentik_providers_saml.view_samlprovider`, `authentik_providers_ldap.view_ldapprovider`, `authentik_core.view_group`, `authentik_policies.view_policybinding`, `authentik_policies.add_policybinding`, `authentik_policies.delete_policybinding`, `authentik_outposts.view_outpost` |
-| Toegang: matrix en deuren (bovenaan) | VaultX | `authentik_core.view_application`, `authentik_core.view_group`, `authentik_core.view_user`, `authentik_policies.view_policybinding`, `authentik_providers_proxy.view_proxyprovider` |
-| Toegang: tweede factor in Authentik | VaultX | `authentik_core.view_user`, `authentik_stages_authenticator_totp.view_totpdevice`, `authentik_stages_authenticator_webauthn.view_webauthndevice`, `authentik_stages_authenticator_duo.view_duodevice`, `authentik_stages_authenticator_sms.view_smsdevice`, `authentik_stages_authenticator_email.view_emaildevice`, `authentik_stages_authenticator_static.view_staticdevice` |
-| Toegang: tweede factor per app | VaultX | `authentik_core.view_provider`, `authentik_flows.view_flow`, `authentik_flows.view_flowstagebinding`, `authentik_stages_authenticator_validate.view_authenticatorvalidatestage`, `authentik_policies.view_policybinding`, `authentik_providers_ldap.view_ldapprovider`, `authentik_providers_radius.view_radiusprovider` |
-| Toegang: lang niet aangemeld bij Authentik | VaultX | `authentik_core.view_user` |
-| Toegang: wie is aangemeld, en afmelden | VaultX | `authentik_core.view_authenticatedsession`, `authentik_core.delete_authenticatedsession`, `authentik_core.view_user` |
-| Toegang: tokens die nooit verlopen | VaultX | `authentik_core.view_token` |
-| Toegang: mislukte aanmeldingen per IP en gebruikersnaam, en score wissen | VaultX | `authentik_policies_reputation.view_reputation`, `authentik_policies_reputation.delete_reputation` |
-| Mislukte logins op het dashboard ([bewaking.md](bewaking.md)) en *Opruimen in Authentik* ([sso-migratie.md](sso-migratie.md)) | VaultX | `authentik_events.view_event`, `authentik_core.view_provider`, `authentik_core.view_application` |
-| Systeemstatus: `authentik`, `outposts` en `ldap` ([bewaking.md](bewaking.md)) | VaultX | `authentik_outposts.view_outpost`, `authentik_providers_ldap.view_ldapprovider` |
-| Verloopoverzicht: certificaten ([verloopoverzicht.md](verloopoverzicht.md)) | VaultX | `authentik_crypto.view_certificatekeypair`, `authentik_brands.view_brand`, `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_saml.view_samlprovider`, `authentik_providers_ldap.view_ldapprovider`, `authentik_providers_proxy.view_proxyprovider` |
-| Config-back-up ([config-export.md](config-export.md)) en netwerkwissel ([netwerkwissel.md](netwerkwissel.md)) | VaultX | `authentik_core.view_application`, `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_proxy.view_proxyprovider`, `authentik_providers_ldap.view_ldapprovider`, `authentik_outposts.view_outpost`, `authentik_core.view_group`, `authentik_policies.view_policybinding` |
-| Toegang: herstellink voor een gebruiker | VaultX herstellink | `authentik_core.view_user`, `authentik_core.reset_user_password` |
-| Iemand uitnodigen in een team ([teams-authentik.md](teams-authentik.md#inviting-someone-plugin-uitnodigen)) | VaultX uitnodigen | `authentik_flows.view_flow`, `authentik_core.view_group`, `authentik_stages_invitation.view_invitation`, `authentik_stages_invitation.add_invitation`, `authentik_stages_invitation.delete_invitation` |
-| LDAP-outpost opzetten en weghalen ([ldap-outpost.md](ldap-outpost.md)) | VaultX LDAP-outpost | `authentik_providers_ldap.view_ldapprovider`, `authentik_providers_ldap.add_ldapprovider`, `authentik_providers_ldap.delete_ldapprovider`, `authentik_outposts.add_outpost`, `authentik_outposts.delete_outpost`, `authentik_outposts.view_outpostserviceconnection`, `authentik_core.view_user`, `authentik_core.add_user`, `authentik_core.delete_user`, `authentik_rbac.view_role`, `authentik_rbac.add_role`, `authentik_rbac.change_role`, `authentik_rbac.delete_role`, `authentik_rbac.assign_role_permissions`, `authentik_core.add_token`, `authentik_core.view_token`, `authentik_core.view_token_key` |
-| MFA op de LDAP-outpost ([ldap-outpost.md](ldap-outpost.md#mfa-on-the-ldap-outpost)) | VaultX LDAP-outpost | `authentik_providers_ldap.change_ldapprovider`, `authentik_flows.view_flow`, `authentik_flows.add_flow`, `authentik_flows.delete_flow`, `authentik_flows.view_flowstagebinding`, `authentik_flows.add_flowstagebinding`, `authentik_stages_identification.add_identificationstage`, `authentik_stages_identification.delete_identificationstage`, `authentik_stages_password.add_passwordstage`, `authentik_stages_password.delete_passwordstage`, `authentik_stages_authenticator_validate.view_authenticatorvalidatestage`, `authentik_stages_authenticator_validate.add_authenticatorvalidatestage`, `authentik_stages_authenticator_validate.delete_authenticatorvalidatestage`, `authentik_stages_user_login.add_userloginstage`, `authentik_stages_user_login.delete_userloginstage`, `authentik_policies_expression.add_expressionpolicy`, `authentik_policies_expression.delete_expressionpolicy`, `authentik_policies.add_policybinding` |
+| Protect with Authentik and Publish app ([npm.md](npm.md#6-creating-the-authentik-side-automatically)) | VaultX | `authentik_providers_proxy.view_proxyprovider`, `authentik_providers_proxy.add_proxyprovider`, `authentik_providers_proxy.delete_proxyprovider`, `authentik_core.view_application`, `authentik_core.add_application`, `authentik_core.delete_application`, `authentik_core.view_group`, `authentik_policies.add_policybinding`, `authentik_outposts.view_outpost`, `authentik_outposts.change_outpost`, `authentik_flows.view_flow`; changing access also `authentik_policies.view_policybinding`, `authentik_policies.delete_policybinding` |
+| Automatic login ([autologin.md](autologin.md)) and the `authentik-provider` check ([authentik.md](authentik.md)) | VaultX | `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_oauth2.add_oauth2provider`, `authentik_providers_oauth2.delete_oauth2provider`, `authentik_providers_oauth2.view_scopemapping`, `authentik_crypto.view_certificatekeypair` |
+| Teams to Authentik ([teams-authentik.md](teams-authentik.md)) and requesting access (above) | VaultX | `authentik_core.view_user`, `authentik_core.view_group`, `authentik_core.add_group`, `authentik_core.add_user_to_group`, `authentik_core.remove_user_from_group` |
+| SSO management: the real state and changes ([sso-beheer.md](sso-beheer.md)) | VaultX | `authentik_core.view_application`, `authentik_core.change_application`, `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_oauth2.change_oauth2provider`, `authentik_providers_proxy.view_proxyprovider`, `authentik_providers_proxy.change_proxyprovider`, `authentik_providers_saml.view_samlprovider`, `authentik_providers_ldap.view_ldapprovider`, `authentik_core.view_group`, `authentik_policies.view_policybinding`, `authentik_policies.add_policybinding`, `authentik_policies.delete_policybinding`, `authentik_outposts.view_outpost` |
+| Access: matrix and doors (top) | VaultX | `authentik_core.view_application`, `authentik_core.view_group`, `authentik_core.view_user`, `authentik_policies.view_policybinding`, `authentik_providers_proxy.view_proxyprovider` |
+| Access: second factor in Authentik | VaultX | `authentik_core.view_user`, `authentik_stages_authenticator_totp.view_totpdevice`, `authentik_stages_authenticator_webauthn.view_webauthndevice`, `authentik_stages_authenticator_duo.view_duodevice`, `authentik_stages_authenticator_sms.view_smsdevice`, `authentik_stages_authenticator_email.view_emaildevice`, `authentik_stages_authenticator_static.view_staticdevice` |
+| Access: second factor per app | VaultX | `authentik_core.view_provider`, `authentik_flows.view_flow`, `authentik_flows.view_flowstagebinding`, `authentik_stages_authenticator_validate.view_authenticatorvalidatestage`, `authentik_policies.view_policybinding`, `authentik_providers_ldap.view_ldapprovider`, `authentik_providers_radius.view_radiusprovider` |
+| Access: not signed in to Authentik for a long time | VaultX | `authentik_core.view_user` |
+| Access: who is signed in, and signing out | VaultX | `authentik_core.view_authenticatedsession`, `authentik_core.delete_authenticatedsession`, `authentik_core.view_user` |
+| Access: tokens that never expire | VaultX | `authentik_core.view_token` |
+| Access: failed sign-ins per IP and username, and clearing a score | VaultX | `authentik_policies_reputation.view_reputation`, `authentik_policies_reputation.delete_reputation` |
+| Failed logins on the dashboard ([bewaking.md](bewaking.md)) and *Clean up in Authentik* ([sso-migratie.md](sso-migratie.md)) | VaultX | `authentik_events.view_event`, `authentik_core.view_provider`, `authentik_core.view_application` |
+| System status: `authentik`, `outposts` and `ldap` ([bewaking.md](bewaking.md)) | VaultX | `authentik_outposts.view_outpost`, `authentik_providers_ldap.view_ldapprovider` |
+| Expiry overview: certificates ([verloopoverzicht.md](verloopoverzicht.md)) | VaultX | `authentik_crypto.view_certificatekeypair`, `authentik_brands.view_brand`, `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_saml.view_samlprovider`, `authentik_providers_ldap.view_ldapprovider`, `authentik_providers_proxy.view_proxyprovider` |
+| Config backup ([config-export.md](config-export.md)) and network change ([netwerkwissel.md](netwerkwissel.md)) | VaultX | `authentik_core.view_application`, `authentik_providers_oauth2.view_oauth2provider`, `authentik_providers_proxy.view_proxyprovider`, `authentik_providers_ldap.view_ldapprovider`, `authentik_outposts.view_outpost`, `authentik_core.view_group`, `authentik_policies.view_policybinding` |
+| Access: recovery link for a user | VaultX herstellink | `authentik_core.view_user`, `authentik_core.reset_user_password` |
+| Inviting someone into a team ([teams-authentik.md](teams-authentik.md#inviting-someone-plugin-uitnodigen)) | VaultX uitnodigen | `authentik_flows.view_flow`, `authentik_core.view_group`, `authentik_stages_invitation.view_invitation`, `authentik_stages_invitation.add_invitation`, `authentik_stages_invitation.delete_invitation` |
+| Setting up and removing the LDAP outpost ([ldap-outpost.md](ldap-outpost.md)) | VaultX LDAP-outpost | `authentik_providers_ldap.view_ldapprovider`, `authentik_providers_ldap.add_ldapprovider`, `authentik_providers_ldap.delete_ldapprovider`, `authentik_outposts.add_outpost`, `authentik_outposts.delete_outpost`, `authentik_outposts.view_outpostserviceconnection`, `authentik_core.view_user`, `authentik_core.add_user`, `authentik_core.delete_user`, `authentik_rbac.view_role`, `authentik_rbac.add_role`, `authentik_rbac.change_role`, `authentik_rbac.delete_role`, `authentik_rbac.assign_role_permissions`, `authentik_core.add_token`, `authentik_core.view_token`, `authentik_core.view_token_key` |
+| MFA on the LDAP outpost ([ldap-outpost.md](ldap-outpost.md#mfa-on-the-ldap-outpost)) | VaultX LDAP-outpost | `authentik_providers_ldap.change_ldapprovider`, `authentik_flows.view_flow`, `authentik_flows.add_flow`, `authentik_flows.delete_flow`, `authentik_flows.view_flowstagebinding`, `authentik_flows.add_flowstagebinding`, `authentik_stages_identification.add_identificationstage`, `authentik_stages_identification.delete_identificationstage`, `authentik_stages_password.add_passwordstage`, `authentik_stages_password.delete_passwordstage`, `authentik_stages_authenticator_validate.view_authenticatorvalidatestage`, `authentik_stages_authenticator_validate.add_authenticatorvalidatestage`, `authentik_stages_authenticator_validate.delete_authenticatorvalidatestage`, `authentik_stages_user_login.add_userloginstage`, `authentik_stages_user_login.delete_userloginstage`, `authentik_policies_expression.add_expressionpolicy`, `authentik_policies_expression.delete_expressionpolicy`, `authentik_policies.add_policybinding` |
 
-De LDAP-outpost geeft zijn eigen bind-account `authentik_providers_ldap.search_full_directory` op die ene
-provider; dat recht hoort niet bij het token van VaultX. Een test (`tests/test_authentik_rechten.py`)
-houdt de blueprint, deze tabel, de docs en de code gelijk, en CI importeert de blueprint in echte
-Authentik en doet met het serviceaccount wat VaultX doet.
+The LDAP outpost gives its own bind account `authentik_providers_ldap.search_full_directory` on that one
+provider; that permission does not belong to the VaultX token. A test (`tests/test_authentik_rechten.py`)
+keeps the blueprint, this table, the docs and the code in line, and CI imports the blueprint into a real
+Authentik and does with the service account what VaultX does.

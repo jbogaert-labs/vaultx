@@ -27,7 +27,7 @@ The first three are VaultX's own keys (WebAuthn):
   id, the existing keys stop working and everyone registers them again, of all three kinds.
 - **Checked by `doctor`.** The `passkeys` check (`python -m app.cli doctor --only passkeys`, or
   *System status*) says which name they are bound to, on which addresses they work and how many of
-  each kind exist, and warns if something is off. See [bewaking.md](bewaking.md#na-een-update-doctor).
+  each kind exist, and warns if something is off. See [bewaking.md](bewaking.md#after-an-update-doctor).
 - **Nothing secret on the server.** Per key VaultX stores the public key, the counter, the name and
   when it was last used ([wat-ziet-de-server.md](wat-ziet-de-server.md)). A different
   `VAULTX_SECRET_KEY` changes nothing about that
@@ -117,7 +117,7 @@ If you sign in through Authentik, Authentik itself asks for your passkey or Yubi
 or without password. You set that up in Authentik (the stage *WebAuthn / FIDO2 / Passkeys
 authenticator setup* to register them, *Authenticator validation* to ask for them). VaultX stores
 nothing of it. *Access* does show which Authentik users have no second factor, and a passkey counts
-there: see [toegang.md](toegang.md#wie-heeft-geen-tweede-factor). The Bitwarden apps via Authentik
+there: see [toegang.md](toegang.md#who-has-no-second-factor). The Bitwarden apps via Authentik
 (plugin `bitwarden-sso`) and unlocking with Authentik in VaultX Invuller use the same Authentik
 sign-in.
 

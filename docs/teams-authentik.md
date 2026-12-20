@@ -31,7 +31,7 @@ or the user name. VaultX never links on email: an email address is not unique in
 For this VaultX's Authentik token needs `authentik_core.view_user`, `view_group`, `add_group`,
 `add_user_to_group` and `remove_user_from_group` (the permission to change a group is not enough to
 put someone in it). They are in the role *VaultX* of the blueprint
-([toegang.md](toegang.md#rechten-van-vaultx-in-authentik)).
+([toegang.md](toegang.md#vaultx-permissions-in-authentik)).
 
 Everything is in the audit log (`authentik_group.create`, `authentik_group.sync`).
 
@@ -68,7 +68,7 @@ Set up once in Authentik (as administrator):
    Authentik: that is why you import the flow, and VaultX's token cannot create a flow, stage or policy
    itself.
 2. Add the role **VaultX invite** to the group `vaultx-serviceaccount` (see
-   [toegang.md](toegang.md#rechten-van-vaultx-in-authentik)): read, create and revoke invitations.
+   [toegang.md](toegang.md#vaultx-permissions-in-authentik)): read, create and revoke invitations.
 3. Turn the plugin on: *Settings > Plugins* > *Invite through Authentik*. It is off by default,
    because it lets people create an account themselves.
 

@@ -140,7 +140,7 @@ the name of the app in front, *Resolved* with the same ID, and the tags `problee
 - `python -m app.cli doctor` (and `GET /api/v1/health/details`) shows `ntfy`: where to (topic,
   server, with or without token), whether ntfy is reachable (`/v1/health`), whether *Integrations*
   overrides the environment and how many notifications are in the queue. Only *INFO*, *OK* or
-  *WARNING*, never an error.
+  *ATTENTION*, never an error.
 - `python -m app.cli ntfy-test`: a test notification from the node itself.
 - In the database: `ntfy_states` (which notification when, which problems are open; no personal
   data, only kind plus id or hash) and `ntfy_outbox` (the queue).

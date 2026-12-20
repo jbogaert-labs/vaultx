@@ -40,7 +40,7 @@ Format: `VXSNAP1\n<header as JSON>\n<AES-GCM(gzip(JSON))>`, with the header as a
   *Resolved* follows.
 - The dashboard also shows a warning when no snapshot succeeded for longer than two intervals
   (+1 hour).
-- `python -m app.cli doctor` (and `GET /api/v1/health/details`) then gives *WARNING* `media-sync`,
+- `python -m app.cli doctor` (and `GET /api/v1/health/details`) then gives *ATTENTION* `media-sync`,
   never an error: the node keeps getting traffic.
 - `/api/v1/metrics`: `vaultx_media_sync_ok` (1 succeeded, 0 failed, -1 no attempt yet) and
   `vaultx_media_sync_last_success_timestamp_seconds`.
@@ -57,7 +57,7 @@ media, opens it with this VaultX's passphrase, checks that header and content ma
 schema and counts (vaults, items, notes) with the live database. Nothing changes; the outcome goes
 into the audit log (`media_sync.verify`) and from there into:
 
-- `doctor`: *OK* "Snapshot verified … ago", *WARNING* when the check failed or found something
+- `doctor`: *OK* "Snapshot verified … ago", *ATTENTION* when the check failed or found something
   (different schema, far fewer items than live, too old), *INFO* when it has never been checked;
 - the dashboard (warning when the snapshot could not be opened);
 - the metrics `vaultx_media_sync_verify_ok` (1/0/-1) and
