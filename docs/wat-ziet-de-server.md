@@ -11,7 +11,7 @@ VaultX bewaart drie soorten gegevens:
 
 Daaronder staat per onderdeel wat in welke soort valt, wat er in ntfy-meldingen, logs en back-ups
 terechtkomt en wat andere diensten van VaultX te zien krijgen. Wat er gebeurt als iemand de server
-overneemt, staat in [runbook-server-overgenomen.md](runbook-server-overgenomen.md#wat-je-dan-nog-beschermt).
+overneemt, staat in [runbook-server-overgenomen.md](runbook-server-overgenomen.md#what-still-protects-you).
 
 ## In het kort
 

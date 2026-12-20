@@ -1,190 +1,189 @@
-# Runbook: is de server overgenomen?
+# Runbook: has the server been compromised?
 
-Voor als je vermoedt dat iemand anders een VaultX-node, de database of de VaultX-host in NPM in
-handen had: een onbekende login, een node die een andere commit draait dan jij uitrolde, een
-wijziging die niemand deed. Werk de stappen in volgorde af en noteer telkens het tijdstip.
+For when you suspect someone else had control of a VaultX node, the database or the VaultX host in
+NPM: an unknown sign-in, a node running a different commit than you rolled out, a change nobody
+made. Work through the steps in order and note the time each time.
 
-Niet voor een verloren gsm of laptop (daar volstaat *Mijn kluis* > *Apps, apparaten en beveiliging* >
-**Overal afmelden**) en niet voor één gelekt wachtwoord van een site.
+Not for a lost phone or laptop (*My vault* > *Apps, devices and security* > **Sign out everywhere**
+is enough there) and not for one leaked password of a site.
 
-## Waaraan je het merkt
+## How you notice
 
-| Waar | Wat |
+| Where | What |
 |---|---|
-| ntfy (kanaal `vaultx`) | *Login zonder Authentik van buitenaf* of *Nieuw toestel bij een kluis* die jij niet deed, een export of noodkit die jij niet maakte, *Noodtoegang aangevraagd* door iemand onverwacht, of *Auditlog: keten gebroken*. Deze meldingen staan buiten VaultX: wie de server heeft, kan ze niet meer terughalen. |
-| *Mijn kluis* > *Apps, apparaten en beveiliging* | Een toestel dat je niet kent, of een toestel dat aanmeldde **via ander toestel** of **via Authentik** terwijl jij dat niet deed. |
-| *Audit* | `user.admin_changed`, `user.created`, `user.identity_linked`, `integration.updated`, `plugin.updated`, `api_key.create`, `browser_extension.upload`, `vault.export`, `vault.auth_request.approve`, wijzigingen aan NPM-hosts (`npm_host.*`) of een uitrol van een SSO-plugin (`sso_plugin.*`) die niemand deed. **Keten controleren** (of de dagelijkse controle `audit` in *Systeemstatus*) meldt een regel die niet klopt. |
-| *Systeemstatus* (of `python -m app.cli doctor` per node) | **nodes**: een node met een *andere commit* dan de merge commit die je in ClusterForge zette; **migraties**: de database is nieuwer dan de code. |
-| De Bitwarden-apps | Ze melden je onverwacht af, of vragen opnieuw je tweede stap terwijl je niets wijzigde. |
-| De webkluis | Een vraag om je master password op een vreemd moment, of een melding `security.csp_violation` in de audit (de browser hield een script tegen). |
-| Authentik, NPM, ClusterForge | Een beheerder, token, flow of redirect-URI die je niet kent (Authentik: *Events*); een proxy host waarvan de upstream, het certificaat of de forward auth veranderde (NPM: *Audit Log*); een andere versie of env-waarde op de cluster (ClusterForge). |
+| ntfy (channel `vaultx`) | *Sign-in without Authentik from outside* or *New device on a vault* that you did not do, an export or emergency kit you did not make, *Emergency access requested* by someone unexpected, or *Audit log: chain broken*. These notifications live outside VaultX: whoever has the server can no longer take them back. |
+| *My vault* > *Apps, devices and security* | A device you do not know, or a device that signed in **via another device** or **via Authentik** while you did not. |
+| *Audit* | `user.admin_changed`, `user.created`, `user.identity_linked`, `integration.updated`, `plugin.updated`, `api_key.create`, `browser_extension.upload`, `vault.export`, `vault.auth_request.approve`, changes to NPM hosts (`npm_host.*`) or an SSO plugin rollout (`sso_plugin.*`) that nobody did. **Verify chain** (or the daily `audit` check in *System status*) reports a row that does not match. |
+| *System status* (or `python -m app.cli doctor` per node) | **nodes**: a node with a *different commit* than the merge commit you set in ClusterForge; **migrations**: the database is newer than the code. |
+| The Bitwarden apps | They sign you out unexpectedly, or ask for your second step again while you changed nothing. |
+| The web vault | A prompt for your master password at an odd moment, or a `security.csp_violation` entry in the audit log (the browser blocked a script). |
+| Authentik, NPM, ClusterForge | An admin, token, flow or redirect URI you do not know (Authentik: *Events*); a proxy host whose upstream, certificate or forward auth changed (NPM: *Audit Log*); a different version or env value on the cluster (ClusterForge). |
 
-## Wat je dan nog beschermt
+## What still protects you
 
-Je kluis, notities en de Configs- en SSH-kluis zijn **end-to-end versleuteld**. Wie de server heeft,
-heeft enkel versleutelde data, je versleutelde user key en een hash van je master password (de
-server hasht wat de app stuurt nog eens met PBKDF2, 600.000 iteraties). Om iets te lezen moet hij
-je master password raden, voor elke poging door je KDF heen (PBKDF2 of Argon2id). Een lang, uniek
-master password is hier de echte bescherming.
+Your vault, notes and the Configs and SSH vault are **end-to-end encrypted**. Whoever has the server
+only has encrypted data, your encrypted user key and a hash of your master password (the server
+hashes what the app sends once more with PBKDF2, 600,000 iterations). To read anything they must
+guess your master password, going through your KDF (PBKDF2 or Argon2id) for every attempt. A long,
+unique master password is the real protection here.
 
-Daarbovenop, voor de eigen clients van VaultX (webkluis en Invuller), zie ook
-[bitwarden-meldingen-2026.md](bitwarden-meldingen-2026.md#een-kwaadaardige-server-eth-zürich-februari-2026):
+On top of that, for VaultX's own clients (web vault and Invuller), see also
+[bitwarden-meldingen-2026.md](bitwarden-meldingen-2026.md#a-malicious-server-eth-zürich-february-2026):
 
-- **KDF-minimum**: ze weigeren PBKDF2 onder 600.000 iteraties en een te zwakke Argon2id. Een server
-  kan ze dus niet laten aanmelden met een goedkoop te kraken afleiding. De Bitwarden-apps aanvaarden
-  PBKDF2 vanaf 5.000 iteraties: daar telt de sterkte van je master password nog meer.
-- **MAC**: ze aanvaarden enkel versleuteling met een MAC (EncString type 2) en controleren die vóór
-  het ontsleutelen. Een server kan geen versleutelde tekst ongemerkt aanpassen.
-- **Vingerafdrukzin**: bij het bevestigen van een lid van een gedeelde kluis, bij noodtoegang en bij
-  inloggen met apparaat versleutelt je browser voor een publieke sleutel die de server geeft. Vergelijk
-  de vijf woorden altijd via een ander kanaal (telefoon, naast elkaar): een sleutel van de server zelf
-  geeft andere woorden.
-- **Notities**: een server die de inhoud van twee notities verwisselt, valt op (de browser meldt het).
-  Velden van kluisitems verwisselen kan wel, zoals bij Bitwarden zelf.
+- **KDF minimum**: they refuse PBKDF2 below 600,000 iterations and a too weak Argon2id. A server can
+  therefore not make them sign in with a derivation that is cheap to crack. The Bitwarden apps
+  accept PBKDF2 from 5,000 iterations: there the strength of your master password counts even more.
+- **MAC**: they only accept encryption with a MAC (EncString type 2) and verify it before
+  decrypting. A server cannot change encrypted text unnoticed.
+- **Fingerprint phrase**: when confirming a member of a shared vault, for emergency access and for
+  log in with device, your browser encrypts for a public key the server gives. Always compare the
+  five words via another channel (phone, side by side): a key of the server itself gives other
+  words.
+- **Notes**: a server that swaps the content of two notes is noticed (the browser reports it).
+  Swapping fields of vault items is possible, as with Bitwarden itself.
 
-Wat **niet** beschermt is:
+What does **not** protect:
 
-- **De code van de webkluis.** Die komt van de server. Wie de server heeft, kan een webkluis serveren
-  die je master password meeleest zodra je ontgrendelt (ook in *Notities*, de *Configs-kluis* en de
-  *SSH-kluis*). Hetzelfde geldt voor wat je van de server downloadt: de Invuller (de zip voor
-  Chromium) en de Obsidian-plugin VaultX Sync. De Bitwarden-apps uit de winkels hebben dat probleem niet.
-- **Wat VaultX met `VAULTX_SECRET_KEY` versleutelt**: de geheimen van de integraties, het wachtwoord
-  van het NPM-account, client secrets van automatische login, het bind-wachtwoord voor LDAP en de
-  geheimen van je authenticator-app (tweede stap). Wie de server had, kende die.
+- **The code of the web vault.** It comes from the server. Whoever has the server can serve a web
+  vault that reads your master password as soon as you unlock (also in *Notes*, the *Configs vault*
+  and the *SSH vault*). The same goes for what you download from the server: the Invuller (the
+  Chromium zip) and the Obsidian plugin VaultX Sync. The Bitwarden apps from the stores do not have
+  that problem.
+- **What VaultX encrypts with `VAULTX_SECRET_KEY`**: the integration secrets, the password of the
+  NPM account, client secrets of automatic sign-in, the LDAP bind password and the secrets of your
+  authenticator app (second step). Whoever had the server knew those.
 
-## Wat je doet
+## What you do
 
-### 1. Afsluiten
+### 1. Shut it off
 
-1. Zet in NPM de proxy host van VaultX uit (*Disable*), zodat niemand er van buitenaf nog bij kan.
-2. Lijkt een node zelf overgenomen, stop dan VaultX op elke node: `systemctl stop cf-vaultx`.
-3. **Ontgrendel niets in de browser** (webkluis, Notities, Configs-kluis, SSH-kluis) en installeer of
-   update niets van de server tot stap 4 klaar is. De Bitwarden-apps houden een offline kopie van je
-   kluis bij: daarmee kan je verder (alleen lezen).
-4. Rol geen SSO-plugin uit via SSH: een overgenomen server kan het wachtwoord dat je daar typt meelezen.
+1. Disable VaultX's proxy host in NPM (*Disable*), so nobody can reach it from outside.
+2. If a node itself looks compromised, stop VaultX on every node: `systemctl stop cf-vaultx`.
+3. **Unlock nothing in the browser** (web vault, Notes, Configs vault, SSH vault) and install or
+   update nothing from the server until step 4 is done. The Bitwarden apps keep an offline copy of
+   your vault: you can carry on with that (read-only).
+4. Do not roll out an SSO plugin via SSH: a compromised server can read the password you type there.
 
-### 2. Bewijs bewaren
+### 2. Keep evidence
 
-Vóór je iets terugzet of wist, op een andere machine dan de nodes:
+Before you restore or wipe anything, on a machine other than the nodes:
 
-- een dump van de huidige database (`pg_dump -Fc`, zoals in [backup.md](backup.md)), apart van je
-  gewone back-ups;
-- `journalctl -u cf-vaultx` van elke node en de logs van nginx op de nodes;
-- een export van de auditlog (*Audit* > **Exporteren (CSV)**, of uit de dump), de *Events* van
-  Authentik, de *Audit Log* van NPM en de meldingen in ntfy (72 uur in de cache).
+- a dump of the current database (`pg_dump -Fc`, as in [backup.md](backup.md)), separate from your
+  regular backups;
+- `journalctl -u cf-vaultx` of every node and the nginx logs on the nodes;
+- an export of the audit log (*Audit* > **Export (CSV)**, or from the dump), Authentik's *Events*,
+  NPM's *Audit Log* and the notifications in ntfy (72 hours in the cache).
 
-### 3. Sinds wanneer?
+### 3. Since when?
 
-Zoek het eerste vreemde moment: de oudste vreemde regel in de audit, ntfy, Authentik of NPM, of de
-eerste node met een andere commit. Alles wat daarna in VaultX veranderde, is verdacht. Elke back-up van
-vóór dat moment is een kandidaat voor stap 5.
+Find the first odd moment: the oldest odd row in the audit log, ntfy, Authentik or NPM, or the first
+node with a different commit. Everything that changed in VaultX after that is suspect. Every backup
+from before that moment is a candidate for step 5.
 
-### 4. Een schone VaultX
+### 4. A clean VaultX
 
-1. Bouw de nodes opnieuw in ClusterForge, met als *Versie van VaultX* een merge commit die je kent
-   (nooit `main`). Vertrouw de bestaande nodes niet meer.
-2. Nieuwe **`VAULTX_SECRET_KEY`** (64 willekeurige tekens) en een nieuw wachtwoord voor de
-   databasegebruiker. Met een nieuwe sleutel is elk geheim uit de lijst hierboven onleesbaar: dat is de
-   bedoeling, je vult ze in stap 6 opnieuw in. Aangemelde browsers en Bitwarden-apps blijven wel
-   aangemeld (hun sessies hangen niet aan die sleutel): die meld je af in stap 7.
-3. Controleer per node: `python -m app.cli doctor` geeft **nodes OK** (overal dezelfde commit).
+1. Rebuild the nodes in ClusterForge, with a merge commit you know as *Version of VaultX* (never
+   `main`). Do not trust the existing nodes anymore.
+2. New **`VAULTX_SECRET_KEY`** (64 random characters) and a new password for the database user. With
+   a new key every secret from the list above is unreadable: that is intended, you fill them in again
+   in step 6. Signed-in browsers and Bitwarden apps do stay signed in (their sessions do not depend on
+   that key): you sign them out in step 7.
+3. Check per node: `python -m app.cli doctor` gives **nodes OK** (the same commit everywhere).
 
-### 5. Terugzetten uit een dump
+### 5. Restoring from a dump
 
-Veranderde er sinds het eerste vreemde moment iets in je data (items, notities, gebruikers,
-organisaties), zet dan een dump van **vóór** dat moment terug:
+If anything in your data changed since the first odd moment (items, notes, users, organizations),
+restore a dump from **before** that moment:
 
-1. Exporteer eerst je kluis in een Bitwarden-app met een recente kopie (*Exporteren*, JSON met een
-   wachtwoord), zodat je ziet wat er sindsdien bijkwam. Behandel die export als verdacht en bewaar ze
-   niet langer dan nodig.
-2. Controleer de dump: `python -m app.cli verify-backup --into vaultx_verify --upgrade <dump>`
-   (zie [backup.md](backup.md#checking-whether-a-backup-can-be-restored)). Met de nieuwe
-   `VAULTX_SECRET_KEY` faalt de controle *geheime sleutel* (de oude NPM-wachtwoorden gaan niet open);
-   dat klopt.
-3. Zet hem terug zoals in [backup.md](backup.md#restoring) en zet daarna met de hand terug wat
-   sindsdien echt van jou bijkwam.
+1. First export your vault in a Bitwarden app with a recent copy (*Export*, JSON with a password),
+   so you see what was added since. Treat that export as suspect and keep it no longer than needed.
+2. Verify the dump: `python -m app.cli verify-backup --into vaultx_verify --upgrade <dump>` (see
+   [backup.md](backup.md#checking-whether-a-backup-can-be-restored)). With the new
+   `VAULTX_SECRET_KEY` the *secret key* check fails (the old NPM passwords do not open); that is
+   correct.
+3. Restore it as in [backup.md](backup.md#restoring) and then put back by hand what was really yours
+   since.
 
-### 6. Geheimen buiten VaultX vernieuwen
+### 6. Renewing secrets outside VaultX
 
-Vernieuw wat VaultX kende en vul het nieuwe geheim in op *Integraties* (of in ClusterForge voor de
-env-waarden):
+Renew what VaultX knew and fill in the new secret on *Integrations* (or in ClusterForge for the env
+values):
 
-| Wat | Waar je het vernieuwt |
+| What | Where you renew it |
 |---|---|
-| API-token van VaultX in Authentik | Authentik: oude token verwijderen, nieuwe maken met dezelfde rechten ([authentik.md](authentik.md)). Kijk ook na wat die token deed: beheerders, tokens, flows, providers en outposts. |
-| Client secret van de OIDC-provider van VaultX | Authentik: provider van VaultX > nieuw client secret; in ClusterForge `VAULTX_OIDC_CLIENT_SECRET`. Kijk de redirect-URI's na. |
-| Wachtwoord van het NPM-account van VaultX | NPM: nieuw wachtwoord; in VaultX de NPM-koppeling opnieuw invullen. Kijk elke proxy host na (upstream, certificaat, Advanced, forward auth). |
-| Bind-account van de LDAP-outpost | Authentik: nieuw wachtwoord; in VaultX *LDAP-outpost* opnieuw invullen en **Bind testen**. |
-| Client secrets van automatische login | Per app opnieuw invullen ([autologin.md](autologin.md)). |
-| Token van ntfy | ntfy: nieuw token voor het app-account; in ClusterForge `NTFY_TOKEN` of op *Integraties*. |
-| Installatie voor pushmeldingen | Nieuwe installatie-id en -sleutel op bitwarden.com/host ([bitwarden-gsm.md](bitwarden-gsm.md)). |
-| Token en wachtzin van de sync met media | Samen met media vernieuwen ([media-sync.md](media-sync.md)). |
-| API-sleutels voor dashboards (`vxk_…`) | Op je gebruikerspagina alle sleutels intrekken en nieuwe maken. |
-| API-sleutel voor de Bitwarden-CLI | *Mijn kluis* > *API-sleutel voor de Bitwarden-CLI* > **Nieuwe sleutel**. |
+| VaultX's API token in Authentik | Authentik: delete the old token, create a new one with the same permissions ([authentik.md](authentik.md)). Also check what that token did: admins, tokens, flows, providers and outposts. |
+| Client secret of VaultX's OIDC provider | Authentik: VaultX's provider > new client secret; in ClusterForge `VAULTX_OIDC_CLIENT_SECRET`. Check the redirect URIs. |
+| Password of VaultX's NPM account | NPM: new password; in VaultX fill in the NPM connection again. Check every proxy host (upstream, certificate, Advanced, forward auth). |
+| Bind account of the LDAP outpost | Authentik: new password; in VaultX fill in *LDAP outpost* again and **Test bind**. |
+| Client secrets of automatic sign-in | Fill in again per app ([autologin.md](autologin.md)). |
+| ntfy token | ntfy: new token for the app account; in ClusterForge `NTFY_TOKEN` or on *Integrations*. |
+| Push notification installation | New installation id and key at bitwarden.com/host ([bitwarden-gsm.md](bitwarden-gsm.md)). |
+| Token and passphrase of sync with media | Renew together with media ([media-sync.md](media-sync.md)). |
+| Dashboard API keys (`vxk_…`) | Revoke all keys on your user page and create new ones. |
+| API key for the Bitwarden CLI | *My vault* > *API key for the Bitwarden CLI* > **New key**. |
 
-De doelen van je SSO-plugins: kijk in *SSO* > *SSO-plugins* of **Nakijken op het toestel** wijzigingen
-toont, en rol pas opnieuw uit op de schone VaultX.
+The targets of your SSO plugins: check in *SSO* > *SSO plugins* whether **Check on the device**
+shows changes, and only roll out again on the clean VaultX.
 
-### 7. Je account en je kluis
+### 7. Your account and your vault
 
-Op de schone VaultX, via het adres op het LAN (de proxy host in NPM staat nog uit), voor elke gebruiker
-(andere gebruikers doen stap 2 tot 5 zelf):
+On the clean VaultX, via the LAN address (the proxy host in NPM is still off), for every user (other
+users do steps 2 to 5 themselves):
 
-1. **Tweede stap opnieuw instellen.** De geheimen van je authenticator-app waren gekend en werken met de
-   nieuwe sleutel niet meer. Zet ze eerst op een node terug: `python -m app.cli reset-vault-2fa <e-mail>`
-   en `python -m app.cli reset-login-2fa <login>`.
-2. **Overal afmelden** (*Mijn kluis* > *Apps, apparaten en beveiliging*). Sessies en apparaten uit de
-   dump zijn nog geldig, ook met een nieuwe `VAULTX_SECRET_KEY`. Dit meldt elke browser, elke
-   Bitwarden-app en elk apparaat dat met Authentik ontgrendelt af, en "2FA onthouden" vervalt. Meld
-   daarna opnieuw aan en kijk de lijst met apparaten na: die moet leeg zijn (afgemelde apparaten
-   staan apart).
-3. Stel je tweede stap opnieuw in, met een nieuwe QR-code en nieuwe herstelcodes. Kijk ook de lijst met
-   beveiligingssleutels na en verwijder er een die je niet kent.
-4. **Master password wijzigen** (*Mijn kluis* > **Master password wijzigen**, met Argon2id).
-5. **Wie mag erbij**: noodtoegang (wie, welk soort, wachttijd), leden van gedeelde kluizen en wie op
-   bevestiging wacht, teams en beheerders op *Gebruikers*. Verwijder alle Sends.
-6. Zet de proxy host in NPM weer aan. Log in de Bitwarden-apps opnieuw in, installeer de Invuller en
-   VaultX Sync opnieuw vanaf de schone VaultX (*Browserextensies*), en kijk of de vingerafdrukzin in je
-   apps dezelfde is als in de webkluis.
+1. **Set up the second step again.** The secrets of your authenticator app were known and do not
+   work with the new key anymore. Reset them on a node first:
+   `python -m app.cli reset-vault-2fa <e-mail>` and `python -m app.cli reset-login-2fa <login>`.
+2. **Sign out everywhere** (*My vault* > *Apps, devices and security*). Sessions and devices from the
+   dump are still valid, also with a new `VAULTX_SECRET_KEY`. This signs out every browser, every
+   Bitwarden app and every device that unlocks with Authentik, and "remember 2FA" expires. Then sign
+   in again and check the device list: it must be empty (signed-out devices are listed separately).
+3. Set up your second step again, with a new QR code and new recovery codes. Also check the list of
+   security keys and remove one you do not know.
+4. **Change master password** (*My vault* > **Change master password**, with Argon2id).
+5. **Who has access**: emergency access (who, which kind, waiting time), members of shared vaults
+   and who is waiting for confirmation, teams and admins on *Users*. Delete all Sends.
+6. Turn the proxy host in NPM back on. Sign in to the Bitwarden apps again, reinstall the Invuller
+   and VaultX Sync from the clean VaultX (*Browser extensions*), and check that the fingerprint
+   phrase in your apps is the same as in the web vault.
 
-### 8. Was je master password in gevaar?
+### 8. Was your master password at risk?
 
-Ontgrendelde je iets in de browser terwijl de server niet te vertrouwen was, of typte je je master
-password in iets dat van de server kwam, ga er dan van uit dat **je master password en je user key
-gekend zijn**. Een nieuw master password alleen helpt dan niet: dat pakt dezelfde user key enkel
-opnieuw in, en wie die sleutel en een oude kopie van de database heeft, leest alles. Dan:
+If you unlocked anything in the browser while the server could not be trusted, or typed your master
+password into something that came from the server, assume that **your master password and your user
+key are known**. A new master password alone does not help then: it only wraps the same user key
+again, and whoever has that key and an old copy of the database reads everything. Then:
 
-1. Verander de **wachtwoorden in je kluis zelf**, te beginnen met wat het meest openzet: Authentik,
-   Proxmox, OPNsense, NPM, je e-mail, de bank. Voor NPM, Proxmox en OPNsense kan VaultX dat zelf
-   ([wachtwoorden roteren](bitwarden.md#wachtwoorden-roteren-npm-proxmox-opnsense)). Maak ook nieuwe
-   SSH-sleutels en haal de oude uit `authorized_keys`, en vervang de geheimen in je Configs-kluis.
-2. **Vervang de sleutel van je kluis**, pas als de server weer schoon is (stap 7): *Mijn kluis* >
-   **Master password wijzigen**, vink **Ook de encryptiesleutel van mijn kluis vervangen** aan en kies
-   meteen een nieuw master password. Klik daarna op **Back-up nu wissen**: die back-up is met de oude
-   sleutel versleuteld. Items, mappen, Sends, notities, de Configs-kluis en noodtoegang krijgen zo een
-   nieuwe sleutel, zonder export en import. Zie [sleutelrotatie.md](sleutelrotatie.md).
-3. Het **sleutelpaar** blijft daarbij hetzelfde (en dus ook je vingerafdrukzin), en wie je oude user
-   key had, kon ook je private key lezen. Gedeelde kluizen (hun sleutel staat versleuteld met je
-   publieke sleutel) maak je daarom opnieuw: nieuwe gedeelde kluis, items verhuizen, de oude
-   verwijderen. Wil je ook een nieuw sleutelpaar, dan kan dat enkel met een nieuwe kluis: exporteer in
-   een Bitwarden-app (JSON met een wachtwoord), maak de kluis leeg (*Mijn kluis* > *Apps, apparaten en
-   beveiliging* > **Kluis leegmaken**), activeer ze opnieuw met een nieuw master password en importeer
-   in de extensie of de desktop-app (*Importeren*, zie [bitwarden.md](bitwarden.md#importeren)).
-   Notities en de Configs-kluis exporteer je dan vooraf apart (de kluis leegmaken wist ze), en
-   noodtoegang stel je opnieuw in.
+1. Change the **passwords in your vault itself**, starting with what opens the most: Authentik,
+   Proxmox, OPNsense, NPM, your e-mail, the bank. For NPM, Proxmox and OPNsense VaultX can do that
+   itself ([rotating passwords](bitwarden.md#wachtwoorden-roteren-npm-proxmox-opnsense)). Also create
+   new SSH keys and remove the old ones from `authorized_keys`, and replace the secrets in your
+   Configs vault.
+2. **Replace the key of your vault**, only once the server is clean again (step 7): *My vault* >
+   **Change master password**, tick **Also replace the encryption key of my vault** and choose a new
+   master password at the same time. Then click **Delete backup now**: that backup is encrypted with
+   the old key. Items, folders, Sends, notes, the Configs vault and emergency access thus get a new
+   key, without export and import. See [sleutelrotatie.md](sleutelrotatie.md).
+3. The **key pair** stays the same in the process (and so does your fingerprint phrase), and whoever
+   had your old user key could also read your private key. Recreate shared vaults therefore (their
+   key is encrypted with your public key): new shared vault, move the items, delete the old one. If
+   you also want a new key pair, that is only possible with a new vault: export in a Bitwarden app
+   (JSON with a password), empty the vault (*My vault* > *Apps, devices and security* > **Empty
+   vault**), activate it again with a new master password and import in the extension or the desktop
+   app (*Import*, see [bitwarden.md](bitwarden.md#importeren)). Export notes and the Configs vault
+   separately beforehand (emptying the vault wipes them), and set up emergency access again.
 
-Gebruikte je tijdens die periode enkel de Bitwarden-apps uit de winkels, dan volstaan stap 6 en 7.
+If you only used the Bitwarden apps from the stores during that period, steps 6 and 7 are enough.
 
-### 9. Achteraf
+### 9. Afterwards
 
-- Zet ntfy aan als dat nog niet zo was, met de meldingen van *Wat je merkt* hierboven.
-- Laat `verify-backup` elke nacht lopen en bewaar back-ups en exports van de auditlog op een andere
-  machine.
-- Schrijf op wat er gebeurde en vanaf wanneer, voor de volgende keer.
+- Turn on ntfy if it was not yet, with the notifications from *How you notice* above.
+- Have `verify-backup` run every night and keep backups and audit log exports on another machine.
+- Write down what happened and since when, for next time.
 
-## Wat je nooit doet
+## What you never do
 
-- Een verdachte node "even opkuisen" en laten draaien: bouw opnieuw vanaf een gekende commit.
-- Je master password typen in de webkluis van een server die je niet vertrouwt.
-- De oude `VAULTX_SECRET_KEY` of oude tokens hergebruiken op de schone VaultX.
-- Bewijs wissen vóór stap 2, of een dump terugzetten in de live database zonder eerst `verify-backup`.
+- "Quickly clean up" a suspect node and keep it running: rebuild from a known commit.
+- Type your master password into the web vault of a server you do not trust.
+- Reuse the old `VAULTX_SECRET_KEY` or old tokens on the clean VaultX.
+- Wipe evidence before step 2, or restore a dump into the live database without `verify-backup`
+  first.
