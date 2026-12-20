@@ -1,6 +1,4 @@
-# Workflow van de publieke repo (jbogaert-labs/vaultx): de publicatie (docs/releasing.md) zet de map
-# .github/public-workflows/ van de ontwikkelrepo daar als .github/workflows/. In de ontwikkelrepo
-# draait dit niet.
+# Releases van jbogaert-labs/vaultx (de bronrepo, zie docs/releasing.md).
 #
 # De eigenaar publiceert elke release zelf in de webinterface van GitHub (Releases > Draft a new
 # release > tag vX.Y.Z > Publish release); deze workflow maakt of wijzigt nooit een release. Bij

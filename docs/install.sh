@@ -247,11 +247,11 @@ port_in_use() {
   if command -v ss >/dev/null 2>&1; then
     [ -n "$(ss -Hltn "sport = :$port" 2>/dev/null || true)" ] && return 0
   elif command -v netstat >/dev/null 2>&1; then
-    netstat -ltn 2>/dev/null | awk '{ print $4 }' | grep -Eq "[:.]$port\$" && return 0
+    grep -Eq "[:.]$port\$" <<<"$(netstat -ltn 2>/dev/null | awk '{ print $4 }')" && return 0
   fi
   # A port published by a stopped container is not listening yet but still taken by Docker.
   if command -v docker >/dev/null 2>&1; then
-    as_root docker ps -a --format '{{.Ports}}' 2>/dev/null | grep -Eq "[:.]$port->" && return 0
+    grep -Eq "[:.]$port->" <<<"$(as_root docker ps -a --format '{{.Ports}}' 2>/dev/null)" && return 0
   fi
   return 1
 }
