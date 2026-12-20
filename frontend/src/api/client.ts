@@ -129,6 +129,16 @@ export function isLocal(): boolean {
   }
 }
 
+// Same rule as safe_next() on the server (app/api/auth.py): only a path within VaultX, never
+// "//host" or "/\\host" (a browser treats both as another site) and nothing with a scheme.
+const SAFE_NEXT = /^\/(?![/\\])[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#]*$/;
+
+/** `next` from a URL, if it is a path within VaultX; otherwise "/" (no open redirect). */
+export function safeNext(value: string | null | undefined): string {
+  if (!value || value.length > 2048 || !SAFE_NEXT.test(value)) return "/";
+  return value;
+}
+
 /** Loginpagina (wachtwoord of Authentik), daarna terug naar `next`. Lokaal blijft lokaal. */
 export function loginUrl(next = window.location.pathname + window.location.search + window.location.hash): string {
   return `/login?${isLocal() ? "lokaal=1&" : ""}next=${encodeURIComponent(next)}`;
