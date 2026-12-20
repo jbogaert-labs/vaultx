@@ -14,8 +14,6 @@ import pytest
 
 GITHUB = Path(__file__).resolve().parents[2] / ".github"
 WORKFLOWS = GITHUB / "workflows"
-# De workflows van de publieke repo; bij het publiceren worden ze daar .github/workflows/.
-PUBLIC_WORKFLOWS = GITHUB / "public-workflows"
 MAX_MINUTES = 60
 TIMEOUT = re.compile(r"^    timeout-minutes:\s*(\d+)\s*$")
 # Een job die een herbruikbare workflow aanroept, mag geen timeout-minutes hebben (die van de
@@ -57,7 +55,7 @@ def test_jobs_parser_reads_jobs():
 
 
 def test_every_job_has_a_timeout():
-    files = sorted(WORKFLOWS.glob("*.yml")) + sorted(PUBLIC_WORKFLOWS.glob("*.yml"))
+    files = sorted(WORKFLOWS.glob("*.yml"))
     assert files, "geen workflows gevonden"
     for wf in files:
         found = jobs(wf.read_text(encoding="utf-8"))

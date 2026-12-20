@@ -1879,6 +1879,8 @@ def update_steps(ctx, worker, sites: Sites, api: str, account, headers: dict, vi
     site.close()
 
     step("Ontgrendelen met vingerafdruk (passkey met PRF, hier een virtuele authenticator): instellen, vergrendelen, ontgrendelen")
+    # Taal "auto" volgt de browser, en headless Chromium geeft soms "en": de test leest Nederlands.
+    worker.evaluate("ready.then(() => setSettings({ settings: { language: 'nl' } }))")
     ext_id = worker.url.split("/")[2]
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))

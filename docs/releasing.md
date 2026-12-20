@@ -1,65 +1,58 @@
 # Een release maken (publieke release)
 
-Versies volgen [semver](https://semver.org): `MAJOR.MINOR.PATCH` (bv. `0.9.0`). De ontwikkeling
-gebeurt in de ontwikkelrepo; een release gaat als schone kopie naar de publieke repo
-`jbogaert-labs/vaultx`, met de gedeelde workflow van de organisatie (`jbogaert-labs/.github`,
-*publish-to-public.yml*). De eigenaar publiceert de release zelf in de webinterface van GitHub;
-geen workflow maakt of wijzigt een release.
+Versies volgen [semver](https://semver.org): `MAJOR.MINOR.PATCH` (bv. `0.9.0`). Sinds 20/12/2026 is
+`jbogaert-labs/vaultx` de bronrepo: alle ontwikkeling gebeurt hier, in PR's naar `main`, met CI.
+Deze repo is publiek: alles wat in git staat, is meteen voor iedereen zichtbaar. De vroegere
+ontwikkelrepo is een archief; er is geen aparte export of publicatieworkflow meer. De eigenaar
+publiceert de release zelf in de webinterface van GitHub; geen workflow maakt of wijzigt een release.
 
 ## Stappen
 
 1. **Versie**: dezelfde in `backend/app/__init__.py` (`__version__`), `backend/pyproject.toml` en
    `frontend/package.json`, in een PR.
 2. **Release-notes**: een sectie `## [0.9.0] - <datum>` bovenaan `CHANGELOG.md`, in het Engels,
-   met `###` voor kopjes erin (een `##` sluit de sectie af). De gedeelde workflow neemt die tekst
-   voor de releasecommit en de tag; dezelfde tekst komt in de beschrijving van de release.
-3. **Controle**: `.github/scripts/check-public-export.sh` maakt dezelfde export als de gedeelde
-   workflow en doet dezelfde lekscan (zie hieronder), strenger. CI draait het op elke PR.
-4. **Dry-run**: Actions > *Publiceren naar jbogaert-labs* > *Run workflow*, versie `0.9.0`,
-   *dry_run* aan. Er wordt niets gepusht; het artifact `public-export-v0.9.0` bevat de export en
-   `notes.md` om na te kijken.
-5. **Publiceren**: dezelfde workflow met *dry_run* uit. De gedeelde workflow zet de commit
-   "Release v0.9.0" en de tag `v0.9.0` in de publieke repo. Nodig in de ontwikkelrepo: de
-   variabele `RELEASE_APP_ID` en het secret `RELEASE_APP_PRIVATE_KEY` (de GitHub-app van de
-   organisatie).
-6. **Release**: in de publieke repo *Releases > Draft a new release*, tag `v0.9.0`, titel
+   met `###` voor kopjes erin (een `##` sluit de sectie af). Dezelfde tekst komt in de
+   beschrijving van de release.
+3. **Controle**: `.github/scripts/lekscan.sh --release` (CI draait het op elke PR en op `main`):
+   de changelog-sectie van de huidige versie en de lekscan hieronder.
+4. **Release**: *Releases > Draft a new release*, nieuwe tag `v0.9.0` op `main`, titel
    `VaultX v0.9.0`, de sectie uit `CHANGELOG.md` als beschrijving, en *Publish release*. Een
    pre-release (`1.0.0-rc.1`, of het vakje *Set as a pre-release*) krijgt geen `:latest`.
-7. **Images en docs**: daar draait `.github/workflows/release.yml` (in de ontwikkelrepo
-   `.github/public-workflows/release.yml`). Die controleert dat de tag gelijk is aan `__version__`,
-   bouwt `ghcr.io/jbogaert-labs/vaultx-backend` en `-web` (amd64 en arm64; tags `v0.9.0`, `0.9.0`,
-   `0.9` en `latest`, met een herkomstattest) en zet de documentatiesite op GitHub Pages (de
-   gedeelde workflow *public-release.yml*).
+5. **Images en docs**: `.github/workflows/release.yml` controleert dat de tag gelijk is aan
+   `__version__`, bouwt `ghcr.io/jbogaert-labs/vaultx-backend` en `-web` (amd64 en arm64; tags
+   `v0.9.0`, `0.9.0`, `0.9` en `latest`, met een herkomstattest) en zet de documentatiesite op
+   GitHub Pages (de gedeelde workflow *public-release.yml*).
 
-Eenmalig in de publieke repo: de repo zelf publiek vóór de eerste release (Pages en de
-herkomstattesten werken op het gratis plan enkel in een publieke repo); na de eerste release de
-GHCR-pakketten op *Public* (Packages > package settings), anders kan `docker pull` niet zonder
-login; Pages met bron *GitHub Actions*, en in de omgeving *github-pages* een regel die tags `v*`
-toelaat (een release draait op de tag, niet op `main`); private vulnerability reporting aan
-(Settings > Security, zie `SECURITY.md`). In de ontwikkelrepo houdt de variabele
-`INTERNAL_HOST_PATTERNS` de CI-controle op interne hostnamen bij.
+Eenmalig in de repo: de GHCR-pakketten op *Public* (Packages > package settings), anders kan
+`docker pull` niet zonder login; Pages met bron *GitHub Actions*, en in de omgeving *github-pages*
+een regel die tags `v*` toelaat (een release draait op de tag, niet op `main`); private
+vulnerability reporting aan (Settings > Security, zie `SECURITY.md`). De variabele
+`INTERNAL_HOST_PATTERNS` houdt de CI-controle op interne hostnamen bij; de secrets
+`AMO_JWT_ISSUER` en `AMO_JWT_SECRET` zijn voor het ondertekenen van de Firefox-versie van de
+Invuller (workflow *Invuller ondertekenen voor Firefox*).
 
 *Over & updates* in elke installatie toont de nieuwe release na *Op updates controleren*
-(`VAULTX_UPDATES_REPO`, standaard de publieke repo).
+(`VAULTX_UPDATES_REPO`, standaard deze repo).
 
-## Wat in de publieke repo komt
+## Lekscan
 
-- Alles wat in git staat, behalve wat de gedeelde workflow altijd weglaat (`.github/workflows/`,
-  `.env` en `.env.*`, `*.pem`, `*.key`, `.publicignore`, `.release-allow`) en wat in
-  `.publicignore` staat: het ontwerpdossier, `BACKLOG.md`, `.github/dependabot.yml` en het
-  controlescript zelf.
-- `.github/public-workflows/` wordt daar `.github/workflows/`: de publieke repo draait enkel de
-  release-workflow.
-- De lekscan weigert interne IP-adressen (`10.x`, `172.16-31.x`, `192.168.x`), de domeinnaam en de
-  GitHub-namen van de eigenaar, en wat gitleaks als geheim ziet. Bewuste uitzonderingen:
-  - `.release-allow`: één regex per regel, zonder commentaar of lege regels (een lege regel laat
-    alles door). Nu: `docs.jbogaert.be` (de documentatiesite) en de voorbeeldadressen
-    `192.168.0.x` en `192.168.1.x`, `10.0.0.x`, `172.16.0.x` en `172.17.0.x`.
-  - `.gitleaks.toml`: verzonnen testwaarden, exact; of `gitleaks:allow` in een commentaar op de
-    regel.
-- Gebruik in nieuwe code, tests en docs `example.com` en die voorbeeldadressen. De controle hier
-  is strenger dan de gedeelde workflow: op een regel met een toegestane vorm mag niets anders
-  staan dat de scan weigert.
+Omdat de bronrepo publiek is, weigert `.github/scripts/lekscan.sh` (CI, job *deploy-scripts*) elke
+PR met:
+
+- bestanden die nooit in een publieke repo horen: `.env` en `.env.*` (behalve `.env.example`),
+  `*.pem`, `*.key`, `CLAUDE.md`, `.claude/`, het ontwerpdossier (`NN-naam.md` in de root) en
+  `.publicignore` (wat vroeger bij het publiceren wegviel, mag nu niet in git staan);
+- interne IP-adressen (`10.x`, `172.16-31.x`, `192.168.x`), de domeinnaam en de GitHub-naam van de
+  eigenaar. Bewuste uitzonderingen in `.release-allow`: één regex per regel, zonder commentaar of
+  lege regels (een lege regel laat alles door). Nu: `docs.jbogaert.be` (de documentatiesite), de
+  voorbeeldadressen `192.168.0.x` en `192.168.1.x`, `10.0.0.x`, `172.16.0.x` en `172.17.0.x`, en
+  de sponsorlink. Op een regel met een toegestane vorm mag niets anders staan dat de scan weigert;
+- wat gitleaks als geheim ziet. Uitzonderingen in `.gitleaks.toml`: verzonnen testwaarden, exact;
+  of `gitleaks:allow` in een commentaar op de regel.
+
+Gebruik in nieuwe code, tests en docs `example.com` en die voorbeeldadressen. Lokaal vóór een push:
+`.github/scripts/lekscan.sh` (nieuwe bestanden eerst `git add`en). Een geheim dat toch op GitHub
+belandde, is uitgelekt: trek het in, ook als de commit daarna verdwijnt.
 
 ## Installeren in één regel
 
@@ -98,7 +91,7 @@ CI draait het script ook (zonder GIF), zodat het niet stilletjes stukgaat.
 `docs/` met `mkdocs.yml` in de root: Engels `pagina.md`, Nederlands `pagina.nl.md`, thema material
 en `mkdocs-static-i18n`. Enkel de pagina's in `exclude_docs` (met `!`) en de installatiescripts
 komen op de site; de Nederlandse handleidingen in `docs/` blijven in de repo. De release-workflow
-van de publieke repo bouwt de site met de gedeelde workflow *public-release.yml* en zet ze op
+bouwt de site met de gedeelde workflow *public-release.yml* en zet ze op
 GitHub Pages (https://docs.jbogaert.be/vaultx/). Een wijziging aan de site of aan de
 installatiescripts staat dus pas online na de volgende release. Deze repo heeft enkel een
 bouwcontrole (`mkdocs build --strict`) in de workflow *Docs site*. Lokaal:

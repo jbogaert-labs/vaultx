@@ -1,0 +1,28 @@
+# Documentation site (docs/ + mkdocs.yml, English and Dutch): only a build check on a pull request
+# (--strict) and the shellcheck of the one-line installer. Publishing to
+# https://docs.jbogaert.be/vaultx/ happens when a release is published (.github/workflows/release.yml).
+name: Docs site
+
+on:
+  pull_request:
+    paths: ["docs/**", "mkdocs.yml", "compose.yaml", ".github/workflows/docs-site.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r docs/requirements.txt
+      - run: mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - name: The installers are on the site
+        run: test -f site/install.sh && test -f site/install.ps1
+      - run: shellcheck -S warning docs/install.sh

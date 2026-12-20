@@ -16,7 +16,6 @@ FILES = [
     ROOT / "CHANGELOG.md",
     ROOT / "BACKLOG.md",
 ]
-# BACKLOG.md staat enkel in de ontwikkelrepo, niet in de publieke (.publicignore).
 FILES = [f for f in FILES if f.exists()]
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 # Plaatshouders die de eigenaar nog invult (geen op dit moment).

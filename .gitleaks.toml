@@ -1,7 +1,6 @@
-# Gitleaks: de lekscan bij het publiceren naar de publieke repo (de gedeelde workflow van
-# jbogaert-labs leest dit bestand in de root van de export) en in CI
-# (.github/scripts/check-public-export.sh). De standaardregels van gitleaks, met enkel deze
-# uitzonderingen: verzonnen waarden uit de tests en e2e, en de sha256-sommen van de SSO-plugins.
+# Gitleaks: de lekscan van deze publieke repo in CI (.github/scripts/lekscan.sh). De
+# standaardregels van gitleaks, met enkel deze uitzonderingen: verzonnen waarden uit de tests en
+# e2e, en de sha256-sommen van de SSO-plugins.
 # Een echte sleutel hoort nooit in de repo. Een nieuwe testwaarde komt hier bewust bij (exact, met
 # ^ en $), of krijgt "gitleaks:allow" in een commentaar op zijn regel.
 title = "VaultX"
