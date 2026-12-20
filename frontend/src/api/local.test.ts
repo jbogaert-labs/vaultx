@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { isLocal, loginUrl, onIpAddress, rememberLocal } from "./client";
+import { isLocal, loginUrl, onIpAddress, rememberLocal, safeNext } from "./client";
 
 function at(url: string) {
   window.history.replaceState(null, "", url);
@@ -31,5 +31,28 @@ describe("lokaal inloggen (standalone)", () => {
     expect(onIpAddress("127.0.0.1")).toBe(false);
     expect(onIpAddress("[::1]")).toBe(false);
     expect(onIpAddress("vaultx.example.com")).toBe(false);
+  });
+});
+
+describe("safeNext", () => {
+  it("keeps paths within VaultX", () => {
+    expect(safeNext("/kluis")).toBe("/kluis");
+    expect(safeNext("/links?q=a#b")).toBe("/links?q=a#b");
+  });
+
+  it("refuses other sites, schemes and oddities (open redirect)", () => {
+    for (const bad of [
+      null,
+      "",
+      "https://evil.example/",
+      "//evil.example/x",
+      "/\\evil.example",
+      "javascript:alert(1)",
+      "kluis",
+      "/a b",
+      "/" + "a".repeat(2048),
+    ]) {
+      expect(safeNext(bad)).toBe("/");
+    }
   });
 });

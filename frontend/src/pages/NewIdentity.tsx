@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { api } from "../api/client";
+import { api, safeNext } from "../api/client";
 import type { Me } from "../api/types";
 import { ErrorBox } from "../components/ui";
 import { userLabel } from "../format";
@@ -20,7 +20,7 @@ interface Pending {
 export function NewIdentityPage() {
   const t = useT();
   const [params] = useSearchParams();
-  const next = params.get("next") ?? "/";
+  const next = safeNext(params.get("next"));
   const [pending, setPending] = useState<Pending | null | undefined>(undefined);
   const [me, setMe] = useState<Me | null>(null);
   const [busy, setBusy] = useState(false);
