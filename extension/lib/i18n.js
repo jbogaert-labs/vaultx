@@ -239,6 +239,15 @@
     "Meld je eerst aan": "Log in first",
     "Master password klopt niet": "Wrong master password",
     "niet aangemeld bij VaultX via Authentik. Meld je aan en ontgrendel opnieuw.": "not logged in to VaultX via Authentik. Log in and unlock again.",
+    "Ontgrendelen met Authentik staat uit op deze server (VAULTX_DEVICE_UNLOCK).":
+      "Unlocking with Authentik is off on this server (VAULTX_DEVICE_UNLOCK).",
+    "Je hebt nog geen kluis.": "You don't have a vault yet.",
+    "Je zette ontgrendelen met Authentik uit voor je kluis.": "You turned off unlocking with Authentik for your vault.",
+    "Enkel met een VaultX-sessie in de browser, niet met een token.": "Only with a VaultX session in the browser, not with a token.",
+    "Je meldde je aan met een VaultX-wachtwoord, niet via Authentik.": "You signed in with a VaultX password, not through Authentik.",
+    "Je aanmelding bij Authentik gebruikte geen tweede stap (MFA). Zet MFA aan in Authentik en meld je opnieuw aan.":
+      "Your sign-in at Authentik didn't use a second step (MFA). Turn on MFA in Authentik and sign in again.",
+    "Je aanmelding bij Authentik is te oud. Meld je opnieuw aan.": "Your sign-in at Authentik is too old. Sign in again.",
     "Onverwachte sleutel": "Unexpected key",
     "Ontgrendelen met Authentik geldt niet meer.": "Unlocking with Authentik is no longer valid.",
     "Je bent afgemeld bij Authentik.": "You were logged out of Authentik.",
