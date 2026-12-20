@@ -68,7 +68,7 @@ async def test_import_into_a_collection_with_folders_then_export(app, make_clien
     fake = FakeFeeds()
     app.state.feed_fetcher = fake
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     rss = (await c.post_json("/api/v1/links/collections", {"name": "RSS", "color": "#22c55e"})).json()
     # Een bestaande subcollectie met dezelfde naam (andere hoofdletters) wordt hergebruikt.
     tech = (await c.post_json("/api/v1/links/collections", {"name": "tech", "parent_id": rss["id"]})).json()
@@ -148,7 +148,7 @@ async def test_import_respects_the_maximum(app, make_client, admin, monkeypatch)
     monkeypatch.setattr("app.services.link_opml.MAX_FEEDS_PER_USER", 2)
     await _plugin(admin, True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = (await c.post_json("/api/v1/links/collections", {"name": "RSS"})).json()
     d = (await c.post_json("/api/v1/links/feeds/opml", {"opml": OPML, "collection_id": col["id"]})).json()
     assert d["added"] == 2

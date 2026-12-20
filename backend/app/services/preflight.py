@@ -1,6 +1,6 @@
 """Preflight vóór een update (backlog 85): wat verandert er als deze node naar een andere commit gaat?
 
-ClusterForge (of Jonas met de hand) haalt de nieuwe commit op in een map en vraagt dan op een node
+ClusterForge (of een beheerder met de hand) haalt de nieuwe commit op in een map en vraagt dan op een node
 ``python -m app.cli preflight <map> --json``. Het antwoord volgt ``docs/contract/preflight.schema.json``:
 
 - welke migraties er bij komen (met hun omschrijving), of welke er wegvallen (terug naar oudere code:

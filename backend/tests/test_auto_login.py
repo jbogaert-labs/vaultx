@@ -79,7 +79,7 @@ async def test_silent_login_with_idp_session_logs_in_without_a_click(
     make_client, fake_oidc, logged_in_at_idp
 ):
     c = await make_client()
-    fake_oidc.next_claims = {"sub": "jonas", "email": "jonas@example.com", "preferred_username": "jonas"}
+    fake_oidc.next_claims = {"sub": "jordan", "email": "jordan@example.com", "preferred_username": "jordan"}
     r = await c.get("/auth/login", params={"silent": "1", "next": "/vault"})
     assert parse_qs(urlsplit(r.headers["location"]).query)["prompt"] == ["none"]
     async with httpx.AsyncClient() as idp:
@@ -87,7 +87,7 @@ async def test_silent_login_with_idp_session_logs_in_without_a_click(
     cb = urlsplit(r2.headers["location"])
     r3 = await c.get(f"{cb.path}?{cb.query}")
     assert r3.status_code == 303 and r3.headers["location"] == "/vault"
-    assert (await c.get("/api/v1/me")).json()["email"] == "jonas@example.com"
+    assert (await c.get("/api/v1/me")).json()["email"] == "jordan@example.com"
 
 
 async def test_silent_login_without_idp_session_shows_login_page(make_client, not_logged_in_at_idp, admin):

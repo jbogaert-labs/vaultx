@@ -218,7 +218,7 @@ class PasswordLoginService:
         has_totp = user.login_totp_secret is not None
         if not creds and not has_totp:
             if external and self.settings.external_login_require_mfa:
-                # Van buitenaf nooit met enkel een wachtwoord (Jonas, 1/12).
+                # Van buitenaf nooit met enkel een wachtwoord.
                 await self._deny(
                     user, Actor.for_user(user, meta), "denied", _("from outside: second step required")
                 )

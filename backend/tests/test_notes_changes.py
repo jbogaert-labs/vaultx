@@ -28,7 +28,7 @@ def no_overlap(monkeypatch):
 
 async def test_list_etag_and_304(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     a = (await c.post_json("/api/v1/me/notes", note(account, "A", "a"))).json()
 
     r = await c.get("/api/v1/me/notes")
@@ -60,7 +60,7 @@ async def test_list_etag_and_304(make_client):
 
 async def test_files_etag_and_304(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     r = await c.get("/api/v1/me/notes/files")
     empty = r.headers["etag"]
     assert (await c.get("/api/v1/me/notes/files", headers={"If-None-Match": empty})).status_code == 304
@@ -75,7 +75,7 @@ async def test_files_etag_and_304(make_client):
 
 async def test_changes_returns_only_what_changed(make_client, no_overlap):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     ids = {}
     for name in ("blijft", "bewerkt", "prullenbak", "weg"):
         ids[name] = (await c.post_json("/api/v1/me/notes", note(account, name, name))).json()
@@ -119,7 +119,7 @@ async def test_changes_returns_only_what_changed(make_client, no_overlap):
 
 async def test_changes_overlap_full_list_and_same_id_again(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     own_id = str(uuid.uuid4())
     created = await c.post_json("/api/v1/me/notes", {**note(account, "eigen id", "x"), "id": own_id})
     assert created.status_code == 201, created.text
@@ -151,7 +151,7 @@ async def test_changes_overlap_full_list_and_same_id_again(make_client):
 
 async def test_tombstones_are_pruned_and_survive_a_vault_reset(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     a = (await c.post_json("/api/v1/me/notes", note(account, "a", "a"))).json()
     b = (await c.post_json("/api/v1/me/notes", note(account, "b", "b"))).json()
     cursor = (await _changes(c))["cursor"]
@@ -176,7 +176,7 @@ async def test_tombstones_are_pruned_and_survive_a_vault_reset(make_client):
 
 async def test_changes_is_gzipped(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     notes = [note(account, f"Notitie {i}", "tekst " * 50) for i in range(20)]
     assert (await c.post_json("/api/v1/me/notes/import", {"notes": notes})).status_code == 201
     r = await c.get("/api/v1/me/notes/changes", headers={"Accept-Encoding": "gzip"})

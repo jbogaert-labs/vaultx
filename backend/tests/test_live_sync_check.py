@@ -24,7 +24,7 @@ from app.services.doctor import INFO, OK, WARN, run_checks
 from app.services.live_sync import HUB_HEADER, SNIPPET, npm_gap, probe
 from tests.fake_npm import proxy_host
 
-# Wat Jonas' host had (memory): een eigen location / in Advanced voor het CSS-thema. sub_filter vraagt
+# Wat Jordan's host had (memory): een eigen location / in Advanced voor het CSS-thema. sub_filter vraagt
 # een ongecomprimeerd antwoord, dus zet ze zelf proxy_set_header, en erft de upgrade niet meer.
 THEMED_ROOT = """
 location / {
@@ -274,7 +274,7 @@ async def test_real_hub_answers_the_probe_and_still_takes_apps(app, make_client)
 
             # Een app met een geldig token komt er nog altijd in (SignalR-handshake, json).
             c = await make_client()
-            account = await enroll(c, "jonas")
+            account = await enroll(c, "jordan")
             token = (await bearer(c, account, "desktop"))["Authorization"].removeprefix("Bearer ")
             async with connect(f"ws://127.0.0.1:{port}/notifications/hub?access_token={token}") as ws:
                 await ws.send('{"protocol":"json","version":1}\x1e')

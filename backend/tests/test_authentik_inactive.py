@@ -23,9 +23,9 @@ async def _user_id(c) -> str:
 
 async def test_inactive_users_admins_first_with_vaultx_account(admin, make_client, fake_authentik):
     ak = fake_authentik
-    pk = {n: ak.add_person(n) for n in ("jonas", "akadmin", "oudbeheer", "bob", "dave", "frank", "weg")}
+    pk = {n: ak.add_person(n) for n in ("jordan", "akadmin", "oudbeheer", "bob", "dave", "frank", "weg")}
     pk["carol"] = ak.add_person("carol", uid="hash-carol")
-    ak.users[pk["jonas"]].update(is_superuser=True, last_login=_ago(2))
+    ak.users[pk["jordan"]].update(is_superuser=True, last_login=_ago(2))
     ak.users[pk["akadmin"]].update(name="authentik Default Admin", is_superuser=True)
     ak.users[pk["oudbeheer"]].update(is_superuser=True, last_login=_ago(200))
     ak.users[pk["bob"]].update(name="Bob", last_login=_ago(100))
@@ -58,7 +58,7 @@ async def test_inactive_users_admins_first_with_vaultx_account(admin, make_clien
     assert r.status_code == 200, r.text
     data = r.json()
     assert data["authentik"] and data["error"] is None and data["missing_rights"] == []
-    # Actief en geen serviceaccount: jonas, akadmin, oudbeheer, bob, dave, frank, carol.
+    # Actief en geen serviceaccount: jordan, akadmin, oudbeheer, bob, dave, frank, carol.
     assert data["checked"] == 7 and data["days"] == 90 and data["never"] == 2 and not data["truncated"]
     # Beheerders eerst (nooit, dan de oudste), dan wie nooit aanmeldde, dan de oudste aanmelding.
     assert [u["username"] for u in data["inactive"]] == ["akadmin", "oudbeheer", "dave", "bob", "frank"]

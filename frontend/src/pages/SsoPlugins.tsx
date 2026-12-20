@@ -571,7 +571,7 @@ function TargetForm({
         </label>
         <label className="field">
           {extern ? t("ssoPlugins.targetForm.linkAuthentikUserUser") : t("ssoPlugins.targetForm.linkAuthentikUserLocal")}
-          <input value={f.user_map} onChange={set("user_map")} placeholder={extern ? "jonas=jonas" : "jonas=root"} required={!extern} />
+          <input value={f.user_map} onChange={set("user_map")} placeholder={extern ? "alex=alex" : "alex=root"} required={!extern} />
           <small className="muted">
             {extern
               ? t("ssoPlugins.targetForm.theLinkItselfLives")

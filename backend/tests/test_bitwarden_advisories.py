@@ -38,7 +38,7 @@ async def test_endpoints_from_the_advisories_do_not_exist(admin, make_client):
     org = (await admin.post_json("/api/v1/organizations", {"slug": "acme", "name": "Acme"})).json()
     oid = org["id"]
     await _person(make_client, "slachtoffer", [])
-    jonas, _, _, bw = await _person(make_client, "jonas", [])
+    jordan, _, _, bw = await _person(make_client, "jordan", [])
     item = {"type": 1, "name": "2.AAAA|AAAA|AAAA", "login": {}}
     tries = [
         (
@@ -59,7 +59,7 @@ async def test_endpoints_from_the_advisories_do_not_exist(admin, make_client):
     ]
     before = await _counts()
     for method, url, body in tries:
-        r = await jonas.request(method, url, json=body, headers=bw)
+        r = await jordan.request(method, url, json=body, headers=bw)
         # Geen route (404). Enkel import-organization valt op /ciphers/{cipher_id}: geen geldige UUID.
         want = 400 if "import-organization" in url else 404
         assert r.status_code == want, (method, url, r.status_code, r.text[:200])
@@ -145,21 +145,21 @@ async def test_authentik_account_must_match_in_full(admin, make_client):
 async def test_api_key_in_the_apps_needs_the_master_password(make_client):
     """CVE-2026-43640: bij Bitwarden kon de SCIM-sleutel zonder master password. De API-sleutel van
     VaultX (`bw login --apikey`) bekijken of vernieuwen vraagt het altijd, ook via de apps."""
-    jonas, account, _, bw = await _person(make_client, "jonas", [])
+    jordan, account, _, bw = await _person(make_client, "jordan", [])
     good = {"masterPasswordHash": account.password_hash}
-    first = (await jonas.post("/api/accounts/api-key", json=good, headers=bw)).json()["apiKey"]
+    first = (await jordan.post("/api/accounts/api-key", json=good, headers=bw)).json()["apiKey"]
     for path in ("/api/accounts/api-key", "/api/accounts/rotate-api-key"):
         for body in ({"masterPasswordHash": "fout"}, {}):
-            r = await jonas.post(path, json=body, headers=bw)
+            r = await jordan.post(path, json=body, headers=bw)
             assert r.status_code in (400, 422), (path, body, r.text)
             assert first not in r.text
-    assert (await jonas.post("/api/accounts/api-key", json=good, headers=bw)).json()["apiKey"] == first
+    assert (await jordan.post("/api/accounts/api-key", json=good, headers=bw)).json()["apiKey"] == first
 
 
 def test_notification_is_json_not_a_template():
     """CVE-2026-57522: Bitwarden plakte namen zonder JSON-codering in webhooks. VaultX bouwt een
     melding als JSON-object; een naam met aanhalingstekens blijft gewoon tekst."""
-    name = 'Jonas", "priority": 5, "click": "https://evil.test/'
+    name = 'Jordan", "priority": 5, "click": "https://evil.test/'
     msg = ntfy.Message(title=f"Login van {name}", text=f'{name}"}}, {{"x": "y')
     target = ntfy.Target(base="https://ntfy.test", topic="vaultx", token="tk")
     sent = json.loads(json.dumps(ntfy._payload(get_settings(), target, msg)))

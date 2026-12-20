@@ -23,13 +23,13 @@ def read(account, n: dict) -> dict:
 
 async def test_unlock_returns_user_key_after_password_check(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     r = await c.post_json("/api/v1/me/vault/unlock", {"master_password_hash": "x"})
     assert r.status_code == 404  # nog geen kluis
 
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     st = (await c.get("/api/v1/me/vault")).json()
-    assert st["kdf_salt"] == "jonas@example.com" and st["note_count"] == 0
+    assert st["kdf_salt"] == "jordan@example.com" and st["note_count"] == 0
 
     r = await c.post_json("/api/v1/me/vault/unlock", {"master_password_hash": account.password_hash})
     assert r.status_code == 200, r.text
@@ -47,7 +47,7 @@ async def test_unlock_returns_user_key_after_password_check(make_client, admin):
 
 async def test_unlock_shares_lockout_with_app_logins(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     for _ in range(10):
         r = await c.post_json("/api/v1/me/vault/unlock", {"master_password_hash": "d3Jvbmc="})
         assert r.status_code == 422
@@ -72,7 +72,7 @@ async def test_unlock_shares_lockout_with_app_logins(make_client):
 
 async def test_notes_crud_trash_and_isolation(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
 
     r = await c.post_json("/api/v1/me/notes", note(account, "Grafana runbook", "Zie [[Back-ups]] #ops"))
     assert r.status_code == 201, r.text
@@ -124,7 +124,7 @@ async def test_notes_crud_trash_and_isolation(make_client, admin):
 
 async def test_stale_revision_is_refused_with_current_version(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = (await c.post_json("/api/v1/me/notes", note(account, "Wifi", "eerste"))).json()
     url = f"/api/v1/me/notes/{n['id']}"
     r = await c.put(
@@ -143,7 +143,7 @@ async def test_version_history_is_kept_and_pruned(make_client, monkeypatch):
     monkeypatch.setattr(notes_service, "VERSION_INTERVAL", timedelta(0))
     monkeypatch.setattr(notes_service, "MAX_VERSIONS", 3)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = (await c.post_json("/api/v1/me/notes", note(account, "Log", "v1"))).json()
     url = f"/api/v1/me/notes/{n['id']}"
     for i in range(2, 7):
@@ -158,7 +158,7 @@ async def test_version_history_is_kept_and_pruned(make_client, monkeypatch):
 
 async def test_versions_only_every_interval(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = (await c.post_json("/api/v1/me/notes", note(account, "Log", "v1"))).json()
     url = f"/api/v1/me/notes/{n['id']}"
     for i in range(2, 5):
@@ -171,7 +171,7 @@ async def test_versions_only_every_interval(make_client):
 
 async def test_import_and_reset_removes_notes(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     r = await c.post_json(
         "/api/v1/me/notes/import",
         {"notes": [note(account, f"Notitie {i}", "tekst", folder="Obsidian/Map") for i in range(5)]},
@@ -185,7 +185,7 @@ async def test_import_and_reset_removes_notes(make_client):
     assert (await c.get("/api/sync", headers=h)).json()["ciphers"] == []
 
     assert (await c.post_json("/api/v1/me/vault/reset", {})).status_code == 204
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     assert (await c.get("/api/v1/me/notes")).json() == []
 
 
@@ -204,7 +204,7 @@ async def upload(c, account, name: str, blob: bytes):
 
 async def test_files_upload_download_quota_and_isolation(make_client, admin, monkeypatch):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     picture = b"\x89PNG" + bytes(range(256)) * 40
     blob = enc_file(account, picture)
 
@@ -258,10 +258,10 @@ async def test_files_upload_download_quota_and_isolation(make_client, admin, mon
 
 async def test_files_removed_with_vault(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     assert (await upload(c, account, "a.txt", enc_file(account, b"hallo"))).status_code == 201
     assert (await c.post_json("/api/v1/me/vault/reset", {})).status_code == 204
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     assert (await c.get("/api/v1/me/notes/files")).json()["files"] == []
 
 
@@ -270,7 +270,7 @@ async def test_client_chosen_note_id(make_client):
     import uuid
 
     a = await make_client()
-    acc = await enroll(a, "jonas")
+    acc = await enroll(a, "jordan")
     nid = str(uuid.uuid4())
     r = await a.post_json("/api/v1/me/notes", {**note(acc, "Eén", "x"), "id": nid})
     assert r.status_code == 201, r.text

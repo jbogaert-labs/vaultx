@@ -52,21 +52,21 @@ async def _pending() -> int:
         return await db.scalar(select(func.count()).select_from(LinkUploadPart)) or 0
 
 
-async def _jonas(make_client):
+async def _alex(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     return c
 
 
 async def test_a_pdf_in_parts_becomes_a_link_without_address(make_client, admin):
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     col = (await c.post_json("/api/v1/links/collections", {"name": "Papieren"})).json()
     # In een andere volgorde: VaultX zet de stukken samen op hun nummer.
     r = await _upload(
         c,
         PDF,
         order=[2, 0, 1],
-        file_name="C:\\Users\\jonas\\Factuur 2025 – é.pdf",
+        file_name="C:\\Users\\jordan\\Factuur 2025 – é.pdf",
         description="Van de garage",
         collection_id=col["id"],
         tags=["#papieren", "auto"],
@@ -114,7 +114,7 @@ async def test_a_pdf_in_parts_becomes_a_link_without_address(make_client, admin)
 
 
 async def test_an_image_is_kept_as_screenshot(make_client):
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     r = await _upload(c, PNG, file_name="foto.png", name="  ")
     assert r.status_code == 201, r.text
     link = r.json()
@@ -132,7 +132,7 @@ async def test_an_image_is_kept_as_screenshot(make_client):
 
 
 async def test_only_a_pdf_or_an_image(make_client):
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     for data in (b"<html><script>alert(1)</script>%PDX</html>", b"<svg xmlns='http://www.w3.org/2000/svg'/>"):
         r = await _upload(c, data, file_name="echt.pdf")
         assert r.status_code == 422 and "Enkel een pdf of een afbeelding" in r.json()["detail"]
@@ -141,7 +141,7 @@ async def test_only_a_pdf_or_an_image(make_client):
 
 
 async def test_an_incomplete_upload_is_refused_and_cleared(make_client):
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     upload = str(uuid.uuid4())
     parts = _parts(PDF)
     for i in (0, 2):
@@ -166,7 +166,7 @@ async def test_an_incomplete_upload_is_refused_and_cleared(make_client):
 
 
 async def test_limits_per_part_and_per_file(make_client, monkeypatch):
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     upload = str(uuid.uuid4())
     r = await _put(c, upload, 0, b"x" * (FILE_PART_BYTES + 1))
     assert r.status_code == 413 and "768 KB" in r.json()["detail"]
@@ -190,23 +190,23 @@ async def test_limits_per_part_and_per_file(make_client, monkeypatch):
 
 
 async def test_parts_belong_to_one_user_and_old_ones_disappear(make_client):
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     upload = str(uuid.uuid4())
     assert (await _put(c, upload, 0, PNG)).status_code == 204
     piet = await make_client()
     await piet.login("piet")
     r = await piet.post_json(f"{BASE}/{upload}", {"parts": 1, "size": len(PNG)})
-    assert r.status_code == 422  # piet ziet de stukken van jonas niet
+    assert r.status_code == 422  # piet ziet de stukken van jordan niet
     assert await _pending() == 1
     r = await c.post_json(f"{BASE}/{upload}", {"parts": 1, "size": len(PNG)})
     assert r.status_code == 201, r.text
 
     # Stukken van een afgebroken upload verdwijnen bij het volgende stuk, na een halve dag.
     async with get_sessionmaker()() as db:
-        jonas = await db.scalar(select(User).where(User.email == "jonas@example.com"))
+        jordan = await db.scalar(select(User).where(User.email == "jordan@example.com"))
         db.add(
             LinkUploadPart(
-                user_id=jonas.id,
+                user_id=jordan.id,
                 upload_id=uuid.uuid4(),
                 idx=0,
                 size=3,
@@ -222,13 +222,13 @@ async def test_parts_belong_to_one_user_and_old_ones_disappear(make_client):
 
 async def test_plugin_off_means_no_new_files(make_client, admin):
     await _plugins(admin, links_bestanden=False)
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     assert (await _put(c, str(uuid.uuid4()), 0, PNG)).status_code == 404
 
 
 async def test_files_are_never_checked_doubled_shared_or_exported_as_file(make_client, admin):
     await _plugins(admin, links_delen=True)
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
     col = (await c.post_json("/api/v1/links/collections", {"name": "Gedeeld"})).json()
     first = (await _upload(c, PNG, name="Zelfde", collection_id=col["id"])).json()
     second = (await _upload(c, PNG, name="Zelfde", collection_id=col["id"])).json()
@@ -289,11 +289,11 @@ async def test_linkwarden_database_brings_uploaded_files(
     (tmp_path / "archives/1/5.png").write_bytes(PNG)
     (tmp_path / "archives/preview/1/5.jpeg").write_bytes(b"\xff\xd8\xff klein")
     # archives/2/6.pdf ontbreekt bewust
-    c = await _jonas(make_client)
+    c = await _alex(make_client)
 
     # Met de plugin uit komen ze niet mee, met een uitleg.
     await _plugins(admin, links_bestanden=False)
-    args = _args(dsn=linkwarden_db, source_user="jonas", to="jonas", files=str(tmp_path))
+    args = _args(dsn=linkwarden_db, source_user="jordan", to="jordan", files=str(tmp_path))
     assert await import_linkwarden(args) == 0
     out = capsys.readouterr().out
     assert "3 opgeladen bestanden niet geïmporteerd" in out

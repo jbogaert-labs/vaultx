@@ -79,7 +79,7 @@ async def _copy(link_id: str) -> bytes | None:
 
 async def test_find_and_merge_a_group(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = (await c.post_json("/api/v1/links/collections", {"name": "Lezen"})).json()
     keep = await _link(
         c, "https://www.example.com/artikel/?utm_source=nieuwsbrief", tags=["a"], collection_id=col["id"]
@@ -130,7 +130,7 @@ async def test_find_and_merge_a_group(make_client, admin):
 
 async def test_refusals_change_nothing(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     a = await _link(c, "https://example.com/a")
     b = await _link(c, "https://example.com/a/")
     elsewhere = await _link(c, "https://example.com/b")
@@ -150,7 +150,7 @@ async def test_refusals_change_nothing(make_client):
 
 async def test_too_many_tags_together(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     a = await _link(c, "https://example.com/a", tags=[f"t{i}" for i in range(30)])
     b = await _link(c, "https://example.com/a/", tags=[f"u{i}" for i in range(30)])
     r = await c.post_json(f"{BASE}/merge", {"keep": a["id"], "remove": [b["id"]]})
@@ -160,7 +160,7 @@ async def test_too_many_tags_together(make_client):
 
 async def test_merge_all_and_plugin_off(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     for i in range(3):
         await _link(c, f"https://example.com/{i}", tags=["eerste"])
         await _link(c, f"https://www.example.com/{i}/?utm_campaign=x", tags=["tweede"])

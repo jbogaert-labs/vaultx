@@ -1,5 +1,5 @@
 /**
- * Jonas 14/12 (vóór de publicatie): een beheerder die met een VaultX-wachtwoord kan inloggen maar
+ * Een beheerder die met een VaultX-wachtwoord kan inloggen maar
  * nog geen tweede stap heeft (authenticator-app of beveiligingssleutel), krijgt bovenaan elke pagina
  * de vraag om er een in te stellen. "Later" verbergt de vraag tot je het tabblad sluit; op je eigen
  * accountpagina, waar je ze instelt, staat ze niet.

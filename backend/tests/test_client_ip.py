@@ -51,7 +51,7 @@ async def test_session_records_the_visitor_behind_cloudflare(app):
     c = VaultXClient(transport=transport, base_url=PUBLIC_URL, headers={"CF-Connecting-IP": "203.0.113.7"})
     c.fake = FAKE
     try:
-        await c.login("jonas")
+        await c.login("jordan")
         me = (await c.get("/api/v1/me")).json()
         r = await c.get(f"/api/v1/users/{me['id']}/sessions")
         assert r.status_code == 200, r.text

@@ -109,8 +109,8 @@ test("TOTP volgens RFC 6238 (SHA1, SHA256, SHA512)", async () => {
 test("kluis openen in het Bitwarden-formaat (PBKDF2 en Argon2id)", async () => {
   const userKey = crypto.getRandomValues(new Uint8Array(64));
   for (const params of [
-    { kdf: 0, iterations: 600000, salt: "jonas@example.com" },
-    { kdf: 1, iterations: 3, memory: 64, parallelism: 4, salt: "jonas@example.com" },
+    { kdf: 0, iterations: 600000, salt: "jordan@example.com" },
+    { kdf: 1, iterations: 3, memory: 64, parallelism: 4, salt: "jordan@example.com" },
   ]) {
     const mkey = await bw.masterKey(params, "correct horse");
     const encUserKey = await bw.encryptBytes(userKey, await bw.stretch(mkey));

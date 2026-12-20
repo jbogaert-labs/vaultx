@@ -69,7 +69,7 @@ async def test_off_by_default_admins_only_and_needs_systeemstatus(admin, make_cl
     await _updates(admin, True)
     assert (await admin.get("/api/v1/system/updates")).status_code == 200
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/system/updates")).status_code == 403
     await _plugin(admin, False)
     assert (await admin.get("/api/v1/system/updates")).status_code == 404

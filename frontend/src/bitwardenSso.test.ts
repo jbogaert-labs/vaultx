@@ -5,7 +5,7 @@ import { authorizeUrl, isSsoHash, parseSsoHash, startBitwardenSso } from "./bitw
 const CLI_HASH =
   "#/sso?clientId=cli&redirectUri=http%3A%2F%2Flocalhost%3A8065&state=AbC123xyz&codeChallenge=Q2hhbGxlbmdlLXZhbi1kZS1hcHAtNDMtdGVrZW5zLWxhbmc";
 const BROWSER_HASH =
-  "#/sso?clientId=browser&redirectUri=https%3A%2F%2Fvaultx.example%2Fsso-connector.html&state=s7ate:clientId=browser&codeChallenge=Q2hhbGxlbmdlLXZhbi1kZS1hcHAtNDMtdGVrZW5zLWxhbmc&email=jonas%40example.com&identifier=Mijn%20Org!";
+  "#/sso?clientId=browser&redirectUri=https%3A%2F%2Fvaultx.example%2Fsso-connector.html&state=s7ate:clientId=browser&codeChallenge=Q2hhbGxlbmdlLXZhbi1kZS1hcHAtNDMtdGVrZW5zLWxhbmc&email=jordan%40example.com&identifier=Mijn%20Org!";
 
 afterEach(() => {
   vi.unstubAllGlobals();

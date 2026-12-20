@@ -9,7 +9,7 @@ en certificaten. Acties: aanmaken, bewerken, aan- of uitzetten, verwijderen,
 en voor certificaten ook vernieuwen (Let's Encrypt) en een nieuw bestand
 opladen (eigen certificaat).
 
-Wat nooit stuk mag (vraag van Jonas): de Advanced-config van zijn hosts, met
+Wat nooit stuk mag: de Advanced-config van zijn hosts, met
 het CSS-thema (sub_filter), security headers en Authentik forward auth.
 Daarom:
 

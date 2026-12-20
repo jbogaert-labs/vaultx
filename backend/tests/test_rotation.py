@@ -14,8 +14,8 @@ from app.services import rotation
 class FakeApps:
     def __init__(self) -> None:
         self.npm = {"admin@thuis": "oud-npm"}
-        self.pve = {"jonas@pve": "oud-pve"}
-        self.opn = {"jonas": "oud-opn"}
+        self.pve = {"jordan@pve": "oud-pve"}
+        self.opn = {"jordan": "oud-opn"}
         self.npm_refuse_new_login = False
         self.requests: list[httpx.Request] = []
 
@@ -57,9 +57,9 @@ class FakeApps:
             if r.headers.get("authorization") != httpx.BasicAuth("k", "s")._auth_header:
                 return httpx.Response(401)
             if path == "/api/auth/user/search":
-                return httpx.Response(200, json={"rows": [{"uuid": "u-1", "name": "jonas"}]})
+                return httpx.Response(200, json={"rows": [{"uuid": "u-1", "name": "jordan"}]})
             if path == "/api/auth/user/set/u-1":
-                self.opn["jonas"] = json.loads(r.content)["user"]["password"]
+                self.opn["jordan"] = json.loads(r.content)["user"]["password"]
                 return httpx.Response(200, json={"result": "saved"})
         return httpx.Response(404)
 
@@ -128,10 +128,10 @@ async def test_npm_rolls_back_when_new_login_fails(admin, apps):
 
 async def test_proxmox_pve_realm_only(admin, apps):
     r = await admin.post_json(
-        "/api/v1/rotation/apply", body("proxmox", "https://pve.thuis:8006", "jonas", "oud-pve", "nieuw-pve")
+        "/api/v1/rotation/apply", body("proxmox", "https://pve.thuis:8006", "jordan", "oud-pve", "nieuw-pve")
     )
     assert r.json()["verified"], r.text
-    assert apps.pve["jonas@pve"] == "nieuw-pve"
+    assert apps.pve["jordan@pve"] == "nieuw-pve"
     r = await admin.post_json(
         "/api/v1/rotation/check", body("proxmox", "https://pve.thuis:8006", "root@pam", "x")
     )
@@ -140,7 +140,7 @@ async def test_proxmox_pve_realm_only(admin, apps):
 
 async def test_opnsense_needs_api_key_and_spares_root(admin, apps):
     url = "https://opn.thuis"
-    r = await admin.post_json("/api/v1/rotation/check", body("opnsense", url, "jonas", "oud-opn"))
+    r = await admin.post_json("/api/v1/rotation/check", body("opnsense", url, "jordan", "oud-opn"))
     assert r.status_code == 422 and "vx:opnsense-key" in r.text
     r = await admin.post_json(
         "/api/v1/rotation/check", body("opnsense", url, "root", "x", api_key="k", api_secret="s")
@@ -148,11 +148,11 @@ async def test_opnsense_needs_api_key_and_spares_root(admin, apps):
     assert r.status_code == 422
     r = await admin.post_json(
         "/api/v1/rotation/apply",
-        body("opnsense", url, "jonas", "oud-opn", "nieuw-opn", api_key="k", api_secret="s"),
+        body("opnsense", url, "jordan", "oud-opn", "nieuw-opn", api_key="k", api_secret="s"),
     )
     out = r.json()
     assert out["ok"] and out["changed"] and not out["verified"], out
-    assert apps.opn["jonas"] == "nieuw-opn"
+    assert apps.opn["jordan"] == "nieuw-opn"
 
 
 async def test_admin_only_and_url_checks(admin, make_client, apps):

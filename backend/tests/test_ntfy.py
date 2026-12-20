@@ -56,7 +56,7 @@ def test_target_from_settings(monkeypatch):
 
 def test_env_names_from_clusterforge(monkeypatch):
     """ClusterForge zet NTFY_URL/NTFY_TOKEN/NTFY_TOPIC; die winnen van VAULTX_NTFY_*."""
-    monkeypatch.setenv("VAULTX_NTFY_URL", "http://192.168.1.172:8093/jonas-alerts")
+    monkeypatch.setenv("VAULTX_NTFY_URL", "http://192.168.1.172:8093/jordan-alerts")
     monkeypatch.setenv("NTFY_URL", "http://192.168.1.109")
     monkeypatch.setenv("NTFY_TOKEN", "tk_uit_clusterforge")
     monkeypatch.setenv("NTFY_TOPIC", "vaultx")
@@ -69,10 +69,10 @@ def test_env_names_from_clusterforge(monkeypatch):
 
 def test_scrub_keeps_secrets_and_people_out():
     text = ntfy.scrub(
-        "jonas@example.com: token=abc123 en Bearer eyJhbGciOi.xx faalde; sleutel "
+        "jordan@example.com: token=abc123 en Bearer eyJhbGciOi.xx faalde; sleutel "
         "tk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA. Je VaultX-wachtwoord en je tweede stap."
     )
-    assert "jonas" not in text and "abc123" not in text and "eyJ" not in text and "tk_AAAA" not in text
+    assert "jordan" not in text and "abc123" not in text and "eyJ" not in text and "tk_AAAA" not in text
     assert "Je VaultX-wachtwoord en je tweede stap." in text
 
 
@@ -218,8 +218,8 @@ async def test_later_runs_in_background_and_guards_floods(ntfy_box):
 async def test_new_vault_device_and_lockout(make_client, admin, ntfy_box, monkeypatch):
     """Nieuw toestel en vergrendeling: wat er gebeurde, nooit wie of de naam van het toestel."""
     c = await make_client()
-    account = await enroll(c, "jonas")
-    r = await token(c, account.email, account.password_hash, "dev-1", deviceName="iPhone van Jonas")
+    account = await enroll(c, "jordan")
+    r = await token(c, account.email, account.password_hash, "dev-1", deviceName="iPhone van Jordan")
     assert r.status_code == 200, r.text
     assert (await token(c, account.email, account.password_hash, "dev-1")).status_code == 200
     await ntfy_box.drain()
@@ -227,7 +227,7 @@ async def test_new_vault_device_and_lockout(make_client, admin, ntfy_box, monkey
     assert msg["title"] == "Nieuw toestel bij een kluis" and "Linux-CLI" in msg["message"]
     assert msg["click"] == "http://testserver/vault/settings" and msg["priority"] == 3
     assert msg["sequence_id"] == "vaultx-toestel" and "melding" in msg["tags"]  # gebundeld per soort
-    assert "Jonas" not in msg["message"] and "jonas" not in msg["message"]
+    assert "Jordan" not in msg["message"] and "jordan" not in msg["message"]
 
     monkeypatch.setattr(get_settings(), "local_login_max_failed", 2)
     await create(admin)
@@ -282,7 +282,7 @@ async def test_doctor_reports_ntfy(ntfy_box, admin, monkeypatch):
     r = await admin.request(
         "PUT",
         "/api/v1/integrations",
-        json={"values": {"ntfy_url": "http://192.168.1.172:8093/jonas-alerts"}},
+        json={"values": {"ntfy_url": "http://192.168.1.172:8093/jordan-alerts"}},
         headers=admin.mutating_headers(),
     )
     assert r.status_code == 200

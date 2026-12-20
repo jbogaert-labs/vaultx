@@ -39,7 +39,7 @@ from app.services import totp  # noqa: E402
 from tests.bw_crypto import decrypt, encrypt, master_key, master_password_hash, unwrap_user_key  # noqa: E402
 from tests.bw_crypto import argon2_master_key, new_enrollment, stretch  # noqa: E402
 
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 PASSWORD = "webkluis-master-password"
 TOTP_SECRET = "JBSWY3DPEHPK3PXP"
 ATTACHMENT = b"Dit is een geheim bijlagebestand.\n" * 50
@@ -268,11 +268,11 @@ def main() -> None:
 
             step("Inloggen via (nep-)Authentik en kluis activeren")
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")
@@ -358,12 +358,12 @@ def main() -> None:
             editor.get_by_role("button", name="Instellingen voor gebruikersnamen").click()
             editor.get_by_label("Soort gebruikersnaam").select_option("plus")
             # Leeg e-mailadres = het e-mailadres van de kluis.
-            expect(user).to_have_value(re.compile(r"^jonas\+[a-z0-9]{8}@example\.com$"))
+            expect(user).to_have_value(re.compile(r"^jordan\+[a-z0-9]{8}@example\.com$"))
             editor.get_by_label("In het adres").select_option("website")
-            expect(user).to_have_value("jonas+grafana.example.com@example.com")
+            expect(user).to_have_value("jordan+grafana.example.com@example.com")
             # Catch-all zonder domein: het veld blijft staan; Genereren zegt wat ontbreekt.
             editor.get_by_label("Soort gebruikersnaam").select_option("catchall")
-            expect(user).to_have_value("jonas+grafana.example.com@example.com")
+            expect(user).to_have_value("jordan+grafana.example.com@example.com")
             editor.get_by_role("button", name="Gebruikersnaam genereren").click()
             expect(editor.get_by_role("alert")).to_have_text("Vul eerst je domein in, zoals example.com.")
             editor.get_by_label("Domein", exact=True).fill("@Example.ORG")

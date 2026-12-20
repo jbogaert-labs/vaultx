@@ -1,4 +1,4 @@
-// SSO > Overzicht: "werkt de SSO?" in stukken (webcheck 13/12). Eén aanroep voor alle apps (bij Jonas 95)
+// SSO > Overzicht: "werkt de SSO?" in stukken (webcheck 13/12). Eén aanroep voor alle apps (bij Alex 95)
 // liep tegen een fout of de time-out van een proxy, en dan bleef de kolom "Werkt" eeuwig op
 // "controleren…" staan. Nu vraagt de pagina telkens een tiental apps (twee aanroepen tegelijk), vult ze
 // de uitkomsten in zodra ze binnenkomen, en krijgt een app waarvan de controle niet lukte "controle

@@ -59,7 +59,7 @@ async def _set_share(share_id: str, **values) -> None:
 
 async def test_off_by_default(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = await _col(c, "Leeslijst")
     r = await c.post_json("/api/v1/links/shares", {"collection_id": col["id"]})
     assert r.status_code == 404
@@ -71,7 +71,7 @@ async def test_off_by_default(make_client, admin):
 async def test_share_shows_only_titles_addresses_descriptions_and_tags(make_client, admin):
     await _plugins(admin, links_delen=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = await _col(c, "Leeslijst", description="Om te lezen", color="#22c55e")
     other = await _col(c, "Werk")
     sub = await _col(c, "Later", parent=col["id"])
@@ -124,7 +124,7 @@ async def test_share_shows_only_titles_addresses_descriptions_and_tags(make_clie
     assert a["tags"] == ["backup", "lezen"]
     assert a["collection"] == ""
     assert set(a) == {"name", "url", "description", "tags", "collection", "created_at"}
-    assert "Voor Jan" not in r.text and "jonas" not in r.text.lower()
+    assert "Voor Jan" not in r.text and "jordan" not in r.text.lower()
 
     [listed] = (await c.get("/api/v1/links/shares", params={"collection_id": col["id"]})).json()
     assert listed["open_count"] == 1 and listed["last_opened_at"] is not None
@@ -134,7 +134,7 @@ async def test_share_shows_only_titles_addresses_descriptions_and_tags(make_clie
 async def test_subcollections_when_asked(make_client, admin):
     await _plugins(admin, links_delen=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     root = await _col(c, "Homelab")
     docker = await _col(c, "Docker", parent=root["id"])
     compose = await _col(c, "Compose", parent=docker["id"])
@@ -160,7 +160,7 @@ async def test_subcollections_when_asked(make_client, admin):
 async def test_expired_revoked_and_unknown_links(make_client, admin):
     await _plugins(admin, links_delen=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = await _col(c, "Leeslijst")
     await _link(c, "https://blog.example.org/a", collection_id=col["id"])
     created = await _share(c, col["id"])
@@ -194,7 +194,7 @@ async def test_expired_revoked_and_unknown_links(make_client, admin):
 async def test_only_own_collections_and_cleanup(make_client, admin):
     await _plugins(admin, links_delen=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     other = await make_client()
     await other.login("piet")
     theirs = await _col(other, "Van Piet")
@@ -217,11 +217,11 @@ async def test_only_own_collections_and_cleanup(make_client, admin):
     col = await _col(c, "Nog een")
     token = _token((await _share(c, col["id"]))["url"])
     async with get_sessionmaker()() as db:
-        await db.execute(update(User).where(User.email == "jonas@example.com").values(is_active=False))
+        await db.execute(update(User).where(User.email == "jordan@example.com").values(is_active=False))
         await db.commit()
     assert (await _open(anon, token)).status_code == 404
     async with get_sessionmaker()() as db:
-        await db.execute(update(User).where(User.email == "jonas@example.com").values(is_active=True))
+        await db.execute(update(User).where(User.email == "jordan@example.com").values(is_active=True))
         await db.commit()
     assert (await _open(anon, token)).status_code == 200
 
@@ -235,7 +235,7 @@ async def test_only_own_collections_and_cleanup(make_client, admin):
 async def test_limits(make_client, admin, monkeypatch):
     await _plugins(admin, links_delen=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = await _col(c, "Veel")
     for n in range(3):
         await _link(c, f"https://site{n}.example.org/", name=f"Link {n}", collection_id=col["id"])

@@ -2,7 +2,7 @@
 
 VaultX logt hier zelf in via een echte Authentik (geen nep-provider): het script maakt met het
 beheertoken een OAuth2/OpenID-provider en applicatie voor VaultX aan, met een gebruiker
-``jonas-sso-e2e``. Dan, met de gebouwde webinterface:
+``jordan-sso-e2e``. Dan, met de gebouwde webinterface:
 
 1. Gewone login aan (standaard): een browser zonder Authentik-sessie opent VaultX. VaultX probeert
    stil (prompt=none), Authentik antwoordt ``login_required`` en de loginpagina verschijnt, zonder
@@ -42,8 +42,8 @@ from autologin_e2e import authentik_login, watch_stages  # noqa: E402
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http  # noqa: E402
 
 SLUG = "vaultx-sso-e2e"
-USER = "jonas-sso-e2e"
-EMAIL = "jonas@sso-e2e.test"
+USER = "jordan-sso-e2e"
+EMAIL = "jordan@sso-e2e.test"
 SCOPES = ("openid", "email", "profile")
 
 
@@ -190,7 +190,7 @@ def main() -> None:
     if not (FRONTEND / "dist" / "index.html").exists():
         raise SystemExit("Bouw eerst de webinterface: cd frontend && npm run build")
 
-    step("Authentik: provider en applicatie voor VaultX, gebruiker jonas-sso-e2e")
+    step("Authentik: provider en applicatie voor VaultX, gebruiker jordan-sso-e2e")
     ak = Authentik(authentik, args.authentik_token)
     ak.wait_ready("default-provider-authorization-implicit-consent")
     ak.ensure_user(USER, [])

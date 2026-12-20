@@ -124,12 +124,12 @@ async def test_ldap_and_invuller_off_also_outside_api_v1(admin, make_client):
     from tests.test_vault import bearer, enroll
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     assert (await c.get("/api/vaultx/ldap-hosts", headers=bw)).status_code == 200
 
     await _put(admin, {"ldap": False, "invuller": False})
-    r = await c.post("/auth/ldap", json={"login": "jonas", "password": "x"}, headers={"X-VaultX-CSRF": "1"})
+    r = await c.post("/auth/ldap", json={"login": "jordan", "password": "x"}, headers={"X-VaultX-CSRF": "1"})
     assert r.status_code == 404 and "staat uit" in r.text
     assert (await c.get("/auth/methods")).json()["ldap"] is False
     # Lege lijst in plaats van 404: zo wist de Invuller zijn oude ESSO-hosts.
@@ -144,7 +144,7 @@ async def test_invuller_reads_enabled_plugins_with_vault_token(admin, make_clien
     from tests.test_vault import bearer, enroll
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     r = await c.get("/api/vaultx/plugins", headers=bw)
     assert r.status_code == 200, r.text
@@ -155,7 +155,7 @@ async def test_invuller_reads_enabled_plugins_with_vault_token(admin, make_clien
 
 
 async def test_experimental_plugins_are_marked(admin):
-    """Jonas 14/12: plugins die nog niet stabiel zijn, krijgen het label Experimental (app en docs)."""
+    """plugins die nog niet stabiel zijn, krijgen het label Experimental (app en docs)."""
     body = (await admin.get("/api/v1/plugins")).json()
     flags = {p["key"]: p["experimental"] for p in body["plugins"]}
     assert {k for k, v in flags.items() if v} == {

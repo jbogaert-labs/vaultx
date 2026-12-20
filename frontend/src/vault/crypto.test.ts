@@ -77,11 +77,11 @@ describe("crypto", () => {
 
   it("leidt master key en login-hash af zoals Bitwarden (PBKDF2, 600.000)", async () => {
     const { masterKey, loginHash } = await deriveLogin(
-      { salt: "jonas@example.com", kdf: 0, iterations: 600_000 },
+      { salt: "alex@example.com", kdf: 0, iterations: 600_000 },
       "correct horse battery staple",
     );
-    expect(btoa(String.fromCharCode(...masterKey))).toBe("ZQU8gJyleg+ifBT+3x2KYp5qqd3T6OmYHnr5igtUeNI=");
-    expect(loginHash).toBe("8ncPVOP7IPr6E8bzHCnlOqCAFUy2e/YiqtjrMlPZ4zI=");
+    expect(btoa(String.fromCharCode(...masterKey))).toBe("ljmUwBhqqAdqBZF00PK+BakkAkMicNYuCGV5+ThGFMI=");
+    expect(loginHash).toBe("EFXv+mQ7YHKM8gcTqmSseneEGG3yX9uuLNzxuPSAVyc=");
   });
 
   it("weigert te weinig iteraties van een (kwaadwillige) server", async () => {

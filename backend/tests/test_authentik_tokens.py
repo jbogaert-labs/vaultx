@@ -32,7 +32,7 @@ def _token(
 def _authentik_with_tokens(ak) -> dict[str, dict[str, Any]]:
     people = {
         name: {"pk": pk, "username": name, "name": name.capitalize(), "is_active": True}
-        for pk, name in ((1, "jonas"), (2, "bob"), (3, "carol"), (4, "dave"))
+        for pk, name in ((1, "jordan"), (2, "bob"), (3, "carol"), (4, "dave"))
     }
     people["bob"]["is_active"] = False
     outpost = {"pk": 90, "username": "ak-outpost-1", "name": "Outpost", "is_active": True}
@@ -40,7 +40,7 @@ def _authentik_with_tokens(ak) -> dict[str, dict[str, Any]]:
     ak.token_list = [
         # Van Authentik zelf (outpost): hoort zo, staat er niet in.
         _token("ak-outpost-1-api", outpost, managed="goauthentik.io/outpost/ak-outpost-1-api"),
-        _token("jonas-script", people["jonas"], description="Back-up script"),
+        _token("jordan-script", people["jordan"], description="Back-up script"),
         _token("bob-mail", people["bob"], intent="app_password"),
         _token("carol-ver", people["carol"], days=400),
         _token("dave-ok", people["dave"], days=30),
@@ -59,13 +59,13 @@ async def test_tokens_that_never_expire(admin, make_client, fake_authentik):
     d = r.json()
     assert d["authentik"] and d["error"] is None and d["missing_rights"] == [] and d["hint"] is None
     # Nooit eerst (op gebruikersnaam), dan het verst weg; outpost, verlopen en herstel staan er niet in.
-    assert [i["identifier"] for i in d["items"]] == ["bob-mail", "jonas-script", "vaultx-api", "carol-ver"]
+    assert [i["identifier"] for i in d["items"]] == ["bob-mail", "jordan-script", "vaultx-api", "carol-ver"]
     assert (d["checked"], d["never"], d["far"], d["far_days"]) == (5, 3, 1, 365)
-    bob, jonas, own, carol = d["items"]
+    bob, jordan, own, carol = d["items"]
     assert bob["kind"] == "app-wachtwoord" and bob["never"] and not bob["owner"]["is_active"]
     assert bob["expires"] is None and bob["days_left"] is None
-    assert jonas["kind"] == "API-token" and jonas["description"] == "Back-up script" and not jonas["own"]
-    assert jonas["link"].endswith("/if/admin/#/identity/users/1")
+    assert jordan["kind"] == "API-token" and jordan["description"] == "Back-up script" and not jordan["own"]
+    assert jordan["link"].endswith("/if/admin/#/identity/users/1")
     assert own["own"] and own["owner"]["username"] == "vaultx-api"
     assert not carol["never"] and 398 <= carol["days_left"] <= 400
     # Nooit een sleutel: VaultX vraagt geen view_key op.

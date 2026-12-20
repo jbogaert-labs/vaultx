@@ -42,7 +42,7 @@ from app.services import totp  # noqa: E402
 from tests.bw_crypto import master_key, master_password_hash  # noqa: E402
 from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 MASTER = "mijn-master-password-met-yubikey"
 CAROL_PW = "carol-haar-wachtwoord"
 CSRF = {"X-VaultX-CSRF": "1"}
@@ -171,11 +171,11 @@ def main() -> None:
             step("Inloggen via (nep-)Authentik en kluis activeren")
             _, page = new_page()
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")

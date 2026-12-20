@@ -184,7 +184,7 @@ async def test_weekly_round_filter_and_check_again(app, make_client, admin):
     fake = FakeProber()
     app.state.link_prober = fake
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     urls = ["https://a.example/1", "https://a.example/2", "https://a.example/3", "https://b.example/weg"]
     urls.append("https://c.example/")
     ids = {u: (await c.post_json("/api/v1/links", {"url": u})).json()["id"] for u in urls}
@@ -213,7 +213,7 @@ async def test_weekly_round_filter_and_check_again(app, make_client, admin):
     assert item["check_since"].startswith("2026-12-09T08:00")
     summary = (await c.get("/api/v1/links/controle")).json()
     assert summary == {"kapot": 1, "onbereikbaar": 1, "overgeslagen": 0, "nagekeken": 5, "links": 5}
-    # De beheerder ziet de links van jonas niet in zijn filter.
+    # De beheerder ziet de links van jordan niet in zijn filter.
     assert (await admin.get("/api/v1/links", params={"broken": "true"})).json()["total"] == 0
 
     # c.example: de dag erna en nog een dag later onbereikbaar, dan kapot.

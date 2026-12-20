@@ -36,7 +36,7 @@ def _factory(fake: FakeAuthentik):
     return lambda: AuthentikClient("http://authentik.test", TOKEN, transport=fake.transport)
 
 
-def _authentik_like_jonas(fake: FakeAuthentik, *, token_days: float | None = 200) -> None:
+def _authentik_like_alex(fake: FakeAuthentik, *, token_days: float | None = 200) -> None:
     """Het standaardcertificaat ondertekent een OIDC-provider; een tweede certificaat gebruikt niemand;
     het API-token van VaultX verloopt (of niet)."""
     used = fake.keypairs[0]
@@ -57,7 +57,7 @@ def _authentik_like_jonas(fake: FakeAuthentik, *, token_days: float | None = 200
 
 async def test_own_authentik_token_without_needless_view_key(fake_authentik):
     """view_key maakt in Authentik een event: niet nodig bij één token, en daarna onthouden."""
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     s = get_settings()
 
     def view_keys() -> int:
@@ -137,7 +137,7 @@ async def test_overview_admin_sees_everything_a_user_only_his_own(
         proxy_host(7, ["other.be"], certificate_id=4),
     ]
     assert (await admin.post_json(f"{base}/sync", {})).status_code == 200
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     await _api_key(admin, "Dashboard", 20)
     account, h = await _vault(admin)
     cid = await _cipher(admin, account, h, name="Paspoort")
@@ -311,7 +311,7 @@ async def test_reminders_for_certificates_and_authentik(
         proxy_host(8, ["kapot.be"], certificate_id=5),
     ]
     assert (await admin.post_json(f"{base}/sync", {})).status_code == 200
-    _authentik_like_jonas(fake_authentik, token_days=5)
+    _authentik_like_alex(fake_authentik, token_days=5)
     run = lambda: verloop.reminder_round(s, authentik_factory=_factory(fake_authentik))  # noqa: E731
 
     await run()
@@ -383,9 +383,9 @@ async def test_emergency_access_reminders_during_the_wait(make_client, ntfy_box,
 
     monkeypatch.setattr(ntfy, "REPEAT", timedelta(0))
     s = get_settings()
-    jonas, jonas_acc, _, _ = await _person(make_client, "jonas", ["vaultx-admins"])
+    jordan, jordan_acc, _, _ = await _person(make_client, "jordan", ["vaultx-admins"])
     bob, _, _, _ = await _person(make_client, "bob", [])
-    row_id, _ = await _grant(jonas, jonas_acc, "bob@example.com", wait_days=2)
+    row_id, _ = await _grant(jordan, jordan_acc, "bob@example.com", wait_days=2)
     start = datetime.now(UTC)
     assert (await bob.post_json(f"{BASE}/{row_id}/request", {})).status_code == 200
     await ntfy.drain()
@@ -396,7 +396,7 @@ async def test_emergency_access_reminders_during_the_wait(make_client, ntfy_box,
 
     # Nog 2 dagen: niets extra. Het overzicht van de eigenaar toont wanneer ze opengaat.
     assert (await run(timedelta(minutes=1)))["sent"] == 0 and len(ntfy_box.sent) == n
-    rows = [i for i in (await jonas.get("/api/v1/verloop")).json()["items"] if i["kind"] == "noodtoegang"]
+    rows = [i for i in (await jordan.get("/api/v1/verloop")).json()["items"] if i["kind"] == "noodtoegang"]
     assert rows[0]["days_left"] == 2 and "bekijken" in rows[0]["detail"]
     # Nog minder dan een dag: herinnering, hoog, zonder naam.
     assert (await run(timedelta(days=1, hours=6)))["sent"] == 1
@@ -408,7 +408,7 @@ async def test_emergency_access_reminders_during_the_wait(make_client, ntfy_box,
     assert ntfy_box.sent[-1]["title"] == "Noodtoegang is open"
     assert (await run(timedelta(days=2, hours=2)))["sent"] == 0
     # Geweigerd: Opgelost.
-    r = await jonas.post_json(f"{BASE}/{row_id}/decision", {"approve": False})
+    r = await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": False})
     assert r.status_code == 200, r.text
     assert (await run(timedelta(days=2, hours=3)))["resolved"] == 1
     assert ntfy_box.sent[-1]["title"] == "Opgelost: Noodtoegang is open"

@@ -44,7 +44,7 @@ async def _bulk_audit(admin) -> list[dict]:
 
 async def test_move_tag_pin_and_count_only_real_changes(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     homelab = await _col(c, "Homelab")
     a = await _link(c, "https://a.example.com/", name="A", tags=["oud"])
     b = await _link(c, "https://b.example.com/", name="B", collection_id=homelab["id"])
@@ -105,7 +105,7 @@ async def test_move_tag_pin_and_count_only_real_changes(make_client, admin):
 
 async def test_delete_removes_links_archives_and_tags_map(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     keep = await _link(c, "https://blijft.example.com/", tags=["x"])
     gone = [
         await _link(c, f"https://site{i}.example.org/pagina?id={i}", tags=["x"], name=f"Weg {i}")
@@ -141,7 +141,7 @@ async def test_delete_removes_links_archives_and_tags_map(make_client, admin):
 
 async def test_all_or_nothing_and_validation(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     other = await make_client()
     await other.login("bob")
     mine = await _link(c, "https://mijn.example.com/")
@@ -172,7 +172,7 @@ async def test_all_or_nothing_and_validation(make_client):
 
 async def test_tag_limit_per_link(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     full = await _link(c, "https://vol.example.com/", tags=[f"t{i}" for i in range(50)])
     light = await _link(c, "https://licht.example.com/")
     r = await _bulk(c, [light["id"], full["id"]], "tag", tags=["extra"])

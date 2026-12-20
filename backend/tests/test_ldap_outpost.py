@@ -40,7 +40,7 @@ async def _setup(admin, fake_authentik, fake_ldap: FakeLdap) -> tuple[dict, str,
     [user] = fake_authentik.users.values()
     fake_ldap.add_group("vaultx:thuis")
     fake_ldap.add_user(user["username"], user["token"])
-    fake_ldap.add_user("jonas", "authentik-wachtwoord", groups=("vaultx:thuis",))
+    fake_ldap.add_user("jordan", "authentik-wachtwoord", groups=("vaultx:thuis",))
     return org, base, setup
 
 
@@ -118,7 +118,7 @@ async def test_bind_test_button(admin, fake_authentik, fake_ldap):
     assert r.status_code == 200, r.text
     res = r.json()
     assert res["ok"] and res["users"] == 2 and res["groups"] == 1, res
-    assert "jonas" in res["sample_users"]
+    assert "jordan" in res["sample_users"]
     assert fake_ldap.calls[-1] == (
         "ldaps://192.168.1.162:636",
         "cn=vaultx-ldap-bind-thuis,ou=users,dc=example,dc=com",
@@ -126,10 +126,10 @@ async def test_bind_test_button(admin, fake_authentik, fake_ldap):
 
     # Ook een gewone gebruiker laten binden, zoals OPNsense dat doet.
     res = (
-        await admin.post_json(f"{base}/test", {"username": "jonas", "password": "authentik-wachtwoord"})
+        await admin.post_json(f"{base}/test", {"username": "jordan", "password": "authentik-wachtwoord"})
     ).json()
     assert res["user_ok"] is True
-    res = (await admin.post_json(f"{base}/test", {"username": "jonas", "password": "fout"})).json()
+    res = (await admin.post_json(f"{base}/test", {"username": "jordan", "password": "fout"})).json()
     assert res["ok"] and res["user_ok"] is False
 
     state = (await admin.get(base)).json()["setup"]
@@ -137,8 +137,8 @@ async def test_bind_test_button(admin, fake_authentik, fake_ldap):
 
     # Geen manier om wachtwoorden in Authentik te raden: na 5 fouten even niet meer.
     for _ in range(4):
-        await admin.post_json(f"{base}/test", {"username": "jonas", "password": "fout"})
-    r = await admin.post_json(f"{base}/test", {"username": "jonas", "password": "authentik-wachtwoord"})
+        await admin.post_json(f"{base}/test", {"username": "jordan", "password": "fout"})
+    r = await admin.post_json(f"{base}/test", {"username": "jordan", "password": "authentik-wachtwoord"})
     assert r.status_code == 429, r.text
     LDAP_TEST.reset()
 

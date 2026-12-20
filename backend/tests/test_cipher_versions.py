@@ -24,20 +24,20 @@ async def _audit(action: str, target: str | None = None) -> list[tuple[str, dict
 
 
 async def _new_item(c, account, h, **extra) -> dict:
-    r = await c.post("/api/ciphers", json=login_item(account, "Media", "jonas", "oud", **extra), headers=h)
+    r = await c.post("/api/ciphers", json=login_item(account, "Media", "jordan", "oud", **extra), headers=h)
     assert r.status_code == 200, r.text
     return r.json()
 
 
 def _with_totp(account) -> dict:
-    item = login_item(account, "Media", "jonas", "oud")
+    item = login_item(account, "Media", "jordan", "oud")
     item["login"]["totp"] = account.enc("JBSWY3DPEHPK3PXP")
     return item
 
 
 async def test_update_keeps_previous_version_and_restore_makes_a_copy(make_client, capsys):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     r = await c.post("/api/ciphers", json=_with_totp(account), headers=h)
     original = r.json()
@@ -45,7 +45,7 @@ async def test_update_keeps_previous_version_and_restore_makes_a_copy(make_clien
 
     # Een client slaat het item op zonder TOTP (bv. een oude of foute client).
     body = {
-        **login_item(account, "Media", "jonas", "nieuw"),
+        **login_item(account, "Media", "jordan", "nieuw"),
         "lastKnownRevisionDate": original["revisionDate"],
     }
     r = await c.put(f"/api/ciphers/{original['id']}", json=body, headers=h)
@@ -74,7 +74,7 @@ async def test_update_keeps_previous_version_and_restore_makes_a_copy(make_clien
 
 async def test_stale_update_is_refused_logged_and_changes_nothing(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = await _new_item(c, account, h)
     stale = {**login_item(account, "Media", "x", "y"), "lastKnownRevisionDate": "2020-01-01T00:00:00Z"}
@@ -91,13 +91,13 @@ async def test_stale_update_is_refused_logged_and_changes_nothing(make_client):
 
 async def test_two_saves_from_the_same_copy_cannot_both_win(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h1 = await bearer(c, account, "toestel-1")
     h2 = await bearer(c, account, "toestel-2")
     item = await _new_item(c, account, h1)
 
     def body(pw: str) -> dict:
-        return {**login_item(account, "Media", "jonas", pw), "lastKnownRevisionDate": item["revisionDate"]}
+        return {**login_item(account, "Media", "jordan", pw), "lastKnownRevisionDate": item["revisionDate"]}
 
     results = await asyncio.gather(
         c.put(f"/api/ciphers/{item['id']}", json=body("van-1"), headers=h1),
@@ -117,13 +117,13 @@ def _epoch_ms(revision: str) -> int:
 
 async def test_copy_with_whole_seconds_from_newer_clients(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = await _new_item(c, account, h)
 
     # De actuele kopie, afgekapt op de seconde: aanvaard.
     body = {
-        **login_item(account, "Media", "jonas", "nieuw"),
+        **login_item(account, "Media", "jordan", "nieuw"),
         "lastKnownRevisionDate": _seconds(item["revisionDate"]),
     }
     r = await c.put(f"/api/ciphers/{item['id']}", json=body, headers=h)
@@ -143,14 +143,14 @@ async def test_copy_with_whole_seconds_from_newer_clients(make_client):
 
 async def test_two_saves_from_the_same_whole_second_copy_cannot_both_win(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h1 = await bearer(c, account, "toestel-1")
     h2 = await bearer(c, account, "toestel-2")
     item = await _new_item(c, account, h1)
 
     def body(pw: str) -> dict:
         return {
-            **login_item(account, "Media", "jonas", pw),
+            **login_item(account, "Media", "jordan", pw),
             "lastKnownRevisionDate": _seconds(item["revisionDate"]),
         }
 
@@ -167,7 +167,7 @@ async def test_two_saves_from_the_same_whole_second_copy_cannot_both_win(make_cl
 
 async def test_update_without_revision_is_marked_in_audit(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = await _new_item(c, account, h)
     r = await c.put(f"/api/ciphers/{item['id']}", json=login_item(account, "Media", "j", "p"), headers=h)
@@ -179,7 +179,7 @@ async def test_update_without_revision_is_marked_in_audit(make_client):
 
 async def test_hard_delete_keeps_a_version(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = await _new_item(c, account, h)
     assert (await c.delete(f"/api/ciphers/{item['id']}", headers=h)).status_code == 200
@@ -194,7 +194,7 @@ async def test_versions_are_capped_per_item(make_client, monkeypatch):
 
     monkeypatch.setattr(vault, "CIPHER_VERSIONS_KEPT", 3)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = await _new_item(c, account, h)
     for n in range(5):

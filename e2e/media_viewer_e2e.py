@@ -69,7 +69,7 @@ NETWERK = "# Netwerk\n\n![[schema.png]]\n\nDe firewall staat op het eerste adres
 
 
 def snapshot() -> bytes:
-    account, enroll = new_enrollment("jonas@example.com", PASSWORD)
+    account, enroll = new_enrollment("jordan@example.com", PASSWORD)
     uid = str(uuid.uuid4())
     cipher = {
         "id": str(uuid.uuid4()),
@@ -153,11 +153,11 @@ def snapshot() -> bytes:
         "vaultx_version": "0.7.0",
         "schema": "0043",
         "tables": {
-            "users": [{"id": uid, "email": "jonas@example.com", "display_name": "Jonas"}],
+            "users": [{"id": uid, "email": "jordan@example.com", "display_name": "Jordan"}],
             "vault_accounts": [
                 {
                     "user_id": uid,
-                    "email": "jonas@example.com",
+                    "email": "jordan@example.com",
                     "kdf_salt": enroll["salt"],
                     "kdf_type": 0,
                     "kdf_iterations": enroll["kdf_iterations"],

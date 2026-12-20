@@ -25,7 +25,7 @@ def device_blob(user_key: bytes) -> tuple[bytes, str]:
     return d, encrypt(user_key, d[:32], d[32:])
 
 
-async def setup(make_client, sub="jonas", claims=MFA):
+async def setup(make_client, sub="jordan", claims=MFA):
     c = await make_client()
     await c.login(sub, extra={**claims, "auth_time": int(time.time())})
     account, payload = new_enrollment(f"{sub}@example.com", PASSWORD)

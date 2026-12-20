@@ -20,7 +20,7 @@ from app.core.i18n import N_, _
 MAX_ERROR_DETAIL = 300
 
 
-# VaultX meldt zich bij NPM aan met e-mail en wachtwoord, zonder code (Jonas, 1/12): gebruik een
+# VaultX meldt zich bij NPM aan met e-mail en wachtwoord, zonder code: gebruik een
 # apart NPM-account voor VaultX, zonder tweestapsverificatie.
 NPM_2FA_MESSAGE = N_(
     "This NPM account has two-step login (2FA). VaultX signs in without a code: create a separate "

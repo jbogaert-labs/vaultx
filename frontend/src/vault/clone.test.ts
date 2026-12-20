@@ -7,7 +7,7 @@ import { loadAll, setLocale } from "../i18n";
 const PASSKEY = {
   credentialId: "6f3c1e2a-9b4d-4c1e-8f00-1234567890ab",
   rpId: "github.com",
-  userName: "jonas",
+  userName: "jordan",
   creationDate: "2026-12-01T10:00:00.000Z",
 } as unknown as PasskeyView;
 
@@ -21,7 +21,7 @@ function login(extra: Partial<ItemView> = {}): ItemView {
     favorite: true,
     reprompt: true,
     login: {
-      username: "jonas",
+      username: "jordan",
       password: "geheim",
       totp: "JBSWY3DPEHPK3PXP",
       uris: [{ uri: "https://github.com", match: null }],
@@ -66,7 +66,7 @@ describe("cloneItem", () => {
     expect(view.name).toBe("GitHub - kopie");
     expect(view.folderId).toBe("map-1");
     expect([view.favorite, view.reprompt, view.notes]).toEqual([true, true, "notitie"]);
-    expect(view.login.username).toBe("jonas");
+    expect(view.login.username).toBe("jordan");
     expect(view.login.password).toBe("geheim");
     expect(view.login.totp).toBe("JBSWY3DPEHPK3PXP");
     expect(view.login.uris).toEqual([{ uri: "https://github.com", match: null }]);

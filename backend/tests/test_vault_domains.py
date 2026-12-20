@@ -51,7 +51,7 @@ async def test_bitwarden_api_sync_and_push(make_client, admin, monkeypatch):
 
     monkeypatch.setattr(vault_domains, "publish", record)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account, identifier="dev-7")
 
     r = await c.get("/api/settings/domains", headers=h)
@@ -94,7 +94,7 @@ async def test_bitwarden_api_sync_and_push(make_client, admin, monkeypatch):
 
 async def test_web_vault_api_and_plugin_off(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
 
     assert (await c.get("/api/v1/me/vault/domains")).json() == {"groups": []}

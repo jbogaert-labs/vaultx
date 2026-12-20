@@ -25,7 +25,7 @@ def read(account, f: dict) -> dict:
 
 async def test_configs_crud_trash_and_isolation(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
 
     r = await c.post_json(BASE, doc(account, "nginx/vaultx.conf", "server { listen 80; }"))
     assert r.status_code == 201, r.text
@@ -76,7 +76,7 @@ async def test_configs_crud_trash_and_isolation(make_client, admin):
 async def test_export_and_import_reports_land_in_the_audit_as_counts_only(make_client, admin):
     """Backlog 130: de browser meldt een export of import; de auditlog krijgt enkel aantallen."""
     c = await make_client()
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     report = f"{BASE}/report"
     assert (await c.post_json(report, {"event": "export", "files": 8, "whole": True})).status_code == 204
     assert (await c.post_json(report, {"event": "export", "files": 2})).status_code == 204
@@ -116,7 +116,7 @@ async def test_export_and_import_reports_land_in_the_audit_as_counts_only(make_c
 async def test_every_save_keeps_a_version_and_stale_saves_are_refused(make_client, monkeypatch):
     monkeypatch.setattr(configs_service, "MAX_VERSIONS", 3)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     f = (await c.post_json(BASE, doc(account, "docker-compose.yml", "v1"))).json()
     url = f"{BASE}/{f['id']}"
     for i in range(2, 7):
@@ -143,7 +143,7 @@ async def test_every_save_keeps_a_version_and_stale_saves_are_refused(make_clien
 
 async def test_import_usage_size_limit_and_vault_reset(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     files = [doc(account, f"scripts/backup-{i}.sh", "#!/bin/sh\necho ok\n") for i in range(5)]
     r = await c.post_json(f"{BASE}/import", {"files": files})
     assert r.status_code == 201, r.text
@@ -161,13 +161,13 @@ async def test_import_usage_size_limit_and_vault_reset(make_client):
     assert (await c.post_json(BASE, big)).status_code == 422
 
     assert (await c.post_json("/api/v1/me/vault/reset", {})).status_code == 204
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     assert (await c.get(BASE)).json() == []
 
 
 async def test_plugin_off_gives_404(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     assert (await c.post_json(BASE, doc(account, "a.txt", "x"))).status_code == 201
     assert (await put_plugins(admin, {"configs-kluis": False})).status_code == 200
     try:

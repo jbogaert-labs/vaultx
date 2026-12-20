@@ -945,8 +945,7 @@ function pageKey(sender, stage) {
 //                         ronde 2, 14/12, punt 1): wat ingevuld staat, kan een script op de pagina lezen.
 //                         Per site te kiezen (siteFill, popupvenster > Tab of het keuzemenu)
 //   autoEnter             na het invullen zelf op Enter drukken (standaard aan)
-//   notices               meldingen in de pagina (bv. "inloggen lukte niet"). Standaard uit (Jonas
-//                         7/12): meldingen gaan straks via ntfy; een mislukte login staat ook zonder
+//   notices               meldingen in de pagina (bv. "inloggen lukte niet"). Standaard uit: meldingen gaan straks via ntfy; een mislukte login staat ook zonder
 //                         melding op Mijn kluis
 //   profileSync           VaultX-profiel (bladwijzers en instellingen syncen), per browser
 //   barSync               bladwijzerbalk als collectie in Links (plugin links-bladwijzerbalk, bg/bar.js),
@@ -962,7 +961,7 @@ function pageKey(sender, stage) {
 //   askAdd, askUpdate     na een login die je zelf typte: voorstellen om ze op te slaan, of het
 //                         wachtwoord van het item bij te werken (badge en kaart op Tab)
 //   askInPage             die vraag ook in de pagina zelf ("Opslaan in VaultX?"), na een geslaagde
-//                         login (Jonas 8/12). Staat los van notices: geen melding maar een vraag
+//                         login. Staat los van notices: geen melding maar een vraag
 //   badgeCount            aantal passende logins op het icoon van de extensie
 //   contextMenu           VaultX in het contextmenu (rechtermuisknop)
 //   passkeys              aanmelden met een passkey uit de kluis (bg/passkey.js; ook plugin passkeys

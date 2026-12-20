@@ -1,4 +1,4 @@
-// Mijn account > Authentik-accounts: meerdere Authentik-identiteiten (bv. jonas en akadmin) komen
+// Mijn account > Authentik-accounts: meerdere Authentik-identiteiten (bv. alex en akadmin) komen
 // in hetzelfde VaultX-account. Koppelen gaat via een gewone Authentik-login met ?link=1.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

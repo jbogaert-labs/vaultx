@@ -20,7 +20,7 @@ def _login(ak, app: dict, days: float) -> None:
             "pk": f"ev-{len(ak.events)}",
             "action": "authorize_application",
             "created": _ago(days),
-            "user": {"pk": 1, "username": "jonas"},
+            "user": {"pk": 1, "username": "jordan"},
             "context": {"authorized_application": {"pk": app["pk"].replace("-", ""), "name": app["name"]}},
         }
     )

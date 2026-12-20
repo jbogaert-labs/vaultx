@@ -43,7 +43,7 @@ from tests.bw_crypto import (  # noqa: E402
 )
 from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 OLD_PW = "mijn-eerste-master-password"
 NEW_PW = "mijn-nieuwe-langere-master-password"
 
@@ -245,11 +245,11 @@ def main() -> None:
 
             step("Inloggen via (nep-)Authentik en kluis activeren")
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")

@@ -58,7 +58,7 @@ def _hits(snippet: list[dict]) -> list[str]:
 
 async def test_page_text_is_searched_from_the_start_of_words_with_a_snippet(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     restic = await _link(c, "https://restic.net/", name="Restic")
     pbs = await _link(c, "https://pbs.example/", name="Proxmox Backup Server")
     await _link(c, "https://uitleg.example/", name="Deduplicatie uitgelegd")  # zonder tekst
@@ -92,7 +92,7 @@ async def test_page_text_is_searched_from_the_start_of_words_with_a_snippet(make
 
 async def test_odd_search_terms_never_break_the_query(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://pbs.example/", name="PBS")
     await _text(link, PBS)
     for q in ["c++", "'", "a'b", "\\", "don't", ":*", "& | ! ( ) <->", "100%", "_", "x" * 400, "🙂", "é"]:
@@ -106,7 +106,7 @@ async def test_odd_search_terms_never_break_the_query(make_client):
 
 async def test_only_the_start_of_a_long_page_is_searched(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://lang.example/", name="Lang")
     await _text(link, "begin " + "woord " * (TEXT_SEARCH_CHARS // 6) + " helemaalachteraan")
     assert list(await _search(c, "begin")) == ["Lang"]
@@ -117,7 +117,7 @@ async def test_text_search_always_uses_the_index(make_client):
     """De index en de functie van migratie 0068 gebruiken dezelfde uitdrukking als TEXT_SEARCH_CHARS,
     en de functie neemt de index ook als PostgreSQL een sequentiele scan goedkoper zou schatten."""
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     await _text(await _link(c, "https://pbs.example/", name="PBS"), PBS)
     expr = f"left(text_content, {TEXT_SEARCH_CHARS})"
     async with get_sessionmaker()() as db:

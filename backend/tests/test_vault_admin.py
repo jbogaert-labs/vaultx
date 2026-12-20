@@ -13,21 +13,21 @@ URL = "/api/v1/admin/vaults"
 
 
 async def test_vault_overview_for_admins_only(admin, make_client):
-    jonas, acc, _, bw = await _person(make_client, "jonas", [])
+    jordan, acc, _, bw = await _person(make_client, "jordan", [])
     await _person(make_client, "bob", [])
     secret = encrypt(b"geheim-item", acc.user_key[:32], acc.user_key[32:])
     for _ in range(2):
-        r = await jonas.post("/api/ciphers", json={"type": 1, "name": secret, "login": {}}, headers=bw)
+        r = await jordan.post("/api/ciphers", json={"type": 1, "name": secret, "login": {}}, headers=bw)
         assert r.status_code == 200, r.text
 
     # Gewone gebruikers zien niets.
-    assert (await jonas.get(URL)).status_code == 403
+    assert (await jordan.get(URL)).status_code == 403
 
     r = await admin.get(URL)
     assert r.status_code == 200, r.text
     body = r.json()
     by_mail = {i["email"]: i for i in body["items"]}
-    j = by_mail["jonas@example.com"]
+    j = by_mail["jordan@example.com"]
     assert j["has_vault"] and j["items"] == 2 and j["devices"] == 1 and j["last_sync_at"]
     assert j["totp"] is False and j["security_keys"] == 0 and j["kdf"].startswith(("PBKDF2", "Argon2id"))
     assert j["unlock_passkeys"] == 0
@@ -70,21 +70,21 @@ async def _key(user_id: str, scope: str, name: str, wrapped: str | None = None) 
 async def test_vault_overview_counts_unlock_passkeys(admin, make_client):
     """Backlog 274: per kluis hoeveel passkeys hem openen zonder master password, los van de sleutels
     voor de tweede stap en die van het VaultX-login. Nooit hun namen."""
-    await _person(make_client, "jonas", [])
+    await _person(make_client, "jordan", [])
     await _person(make_client, "bob", [])
     ids = {i["email"]: i["user_id"] for i in (await admin.get(URL)).json()["items"]}
-    jonas = ids["jonas@example.com"]
-    await _key(jonas, "vault", "YubiKey-kluis")
-    await _key(jonas, "login", "YubiKey-login")
-    await _key(jonas, "unlock", "iPhone-van-iemand", "2.aaaa|bbbb|cccc")
-    await _key(jonas, "unlock", "Windows-Hello-thuis", "2.dddd|eeee|ffff")
+    jordan = ids["jordan@example.com"]
+    await _key(jordan, "vault", "YubiKey-kluis")
+    await _key(jordan, "login", "YubiKey-login")
+    await _key(jordan, "unlock", "iPhone-van-iemand", "2.aaaa|bbbb|cccc")
+    await _key(jordan, "unlock", "Windows-Hello-thuis", "2.dddd|eeee|ffff")
     # Zonder ingepakte user key opent een passkey niets: telt niet mee.
-    await _key(jonas, "unlock", "Half-gekoppeld")
+    await _key(jordan, "unlock", "Half-gekoppeld")
 
     r = await admin.get(URL)
     assert r.status_code == 200, r.text
     by_mail = {i["email"]: i for i in r.json()["items"]}
-    j, b = by_mail["jonas@example.com"], by_mail["bob@example.com"]
+    j, b = by_mail["jordan@example.com"], by_mail["bob@example.com"]
     assert (j["security_keys"], j["unlock_passkeys"]) == (1, 2)
     assert (b["security_keys"], b["unlock_passkeys"]) == (0, 0)
     totals = r.json()["totals"]

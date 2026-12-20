@@ -1,4 +1,4 @@
-"""Crashrapporten (plugin crashrapporten, Jonas 19/12)
+"""Crashrapporten (plugin crashrapporten)
 
 Fouten die VaultX niet opving, in de server en in de browser, om te exporteren of op GitHub te melden.
 Gelijke fouten tellen samen (``fingerprint``, ``count``). Hoogstens 500 rijen.

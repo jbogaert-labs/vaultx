@@ -149,13 +149,13 @@ const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")
 const row = (n: number, fields: Record<string, unknown>, stamp = ""): Row => ({ id: id(n), stamp, ...fields });
 
 beforeAll(async () => {
-  const jonas = await createVaultKeys("jonas@example.com", OLD_PW);
+  const jordan = await createVaultKeys("jordan@example.com", OLD_PW);
   const bob = await createVaultKeys("bob@example.com", "bob");
-  const login = await deriveLogin(params(jonas.salt), OLD_PW);
-  oldKey = await openUserKey(login.masterKey, jonas.user_key);
+  const login = await deriveLogin(params(jordan.salt), OLD_PW);
+  oldKey = await openUserKey(login.masterKey, jordan.user_key);
   const bobLogin = await deriveLogin(params(bob.salt), "bob");
   bobPrivate = await openPrivateKey(bob.private_key, await openUserKey(bobLogin.masterKey, bob.user_key));
-  pkcs8 = await decryptToBytes(jonas.private_key, oldKey);
+  pkcs8 = await decryptToBytes(jordan.private_key, oldKey);
 
   cipherKeyRaw = crypto.getRandomValues(new Uint8Array(64));
   const cipherKey = await importSymmetricKey(cipherKeyRaw.slice());
@@ -175,7 +175,7 @@ beforeAll(async () => {
   };
   const bobFp = await publicKeyFingerprint(bob.public_key);
   base = {
-    account: { hash: login.loginHash, user_key: jonas.user_key, private_key: jonas.private_key },
+    account: { hash: login.loginHash, user_key: jordan.user_key, private_key: jordan.private_key },
     rows: {
       cipher: [row(1, { data: await item("Grafana") }, "1"), row(2, { data: keyed }, "2")],
       cipher_version: [{ id: "7", stamp: "", data: await item("Grafana (oud)"), cipher_id: id(1) }],
@@ -201,7 +201,7 @@ beforeAll(async () => {
 });
 
 async function newKey(state: State, password = NEW_PW): Promise<UserKey> {
-  const { masterKey, loginHash } = await deriveLogin(params("jonas@example.com"), password);
+  const { masterKey, loginHash } = await deriveLogin(params("jordan@example.com"), password);
   expect(state.account.hash).toBe(loginHash);
   return openUserKey(masterKey, state.account.user_key);
 }
@@ -211,7 +211,7 @@ describe("sleutelrotatie in de webkluis", () => {
     const server = new FakeServer(structuredClone(base));
     const seen: string[] = [];
     const result = await rotateVaultKey({
-      params: params("jonas@example.com"),
+      params: params("jordan@example.com"),
       currentPassword: OLD_PW,
       newPassword: NEW_PW,
       next,
@@ -279,7 +279,7 @@ describe("sleutelrotatie in de webkluis", () => {
       if (srv.commits === 1) Object.assign(srv.state.rows.note[0], { content, stamp: "2" });
     };
     const result = await rotateVaultKey({
-      params: params("jonas@example.com"),
+      params: params("jordan@example.com"),
       currentPassword: OLD_PW,
       newPassword: OLD_PW,
       next,
@@ -296,7 +296,7 @@ describe("sleutelrotatie in de webkluis", () => {
     (state.rows.cipher[0].data as Record<string, unknown>).notes = "0.YWJjZA==|ZWZnaA==";
     const server = new FakeServer(state);
     await expect(
-      rotateVaultKey({ params: params("jonas@example.com"), currentPassword: OLD_PW, newPassword: NEW_PW, next, http: server }),
+      rotateVaultKey({ params: params("jordan@example.com"), currentPassword: OLD_PW, newPassword: NEW_PW, next, http: server }),
     ).rejects.toThrow(RotationError);
     expect(server.commits).toBe(0);
     expect(server.deleted).toEqual([`${ROTATION_BASE}/rot-1`]);
@@ -306,7 +306,7 @@ describe("sleutelrotatie in de webkluis", () => {
   it("fout master password: er start niets", async () => {
     const server = new FakeServer(structuredClone(base));
     await expect(
-      rotateVaultKey({ params: params("jonas@example.com"), currentPassword: "fout", newPassword: NEW_PW, next, http: server }),
+      rotateVaultKey({ params: params("jordan@example.com"), currentPassword: "fout", newPassword: NEW_PW, next, http: server }),
     ).rejects.toThrow(/onjuist/);
     expect(server.deleted).toEqual([]);
   });
@@ -315,7 +315,7 @@ describe("sleutelrotatie in de webkluis", () => {
     const server = new FakeServer(structuredClone(base));
     server.commitFails = "network";
     const result = await rotateVaultKey({
-      params: params("jonas@example.com"),
+      params: params("jordan@example.com"),
       currentPassword: OLD_PW,
       newPassword: NEW_PW,
       next,
@@ -329,7 +329,7 @@ describe("sleutelrotatie in de webkluis", () => {
     lost.commitFails = "network";
     lost.statusFails = true;
     await expect(
-      rotateVaultKey({ params: params("jonas@example.com"), currentPassword: OLD_PW, newPassword: NEW_PW, next, http: lost }),
+      rotateVaultKey({ params: params("jordan@example.com"), currentPassword: OLD_PW, newPassword: NEW_PW, next, http: lost }),
     ).rejects.toThrow(/fetch/);
     expect(lost.deleted).toEqual([]);
   });

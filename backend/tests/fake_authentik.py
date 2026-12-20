@@ -278,7 +278,7 @@ class FakeAuthentik:
         return p
 
     def add_app(self, slug: str, provider: int | None, *, name: str | None = None, launch: str = "") -> dict:
-        """Een applicatie zoals Jonas ze met de hand in Authentik maakte (niet via VaultX)."""
+        """Een applicatie zoals Jordan ze met de hand in Authentik maakte (niet via VaultX)."""
         app = {
             "pk": str(uuid.uuid4()),
             "slug": slug,

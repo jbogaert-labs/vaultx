@@ -52,7 +52,7 @@ test("wachtzin: EFF-woorden, scheidingsteken, hoofdletter en één cijfer", () =
 test("gebruikersnaam: woord, plus-adres, catch-all; leeg zonder e-mail of domein", () => {
   assert.match(G.username({}), /^[a-z-]+\d{4}$/);
   assert.match(G.username({ capitalize: true, number: false }), /^[A-Z][a-z-]*$/);
-  assert.match(G.username({ type: "plus", email: "jonas@example.com" }), /^jonas\+[a-z0-9]{8}@example\.com$/);
+  assert.match(G.username({ type: "plus", email: "jordan@example.com" }), /^jordan\+[a-z0-9]{8}@example\.com$/);
   assert.equal(G.username({ type: "plus", email: "geen-adres" }), "");
   assert.match(G.username({ type: "catchall", domain: "@example.com" }), /^[a-z0-9]{8}@example\.com$/);
   assert.equal(G.username({ type: "catchall", domain: "" }), "");

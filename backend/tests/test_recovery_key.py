@@ -34,7 +34,7 @@ def b64(b: bytes) -> str:
 
 async def test_recovery_key_sets_a_new_master_password_and_keeps_the_items(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = (
         await c.post("/api/ciphers", json=login_item(account, "NAS", "admin", "geheim"), headers=h)
@@ -95,7 +95,7 @@ async def test_recovery_key_sets_a_new_master_password_and_keeps_the_items(make_
 
 async def test_recovery_key_needs_a_fresh_login_and_locks_after_five_wrong(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     raw = os.urandom(32)
     wrap, auth = derive(raw)
     body = {

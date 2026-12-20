@@ -28,8 +28,8 @@ APP = {"pk": "a1", "app": "authentik_core", "model_name": "application", "name":
 
 def _events() -> list[dict[str, Any]]:
     return [
-        _ev("login_failed", _ago(minutes=5), username="jonas", stage={"name": "default-password"}),
-        _ev("login_failed", _ago(hours=2), username="jonas", ip="203.0.113.9"),
+        _ev("login_failed", _ago(minutes=5), username="jordan", stage={"name": "default-password"}),
+        _ev("login_failed", _ago(hours=2), username="jordan", ip="203.0.113.9"),
         _ev("login_failed", _ago(hours=3), username="admin"),
         _ev("login_failed", _ago(days=3), username="oud"),  # buiten het venster
         _ev(
@@ -41,9 +41,13 @@ def _events() -> list[dict[str, Any]]:
             binding={"policy": {"name": "enkel-beheer"}},
         ),
         _ev(
-            "policy_execution", _ago(minutes=11), user="jonas", result={"passing": True}, request={"obj": APP}
+            "policy_execution",
+            _ago(minutes=11),
+            user="jordan",
+            result={"passing": True},
+            request={"obj": APP},
         ),
-        _ev("authorize_application", _ago(minutes=20), user="jonas", authorized_application=APP),
+        _ev("authorize_application", _ago(minutes=20), user="jordan", authorized_application=APP),
         _ev("authorize_application", _ago(minutes=21), user="bob", authorized_application=APP),
         _ev("suspicious_request", _ago(hours=1), message="Invalid token"),
     ]
@@ -55,14 +59,14 @@ async def test_events_summary_for_admins(admin, make_client, fake_authentik):
     assert r.status_code == 200, r.text
     data = r.json()
     assert data["error"] is None and not data["truncated"]
-    [jonas, other] = data["failed_by_user"]
-    assert jonas["key"] == "jonas" and jonas["count"] == 2
-    assert jonas["others"] == ["10.0.0.5", "203.0.113.9"]
+    [jordan, other] = data["failed_by_user"]
+    assert jordan["key"] == "jordan" and jordan["count"] == 2
+    assert jordan["others"] == ["10.0.0.5", "203.0.113.9"]
     assert other["key"] == "admin"
     [denied] = data["denied_by_app"]
     assert denied == {**denied, "key": "Grafana", "count": 1, "others": ["bob"]}
     [opened] = data["opened_by_app"]
-    assert opened["count"] == 2 and opened["others"] == ["bob", "jonas"]
+    assert opened["count"] == 2 and opened["others"] == ["bob", "jordan"]
     kinds = [e["kind"] for e in data["recent"]]
     assert kinds == ["login_failed", "denied", "suspicious", "login_failed", "login_failed"]
     assert (
@@ -71,7 +75,7 @@ async def test_events_summary_for_admins(admin, make_client, fake_authentik):
 
     # Een week terug: ook de oude mislukte login.
     week = (await admin.get("/api/v1/authentik-events", params={"hours": 168})).json()
-    assert {c["key"] for c in week["failed_by_user"]} == {"jonas", "admin", "oud"}
+    assert {c["key"] for c in week["failed_by_user"]} == {"jordan", "admin", "oud"}
 
     member = await make_client()
     await member.login("bob")

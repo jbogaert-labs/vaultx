@@ -9,7 +9,7 @@ from tests.test_vault import enroll
 
 async def test_notes_and_noodkit_reports_are_counts_only(make_client, admin):
     c = await make_client()
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     notes = "/api/v1/me/notes/report"
     vault = "/api/v1/me/vault/report"
     assert (await c.post_json(notes, {"event": "export", "notes": 12, "attachments": 3})).status_code == 204
@@ -57,7 +57,7 @@ async def test_export_report_follows_the_plugin(make_client):
     from app.core.config import get_settings
 
     c = await make_client()
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     settings = get_settings()
     old = settings.plugins_disabled
     try:
@@ -76,8 +76,8 @@ async def test_full_exports_trip_an_ntfy_alert_without_names(make_client, ntfy_b
     from app.services import ntfy
 
     c = await make_client()
-    await c.login("jonas", email="jonas.export@example.com")
-    await enroll(c, "jonas", email="jonas.export@example.com")
+    await c.login("jordan", email="jordan.export@example.com")
+    await enroll(c, "jordan", email="jordan.export@example.com")
     await c.post_json("/api/v1/me/configs/report", {"event": "export", "files": 3, "whole": False})
     await c.post_json("/api/v1/me/configs/report", {"event": "import", "files": 3})
     await c.post_json("/api/v1/me/notes/report", {"event": "import", "notes": 2})
@@ -102,7 +102,7 @@ async def test_full_exports_trip_an_ntfy_alert_without_names(make_client, ntfy_b
     assert "(9 items, 3 bijlagen, ONVERSLEUTELD)" in titles["Kluis geëxporteerd"]["message"]
     assert titles["Noodkit gemaakt"]["click"].endswith("/audit?action=vault.export")
     raw = json.dumps(ntfy_box.sent)
-    assert "jonas" not in raw and "example.com" not in raw
+    assert "jordan" not in raw and "example.com" not in raw
 
     # Uit te zetten (Integraties > Melding bij een volledige export).
     monkeypatch.setattr(get_settings(), "ntfy_exports", False)

@@ -248,11 +248,11 @@ def _user_map(raw: dict[str, Any], *, required: bool) -> dict[str, str]:
         a, local = str(a).strip(), str(local).strip()
         if not _USER.match(a) or not _USER.match(local):
             raise InvalidOperationError(
-                _("Mapping: <authentik user>=<local user>, e.g. jonas=root (no spaces)")
+                _("Mapping: <authentik user>=<local user>, e.g. alex=root (no spaces)")
             )
         user_map[a] = local
     if required and not user_map:
-        raise InvalidOperationError(_("Give at least one mapping, e.g. jonas=root"))
+        raise InvalidOperationError(_("Give at least one mapping, e.g. alex=root"))
     return user_map
 
 

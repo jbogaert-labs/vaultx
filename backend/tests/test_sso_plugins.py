@@ -118,7 +118,7 @@ async def _create(admin, port: int, **extra) -> dict:
         "web_url": "https://fw.example.lan",
         "settings": {
             "client_id": "opnsense-fw2",
-            "user_map": "jonas=root",
+            "user_map": "jordan=root",
             "issuer": "https://authentik.example.org/application/o/opnsense-fw2/",
             "resolve": "authentik.example.org:443:192.0.2.10",
         },
@@ -139,7 +139,7 @@ async def test_register_lists_opnsense_plugin_and_validates_settings(admin):
         "name": "x",
         "host": "10.0.0.1",
         "web_url": "https://10.0.0.1",
-        "settings": {"client_id": "Fout Met Spaties", "user_map": "jonas=root"},
+        "settings": {"client_id": "Fout Met Spaties", "user_map": "jordan=root"},
     }
     r = await admin.post("/api/v1/sso-plugins/targets", json=bad, headers=_h(admin))
     assert r.status_code == 422
@@ -216,7 +216,7 @@ async def test_rollout_over_ssh_installs_checks_and_uninstalls(admin, ssh_box, m
     assert (fs / "usr/local/www/authentik-sso/login.php").is_file()
     assert (fs / "usr/local/opnsense/mvc/app/library/OPNsense/Auth/SSOProviders/AuthentikOIDC.php").is_file()
     cfg = (fs / "usr/local/etc/authentik-sso.json").read_text()
-    assert '"client_id": "opnsense-fw2"' in cfg and '"jonas": "root"' in cfg
+    assert '"client_id": "opnsense-fw2"' in cfg and '"jordan": "root"' in cfg
     assert "/application/o/opnsense-fw2/" in cfg
     assert "authentik.example.org:443:192.0.2.10" in cfg
 
@@ -323,7 +323,7 @@ async def test_bundle_download_for_clusterforge(admin, make_client):
     assert r.headers["x-vaultx-plugin-sha256"] == sp.bundle_sha256(plugin)
     with tarfile.open(fileobj=io.BytesIO(gzip.decompress(r.content))) as tar:
         cfg = json.loads(tar.extractfile("opnsense-authentik/config.json").read())
-    assert cfg["client_id"] == "opnsense-fw2" and cfg["user_map"] == {"jonas": "root"}
+    assert cfg["client_id"] == "opnsense-fw2" and cfg["user_map"] == {"jordan": "root"}
     assert "secret" not in json.dumps(cfg).lower()
 
     # Zonder sleutel of als gewone gebruiker niets.
@@ -723,7 +723,7 @@ HA = {
     "name": "Home Assistant",
     "host": "ha.example.org",
     "web_url": "https://ha.example.org",
-    "settings": {"user_map": "jonas=jonas"},
+    "settings": {"user_map": "jordan=jordan"},
 }
 
 
@@ -767,7 +767,7 @@ async def test_home_assistant_is_registered_and_checked_not_rolled_out(admin, mo
     assert t["settings"] == {
         "client_id": "home-assistant",
         "required_group": "homeassistant-admins",
-        "user_map": {"jonas": "jonas"},
+        "user_map": {"jordan": "jordan"},
     }
     a = t["authentik"]
     assert a["redirect_uri"] == "https://ha.example.org/auth/sso_login/callback"

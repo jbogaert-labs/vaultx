@@ -92,7 +92,7 @@ async def _device(identifier: str) -> VaultDevice:
 async def test_gsm_registers_and_hears_changes_from_other_devices(admin, make_client):
     relay = await _setup(admin)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     gsm, _ = await _gsm(c, account)
     user_id = (await c.get("/api/v1/me")).json()["id"]
 
@@ -158,7 +158,7 @@ async def test_nothing_leaves_without_plugin_or_without_id_and_key(admin, make_c
     relay = FakeRelay()
     push_relay.TRANSPORT = httpx.MockTransport(relay)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     gsm, _ = await _gsm(c, account)
     cli = await _cli(c, account)
 
@@ -196,7 +196,7 @@ async def test_nothing_leaves_without_plugin_or_without_id_and_key(admin, make_c
 async def test_revoked_and_cleared_devices_leave_the_relay(admin, make_client):
     relay = await _setup(admin, region=1)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     gsm, _ = await _gsm(c, account)
     gsm2, _ = await _gsm(c, account, "gsm-2")
     for h, ident in ((gsm, "gsm-1"), (gsm2, "gsm-2")):
@@ -234,7 +234,7 @@ async def test_revoked_and_cleared_devices_leave_the_relay(admin, make_client):
 async def test_logout_reaches_the_gsm_before_it_leaves_the_relay(admin, make_client):
     relay = await _setup(admin)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     gsm, _ = await _gsm(c, account)
     await c.put("/api/devices/identifier/gsm-1/token", json={"pushToken": "fcm-1"}, headers=gsm)
     await push_relay.drain()
@@ -252,7 +252,7 @@ async def test_logout_reaches_the_gsm_before_it_leaves_the_relay(admin, make_cli
 
     # Opnieuw inloggen op de gsm en de kluis wissen: de rij verdwijnt met de kluis, de relay hoort
     # het toch (afmelding, dan weg).
-    await c.login("jonas")
+    await c.login("jordan")
     gsm, _ = await _gsm(c, account, "gsm-2")
     await c.put("/api/devices/identifier/gsm-2/token", json={"pushToken": "fcm-2"}, headers=gsm)
     await push_relay.drain()
@@ -277,7 +277,7 @@ async def test_logout_reaches_the_gsm_before_it_leaves_the_relay(admin, make_cli
 async def test_push_only_after_commit_and_collapsed(admin, make_client):
     relay = await _setup(admin)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     gsm, _ = await _gsm(c, account)
     await c.put("/api/devices/identifier/gsm-1/token", json={"pushToken": "fcm-x"}, headers=gsm)
     await push_relay.drain()

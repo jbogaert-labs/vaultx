@@ -359,9 +359,9 @@ async def test_doctor_database_size_names_the_biggest_tables(make_client, fake_n
         "2,0 TB",
     ]
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     async with get_sessionmaker()() as db:
-        user = (await db.execute(text("SELECT id FROM users WHERE username = 'jonas'"))).scalar_one()
+        user = (await db.execute(text("SELECT id FROM users WHERE username = 'jordan'"))).scalar_one()
         assert await db.get(User, user)
         link = Link(user_id=user, url="https://a.example.org/groot", name="Groot")
         db.add(link)

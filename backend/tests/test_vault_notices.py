@@ -78,7 +78,7 @@ async def test_notice_and_ntfy_for_a_new_unlock_passkey(admin, make_client, ntfy
 
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     # Een fout master password bij het koppelen is geen gekoppelde passkey.
     r = await c.post_json(
         f"{BASE}/options", {"master_password_hash": "d3Jvbmd3cm9uZ3dyb25nd3Jvbmd3cm9uZ3dyb25nIQ=="}
@@ -86,10 +86,10 @@ async def test_notice_and_ntfy_for_a_new_unlock_passkey(admin, make_client, ntfy
     assert r.status_code == 422
     assert await _kinds(c) == []
 
-    added = await add_passkey(c, account, SoftKey(uv=True), name="iPhone van Jonas")
+    added = await add_passkey(c, account, SoftKey(uv=True), name="iPhone van Jordan")
     [n] = (await c.get(NOTICES)).json()["notices"]
     assert n["kind"] == "passkey" and n["level"] == "warn"
-    assert n["title"] == "Passkey om te ontgrendelen gekoppeld: iPhone van Jonas"
+    assert n["title"] == "Passkey om te ontgrendelen gekoppeld: iPhone van Jordan"
     assert "zonder master password" in n["detail"] and "Ontgrendelen met een passkey" in n["detail"]
 
     await ntfy_box.drain()
@@ -97,7 +97,7 @@ async def test_notice_and_ntfy_for_a_new_unlock_passkey(admin, make_client, ntfy
     assert msg["title"] == "Passkey om een kluis te ontgrendelen gekoppeld" and msg["priority"] == 3
     assert msg["click"] == "http://testserver/vault/settings"
     assert msg["sequence_id"] == "vaultx-passkey-ontgrendelen" and "melding" in msg["tags"]
-    assert "iPhone" not in msg["message"] and "jonas" not in msg["message"].lower()
+    assert "iPhone" not in msg["message"] and "jordan" not in msg["message"].lower()
 
     # Weer verwijderd: de melding blijft, maar zegt dat het in orde is.
     assert (await c.delete_(f"{BASE}/{added['id']}")).status_code == 204

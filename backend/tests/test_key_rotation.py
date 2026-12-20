@@ -125,35 +125,35 @@ async def _user_id(c) -> str:
 
 
 async def test_rotate_everything_and_undo(make_client):
-    jonas, account, _, bw = await _person(make_client, "jonas", [])
+    jordan, account, _, bw = await _person(make_client, "jordan", [])
     bob, bob_account, bob_payload, _ = await _person(make_client, "bob", [])
     old = account.user_key
 
     # Van alles wat de user key versleutelt minstens één.
-    folder = (await jonas.post("/api/folders", json={"name": account.enc("Infra")}, headers=bw)).json()
+    folder = (await jordan.post("/api/folders", json={"name": account.enc("Infra")}, headers=bw)).json()
     item = (
-        await jonas.post(
+        await jordan.post(
             "/api/ciphers",
             json=login_item(account, "Grafana", "admin", "pw", folderId=folder["id"]),
             headers=bw,
         )
     ).json()
     edited = login_item(account, "Grafana", "admin", "pw-2", folderId=folder["id"])
-    assert (await jonas.put(f"/api/ciphers/{item['id']}", json=edited, headers=bw)).status_code == 200
-    _, aid = await _attach(jonas, bw, item["id"], old, "backup.tar", b"inhoud")
+    assert (await jordan.put(f"/api/ciphers/{item['id']}", json=edited, headers=bw)).status_code == 200
+    _, aid = await _attach(jordan, bw, item["id"], old, "backup.tar", b"inhoud")
     send = (
-        await jonas.post("/api/sends", json={**send_body(), "key": account.enc("s" * 16)}, headers=bw)
+        await jordan.post("/api/sends", json={**send_body(), "key": account.enc("s" * 16)}, headers=bw)
     ).json()
-    await _grant(jonas, account, "bob@example.com")
-    n = (await jonas.post_json("/api/v1/me/notes", note(account, "Wifi", "eerste"))).json()
-    r = await jonas.put(
+    await _grant(jordan, account, "bob@example.com")
+    n = (await jordan.post_json("/api/v1/me/notes", note(account, "Wifi", "eerste"))).json()
+    r = await jordan.put(
         f"/api/v1/me/notes/{n['id']}",
         json={**note(account, "Wifi", "tweede"), "base_revision": 1},
-        headers=jonas.mutating_headers(),
+        headers=jordan.mutating_headers(),
     )
     assert r.status_code == 200
-    headers = {**jonas.mutating_headers(), "Content-Type": "application/octet-stream"}
-    up = await jonas.post(
+    headers = {**jordan.mutating_headers(), "Content-Type": "application/octet-stream"}
+    up = await jordan.post(
         "/api/v1/me/notes/files",
         content=enc_file(account, b"png"),
         headers={**headers, "X-VaultX-File-Name": account.enc("schema.png")},
@@ -162,16 +162,16 @@ async def test_rotate_everything_and_undo(make_client):
     file_id = up.json()["id"]
     cfg_id = "3f0c5d5e-0f7e-4c1b-9b7a-2f9c1e1d0a11"
     blob = {"v": 1, "id": cfg_id, "kind": "file", "path": "a.conf", "lang": "", "body": "x"}
-    r = await jonas.post_json("/api/v1/me/configs", {"id": cfg_id, "content": account.enc(json.dumps(blob))})
+    r = await jordan.post_json("/api/v1/me/configs", {"id": cfg_id, "content": account.enc(json.dumps(blob))})
     assert r.status_code == 201, r.text
     blob["body"] = "y"
-    r = await jonas.put(
+    r = await jordan.put(
         f"/api/v1/me/configs/{cfg_id}",
         json={"content": account.enc(json.dumps(blob)), "base_revision": 1},
-        headers=jonas.mutating_headers(),
+        headers=jordan.mutating_headers(),
     )
     assert r.status_code == 200, r.text
-    r = await jonas.put(
+    r = await jordan.put(
         "/api/vaultx/profile/bladwijzers",
         json={"data": account.enc('{"bar": []}'), "base_revision": 0},
         headers=bw,
@@ -180,17 +180,17 @@ async def test_rotate_everything_and_undo(make_client):
     # Een andere gebruiker: die blijft buiten de rotatie.
     bob_note = (await bob.post_json("/api/v1/me/notes", note(bob_account, "Van Bob", "x"))).json()
 
-    st = (await jonas.get(ROT)).json()
+    st = (await jordan.get(ROT)).json()
     assert st["key_generation"] == 1 and st["active"] is None and st["blockers"] == []
 
-    wrong = await jonas.post_json(ROT, {"master_password_hash": base64.b64encode(b"x" * 32).decode()})
+    wrong = await jordan.post_json(ROT, {"master_password_hash": base64.b64encode(b"x" * 32).decode()})
     assert wrong.status_code == 422 and "onjuist" in wrong.text
-    r = await jonas.post_json(ROT, {"master_password_hash": account.password_hash})
+    r = await jordan.post_json(ROT, {"master_password_hash": account.password_hash})
     assert r.status_code == 201, r.text
     rot = r.json()
     rid = rot["id"]
     assert rot["status"] == "staging"
-    assert rot["private_key"] == await _private_key(await _user_id(jonas))
+    assert rot["private_key"] == await _private_key(await _user_id(jordan))
     assert unwrap_user_key(account.mkey, rot["user_key"]) == old
     assert rot["counts"] == {
         "cipher": 1,
@@ -208,40 +208,40 @@ async def test_rotate_everything_and_undo(make_client):
     }
 
     new = os.urandom(64)
-    private_key = reenc(old, new, await _private_key(await _user_id(jonas)))
+    private_key = reenc(old, new, await _private_key(await _user_id(jordan)))
 
     # Nog niets klaargezet: niets vervangen, wel zeggen wat ontbreekt.
-    r = await jonas.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
+    r = await jordan.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
     assert r.status_code == 409 and r.json()["error"] == "key_rotation_incomplete"
     assert sum(r.json()["pending"].values()) == 12
 
-    staged = await stage_all(jonas, rid, old, new)
+    staged = await stage_all(jordan, rid, old, new)
     assert sum(staged.values()) == 12
 
     # Intussen wijzigt een ander tabblad de notitie: die opnieuw (binnen 10 minuten geen nieuwe versie).
-    r = await jonas.put(
+    r = await jordan.put(
         f"/api/v1/me/notes/{n['id']}",
         json={**note(account, "Wifi", "derde"), "base_revision": 2},
-        headers=jonas.mutating_headers(),
+        headers=jordan.mutating_headers(),
     )
     assert r.status_code == 200
-    r = await jonas.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
+    r = await jordan.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
     assert r.status_code == 409 and r.json()["pending"] == {"note": 1}, r.text
-    assert await stage_all(jonas, rid, old, new) == {"note": 1}
+    assert await stage_all(jordan, rid, old, new) == {"note": 1}
 
-    r = await jonas.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
+    r = await jordan.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
     assert r.status_code == 200, r.text
     done = r.json()
     assert done["status"] == "done" and done["backup_until"] is not None
     assert done["counts"]["note_version"] == 1 and done["counts"]["cipher"] == 1
 
     # Alle apparaten afgemeld; opnieuw aanmelden geeft de nieuwe sleutel.
-    assert (await jonas.get("/api/sync", headers=bw)).status_code == 401
-    r = await token(jonas, account.email, account.password_hash, "dev-jonas")
+    assert (await jordan.get("/api/sync", headers=bw)).status_code == 401
+    r = await token(jordan, account.email, account.password_hash, "dev-jordan")
     assert r.status_code == 200, r.text
     assert unwrap_user_key(account.mkey, r.json()["Key"]) == new
     bw = {"Authorization": f"Bearer {r.json()['access_token']}"}
-    sync = (await jonas.get("/api/sync", headers=bw)).json()
+    sync = (await jordan.get("/api/sync", headers=bw)).json()
     [c] = sync["ciphers"]
     assert decrypt(c["login"]["password"], new[:32], new[32:]) == b"pw-2"
     assert decrypt(c["attachments"][0]["fileName"], new[:32], new[32:]) == b"backup.tar"
@@ -249,12 +249,12 @@ async def test_rotate_everything_and_undo(make_client):
     assert decrypt(sync["sends"][0]["key"], new[:32], new[32:]) == b"s" * 16
     assert decrypt(sync["profile"]["privateKey"], new[:32], new[32:])
 
-    notes = (await jonas.get("/api/v1/me/notes")).json()
+    notes = (await jordan.get("/api/v1/me/notes")).json()
     assert json.loads(decrypt(notes[0]["content"], new[:32], new[32:]))["body"] == "derde"
     assert notes[0]["revision"] == 4  # 3 + de rotatie
-    blob_now = (await jonas.get(f"/api/v1/me/notes/files/{file_id}")).content
+    blob_now = (await jordan.get(f"/api/v1/me/notes/files/{file_id}")).content
     assert open_file(new, blob_now) == b"png"
-    configs = (await jonas.get("/api/v1/me/configs")).json()
+    configs = (await jordan.get("/api/v1/me/configs")).json()
     assert json.loads(decrypt(configs[0]["content"], new[:32], new[32:]))["body"] == "y"
     async with get_sessionmaker()() as db:
         [version] = await db.scalars(select(VaultCipherVersion.data))
@@ -271,44 +271,46 @@ async def test_rotate_everything_and_undo(make_client):
 
     # Een tabblad dat nog de vorige sleutel heeft, slaat niets meer op.
     unlock = (
-        await jonas.post_json("/api/v1/me/vault/unlock", {"master_password_hash": account.password_hash})
+        await jordan.post_json("/api/v1/me/vault/unlock", {"master_password_hash": account.password_hash})
     ).json()
     assert unlock["key_generation"] == 2
-    stale = {**jonas.mutating_headers(), "X-VaultX-Key-Generation": "1"}
-    r = await jonas.post("/api/v1/me/notes", json=note(account, "Oud tabblad", "x"), headers=stale)
+    stale = {**jordan.mutating_headers(), "X-VaultX-Key-Generation": "1"}
+    r = await jordan.post("/api/v1/me/notes", json=note(account, "Oud tabblad", "x"), headers=stale)
     assert r.status_code == 409 and r.json()["error"] == "key_rotated"
-    r = await jonas.post(
+    r = await jordan.post(
         "/api/v1/me/configs", json={"id": cfg_id, "content": account.enc("x")}, headers=stale
     )
     assert r.status_code == 409
-    st = (await jonas.get(ROT)).json()
+    st = (await jordan.get(ROT)).json()
     assert st["key_generation"] == 2 and st["last"]["id"] == rid and st["active"] is None
 
     # Ongedaan maken: alles weer met de oude sleutel, de apparaten opnieuw afgemeld.
-    r = await jonas.post_json(f"{ROT}/{rid}/undo", {"master_password_hash": account.password_hash})
+    r = await jordan.post_json(f"{ROT}/{rid}/undo", {"master_password_hash": account.password_hash})
     assert r.status_code == 200, r.text
     assert r.json()["status"] == "undone" and r.json()["backup_until"] is None
-    assert (await jonas.get("/api/sync", headers=bw)).status_code == 401
-    r = await token(jonas, account.email, account.password_hash, "dev-jonas")
+    assert (await jordan.get("/api/sync", headers=bw)).status_code == 401
+    r = await token(jordan, account.email, account.password_hash, "dev-jordan")
     assert unwrap_user_key(account.mkey, r.json()["Key"]) == old
     bw = {"Authorization": f"Bearer {r.json()['access_token']}"}
-    sync = (await jonas.get("/api/sync", headers=bw)).json()
+    sync = (await jordan.get("/api/sync", headers=bw)).json()
     assert account.dec(sync["ciphers"][0]["login"]["password"]) == "pw-2"
-    notes = (await jonas.get("/api/v1/me/notes")).json()
+    notes = (await jordan.get("/api/v1/me/notes")).json()
     assert json.loads(account.dec(notes[0]["content"]))["body"] == "derde"
-    assert open_file(old, (await jonas.get(f"/api/v1/me/notes/files/{file_id}")).content) == b"png"
+    assert open_file(old, (await jordan.get(f"/api/v1/me/notes/files/{file_id}")).content) == b"png"
     async with get_sessionmaker()() as db:
         grant = await db.scalar(select(VaultEmergencyAccess))
         assert unwrap_with(bob_account, bob_payload["private_key"], grant.key_encrypted) == old
-        assert (await db.get(VaultAccount, await _user_id(jonas))).key_generation == 3
+        assert (await db.get(VaultAccount, await _user_id(jordan))).key_generation == 3
         assert await db.scalar(select(VaultKeyRotationRow.kind).limit(1)) is None
 
-    await jonas.login("admin", groups=["vaultx-admins"])
-    audit = (await jonas.get("/api/v1/audit", params={"action": "vault.key_rotation.commit"})).json()["items"]
+    await jordan.login("admin", groups=["vaultx-admins"])
+    audit = (await jordan.get("/api/v1/audit", params={"action": "vault.key_rotation.commit"})).json()[
+        "items"
+    ]
     assert audit[0]["details"]["counts"]["note"] == 1 and audit[0]["details"]["devices_signed_out"] >= 1
 
 
-async def _small_rotation(make_client, sub: str = "jonas"):
+async def _small_rotation(make_client, sub: str = "jordan"):
     c, account, _, bw = await _person(make_client, sub, [])
     await c.post_json("/api/v1/me/notes", note(account, "Wifi", "x"))
     old, new = account.user_key, os.urandom(64)
@@ -356,7 +358,7 @@ async def test_new_rotation_drops_the_previous_backup(make_client):
 
 
 async def test_cancel_purge_and_validation(make_client):
-    c, account, _, bw = await _person(make_client, "jonas", [])
+    c, account, _, bw = await _person(make_client, "jordan", [])
     other, other_account, _, _ = await _person(make_client, "eve", [])
     n = (await c.post_json("/api/v1/me/notes", note(account, "Wifi", "x"))).json()
     rid = (await c.post_json(ROT, {"master_password_hash": account.password_hash})).json()["id"]
@@ -413,7 +415,7 @@ async def test_cancel_purge_and_validation(make_client):
 
 
 async def test_blockers(make_client):
-    c, account, _, bw = await _person(make_client, "jonas", [])
+    c, account, _, bw = await _person(make_client, "jordan", [])
     item = (await c.post("/api/ciphers", json=login_item(account, "NAS", "root", "pw"), headers=bw)).json()
     _, aid = await _attach(c, bw, item["id"], account.user_key, "oud.bin", b"x")
     async with get_sessionmaker()() as db:
@@ -426,7 +428,7 @@ async def test_blockers(make_client):
 
 
 async def test_plugin_off(make_client, admin):
-    c, account, _, _ = await _person(make_client, "jonas", [])
+    c, account, _, _ = await _person(make_client, "jordan", [])
     r = await admin.put(
         "/api/v1/plugins", json={"changes": {"sleutelrotatie": False}}, headers=admin.mutating_headers()
     )

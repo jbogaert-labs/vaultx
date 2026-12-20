@@ -15,7 +15,7 @@ function login(id: string, name: string, username: string, ...uris: string[]): I
 
 const grafana = login("g", "Grafana", "admin", "https://grafana.example.com/login");
 const nas = login("n", "NAS", "root", "nas.lan");
-const npm = login("p", "Nginx Proxy Manager", "jonas@example.com", "https://npm.lan:81");
+const npm = login("p", "Nginx Proxy Manager", "jordan@example.com", "https://npm.lan:81");
 const card = (() => {
   const c = item("c", "Bankkaart", {}, 3);
   c.card = { ...c.card, brand: "Visa", number: "4111111111111111" };

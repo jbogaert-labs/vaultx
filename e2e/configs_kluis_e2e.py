@@ -54,7 +54,7 @@ from tests.bw_crypto import (  # noqa: E402
     unwrap_user_key,
 )
 
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 PASSWORD = "configs-kluis-master-password"
 CSRF = {"X-VaultX-CSRF": "1"}
 
@@ -211,11 +211,11 @@ def main() -> None:
 
             step("Inloggen, kluis activeren en de Configs-kluis ontgrendelen")
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")

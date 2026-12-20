@@ -125,11 +125,11 @@ def main() -> None:
 
             step("Inloggen als instantiebeheerder, organisatie met team en app")
             fake.next_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/")
@@ -159,7 +159,7 @@ def main() -> None:
                     "web_url": "https://192.0.2.1",
                     "settings": {
                         "client_id": "opnsense-fw",
-                        "user_map": "jonas=root",
+                        "user_map": "jordan=root",
                         "issuer": "https://authentik.example.org/application/o/opnsense-fw/",
                     },
                 },
@@ -553,7 +553,7 @@ def main() -> None:
                             "action": "update",
                             "status": "applied",
                             "verified": True,
-                            "actor_label": "Jonas",
+                            "actor_label": "Jordan",
                             "message": f"Proxy host {label} bijgewerkt en gecontroleerd.",
                             "nginx_error": None,
                             "before": {},
@@ -695,7 +695,7 @@ def main() -> None:
                     "action": "protect",
                     "status": status,
                     "verified": True,
-                    "actor_label": "Jonas",
+                    "actor_label": "Jordan",
                     "message": "Authentik-bescherming staat aan."
                     if status == "applied"
                     else "Na de wijziging stuurt de host niet naar Authentik. De vorige config is teruggezet.",
@@ -1096,7 +1096,7 @@ def main() -> None:
 
             step("Toegang: tokens in Authentik die nooit verlopen (backlog 213; Authentik nagebootst)")
             where["url"] = "/toegang (tokens)"
-            owner = {"pk": 1, "username": "jonas", "name": "Jonas", "is_active": True}
+            owner = {"pk": 1, "username": "jordan", "name": "Jordan", "is_active": True}
             ak_tokens = {
                 "authentik": True,
                 "error": None,
@@ -1133,7 +1133,7 @@ def main() -> None:
                         "link": "https://authentik.example.org/if/admin/#/identity/users/7",
                     },
                     {
-                        "identifier": "jonas-script",
+                        "identifier": "jordan-script",
                         "description": "Back-up script",
                         "intent": "api",
                         "kind": "API-token",
@@ -1184,7 +1184,7 @@ def main() -> None:
             expect(card).to_be_in_viewport()
             expect(card.locator("tr", has_text="bob-mail")).to_contain_text("uitgeschakeld")
             expect(card.locator("tr", has_text="vaultx-api")).to_contain_text("serviceaccount van VaultX")
-            expect(card.locator("tr", has_text="jonas-script")).to_contain_text("over 401 dagen")
+            expect(card.locator("tr", has_text="jordan-script")).to_contain_text("over 401 dagen")
             expect(card.get_by_role("link", name=re.compile(r"^Openen in Authentik\s*: bob$"))).to_have_attribute(
                 "href", "https://authentik.example.org/if/admin/#/identity/users/2"
             )
@@ -1208,7 +1208,7 @@ def main() -> None:
                 "place": "Gent, BE",
                 "network": "Voorbeeld ISP (AS64496)",
             }
-            meh = {**bad, "pk": "6f1c7f0e-0000-4000-8000-000000000002", "identifier": "jonas", "ip": "192.0.2.10",
+            meh = {**bad, "pk": "6f1c7f0e-0000-4000-8000-000000000002", "identifier": "jordan", "ip": "192.0.2.10",
                    "score": -2, "place": "", "network": ""}
             rep = {
                 "body": {
@@ -1546,18 +1546,18 @@ def main() -> None:
             page.unroute(f"**/api/v1/users/{bob_id}/authentik-logout")
 
             step("Gebruikers: één sessie afmelden en alle andere (backlog 275)")
-            jonas_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+            jordan_claims = {
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             others = []
             for _ in range(2):
                 other_ctx = browser.new_context()
-                fake.next_claims = dict(jonas_claims)
+                fake.next_claims = dict(jordan_claims)
                 other_page = other_ctx.new_page()
                 other_page.goto(f"{ui}/auth/login?next=/")
                 expect(other_page.locator("main h1").first).to_be_visible(timeout=30_000)

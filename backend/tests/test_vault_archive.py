@@ -20,7 +20,7 @@ async def _item(c, account, h, name: str) -> str:
 
 async def test_archive_and_unarchive_own_items(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     a, b, trashed = [await _item(c, account, h, n) for n in ("Grafana", "Proxmox", "Oud")]
     assert (await c.put(f"/api/ciphers/{trashed}/delete", headers=h)).status_code == 200

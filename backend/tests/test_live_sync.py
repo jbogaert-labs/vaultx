@@ -91,7 +91,7 @@ async def test_changes_reach_other_devices(make_client, hub):
     from uuid import UUID
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h1 = await bearer(c, account, "laptop")
     await bearer(c, account, "desktop")
     ids = await device_ids(c, h1)
@@ -166,7 +166,7 @@ async def test_logout_reaches_the_right_devices(admin, make_client, hub):
     from uuid import UUID
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     await bearer(c, account, "laptop")
     h = await bearer(c, account, "desktop")
     ids = await device_ids(c, h)
@@ -197,7 +197,7 @@ async def test_vault_reset_logs_out(make_client, hub):
     from uuid import UUID
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account, "desktop")
     ids = await device_ids(c, h)
     user_id = UUID((await c.get("/api/v1/me")).json()["id"])

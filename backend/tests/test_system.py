@@ -49,7 +49,7 @@ async def test_checks_always_answer_with_the_report(admin):
 
 async def test_only_admins_and_plugin_off_gives_404(admin, make_client):
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/system/nodes")).status_code == 403
     assert (await user.get("/api/v1/system/checks")).status_code == 403
 

@@ -34,7 +34,7 @@ def D(t: str, *c: dict) -> dict:  # noqa: N802
 
 async def _setup(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     ext = await make_client()  # de extensie: enkel het token
     return c, ext, bw

@@ -100,7 +100,7 @@ def test_seal_and_open_roundtrip_and_wrong_passphrase():
 
 async def test_push_status_and_restore_into_empty_vault(admin, make_client, media):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     headers = await bearer(c, account)
     item = login_item(account, "Grafana", "admin", "geheim-123")
     r = await c.post("/api/ciphers", json=item, headers=headers)

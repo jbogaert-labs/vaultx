@@ -19,21 +19,21 @@ async def _apikey_login(client, client_id: str, secret: str, identifier: str = "
 
 
 async def test_api_key_login(make_client):
-    jonas, account, _, bw = await _person(make_client, "jonas", [])
+    jordan, account, _, bw = await _person(make_client, "jordan", [])
 
     # Zonder juist master password geen sleutel.
-    r = await jonas.post_json("/api/v1/me/vault/api-key", {"master_password_hash": "fout"})
+    r = await jordan.post_json("/api/v1/me/vault/api-key", {"master_password_hash": "fout"})
     assert r.status_code == 422
-    r = await jonas.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
+    r = await jordan.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
     assert r.status_code == 200, r.text
     key = r.json()
-    me = (await jonas.get("/api/v1/me")).json()
+    me = (await jordan.get("/api/v1/me")).json()
     assert key["client_id"] == f"user.{me['id']}" and len(key["client_secret"]) == 30
 
     # Opnieuw bekijken: dezelfde sleutel, ook via het Bitwarden-pad van de apps.
-    r = await jonas.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
+    r = await jordan.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
     assert r.json()["client_secret"] == key["client_secret"]
-    r = await jonas.post(
+    r = await jordan.post(
         "/api/accounts/api-key", json={"masterPasswordHash": account.password_hash}, headers=bw
     )
     assert r.status_code == 200 and r.json()["apiKey"] == key["client_secret"]
@@ -57,7 +57,7 @@ async def test_api_key_login(make_client):
         assert r.status_code == 400 and r.json()["error"] == "invalid_client", (cid, r.text)
 
     # Vernieuwen: de oude sleutel werkt niet meer, de nieuwe wel.
-    r = await jonas.post(
+    r = await jordan.post(
         "/api/accounts/rotate-api-key", json={"masterPasswordHash": account.password_hash}, headers=bw
     )
     new = r.json()["apiKey"]
@@ -66,14 +66,14 @@ async def test_api_key_login(make_client):
     assert (await _apikey_login(bot, key["client_id"], new, "server-2")).status_code == 200
 
     # De sleutel staat versleuteld in de database, de audit noemt hem niet.
-    audit = (await jonas.get("/api/v1/me/vault")).text
+    audit = (await jordan.get("/api/v1/me/vault")).text
     assert new not in audit
 
 
 async def test_api_key_lockout(make_client):
-    jonas, account, _, _ = await _person(make_client, "jonas", [])
+    jordan, account, _, _ = await _person(make_client, "jordan", [])
     key = (
-        await jonas.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
+        await jordan.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
     ).json()
     bot = await make_client()
     for _ in range(10):

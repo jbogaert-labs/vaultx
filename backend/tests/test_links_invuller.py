@@ -42,13 +42,13 @@ def test_url_variants():
     assert url_variants("https://example.com/a#frag") == ["https://example.com/a", "https://example.com/a/"]
     # Geen andere hoofdletters, host of schema; wat urlsplit niet leest, blijft zoals het is.
     assert url_variants("https://Example.com/A") == ["https://Example.com/A", "https://Example.com/A/"]
-    assert url_variants("mailto:jonas@example.com") == ["mailto:jonas@example.com"]
+    assert url_variants("mailto:jordan@example.com") == ["mailto:jordan@example.com"]
     assert url_variants("http://[::1") == ["http://[::1"]
 
 
 async def test_lookup_save_and_update_with_the_extension_token(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     ext = await make_client()  # de extensie: enkel het token, geen sessie van de browser
     homelab = await _col(c, "Homelab")
@@ -127,7 +127,7 @@ async def test_lookup_save_and_update_with_the_extension_token(make_client, admi
 
 async def test_own_links_only_token_and_plugin(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     mine = await _link(c, "https://wiki.example.com/", name="Wiki")
     ext = await make_client()
@@ -137,7 +137,7 @@ async def test_own_links_only_token_and_plugin(make_client, admin):
     other_bw = await bearer(other_c, other)
     theirs = await _col(other_c, "Van ander")
 
-    # Iemand anders ziet de links van jonas niet en kan ze niet wijzigen; ook niet in zijn collectie.
+    # Iemand anders ziet de links van jordan niet en kan ze niet wijzigen; ook niet in zijn collectie.
     assert (await _lookup(ext, other_bw, "https://wiki.example.com/"))["items"] == []
     r = await ext.patch(f"/api/vaultx/links/{mine['id']}", json={"name": "Overgenomen"}, headers=other_bw)
     assert r.status_code == 404, r.text

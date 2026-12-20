@@ -6,34 +6,34 @@ const { propose, isNever, promptState, promptView, PROMPT_WINDOW_MS } = require(
 const item = (id, username, password, extra = {}) => ({ id, username, password, editable: true, ...extra });
 
 test("nieuwe site of nieuwe gebruiker: opslaan; zelfde gegevens: niets", () => {
-  assert.deepEqual(propose([], { username: "jonas", password: "pw" }), { kind: "add" });
-  const list = [item("a", "jonas", "pw")];
-  assert.equal(propose(list, { username: "jonas", password: "pw" }), null);
-  assert.equal(propose(list, { username: "JONAS ", password: "pw" }), null, "hoofdletters en spaties tellen niet");
+  assert.deepEqual(propose([], { username: "jordan", password: "pw" }), { kind: "add" });
+  const list = [item("a", "jordan", "pw")];
+  assert.equal(propose(list, { username: "jordan", password: "pw" }), null);
+  assert.equal(propose(list, { username: "JORDAN ", password: "pw" }), null, "hoofdletters en spaties tellen niet");
   assert.deepEqual(propose(list, { username: "ander", password: "pw2" }), { kind: "add" });
-  assert.equal(propose([], { username: "jonas", password: "" }), null, "zonder wachtwoord niets");
+  assert.equal(propose([], { username: "jordan", password: "" }), null, "zonder wachtwoord niets");
 });
 
 test("ander wachtwoord voor een bekende gebruiker: bijwerken (niet als het item niet bewerkbaar is)", () => {
-  const list = [item("a", "jonas", "oud"), item("b", "piet", "x")];
-  assert.deepEqual(propose(list, { username: "jonas", password: "nieuw" }), { kind: "update", itemId: "a" });
-  assert.equal(propose([item("a", "jonas", "oud", { editable: false })], { username: "jonas", password: "nieuw" }), null);
+  const list = [item("a", "jordan", "oud"), item("b", "piet", "x")];
+  assert.deepEqual(propose(list, { username: "jordan", password: "nieuw" }), { kind: "update", itemId: "a" });
+  assert.equal(propose([item("a", "jordan", "oud", { editable: false })], { username: "jordan", password: "nieuw" }), null);
   // Twee items met dezelfde gebruikersnaam: niet raden.
-  assert.equal(propose([item("a", "jonas", "1"), item("b", "jonas", "2")], { username: "jonas", password: "3" }), null);
+  assert.equal(propose([item("a", "jordan", "1"), item("b", "jordan", "2")], { username: "jordan", password: "3" }), null);
 });
 
 test("zonder gebruikersnaam (enkel een wachtwoordveld): één item bijwerken, bij meerdere niets", () => {
-  assert.deepEqual(propose([item("a", "jonas", "oud")], { username: "", password: "nieuw" }), { kind: "update", itemId: "a" });
-  assert.equal(propose([item("a", "jonas", "oud")], { username: "", password: "oud" }), null);
+  assert.deepEqual(propose([item("a", "jordan", "oud")], { username: "", password: "nieuw" }), { kind: "update", itemId: "a" });
+  assert.equal(propose([item("a", "jordan", "oud")], { username: "", password: "oud" }), null);
   assert.equal(propose([item("a", "j", "1"), item("b", "p", "2")], { username: "", password: "3" }), null);
   assert.deepEqual(propose([], { username: "", password: "x" }), { kind: "add" });
 });
 
 test("wachtwoord wijzigen (oud, nieuw) en registreren (nieuw, bevestigen)", () => {
-  const list = [item("a", "jonas", "oud"), item("b", "piet", "ander")];
+  const list = [item("a", "jordan", "oud"), item("b", "piet", "ander")];
   assert.deepEqual(propose(list, { username: "", password: "oud", newPassword: "nieuw" }), { kind: "update", itemId: "a" });
   assert.deepEqual(propose(list, { username: "piet", password: "", newPassword: "nieuw" }), { kind: "update", itemId: "b" });
-  assert.equal(propose(list, { username: "jonas", password: "oud", newPassword: "oud" }), null, "zelfde wachtwoord");
+  assert.equal(propose(list, { username: "jordan", password: "oud", newPassword: "oud" }), null, "zelfde wachtwoord");
   assert.deepEqual(propose([], { username: "nieuw", password: "", newPassword: "pw" }), { kind: "add" });
 });
 
@@ -55,7 +55,7 @@ test("nooit voor deze site: het domein en zijn subdomeinen", () => {
 
 test("vraag in de pagina: kort na de login, niet als het loginformulier terugkwam", () => {
   const at = 1_000_000;
-  const p = { id: "v1", kind: "add", origin: "https://a.example", host: "a.example", username: "jonas", at };
+  const p = { id: "v1", kind: "add", origin: "https://a.example", host: "a.example", username: "jordan", at };
   const page = (extra = {}) => ({ origin: "https://a.example", login: false, otp: false, ...extra });
   assert.equal(promptState(p, page(), at + 500), "show");
   assert.equal(promptState(p, page({ origin: "https://app.example" }), at + 500), "show", "na een redirect naar de app");
@@ -72,10 +72,10 @@ test("vraag in de pagina: kort na de login, niet als het loginformulier terugkwa
 test("vraag in de pagina: nooit het wachtwoord, op een andere site enkel de host", () => {
   const p = {
     id: "v1", kind: "update", itemId: "i1", itemName: "Mijn NAS", origin: "https://a.example",
-    host: "a.example", hostname: "a.example", username: "jonas", password: "geheim", at: 5,
+    host: "a.example", hostname: "a.example", username: "jordan", password: "geheim", at: 5,
   };
   const same = promptView(p, "https://a.example");
-  assert.deepEqual(same, { id: "v1", kind: "update", host: "a.example", username: "jonas", itemName: "Mijn NAS" });
+  assert.deepEqual(same, { id: "v1", kind: "update", host: "a.example", username: "jordan", itemName: "Mijn NAS" });
   assert.deepEqual(promptView(p, "https://app.example"), { id: "v1", kind: "update", host: "a.example", username: "", itemName: "" });
   assert.ok(!JSON.stringify(promptView(p, "https://a.example")).includes("geheim"));
   assert.equal(promptView({ ...p, id: undefined }, null).id, "5", "oud voorstel zonder id");

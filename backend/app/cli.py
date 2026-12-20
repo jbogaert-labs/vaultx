@@ -1,13 +1,13 @@
 """Beheer vanaf de commandolijn, voor als niemand meer kan inloggen (bv. Authentik ligt plat).
 
-    python -m app.cli create-user --username jonas --email jonas@example.com --admin
-    python -m app.cli set-password jonas
-    python -m app.cli reset-vault-2fa jonas@example.com    # telefoon, sleutels en herstelcode kwijt
-    python -m app.cli reset-login-2fa jonas                # sleutel voor het wachtwoordlogin kwijt
+    python -m app.cli create-user --username alex --email alex@example.com --admin
+    python -m app.cli set-password alex
+    python -m app.cli reset-vault-2fa alex@example.com    # telefoon, sleutels en herstelcode kwijt
+    python -m app.cli reset-login-2fa alex                # sleutel voor het wachtwoordlogin kwijt
     python -m app.cli reset-account '<herstelcode>'          # kan niet inloggen: code van de loginpagina
-    python -m app.cli item-history jonas@example.com      # vorige versies van kluisitems
-    python -m app.cli item-restore jonas@example.com 42   # versie 42 terugzetten als extra item
-    python -m app.cli import-linkwarden --dsn postgresql://linkwarden@db/linkwarden --to jonas
+    python -m app.cli item-history alex@example.com      # vorige versies van kluisitems
+    python -m app.cli item-restore alex@example.com 42   # versie 42 terugzetten als extra item
+    python -m app.cli import-linkwarden --dsn postgresql://linkwarden@db/linkwarden --to alex
     python -m app.cli audit-prune --days 365 --dry-run    # oude auditregels opruimen
     python -m app.cli audit-check                         # elke auditketen nu narekenen
     python -m app.cli purge-trash --days 30 --dry-run     # prullenbak van de kluizen legen
@@ -16,7 +16,7 @@
 Het wachtwoord wordt gevraagd (twee keer, zonder echo) of met --password-stdin van stdin gelezen.
 Op de Debian-CT, als root (zie docs/accounts.md):
     set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
-    /opt/vaultx/venv/bin/python -m app.cli set-password jonas
+    /opt/vaultx/venv/bin/python -m app.cli set-password alex
 """
 
 from __future__ import annotations

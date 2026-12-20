@@ -28,7 +28,7 @@ def test_labels_from_comments_first_wins():
     assert labels == {"app": "Grafana", "auth": "oidc", "tags": "a, b"}
 
 
-def test_example_from_jonas_grafana_with_oidc_label():
+def test_example_from_alex_grafana_with_oidc_label():
     det = analyze(
         proxy_host(
             1,

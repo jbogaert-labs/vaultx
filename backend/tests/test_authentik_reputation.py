@@ -39,14 +39,14 @@ async def test_negative_scores_lowest_first(admin, make_client, fake_authentik):
     asn = {"asn": 64496, "as_org": "Voorbeeld ISP", "network": "203.0.113.0/24"}
     _score(ak, "admin", "203.0.113.5", -3, ip_geo_data=geo, ip_asn_data=asn)
     _score(ak, "bob", "203.0.113.5", -5, ip_geo_data=geo, ip_asn_data=asn)
-    _score(ak, "Jonas", "192.0.2.10", -1)
-    _score(ak, "jonas", "198.51.100.7", 2)  # gelukt: telt niet
+    _score(ak, "Jordan", "192.0.2.10", -1)
+    _score(ak, "jordan", "198.51.100.7", 2)  # gelukt: telt niet
     _score(ak, "eve", "198.51.100.7", 0)
     r = await admin.get(URL)
     assert r.status_code == 200, r.text
     d = r.json()
     assert d["authentik"] and d["error"] is None and d["missing_rights"] == [] and not d["truncated"]
-    assert [(i["identifier"], i["score"]) for i in d["items"]] == [("bob", -5), ("admin", -3), ("Jonas", -1)]
+    assert [(i["identifier"], i["score"]) for i in d["items"]] == [("bob", -5), ("admin", -3), ("Jordan", -1)]
     assert (d["ips"], d["identifiers"]) == (2, 3)
     bob = d["items"][0]
     assert bob["ip"] == "203.0.113.5" and bob["place"] == "Gent, BE"

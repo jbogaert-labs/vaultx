@@ -126,12 +126,12 @@ def main() -> None:
             browser = pw.chromium.launch()
             owner_ctx = browser.new_context(locale="nl-BE")
             owner_page = owner_ctx.new_page()
-            step("Jonas activeert zijn kluis en maakt drie Sends met een Bitwarden-client")
-            login(fake, owner_page, ui, "jonas", [])
-            jonas = Bob(api, owner_ctx, ui, "jonas")
-            plain = make_send(jonas, api, "wifi gasten: zomer-2026\ntweede regel", "Wifi")
-            locked = make_send(jonas, api, "pin kluis: 4321", "Pincode", password="geheim", hidden=True)
-            once = make_send(jonas, api, "eenmalig", "Eenmalig", max_access=1)
+            step("Jordan activeert zijn kluis en maakt drie Sends met een Bitwarden-client")
+            login(fake, owner_page, ui, "jordan", [])
+            jordan = Bob(api, owner_ctx, ui, "jordan")
+            plain = make_send(jordan, api, "wifi gasten: zomer-2026\ntweede regel", "Wifi")
+            locked = make_send(jordan, api, "pin kluis: 4321", "Pincode", password="geheim", hidden=True)
+            once = make_send(jordan, api, "eenmalig", "Eenmalig", max_access=1)
 
             errors: list[str] = []
             ctx = browser.new_context(
@@ -160,7 +160,7 @@ def main() -> None:
                 raise SystemExit(f"Send niet geopend: {page.inner_text('body')!r} {errors}") from None
             expect(box).to_have_value("wifi gasten: zomer-2026\ntweede regel", timeout=15_000)
             expect(page.get_by_role("heading", name="Wifi")).to_be_visible()
-            expect(page.get_by_text("Gedeeld door jonas@example.com")).to_be_visible()
+            expect(page.get_by_text("Gedeeld door jordan@example.com")).to_be_visible()
             shot(page, "01-send-geopend")
 
             step("Send met wachtwoord: eerst fout, dan juist; verborgen tekst pas na Tonen")
@@ -195,7 +195,7 @@ def main() -> None:
             page.goto(f"{ui}/#/send/{plain[0]}")
             expect(page.get_by_text("Deze link is onvolledig")).to_be_visible(timeout=15_000)
 
-            sends = httpx.get(f"{api}/api/sends", headers=jonas.headers).json()["data"]
+            sends = httpx.get(f"{api}/api/sends", headers=jordan.headers).json()["data"]
             counts = sorted(s["accessCount"] for s in sends)
             assert counts == [1, 1, 1], counts
             # Enkel de verwachte 400/404's van de mislukte pogingen; geen JavaScript- of CSP-fouten.
@@ -216,7 +216,7 @@ def main() -> None:
             expect(en_page.get_by_text("This link is incomplete")).to_be_visible(timeout=15_000)
             en_ctx.close()
 
-            step("Jonas maakt zelf een Send in de webkluis en kopieert de link")
+            step("Jordan maakt zelf een Send in de webkluis en kopieert de link")
             owner_page.goto(f"{ui}/vault")
             expect(owner_page.get_by_role("heading", name="Kluis ontgrendelen")).to_be_visible(timeout=30_000)
             owner_page.get_by_label(re.compile("Master password voor")).fill(PASSWORD)
@@ -248,7 +248,7 @@ def main() -> None:
             row.get_by_role("button", name="Router admin verwijderen").click()
             expect(dialog.get_by_text("Router admin")).to_have_count(0, timeout=30_000)
 
-            step("Jonas deelt een bestand via de webkluis; de bezoeker downloadt het ontsleuteld")
+            step("Jordan deelt een bestand via de webkluis; de bezoeker downloadt het ontsleuteld")
             dialog.get_by_label("Naam", exact=True).fill("Offerte")
             dialog.get_by_label("Bestand delen").check()
             dialog.get_by_label("Bestand om te delen").set_input_files(
@@ -271,11 +271,11 @@ def main() -> None:
                 assert fh.read() == b"offerte 2026: 1234 euro"
             shot(page, "07-bestand-gedownload")
             a11y_check(page, "publieke Send-pagina")
-            sends = httpx.get(f"{api}/api/sends", headers=jonas.headers).json()["data"]
+            sends = httpx.get(f"{api}/api/sends", headers=jordan.headers).json()["data"]
             offerte = next(s for s in sends if s["type"] == 1)
             assert offerte["accessCount"] == 1, offerte
 
-            step("Jonas deelt een kluisitem via een eenmalige link")
+            step("Jordan deelt een kluisitem via een eenmalige link")
             owner_page.get_by_role("button", name="Sluiten").first.click()
             owner_page.get_by_role("button", name="+ Nieuw").click()
             owner_page.get_by_role("menuitem", name="Login").click()
@@ -330,7 +330,7 @@ def main() -> None:
             expect(dialog.get_by_role("heading", name="Open links (3)")).to_be_visible()
             shot(owner_page, "11-overzicht-links")
             a11y_check(owner_page, "overzicht van links")
-            sends = httpx.get(f"{api}/api/sends", headers=jonas.headers).json()["data"]
+            sends = httpx.get(f"{api}/api/sends", headers=jordan.headers).json()["data"]
             router = next(
                 s
                 for s in sends

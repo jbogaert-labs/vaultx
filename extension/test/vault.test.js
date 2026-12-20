@@ -28,7 +28,7 @@ test("elk itemtype: versleutelen en terug ontsleutelen met de user key", async (
   const views = [
     LOGIN,
     { type: 2, name: "Notitie", notes: "regel 1\nregel 2" },
-    { type: 3, name: "Visa", card: { cardholderName: "Jonas", brand: "Visa", number: "4111111111114242", expMonth: "3", expYear: "2030", code: "123" } },
+    { type: 3, name: "Visa", card: { cardholderName: "Jordan", brand: "Visa", number: "4111111111114242", expMonth: "3", expYear: "2030", code: "123" } },
     { type: 4, name: "Mijn identiteit", identity: { title: "Mr", firstName: "Jan", lastName: "Peeters", email: "jan@example.com", city: "Gent" } },
     { type: 5, name: "Server", sshKey: { privateKey: "-----BEGIN OPENSSH PRIVATE KEY-----\nx\n-----END OPENSSH PRIVATE KEY-----", publicKey: "ssh-ed25519 AAAA", keyFingerprint: "SHA256:abc" } },
   ];

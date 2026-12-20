@@ -69,8 +69,8 @@ class OutpostAndApp(BaseHTTPRequestHandler):
                 self._send(
                     200,
                     headers={
-                        "X-authentik-username": "jonas",
-                        "X-authentik-email": "jonas@example.be",
+                        "X-authentik-username": "jordan",
+                        "X-authentik-email": "jordan@example.be",
                         "X-authentik-groups": "vaultx-admins",
                     },
                 )
@@ -330,7 +330,7 @@ def main() -> None:
             (f"secure{SUFFIX}", True, args.https_port),
         ):
             r = visit(args.proxy, p, domain, https=https, cookie=True, want=200)
-            assert r.status_code == 200 and r.json()["user"] == "jonas", (r.status_code, r.text)
+            assert r.status_code == 200 and r.json()["user"] == "jordan", (r.status_code, r.text)
         catalog = admin.get("/api/v1/catalog", params={"organization_id": org_id}).json()
         app = next(a for a in catalog if a["url"] == f"http://app{SUFFIX}")
         assert (app["auth_method"], app["status"]) == ("forward_auth", "protected"), app

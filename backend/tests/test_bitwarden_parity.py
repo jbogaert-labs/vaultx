@@ -7,7 +7,7 @@ from tests.test_vault import bearer, enroll, login_item
 
 async def test_import_with_folders(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     existing = (await c.post("/api/folders", json={"name": account.enc("Bestaand")}, headers=h)).json()
 
@@ -39,7 +39,7 @@ async def test_import_with_folders(make_client):
 
 async def test_import_rejects_bad_input(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     bad_rel = {
         "ciphers": [login_item(account, "A", "a", "b")],
@@ -73,7 +73,7 @@ async def test_change_master_password_to_argon2id(make_client):
     from tests.test_vault import PASSWORD, token
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = (
         await c.post("/api/ciphers", json=login_item(account, "Grafana", "admin", "pw"), headers=h)
@@ -138,7 +138,7 @@ async def test_two_step_login_with_authenticator(make_client):
     from tests.test_vault import token
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     secret, recovery = await _enable_2fa(c, account)
     assert (await c.get("/api/v1/me/vault")).json()["two_factor_enabled"] is True
 
@@ -195,7 +195,7 @@ async def test_disable_code_cannot_be_guessed(make_client, monkeypatch):
 
     monkeypatch.setattr(get_settings(), "vault_max_failed_logins", 3)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     secret, _ = await _enable_2fa(c, account)
     for guess in ("111111", "222222", "333333"):
         body = {"master_password_hash": account.password_hash, "code": guess}
@@ -213,7 +213,7 @@ async def test_recovery_code_at_login_and_admin_reset(make_client, admin):
     from tests.test_vault import token
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     _, recovery = await _enable_2fa(c, account)
     r = await token(c, account.email, account.password_hash, twoFactorToken=recovery, twoFactorProvider="8")
     assert r.status_code == 200, r.text
@@ -241,12 +241,12 @@ async def test_cli_resets_vault_two_factor(make_client):
     from tests.test_vault import token
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     await _enable_2fa(c, account)
-    assert await cli.reset_vault_two_factor("JONAS@example.com") == "jonas@example.com"
+    assert await cli.reset_vault_two_factor("JORDAN@example.com") == "jordan@example.com"
     assert (await token(c, account.email, account.password_hash)).status_code == 200
     with pytest.raises(VaultXError):
-        await cli.reset_vault_two_factor("jonas@example.com")
+        await cli.reset_vault_two_factor("jordan@example.com")
 
 
 def _enc_blob(account, content: bytes) -> bytes:
@@ -262,7 +262,7 @@ async def test_attachment_lifecycle(make_client):
     from urllib.parse import urlsplit
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = (await c.post("/api/ciphers", json=login_item(account, "NAS", "admin", "pw"), headers=h)).json()
     blob = _enc_blob(account, b"inhoud van config.yml")
@@ -316,7 +316,7 @@ async def test_attachment_limits(make_client, monkeypatch):
     from app.core.config import get_settings
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = (await c.post("/api/ciphers", json=login_item(account, "NAS", "admin", "pw"), headers=h)).json()
     name = account.enc("groot.iso")
