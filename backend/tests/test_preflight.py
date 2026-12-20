@@ -111,16 +111,21 @@ def test_changelog_rows_follow_each_table_header():
     assert len(prs) == len(set(prs)) and prs[0] == max(prs), "nieuwste eerst, elke PR één keer"
     by_pr = {r["pr"]: r for r in rows}
     assert (
-        by_pr[244]["migration"] == "0056" and by_pr[244]["title"] == "SSO-plugins: gewijzigd op het toestel"
+        by_pr[244]["migration"] == "0056" and by_pr[244]["title"] == "SSO plugins: changed on the device"
     )
-    assert by_pr[246]["on_update"] == "niets" and not pf.needs_action(by_pr[246]["on_update"])
-    assert pf.needs_action(by_pr[244]["on_update"]), "niets. Maar … zegt meer dan niets"
+    assert by_pr[246]["on_update"] == "nothing" and not pf.needs_action(by_pr[246]["on_update"])
+    assert pf.needs_action(by_pr[244]["on_update"]), "nothing. The … says more than nothing"
     # Backlog 149: uitleg achter "niets" is goed om te weten, geen opdracht.
     assert pf.update_kind(by_pr[244]["on_update"]) == "weten"
     assert pf.update_kind(by_pr[246]["on_update"]) == "niets"
     assert pf.update_kind("`VAULTX_TEST=1` zetten in *ClusterForge*") == "doen"
     assert pf.update_kind("Geen; daarna het token in VaultX zetten") == "weten"
     assert pf.update_kind("Geenszins overslaan: eerst X") == "doen"
+    # 20/12: de changelog is Engelstalig; oudere versies blijven Nederlands lezen.
+    assert pf.update_kind("Nothing.") == "niets" and pf.update_kind("none") == "niets"
+    assert pf.update_kind("nothing (on by default)") == "weten"
+    assert pf.update_kind("Nonetheless set X first") == "doen"
+    assert by_pr[246]["migration"] == "", "none = geen migratie"
     # Tabel "Op main": PR | Datum | Wat | Migratie (geen kolom Bij de update).
     assert (
         by_pr[48]["title"] == "Invuller M4"
@@ -147,7 +152,7 @@ def test_changelog_in_preflight(tmp_path):
         {
             "pr": 9997,
             "title": "Nieuwe melding",
-            "migration": "geen",
+            "migration": "",
             "on_update": "niets (standaard aan)",
             "action": True,
             "kind": "weten",
@@ -155,7 +160,7 @@ def test_changelog_in_preflight(tmp_path):
         {
             "pr": 9998,
             "title": "Kleine fix",
-            "migration": "geen",
+            "migration": "",
             "on_update": "niets",
             "action": False,
             "kind": "niets",
@@ -412,3 +417,18 @@ async def test_long_migration_is_announced(tmp_path, admin, make_client, monkeyp
     assert api.status_code == 200, api.text
     _valid(PREFLIGHT, api.json())
     assert api.json()["migrations"]["added"][0]["scans"][0]["rows"] == 2
+
+
+def test_changelog_reads_english_and_dutch_headers():
+    """20/12: CHANGELOG.md is Engelstalig (publieke repo); oudere versies blijven Nederlands."""
+    text = (
+        "| PR | What | Migration | On update |\n|--|--|--|--|\n"
+        "| #2 | **Two** | none | nothing |\n| #1 | **One** | 0090 | set `X` |\n\n"
+        "| PR | Wat | Migratie | Bij de update |\n|--|--|--|--|\n| #0 | **Nul** | geen | niets |\n"
+    )
+    rows = pf.parse_changelog(text)
+    assert [(r["pr"], r["title"], r["migration"], pf.update_kind(r["on_update"])) for r in rows] == [
+        (2, "Two", "", "niets"),
+        (1, "One", "0090", "doen"),
+        (0, "Nul", "", "niets"),
+    ]

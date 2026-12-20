@@ -93,7 +93,7 @@ async def test_newer_version_lists_the_new_prs_and_the_commit(admin, monkeypatch
     }
     assert [(i["pr"], i["title"], i["kind"], i["migration"]) for i in body["items"]] == [
         (9, "Negen", "doen", "0062"),
-        (8, "Acht", "weten", "geen"),
+        (8, "Acht", "weten", ""),
     ]
     # De publieke repo krijgt enkel releases: de PR-nummers horen bij de ontwikkelrepo, geen link.
     assert body["items"][0]["url"] is None
