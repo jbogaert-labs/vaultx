@@ -1,220 +1,220 @@
-# De Bitwarden-app op je gsm (Android en iPhone)
+# The Bitwarden app on your phone (Android and iPhone)
 
-VaultX werkt met de officiële app **Bitwarden Password Manager** voor Android en iPhone, net als
-met de extensie en de CLI. De app spreekt VaultX rechtstreeks aan. Je items staan versleuteld op je
-gsm, en enkel je master password (of je pincode of vingerafdruk op dat toestel) maakt ze open.
+VaultX works with the official **Bitwarden Password Manager** app for Android and iPhone, just as
+with the extension and the CLI. The app talks to VaultX directly. Your items are stored encrypted on your
+phone, and only your master password (or your PIN or fingerprint on that device) opens them.
 
-Wat je hieronder leest, geldt voor beide. Waar Android en iPhone verschillen, staat het erbij.
+What you read below applies to both. Where Android and iPhone differ, it says so.
 
-## Vooraf
+## Before you start
 
-- **Kluis geactiveerd**: kies eerst een master password op *Mijn kluis* in VaultX. Een kluis
-  aanmaken vanuit de app ("Account aanmaken") kan niet: de kluis hoort bij je VaultX-account.
-- **De domeinnaam, niet het IP-adres**: gebruik als server-URL het https-adres achter Nginx Proxy
-  Manager, bv. `https://vaultx.example.com` (dat staat ook op *Mijn kluis* > *Verbinden met een
-  Bitwarden-app*). Op het IP-adres heeft VaultX een zelfondertekend certificaat, dat je gsm niet
-  zonder meer vertrouwt. Een beveiligingssleutel of passkey als tweede stap werkt daar ook niet
-  (zie [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn)).
-- **Bereikbaar van buitenaf**: thuis en onderweg is dat hetzelfde adres. De strengere regels voor
-  inloggen van buitenaf in de webinterface (tweede stap verplicht, of enkel Authentik) gelden niet
-  voor de Bitwarden-apps. Daar beschermen je master password, de tweede stap van je kluis en de
-  vergrendeling na 10 foute pogingen (zie [lan-login.md](lan-login.md)).
+- **Vault activated**: first choose a master password on *My vault* in VaultX. Creating a vault
+  from the app ("Create account") is not possible: the vault belongs to your VaultX account.
+- **The domain name, not the IP address**: use the https address behind Nginx Proxy
+  Manager as server URL, e.g. `https://vaultx.example.com` (it is also on *My vault* > *Connect a
+  Bitwarden app*). On the IP address VaultX has a self-signed certificate, which your phone does not
+  trust as is. A security key or passkey as second step does not work there either
+  (see [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn)).
+- **Reachable from outside**: at home and on the road it is the same address. The stricter rules for
+  signing in from outside in the web interface (second step required, or Authentik only) do not apply
+  to the Bitwarden apps. There your master password, your vault's second step and the
+  lockout after 10 wrong attempts protect you (see [lan-login.md](lan-login.md)).
 
-## Inloggen
+## Signing in
 
-1. Installeer *Bitwarden Password Manager* uit de Play Store of de App Store. *Bitwarden
-   Authenticator* is een andere app: die maakt enkel codes.
-2. Kies op het inlogscherm bij *Inloggen op* (Logging in on) **Self-hosted** (zelf gehost). Vul bij
-   *Server-URL* het adres van VaultX in, zonder pad, en tik op *Opslaan*. De velden van *Custom
-   environment* laat je leeg. *Certificaat* (een clientcertificaat) heeft VaultX niet nodig.
-3. Log in met je e-mailadres en master password.
-4. Heb je op *Mijn kluis* een tweede stap ingesteld, dan vraagt de app daarna de code uit je
-   authenticator-app. Met *Onthoud mij* slaat je gsm dat 30 dagen over. Een herstelcode werkt ook
-   als code, maar zet de tweede stap dan uit (zie
+1. Install *Bitwarden Password Manager* from the Play Store or the App Store. *Bitwarden
+   Authenticator* is another app: it only makes codes.
+2. On the login screen, choose **Self-hosted** under *Logging in on*. Enter the VaultX address
+   under *Server URL*, without a path, and tap *Save*. Leave the *Custom
+   environment* fields empty. VaultX does not need a *Certificate* (a client certificate).
+3. Sign in with your e-mail address and master password.
+4. If you set up a second step on *My vault*, the app then asks for the code from your
+   authenticator app. With *Remember me* your phone skips that for 30 days. A recovery code also works
+   as a code, but then turns the second step off (see
    [bitwarden.md](bitwarden.md#tweestapsverificatie)).
-5. Zet daarna in de app ontgrendelen met een pincode of je vingerafdruk of gezicht aan. Dat blijft op
-   je gsm; VaultX ziet het niet.
+5. Then turn on unlocking with a PIN or your fingerprint or face in the app. That stays on
+   your phone; VaultX does not see it.
 
-Je gsm staat daarna bij *Mijn kluis* > *Apps, apparaten en beveiliging* > **Apparaten**, met de
-versie die de app meldt. Is die **ouder dan getest**, werk de app dan bij als er iets niet werkt.
-Bovenaan *Mijn kluis* staat ook de melding **Nieuw apparaat aangemeld**, met het IP-adres.
+Your phone then shows up under *My vault* > *Apps, devices and security* > **Devices**, with the
+version the app reports. If it is **older than tested**, update the app if something does not work.
+At the top of *My vault* there is also the notice **New device signed in**, with the IP address.
 
-Knoppen die je in de app ziet maar die VaultX niet kent:
+Buttons you see in the app that VaultX does not know:
 
-- *Eenmalige aanmelding voor bedrijven* (*Enterprise single sign-on*): werkt met de plugin
-  *Bitwarden-apps via Authentik*, zie [Inloggen via Authentik](#inloggen-via-authentik-plugin-bitwarden-sso).
-- *Inloggen met apparaat*: werkt met de plugin *Inloggen met apparaat*, op een gsm die al eens
-  aanmeldde. Een ander toestel (bv. de webkluis van VaultX) keurt goed na het vergelijken van de
-  vingerafdrukzin; de gsm vraagt het antwoord zelf op. Zonder de plugin toont de app de knop niet.
-  Omgekeerd keurt de gsm-app aanvragen van je andere toestellen goed: met de plugin *Pushmeldingen op
-  gsm* krijg je er een melding van, anders zie je ze bij het openen van de app. Zie
+- *Enterprise single sign-on*: works with the
+  *Bitwarden apps through Authentik* plugin, see [Signing in through Authentik](#signing-in-through-authentik-plugin-bitwarden-sso).
+- *Log in with device*: works with the *Log in with device* plugin, on a phone that signed in
+  before. Another device (e.g. the VaultX web vault) approves after comparing the
+  fingerprint phrase; the phone fetches the answer itself. Without the plugin the app does not show the button.
+  The other way round, the phone app approves requests from your other devices: with the *Push notifications on
+  phone* plugin you get a notification for them, otherwise you see them when you open the app. See
   [bitwarden.md](bitwarden.md#inloggen-met-apparaat-plugin-inloggen-met-apparaat).
-- *Account aanmaken*: de server verwijst naar VaultX.
+- *Create account*: the server refers to VaultX.
 
-## Tweede stap op de gsm
+## Second step on the phone
 
-- **Code uit een authenticator-app** (Aegis, 2FAS, Google Authenticator, Bitwarden
-  Authenticator, …): werkt zoals in de extensie. Dat is op de gsm de zekere keuze.
-- **Beveiligingssleutel of passkey** (YubiKey met NFC, een passkey van je gsm): de app opent
-  daarvoor `/webauthn-mobile-connector.html` van VaultX in de browser van je gsm. Dat is nog niet
-  getest met de echte apps. Houd dus ook een authenticator-app of je herstelcode bij de hand.
-- Wijzig je de tweede stap (iets erbij of weg, of een login met de herstelcode), dan vervalt
-  *Onthoud mij* op alle toestellen, ook op je gsm. Dan vraagt de app opnieuw een code.
+- **Code from an authenticator app** (Aegis, 2FAS, Google Authenticator, Bitwarden
+  Authenticator, …): works as in the extension. On the phone that is the safe choice.
+- **Security key or passkey** (YubiKey with NFC, a passkey from your phone): for this the app opens
+  VaultX's `/webauthn-mobile-connector.html` in your phone's browser. That has not been
+  tested with the real apps yet. So keep an authenticator app or your recovery code at hand as well.
+- If you change the second step (add or remove something, or a login with the recovery code),
+  *Remember me* expires on all devices, including your phone. The app then asks for a code again.
 
-## Passkeys voor websites
+## Passkeys for websites
 
-De app kan je passkeys voor websites bewaren en gebruiken, als je ze kiest als dienst voor
-wachtwoorden en passkeys:
+The app can store and use your passkeys for websites if you choose it as the service for
+passwords and passkeys:
 
-- **Android 14 of nieuwer**: *Instellingen* > *Wachtwoorden, passkeys en accounts* > kies
-  Bitwarden (de naam van het menu verschilt wat per merk).
-- **iPhone met iOS 17 of nieuwer**: *Instellingen* > *Algemeen* > *Automatisch invullen en
-  wachtwoorden* > zet Bitwarden aan.
+- **Android 14 or newer**: *Settings* > *Passwords, passkeys and accounts* > choose
+  Bitwarden (the menu name differs a bit per brand).
+- **iPhone with iOS 17 or newer**: *Settings* > *General* > *AutoFill &
+  Passwords* > turn on Bitwarden.
 
-Een passkey die je op je gsm aanmaakt, staat versleuteld bij het item in je VaultX-kluis. De extensie,
-VaultX Invuller en de webkluis (plugin *Passkeys*) kennen ze dan ook. Ze dienen om op websites aan te
-melden, niet om de app zelf te openen: daarvoor blijft je master password nodig.
+A passkey you create on your phone is stored encrypted with the item in your VaultX vault. The extension,
+VaultX Invuller and the web vault (plugin *Passkeys*) know it then too. They are for signing in to websites,
+not for opening the app itself: that still needs your master password.
 
-## Automatisch invullen
+## Autofill
 
-- **Android**: in de app *Instellingen* > *Automatisch invullen*: zet de dienst voor automatisch
-  invullen van Bitwarden aan, en als je toetsenbord het kent, *Inline automatisch invullen*.
-- **iPhone**: dezelfde plek als voor passkeys: *Instellingen* > *Algemeen* > *Automatisch invullen
-  en wachtwoorden* > Bitwarden.
+- **Android**: in the app *Settings* > *Autofill*: turn on Bitwarden's autofill
+  service, and if your keyboard supports it, *Inline autofill*.
+- **iPhone**: the same place as for passkeys: *Settings* > *General* > *AutoFill
+  & Passwords* > Bitwarden.
 
-Welke login bij welke site of app hoort, volgt uit de URI's van het item, zoals in de extensie.
+Which login belongs to which site or app follows from the item's URIs, as in the extension.
 
-## Synchroniseren zonder push
+## Syncing without push
 
-De extensie, de desktop-app en de webkluis horen een wijziging meteen, via een WebSocket naar
-VaultX (zie [bitwarden.md](bitwarden.md#live-synchronisatie)). De app op je gsm niet: daar lopen live
-meldingen bij Bitwarden via pushmeldingen van Google en Apple, over de relay van Bitwarden. VaultX
-gebruikt die relay enkel met de plugin *Pushmeldingen op gsm*, en die staat standaard uit (zie
-[Pushmeldingen](#pushmeldingen-plugin-push)). Zonder die plugin:
+The extension, the desktop app and the web vault hear about a change at once, through a WebSocket to
+VaultX (see [bitwarden.md](bitwarden.md#live-synchronisatie)). The app on your phone does not: with Bitwarden, live
+notifications go through Google's and Apple's push notifications, over the Bitwarden relay. VaultX
+only uses that relay with the *Push notifications on phone* plugin, which is off by default (see
+[Push notifications](#push-notifications-plugin-push)). Without that plugin:
 
-- De app synchroniseert bij het inloggen en geregeld zolang ze ontgrendeld is.
-- **Meteen synchroniseren**: in de app *Instellingen* > *Overige* > *Nu synchroniseren*.
-- **Naar beneden trekken** in de kluis werkt pas als je op dezelfde plek *Synchroniseren bij
-  vernieuwen toestaan* (Allow sync on refresh) aanzet.
-- Wat je **op je gsm** opslaat, gaat meteen naar VaultX, en de extensie en de desktop-app krijgen het
-  live. Andersom, van je pc naar je gsm, ziet de app het pas na een synchronisatie.
+- The app syncs when you sign in and regularly while it is unlocked.
+- **Sync now**: in the app *Settings* > *Other* > *Sync now*.
+- **Pulling down** in the vault only works once you turn on *Allow sync on refresh*
+  in the same place.
+- What you save **on your phone** goes to VaultX at once, and the extension and the desktop app get it
+  live. The other way round, from your PC to your phone, the app only sees it after a sync.
 
-## Pushmeldingen (plugin push)
+## Push notifications (plugin push)
 
-Met de plugin **Pushmeldingen op gsm** (`push`) hoort de app op je gsm een wijziging meteen, zoals de
-extensie. Na elke wijziging stuurt VaultX een korte melding naar de relay van Bitwarden, die ze via
-Google (Android) of Apple (iPhone) aan je gsm geeft. De app haalt het item daarna zelf bij VaultX.
-De plugin staat standaard **uit**: dan gaat er niets naar Bitwarden.
+With the **Push notifications on phone** plugin (`push`) the app on your phone hears about a change at once, like the
+extension. After every change VaultX sends a short notification to the Bitwarden relay, which passes it on via
+Google (Android) or Apple (iPhone) to your phone. The app then fetches the item from VaultX itself.
+The plugin is **off** by default: then nothing goes to Bitwarden.
 
-Aanzetten (een instantiebeheerder):
+Turning it on (an instance administrator):
 
-1. Vraag op [bitwarden.com/host](https://bitwarden.com/host/) gratis een **installatie-id en
-   -sleutel** aan. Het formulier vraagt een e-mailadres en een *Data Region*: *bitwarden.com (United
-   States)* of *bitwarden.eu (European Union)*. Een account bij Bitwarden heb je er niet voor nodig.
-2. Zet in VaultX de plugin *Pushmeldingen op gsm* aan (*Instellingen > Plugins*, groep Kluis).
-3. *Integraties* > **Pushmeldingen op gsm (Bitwarden-relay)**: dezelfde regio, de installatie-id en
-   de sleutel > **Verbinding testen** > *Opslaan*. Zonder ClusterForge of webinterface kan het ook
-   met `VAULTX_PUSH_REGION` (1 VS, 2 EU), `VAULTX_PUSH_INSTALLATION_ID` en
-   `VAULTX_PUSH_INSTALLATION_KEY` (zie [integraties.md](integraties.md)).
-4. **Log op je gsm uit en opnieuw in** in de Bitwarden-app. De app meldt haar pushtoken enkel bij het
-   inloggen of als het verandert, en vroeger gooide VaultX het weg.
-5. Op *Mijn kluis* > *Apparaten* staat je gsm daarna met **push**. Test het: wijzig een item in de
-   extensie of de webkluis, en binnen enkele seconden staat het op je gsm.
+1. Request a free **installation id and
+   key** at [bitwarden.com/host](https://bitwarden.com/host/). The form asks for an e-mail address and a *Data Region*: *bitwarden.com (United
+   States)* or *bitwarden.eu (European Union)*. You do not need a Bitwarden account for it.
+2. Turn on the *Push notifications on phone* plugin in VaultX (*Settings > Plugins*, group Vault).
+3. *Integrations* > **Push notifications on phone (Bitwarden relay)**: the same region, the installation id and
+   the key > **Test connection** > *Save*. Without ClusterForge or the web interface you can also use
+   `VAULTX_PUSH_REGION` (1 US, 2 EU), `VAULTX_PUSH_INSTALLATION_ID` and
+   `VAULTX_PUSH_INSTALLATION_KEY` (see [integraties.md](integraties.md)).
+4. **Sign out and back in on your phone** in the Bitwarden app. The app only reports its push token when
+   signing in or when it changes, and VaultX used to throw it away.
+5. On *My vault* > *Devices* your phone then shows **push**. Test it: change an item in the
+   extension or the web vault, and within a few seconds it is on your phone.
 
-Wat naar Bitwarden gaat:
+What goes to Bitwarden:
 
-- **Per gsm**: een eigen willekeurige id (niet die van het apparaat in VaultX), het pushtoken van de
-  app, het soort toestel en de id van je account in VaultX (ook een willekeurige id).
-- **Per wijziging**: het soort (item, map, Send, afmelden), de id van dat item of die map en een
-  datum. Nooit namen, e-mailadressen, adressen van websites of inhoud.
-- Een fout of trage relay houdt nooit een wijziging tegen: VaultX stuurt na het opslaan, met een
-  timeout van 5 seconden, en de app synchroniseert ook zonder melding.
+- **Per phone**: its own random id (not the one of the device in VaultX), the app's push token,
+  the device type and the id of your account in VaultX (also a random id).
+- **Per change**: the kind (item, folder, Send, sign-out), the id of that item or folder and a
+  date. Never names, e-mail addresses, website addresses or content.
+- An error or a slow relay never holds up a change: VaultX sends after saving, with a
+  5-second timeout, and the app also syncs without a notification.
 
-Afmelden:
+Signing out:
 
-- Meld je de gsm af op *Mijn kluis* > *Apparaten*, dan verdwijnt hij meteen uit de relay. Gericht
-  één toestel verwittigen kan de relay niet: de app merkt het bij haar volgende contact met VaultX.
-- Bij **Overal afmelden**, een nieuw master password, het wissen van je kluis of een gedeactiveerd
-  account krijgt de app eerst nog een pushmelding om zich af te melden; daarna verdwijnt de gsm uit
-  de relay.
-- Zet je de plugin uit, dan stuurt VaultX niets meer naar Bitwarden. Een andere installatie-id of
-  regio: de gsm's melden zich bij de volgende wijziging vanzelf opnieuw aan.
+- If you sign out the phone on *My vault* > *Devices*, it disappears from the relay at once. The relay cannot
+  notify one specific device: the app notices at its next contact with VaultX.
+- With **Sign out everywhere**, a new master password, deleting your vault or a deactivated
+  account, the app first gets one more push notification to sign itself out; then the phone disappears from
+  the relay.
+- If you turn the plugin off, VaultX no longer sends anything to Bitwarden. Another installation id or
+  region: the phones register again by themselves at the next change.
 
-Werkt het niet?
+Not working?
 
-- Enkel de apps uit de **Play Store** en de **App Store** (ook via Aurora Store) krijgen
-  pushmeldingen. Een build van F-Droid of een andere winkel niet.
-- Blokkeer `firebaseinstallations.googleapis.com` niet (Pi-hole, AdGuard, een DNS-filter): Android
-  heeft het nodig.
-- De nodes van VaultX moeten `identity.bitwarden.com` en `push.bitwarden.com` (of de `.eu`-adressen)
-  over https bereiken. `python -m app.cli doctor --only push` en *Systeemstatus* (controle `push`)
-  zeggen of Bitwarden de id en sleutel aanvaardt, hoeveel gsm's aangemeld zijn en of de laatste
-  poging op die node lukte.
-- Regio EU en toch een HTTP-fout van de relay: Vaultwarden gebruikt voor de EU
-  `https://api.bitwarden.eu` als relay. Zet dat dan in `VAULTX_PUSH_RELAY_URI`.
-- Staat er geen **push** bij je gsm: log nog eens uit en in. De auditlog toont *Pushmeldingen
-  aangevraagd door een gsm-app* (`vault.device.push`) als de app haar token meldde.
+- Only the apps from the **Play Store** and the **App Store** (also through Aurora Store) get
+  push notifications. A build from F-Droid or another store does not.
+- Do not block `firebaseinstallations.googleapis.com` (Pi-hole, AdGuard, a DNS filter): Android
+  needs it.
+- The VaultX nodes must reach `identity.bitwarden.com` and `push.bitwarden.com` (or the `.eu` addresses)
+  over https. `python -m app.cli doctor --only push` and *System status* (check `push`)
+  say whether Bitwarden accepts the id and key, how many phones are registered and whether the last
+  attempt on that node succeeded.
+- Region EU and still an HTTP error from the relay: Vaultwarden uses
+  `https://api.bitwarden.eu` as relay for the EU. Put that in `VAULTX_PUSH_RELAY_URI` then.
+- No **push** next to your phone: sign out and in once more. The audit log shows *Push notifications
+  requested by a phone app* (`vault.device.push`) when the app reported its token.
 
-## Zonder verbinding
+## Without a connection
 
-De app bewaart een versleutelde kopie van je kluis. Zonder verbinding met VaultX (vliegtuigmodus,
-VaultX of NPM plat) kan je items bekijken, kopiëren en invullen. Iets toevoegen of wijzigen vraagt een
-verbinding: de app werkt dan alleen-lezen, zoals bij Bitwarden zelf.
+The app keeps an encrypted copy of your vault. Without a connection to VaultX (airplane mode,
+VaultX or NPM down) you can view, copy and fill in items. Adding or changing something needs a
+connection: the app is read-only then, as with Bitwarden itself.
 
-## Inloggen via Authentik (plugin `bitwarden-sso`)
+## Signing in through Authentik (plugin `bitwarden-sso`)
 
-Met de plugin **Bitwarden-apps via Authentik** (*Instellingen > Plugins*, standaard uit) kan de app
-ook via Authentik aanmelden:
+With the **Bitwarden apps through Authentik** plugin (*Settings > Plugins*, off by default) the app can
+also sign in through Authentik:
 
-1. Server-URL zoals hierboven (de domeinnaam: Authentik werkt niet op het IP-adres).
-2. Tik op het inlogscherm op **Eenmalige aanmelding voor bedrijven** (*Enterprise single sign-on*).
-3. De SSO-identificatie vult de app zelf in (`vaultx`). Vraagt ze erom, typ dan `vaultx`.
-4. De app opent Authentik. Na het aanmelden ga je terug naar de app.
-5. Ontgrendel met je **master password** (en de tweede stap van je kluis, als je die hebt). Daarna
-   werken pincode, vingerafdruk of gezicht zoals altijd.
+1. Server URL as above (the domain name: Authentik does not work on the IP address).
+2. On the login screen, tap **Enterprise single sign-on**.
+3. The app fills in the SSO identifier itself (`vaultx`). If it asks for it, type `vaultx`.
+4. The app opens Authentik. After signing in you go back to the app.
+5. Unlock with your **master password** (and your vault's second step, if you have one). After that
+   PIN, fingerprint or face work as always.
 
-Dat lukt enkel met een Authentik-account dat aan je VaultX-account hangt, en met een kluis. Lukt het
-niet, dan zegt de app waarom. Meer uitleg en de veiligheid: [bitwarden.md](bitwarden.md#inloggen-via-authentik-plugin-bitwarden-sso).
+This only works with an Authentik account linked to your VaultX account, and with a vault. If it
+fails, the app says why. More explanation and the security: [bitwarden.md](bitwarden.md#inloggen-via-authentik-plugin-bitwarden-sso).
 
-### Waarom gewoon inloggen de standaard blijft
+### Why the regular login stays the default
 
-Zonder de plugin logt de app in met je e-mailadres, master password en de tweede stap van je kluis,
-rechtstreeks bij VaultX (`/identity/connect/token`). Ook met de plugin aan blijft dat werken. Dat is
-bewust:
+Without the plugin the app signs in with your e-mail address, master password and your vault's second step,
+directly at VaultX (`/identity/connect/token`). That keeps working with the plugin on too. That is
+deliberate:
 
-- **Lokale login blijft altijd werken.** Ligt Authentik plat, of is er iets mis met een
-  Authentik-provider of met NPM, dan werkt je kluis op je gsm gewoon verder (zie
-  [runbook-authentik-plat.md](runbook-authentik-plat.md)). Een app die al aangemeld is, heeft
-  Authentik ook met de plugin daarna niet meer nodig.
-- **Je master password moet toch mee.** Het maakt je items open, op je gsm zelf. Authentik kent het
-  niet en mag het ook niet kennen. Ook na *Eenmalige aanmelding* blijft het nodig om te
-  ontgrendelen: Authentik vervangt enkel de eerste stap.
-- **Geen forward-auth op de host van VaultX.** Zet je in NPM Authentik voor VaultX, dan kan de app
-  niet meer inloggen of synchroniseren (zie
-  [authentik.md](authentik.md#nooit-forward-auth-voor-vaultx-zelf)). VaultX weigert dat zelf ook.
-- **Authentik blijft wel de baas over je account.** Bij elke aanvraag van de app kijkt VaultX of je
-  account nog actief is. Wordt het gedeactiveerd, dan stopt de app op je gsm meteen (zie
+- **Local login always keeps working.** If Authentik is down, or something is wrong with an
+  Authentik provider or with NPM, your vault on your phone just keeps working (see
+  [runbook-authentik-plat.md](runbook-authentik-plat.md)). An app that is already signed in does not
+  need Authentik afterwards, even with the plugin.
+- **Your master password is needed anyway.** It opens your items, on your phone itself. Authentik does not know it
+  and must not know it. Even after *Enterprise single sign-on* it is still needed to
+  unlock: Authentik only replaces the first step.
+- **No forward auth on the VaultX host.** If you put Authentik in front of VaultX in NPM, the app
+  can no longer sign in or sync (see
+  [authentik.md](authentik.md#never-forward-auth-for-vaultx-itself)). VaultX refuses that itself too.
+- **Authentik does stay in charge of your account.** On every request from the app VaultX checks whether your
+  account is still active. If it is deactivated, the app on your phone stops at once (see
   [bitwarden.md](bitwarden.md#authentik-blijft-de-baas)).
 
-## Gsm kwijt of vervangen
+## Phone lost or replaced
 
-- **Afmelden**: *Mijn kluis* > *Apps, apparaten en beveiliging* > *Apparaten* > **Afmelden** bij je
-  gsm. Bij het volgende contact met VaultX is de app afgemeld, en *Onthoud mij* vervalt. De kopie op
-  het toestel blijft versleuteld met je master password. Met
-  [pushmeldingen](#pushmeldingen-plugin-push) verdwijnt de gsm ook meteen uit de relay.
-- Vrees je dat iemand je master password kent, wijzig het dan op *Mijn kluis*. Dat meldt alle
-  apparaten af; met pushmeldingen krijgt de app op je gsm dat meteen te horen.
-- **Authenticator-app stond op die gsm**: log in met de herstelcode als code, of laat een beheerder
-  de tweede stap uitzetten (zie [bitwarden.md](bitwarden.md#tweestapsverificatie)).
-- **Nieuwe gsm**: gewoon opnieuw inloggen zoals hierboven. De oude meld je af.
+- **Sign out**: *My vault* > *Apps, devices and security* > *Devices* > **Sign out** on your
+  phone. At the next contact with VaultX the app is signed out, and *Remember me* expires. The copy on
+  the device stays encrypted with your master password. With
+  [push notifications](#push-notifications-plugin-push) the phone also disappears from the relay at once.
+- If you fear someone knows your master password, change it on *My vault*. That signs out all
+  devices; with push notifications the app on your phone hears about it at once.
+- **The authenticator app was on that phone**: sign in with the recovery code as the code, or have an administrator
+  turn off the second step (see [bitwarden.md](bitwarden.md#tweestapsverificatie)).
+- **New phone**: simply sign in again as above. Sign out the old one.
 
-## Lukt het niet?
+## Not working?
 
-| Wat je ziet | Wat je doet |
+| What you see | What you do |
 |---|---|
-| *Er is een fout opgetreden* of geen verbinding | Kijk de server-URL na: `https://`, de domeinnaam, geen pad. Open die URL in de browser van je gsm, ook op mobiele data. `python -m app.cli doctor` (controle `proxy`) of *Systeemstatus* toont wat er tussen zit. |
-| Fout met het certificaat | Je gebruikt het IP-adres of een adres zonder geldig certificaat: gebruik de domeinnaam van NPM. |
-| Login geweigerd | Kijk de auditlog na (`vault.login`). Is je kluis geactiveerd en je account actief? Na 10 foute pogingen is de kluis 15 minuten dicht. |
-| De app vraagt elke keer een code | *Onthoud mij* vervalt als de tweede stap wijzigt of als je gsm afgemeld werd. |
-| Een wijziging van je pc staat er nog niet | Zonder pushmeldingen normaal, zie [Synchroniseren zonder push](#synchroniseren-zonder-push): *Nu synchroniseren*. Met de plugin: zie [Pushmeldingen](#pushmeldingen-plugin-push). |
-| De app werkt niet goed na een update | Staat ze op *Mijn kluis* als **ouder dan getest**, werk ze dan bij. Is ze nieuwer dan wat VaultX test, kijk dan in [bitwarden.md](bitwarden.md#compatibiliteit-bijhouden). |
+| *An error has occurred* or no connection | Check the server URL: `https://`, the domain name, no path. Open that URL in your phone's browser, also on mobile data. `python -m app.cli doctor` (check `proxy`) or *System status* shows what is in between. |
+| Certificate error | You are using the IP address or an address without a valid certificate: use the NPM domain name. |
+| Login refused | Check the audit log (`vault.login`). Is your vault activated and your account active? After 10 wrong attempts the vault is closed for 15 minutes. |
+| The app asks for a code every time | *Remember me* expires when the second step changes or when your phone was signed out. |
+| A change from your PC is not there yet | Normal without push notifications, see [Syncing without push](#syncing-without-push): *Sync now*. With the plugin: see [Push notifications](#push-notifications-plugin-push). |
+| The app misbehaves after an update | If *My vault* shows it as **older than tested**, update it. If it is newer than what VaultX tests, look at [bitwarden.md](bitwarden.md#compatibiliteit-bijhouden). |

@@ -1,245 +1,245 @@
-# SSO-plugins: eigen SSO-scripts per app, uitgerold via SSH
+# SSO plugins: own SSO scripts per app, rolled out over SSH
 
-Sommige apps hebben geen eigen OIDC- of LDAP-login die genoeg is, of je wil er een knop
-*Inloggen met Authentik* bij. Daarvoor schrijf je een klein script of een plugin voor die app.
-VaultX houdt die bij (register met versies) en rolt ze uit via SSH (menu **SSO** > tab **SSO-plugins**,
-enkel voor instantiebeheerders; plugin *SSO-plugins* bij *Instellingen > Plugins*).
+Some apps have no OIDC or LDAP login of their own that is good enough, or you want a
+*Sign in with Authentik* button on them. For that you write a small script or plugin for the app.
+VaultX keeps track of them (a register with versions) and rolls them out over SSH (menu **SSO** > tab **SSO plugins**,
+instance administrators only; plugin *SSO plugins* under *Settings > Plugins*).
 
-De eerste plugin: **OPNsense: knop Inloggen met Authentik** (bron: aiverslag
-`opnsense-authentik-sso`, installer `513c2be`). Ze voegt op de loginpagina van OPNsense een knop
-toe via de SSO-haak van de community-editie: OIDC met PKCE als *public client* (geen client secret
-op de firewall), koppelt enkel expliciet aan bestaande lokale gebruikers (`jonas=root`), weigert
-uitgeschakelde gebruikers, en MFA gebeurt in Authentik. **Het gewone loginformulier blijft staan.**
+The first plugin: **OPNsense: Sign in with Authentik button** (source:
+`opnsense-authentik-sso`, installer `513c2be`). It adds a button to the OPNsense login page
+through the SSO hook of the community edition: OIDC with PKCE as a *public client* (no client secret
+on the firewall), links only explicitly to existing local users (`alex=root`), refuses
+disabled users, and MFA happens in Authentik. **The regular login form stays.**
 
-De tweede: **Home Assistant: knop Inloggen met Authentik (sso_login)**, de custom integratie
-`sso_login` 0.1.0 uit het media-project. Die rolt VaultX **niet** zelf uit: zie
-[Home Assistant](#home-assistant-uitrol-via-clusterforge) hieronder.
+The second: **Home Assistant: Sign in with Authentik button (sso_login)**, the custom integration
+`sso_login` 0.1.0 from a companion media project. VaultX does **not** roll that one out itself: see
+[Home Assistant](#home-assistant-rollout-via-clusterforge) below.
 
-## Zo gaat een uitrol
+## How a rollout works
 
-1. **Toestel toevoegen**: naam, SSH-adres, poort, gebruiker (`root`), adres van de webinterface,
-   `client_id` (slug van de app in Authentik), de koppeling `authentik-gebruiker=lokale-gebruiker`
-   en de verplichte groep (standaard `firewall-admins`). De issuer volgt uit Authentik bij
-   *Integraties*, of je vult hem zelf in.
-2. **Host key**: *Uitrollen…* > *Host key ophalen*. Vergelijk de vingerafdruk met de console van
-   het toestel (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) en bevestig. Daarna controleert
-   VaultX die sleutel bij elke verbinding; verandert hij, dan weigert VaultX tot je hem opnieuw
-   bevestigt.
-3. **Authentik**: het venster toont wat de provider nodig heeft (client type *Public*, grant type
-   *authorization_code*, redirect URI `https://<toestel>/authentik-sso/callback.php`, scopes) en
-   de applicatie (slug = `client_id`, binding op de groep).
-4. **SSH-login**: wachtwoord intypen of een private key plakken, en bevestigen dat je met een lokaal (break-glass) account op het
-   toestel binnenkomt. Is het toestel gekoppeld aan een app op de SSO-migratiepagina, dan moet
-   daar het break-glass account getest zijn.
-5. VaultX kopieert de plugin naar `/root/vaultx-sso/<plugin>/`, draait
-   `sh vaultx-install.sh install` (controleert elk bestand tegen `SHA256SUMS` en elk PHP-bestand
-   met `php -l`, plaatst de bestanden, maakt `/usr/local/etc/authentik-sso.json` enkel aan als die
-   er nog niet is, en schrijft de hash van de bundel in `/usr/local/etc/authentik-sso.sha256` en
-   `SHA256SUMS` van de bundel in `/usr/local/etc/authentik-sso.sha256sums`) en controleert:
-   - staat het gewone loginformulier er nog? Zo niet, dan haalt VaultX de plugin meteen weer weg
-     (status *fout*, "teruggedraaid");
-   - stuurt `/authentik-sso/login.php` door naar Authentik? Zo niet, dan blijft de plugin staan
-     (de gewone login werkt) en zie je wat er mis is, meestal de provider in Authentik.
+1. **Add device**: name, SSH address, port, user (`root`), address of the web interface,
+   `client_id` (slug of the app in Authentik), the mapping `authentik-user=local-user`
+   and the required group (default `firewall-admins`). The issuer follows from Authentik under
+   *Integrations*, or you fill it in yourself.
+2. **Host key**: *Roll out…* > *Fetch host key*. Compare the fingerprint with the device's
+   console (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`) and confirm. From then on
+   VaultX checks that key on every connection; if it changes, VaultX refuses until you
+   confirm it again.
+3. **Authentik**: the dialog shows what the provider needs (client type *Public*, grant type
+   *authorization_code*, redirect URI `https://<device>/authentik-sso/callback.php`, scopes) and
+   the application (slug = `client_id`, binding on the group).
+4. **SSH login**: type a password or paste a private key, and confirm that you get onto the device with a local (break-glass)
+   account. If the device is linked to an app on the SSO migration page, the
+   break-glass account must have been tested there.
+5. VaultX copies the plugin to `/root/vaultx-sso/<plugin>/`, runs
+   `sh vaultx-install.sh install` (checks every file against `SHA256SUMS` and every PHP file
+   with `php -l`, places the files, creates `/usr/local/etc/authentik-sso.json` only if it does
+   not exist yet, and writes the bundle hash to `/usr/local/etc/authentik-sso.sha256` and the
+   bundle's `SHA256SUMS` to `/usr/local/etc/authentik-sso.sha256sums`) and checks:
+   - is the regular login form still there? If not, VaultX removes the plugin again right away
+     (status *error*, "rolled back");
+   - does `/authentik-sso/login.php` redirect to Authentik? If not, the plugin stays
+     (the regular login works) and you see what is wrong, usually the provider in Authentik.
 
-Het logboek van de laatste uitrol staat bij *Logboek*; de audit bewaart wie wat uitrolde
-(`sso_plugin.install`, `sso_plugin.uninstall`, `sso_plugin.host_key_confirmed`), met de hash van
-de bundel (zie hieronder).
+The log of the last rollout is under *Log*; the audit keeps who rolled out what
+(`sso_plugin.install`, `sso_plugin.uninstall`, `sso_plugin.host_key_confirmed`), with the hash of
+the bundle (see below).
 
-## Welke bundel staat er op een toestel? (SHA-256)
+## Which bundle is on a device? (SHA-256)
 
-Elke bundel heeft één hash: de **SHA-256 van `SHA256SUMS`**, het bestand in de bundel met de
-SHA-256 van elk ander bestand (`plugin.json`, `vaultx-install.sh`, `files/…`; niet `config.json`,
-dat per toestel verschilt). Die hash is dezelfde voor elk toestel en hangt niet af van tar of gzip.
-Je ziet hem:
+Every bundle has one hash: the **SHA-256 of `SHA256SUMS`**, the file in the bundle with the
+SHA-256 of every other file (`plugin.json`, `vaultx-install.sh`, `files/…`; not `config.json`,
+which differs per device). That hash is the same for every device and does not depend on tar or gzip.
+You see it:
 
-- in het **register**: *bundel* met de eerste 12 tekens van de hash (de hele hash als tooltip) en in
+- in the **register**: *bundle* with the first 12 characters of the hash (the full hash as a tooltip) and in
   `GET /api/v1/sso-plugins` (`bundle_sha256`);
-- bij elk **toestel**, kolom *Versie*: de bundel die VaultX er het laatst uitrolde
-  (`installed_sha256`), met een pijl naar de nieuwe als ze verschillen. *bundel onbekend* = uitgerold
-  of geregistreerd vóór VaultX de hash bijhield: rol opnieuw uit om hem te kennen;
-- in de **audit** van elke uitrol: `bundle_sha256` (wat VaultX stuurde) en `installed_sha256` (wat
-  er daarna op het toestel staat, leeg na verwijderen);
-- **op het toestel**: `sh /root/vaultx-sso/opnsense-authentik/vaultx-install.sh status` toont
-  `"sha256"`, en `sha256sum /root/vaultx-sso/opnsense-authentik/SHA256SUMS` (FreeBSD:
-  `sha256 -q …`) geeft dezelfde hash.
+- for every **device**, column *Version*: the bundle VaultX last rolled out there
+  (`installed_sha256`), with an arrow to the new one if they differ. *bundle unknown* = rolled out
+  or registered before VaultX kept the hash: roll out again to learn it;
+- in the **audit** of every rollout: `bundle_sha256` (what VaultX sent) and `installed_sha256` (what
+  is on the device afterwards, empty after removal);
+- **on the device**: `sh /root/vaultx-sso/opnsense-authentik/vaultx-install.sh status` shows
+  `"sha256"`, and `sha256sum /root/vaultx-sso/opnsense-authentik/SHA256SUMS` (FreeBSD:
+  `sha256 -q …`) gives the same hash.
 
-Zelfde versie maar een andere hash (de installer werd aangepast zonder nieuwe versie) zet het
-toestel ook op *verouderd*.
+The same version with another hash (the installer was changed without a new version) also puts the
+device on *outdated*.
 
-**Gepind in `plugin.json`.** `plugin.json` bevat onder `"sha256"` de hash van elk ander bestand van
-de plugin. Wijkt een bestand af (bv. code van VaultX die op een node met de hand werd aangepast),
-dan toont het register welk bestand, en rolt VaultX niets uit en geeft het de bundel niet (422).
-Verwijderen van een toestel blijft kunnen: dat gebruikt de installer die er al staat. De installer
-zelf weigert ook een bundel waarvan een bestand niet klopt met `SHA256SUMS` (exit 3, er verandert
-niets), dus ook bij een uitrol met de hand of door ClusterForge.
+**Pinned in `plugin.json`.** `plugin.json` holds the hash of every other file of the plugin
+under `"sha256"`. If a file differs (e.g. VaultX code changed by hand on a node),
+the register shows which file, and VaultX rolls nothing out and does not hand out the bundle (422).
+Removing from a device still works: that uses the installer that is already there. The installer
+itself also refuses a bundle in which a file does not match `SHA256SUMS` (exit 3, nothing
+changes), so also for a rollout by hand or by ClusterForge.
 
-## Gewijzigd op het toestel?
+## Changed on the device?
 
-`sh vaultx-install.sh status` vergelijkt elk geplaatst bestand van de plugin met
-`/usr/local/etc/authentik-sso.sha256sums`, de `SHA256SUMS` van de bundel die er geïnstalleerd werd
-(`config.json` telt niet mee: die mag je op het toestel aanpassen). In de JSON staan dan
-`"checked": true` en `"changes"`, bv.
-`[{"path": "/usr/local/www/authentik-sso/login.php", "state": "gewijzigd"}]` (of `"ontbreekt"`).
-`"checked": false` = de plugin staat er niet, of werd geplaatst door een installer van vóór deze
-controle: rol hem eenmaal opnieuw uit.
+`sh vaultx-install.sh status` compares every placed plugin file with
+`/usr/local/etc/authentik-sso.sha256sums`, the `SHA256SUMS` of the bundle that was installed there
+(`config.json` does not count: you may change it on the device). The JSON then has
+`"checked": true` and `"changes"`, e.g.
+`[{"path": "/usr/local/www/authentik-sso/login.php", "state": "gewijzigd"}]` (or `"ontbreekt"`, missing).
+`"checked": false` = the plugin is not there, or was placed by an installer from before this
+check: roll it out once more.
 
-VaultX weet het na elk contact met het toestel:
+VaultX knows after every contact with the device:
 
-- **Nakijken op het toestel…** (bij het toestel, SSH met wachtwoord of sleutel zoals een uitrol):
-  VaultX kopieert de bundel naar `/root/vaultx-sso/<plugin>/` en draait enkel `status`, plus de
-  controle van de loginpagina. Er wordt niets geïnstalleerd. API:
-  `POST /api/v1/sso-plugins/targets/<id>/inspect` (body: `password` of `private_key` + `passphrase`);
-- elke **uitrol** (na `install`: alles hoort te kloppen);
-- het **rapport van [`deploy/sso-plugin-install.sh`](../deploy/sso-plugin-install.sh)**: na elke actie
-  geeft het script de stand van het toestel door (zie *Bundel voor ClusterForge of met de hand*).
+- **Inspect on the device…** (on the device row, SSH with password or key like a rollout):
+  VaultX copies the bundle to `/root/vaultx-sso/<plugin>/` and runs only `status`, plus the
+  login page check. Nothing is installed. API:
+  `POST /api/v1/sso-plugins/targets/<id>/inspect` (body: `password` or `private_key` + `passphrase`);
+- every **rollout** (after `install`: everything should match);
+- the **report from [`deploy/sso-plugin-install.sh`](../deploy/sso-plugin-install.sh)**: after every action
+  the script passes on the device's state (see *Bundle for ClusterForge or by hand*).
 
-Wat het toestel meldt, staat bij het toestel (*gewijzigd op het toestel* met de bestanden, of
-*bestanden ongewijzigd* met de datum), in de audit (`sso_plugin.inspect`, `sso_plugin.report`, met
-`changes`) en op het dashboard. Met de plugin *Meldingen (ntfy)* komt er een probleem
-*SSO-plugin gewijzigd op het toestel* (prioriteit 3) dat open blijft tot de bestanden weer kloppen
-(*Opgelost*), bv. na opnieuw uitrollen of *Van toestel halen*. De dagelijkse controle heeft geen SSH:
-ze toont en meldt wat het toestel bij het laatste contact zei.
+What the device reports is shown on the device (*changed on the device* with the files, or
+*files unchanged* with the date), in the audit (`sso_plugin.inspect`, `sso_plugin.report`, with
+`changes`) and on the dashboard. With the *Notifications (ntfy)* plugin a problem
+*SSO plugin changed on the device* (priority 3) is raised that stays open until the files match again
+(*Resolved*), e.g. after rolling out again or *Remove from device*. The daily check has no SSH:
+it shows and reports what the device said at the last contact.
 
-## Het SSH-wachtwoord of de private key
+## The SSH password or private key
 
-Je geeft het bij elke uitrol in: een wachtwoord, of een private key (OpenSSH- of PEM-formaat,
-ed25519/ECDSA/RSA) met de passphrase als de sleutel versleuteld is. Het gaat enkel mee met die ene
-aanvraag naar SSH en staat nooit in de database, de audit, het logboek of een foutmelding. VaultX
-bewaart enkel het adres, de gebruiker en de bevestigde host key. Met een sleutel probeert VaultX
-enkel `publickey`; met een wachtwoord enkel `password` en `keyboard-interactive`. Versleutelde
-OpenSSH-sleutels hebben `bcrypt` nodig (zit in `requirements.txt` via `asyncssh[bcrypt]`).
+You enter it for every rollout: a password, or a private key (OpenSSH or PEM format,
+ed25519/ECDSA/RSA) with the passphrase if the key is encrypted. It only travels with that one
+request to SSH and is never in the database, the audit, the log or an error message. VaultX
+only stores the address, the user and the confirmed host key. With a key VaultX only tries
+`publickey`; with a password only `password` and `keyboard-interactive`. Encrypted
+OpenSSH keys need `bcrypt` (in `requirements.txt` through `asyncssh[bcrypt]`).
 
-## Bundel voor ClusterForge of met de hand
+## Bundle for ClusterForge or by hand
 
-Dezelfde bestanden die VaultX via SSH uitrolt, als tar.gz (vaste tijdstempels: dezelfde versie
-geeft dezelfde bytes). De SHA-256 van de download staat in `X-VaultX-Bundle-SHA256`, de hash van de
-bundel (zie hierboven, dezelfde voor elk toestel) in `X-VaultX-Plugin-SHA256`:
+The same files VaultX rolls out over SSH, as a tar.gz (fixed timestamps: the same version
+gives the same bytes). The SHA-256 of the download is in `X-VaultX-Bundle-SHA256`, the hash of the
+bundle (see above, the same for every device) in `X-VaultX-Plugin-SHA256`:
 
 ```
 curl -fsS -H "Authorization: Bearer vxk_..." -OJ https://<vaultx>/api/v1/sso-plugins/opnsense-authentik/bundle
 curl -fsS -H "Authorization: Bearer vxk_..." -OJ https://<vaultx>/api/v1/sso-plugins/targets/<id>/bundle
 ```
 
-De tweede bevat ook `config.json` voor dat toestel (zonder geheimen). Op het toestel:
-`tar xzf …tar.gz && sh opnsense-authentik/vaultx-install.sh install`. De API-sleutel moet van een
-instantiebeheerder zijn. In de webinterface staat de link *Bundel downloaden* bij het register.
+The second one also contains `config.json` for that device (without secrets). On the device:
+`tar xzf …tar.gz && sh opnsense-authentik/vaultx-install.sh install`. The API key must belong to an
+instance administrator. In the web interface the *Download bundle* link is next to the register.
 
-In één stap, met controle van de SHA-256 (bv. vanuit ClusterForge, op het toestel als root):
+In one step, with a SHA-256 check (e.g. from ClusterForge, on the device as root):
 [`deploy/sso-plugin-install.sh`](../deploy/sso-plugin-install.sh).
 
 ```
-VAULTX_URL=https://<vaultx> VAULTX_API_KEY=vxk_... sh sso-plugin-install.sh <doel-id> install
+VAULTX_URL=https://<vaultx> VAULTX_API_KEY=vxk_... sh sso-plugin-install.sh <target-id> install
 ```
 
-Het script haalt de bundel van dat toestel, weigert bij een andere hash of bestanden buiten de
-pluginmap, vervangt `/root/vaultx-sso/<plugin>/` en draait `vaultx-install.sh` (`install`, `status`
-of `uninstall`). Met `VAULTX_PLUGIN_SHA256=<hash van de bundel>` (uit het register) pin je de
-bundel zelf: een andere bundel wordt dan niet uitgerold. De API-sleutel gaat via een tijdelijk bestand naar curl, niet via de proceslijst.
+The script fetches that device's bundle, refuses on another hash or files outside the
+plugin folder, replaces `/root/vaultx-sso/<plugin>/` and runs `vaultx-install.sh` (`install`, `status`
+or `uninstall`). With `VAULTX_PLUGIN_SHA256=<bundle hash>` (from the register) you pin the
+bundle itself: another bundle is then not rolled out. The API key reaches curl through a temporary file, not through the process list.
 
-Daarna geeft het script de stand van het toestel door aan VaultX
-(`POST /api/v1/sso-plugins/targets/<id>/report` met de JSON van `status`): versie, bundel en
-gewijzigde bestanden. Zo kent VaultX ook een toestel dat ClusterForge uitrolt, zonder SSH. Laat
-ClusterForge bijvoorbeeld dagelijks `sh sso-plugin-install.sh <doel-id> status` draaien om
-wijzigingen op het toestel te zien. `VAULTX_REPORT=0` slaat het rapport over; lukt het niet, dan
-zegt het script dat, maar de actie zelf is gebeurd.
-Een test (`test_clusterforge_style_install_from_bundle`) installeert zo, met dezelfde afspraken
-als de SSH-uitrol: bestaande config blijft, *uninstall* laat de config staan.
+Then the script passes the device's state to VaultX
+(`POST /api/v1/sso-plugins/targets/<id>/report` with the JSON of `status`): version, bundle and
+changed files. That way VaultX also knows a device that ClusterForge rolls out, without SSH. Let
+ClusterForge run `sh sso-plugin-install.sh <target-id> status` daily, for example, to see
+changes on the device. `VAULTX_REPORT=0` skips the report; if it fails, the script
+says so, but the action itself has happened.
+A test (`test_clusterforge_style_install_from_bundle`) installs this way, with the same rules
+as the SSH rollout: existing config stays, *uninstall* leaves the config in place.
 
 ## Status
 
-| Status | Betekenis |
+| Status | Meaning |
 |---|---|
-| nog niet uitgerold | toegevoegd, nog nooit geïnstalleerd |
-| geïnstalleerd | de versie uit het register staat erop en de knop stuurt door naar Authentik |
-| verouderd | er staat een oudere versie (of een andere bundel van dezelfde versie) op dan in het register: *Bijwerken…* |
-| fout | installatie, SSH of controle mislukt (zie de foutmelding en het logboek) |
-| verwijderd | van het toestel gehaald; de config blijft staan voor een volgende keer |
+| not rolled out yet | added, never installed |
+| installed | the version from the register is on it and the button redirects to Authentik |
+| outdated | an older version (or another bundle of the same version) than in the register is on it: *Update…* |
+| error | installation, SSH or check failed (see the error message and the log) |
+| removed | taken off the device; the config stays for a next time |
 
-*Controleren* kijkt zonder SSH (en zonder wachtwoord) naar de loginpagina en de knop.
+*Check* looks at the login page and the button without SSH (and without a password).
 
-### Dagelijkse controle
+### Daily check
 
-Elke `VAULTX_SSO_PLUGINS_CHECK_HOURS` (standaard 24, `0` = uit) controleert één node alle
-uitgerolde doelen, net als de knop *Controleren*: staat het gewone loginformulier er nog en stuurt
-de SSO-knop door naar Authentik? Zonder SSH, dus zonder wachtwoord. Verandert de status (kapot,
-weer goed, nieuwere versie klaar), dan:
+Every `VAULTX_SSO_PLUGINS_CHECK_HOURS` (default 24, `0` = off) one node checks all
+rolled-out targets, just like the *Check* button: is the regular login form still there and does
+the SSO button redirect to Authentik? Without SSH, so without a password. If the status changes (broken,
+fixed again, newer version ready), then:
 
-- komt er een regel `sso_plugin.status` in de audit;
-- stuurt VaultX een ntfy-melding per toestel, met *Opgelost* als het weer werkt (plugin
-  *Meldingen (ntfy)*, [ntfy.md](ntfy.md));
-- toont het dashboard een waarschuwing zolang een plugin kapot is.
+- an `sso_plugin.status` row goes into the audit;
+- VaultX sends an ntfy notification per device, with *Resolved* when it works again (plugin
+  *Notifications (ntfy)*, [ntfy.md](ntfy.md));
+- the dashboard shows a warning as long as a plugin is broken.
 
-Bestanden die op het toestel gewijzigd zijn, blijven een probleem tot ze weer kloppen (zie
-*Gewijzigd op het toestel?*): de controle kijkt niet via SSH, maar gebruikt wat het toestel het laatst
-meldde.
+Files changed on the device stay a problem until they match again (see
+*Changed on the device?*): the check does not look over SSH, but uses what the device last
+reported.
 
-Staat de plugin *SSO-plugins* uit, dan slaat de controle over.
+If the *SSO plugins* plugin is off, the check is skipped.
 
-## Verwijderen
+## Removing
 
-*Van toestel halen…* draait `sh vaultx-install.sh uninstall`: de knop en de bestanden gaan weg,
-`/usr/local/etc/authentik-sso.json` blijft staan. De gewone login werkt zoals voorheen. Met de hand
-kan het ook op de firewall: `sh /root/vaultx-sso/opnsense-authentik/vaultx-install.sh uninstall`.
+*Remove from device…* runs `sh vaultx-install.sh uninstall`: the button and the files go away,
+`/usr/local/etc/authentik-sso.json` stays. The regular login works as before. You can also do it
+by hand on the firewall: `sh /root/vaultx-sso/opnsense-authentik/vaultx-install.sh uninstall`.
 
-## Een plugin toevoegen of bijwerken
+## Adding or updating a plugin
 
-Een plugin is een map in `backend/app/sso_plugins/<key>/` met:
+A plugin is a folder in `backend/app/sso_plugins/<key>/` with:
 
-- `plugin.json`: naam, `version`, bron, platform, bestanden en paden;
-- `vaultx-install.sh`: `install`, `status` (één regel JSON) en `uninstall`, zonder interactie;
-- `files/`: wat er op het toestel komt.
+- `plugin.json`: name, `version`, source, platform, files and paths;
+- `vaultx-install.sh`: `install`, `status` (one line of JSON) and `uninstall`, without interaction;
+- `files/`: what goes onto the device.
 
-Een nieuwe versie = de bestanden vervangen, `version` ophogen en de pinnen bijwerken met
-`python -m app.cli sso-plugin-pins --write` (zonder `--write` controleert het enkel; de test
-`test_plugin_json_pins_every_file` faalt zolang een pin niet klopt). Elk toestel met een oudere
-versie staat dan op *verouderd*.
+A new version = replace the files, bump `version` and update the pins with
+`python -m app.cli sso-plugin-pins --write` (without `--write` it only checks; the test
+`test_plugin_json_pins_every_file` fails as long as a pin is wrong). Every device with an older
+version is then *outdated*.
 
-Rolt iemand anders de plugin uit (zoals ClusterForge voor Home Assistant), dan volstaat `plugin.json`
-met `"deploy": "extern"`, een `deploy_note`, eventueel `"domain_only": true`, de `redirect_path`
-(voor *Gevonden in Authentik*) en een `web_check` die `check_web` kent. Geen installer, geen
-bestanden: VaultX registreert, toont de Authentik-instellingen en controleert. **De VaultX-repo is publiek:** nooit tokens, wachtwoorden, client
-secrets of interne adressen in een plugin (de test `test_bundle_has_no_private_details` bewaakt
-dat).
+If someone else rolls out the plugin (like ClusterForge for Home Assistant), `plugin.json`
+with `"deploy": "extern"`, a `deploy_note`, optionally `"domain_only": true`, the `redirect_path`
+(for *Found in Authentik*) and a `web_check` that `check_web` knows is enough. No installer, no
+files: VaultX registers, shows the Authentik settings and checks. **The VaultX repository is public:** never tokens, passwords, client
+secrets or internal addresses in a plugin (the test `test_bundle_has_no_private_details` guards
+this).
 
-## VaultX of ClusterForge als uitroller
+## VaultX or ClusterForge as the deployer
 
-VaultX is het register en rolt zelf uit via SSH: zo werkt het standalone, ook zonder ClusterForge,
-en blijft het wachtwoord bij jou. ClusterForge rolt VaultX zelf uit; als ClusterForge later ook
-SSO-plugins wil plaatsen, kan het dezelfde map uit de VaultX-repo gebruiken met hetzelfde
+VaultX is the register and rolls out itself over SSH: that way it works standalone, also without ClusterForge,
+and the password stays with you. ClusterForge rolls out VaultX itself; if ClusterForge later also
+wants to place SSO plugins, it can use the same folder from the VaultX repository with the same
 `vaultx-install.sh`.
 
-## Home Assistant (uitrol via ClusterForge)
+## Home Assistant (rollout via ClusterForge)
 
-De integratie `sso_login` zet een knop *Inloggen met Authentik* op de loginpagina van Home Assistant
-(OIDC, authorization code met client secret). ClusterForge zet ze in `/config/custom_components/sso_login`
-en synct `/config` naar de nodes van het cluster; daarom heeft deze plugin geen bundel en geen SSH
+The `sso_login` integration puts a *Sign in with Authentik* button on the Home Assistant login page
+(OIDC, authorization code with client secret). ClusterForge places it in `/config/custom_components/sso_login`
+and syncs `/config` to the nodes of the cluster; that is why this plugin has no bundle and no SSH
 in VaultX (`"deploy": "extern"` in `plugin.json`). VaultX:
 
-- houdt de versie bij (register) en toont wat er in Authentik moet staan: provider *Confidential*,
-  grant type *authorization_code* (expliciet aan), subject mode *Based on the User's hashed ID*,
-  redirect URI **strikt** `https://<domein>/auth/sso_login/callback`, applicatie met slug
-  `home-assistant` en binding op de groep `homeassistant-admins`. Het client secret vul je enkel in
-  Home Assistant in, nooit in VaultX;
-- weigert een IP-adres als webinterface: de knop werkt enkel via het domein;
-- controleert (knop *Controleren* en dagelijks), zonder SSH en zonder wachtwoord:
-  - **lokale login**: `GET /auth/providers` moet de provider `homeassistant` tonen. De lokale
-    HA-login blijft altijd werken (HA-app, API-tokens, vangnet als Authentik plat ligt);
-  - **integratie geladen**: `OPTIONS /auth/sso_login/callback`. Bestaat de route, dan antwoordt Home
-    Assistant met 403 of 405; zonder integratie met 404. Zo draait de code van de integratie niet en
-    telt de controle nooit als mislukte login (`ip_ban` van Home Assistant);
-- meldt een probleem via ntfy (*SSO-plugin werkt niet: …*, daarna *Opgelost*) en op het dashboard.
+- keeps track of the version (register) and shows what must be in Authentik: provider *Confidential*,
+  grant type *authorization_code* (explicitly on), subject mode *Based on the User's hashed ID*,
+  redirect URI **strict** `https://<domain>/auth/sso_login/callback`, application with slug
+  `home-assistant` and a binding on the group `homeassistant-admins`. You only enter the client secret in
+  Home Assistant, never in VaultX;
+- refuses an IP address as web interface: the button only works through the domain;
+- checks (the *Check* button and daily), without SSH and without a password:
+  - **local login**: `GET /auth/providers` must show the `homeassistant` provider. The local
+    HA login always keeps working (HA app, API tokens, safety net when Authentik is down);
+  - **integration loaded**: `OPTIONS /auth/sso_login/callback`. If the route exists, Home
+    Assistant answers with 403 or 405; without the integration with 404. This way the integration's code does not run and
+    the check never counts as a failed login (Home Assistant's `ip_ban`);
+- reports a problem through ntfy (*SSO plugin not working: …*, then *Resolved*) and on the dashboard.
 
-Registreren: onder **Gevonden in Authentik** staat Home Assistant zodra Authentik de redirect URI
-kent; *Registreren* vult het formulier in. Of *Toestel toevoegen* > plugin *Home Assistant…*: naam,
-webinterface (`https://<domein>`), slug en groep (standaard `home-assistant` en
-`homeassistant-admins`) en, ter info, de koppeling `authentik-gebruiker=HA-gebruiker`. Op de
-SSO-migratiepagina is OIDC via deze integratie de doelmethode voor Home Assistant (forward-auth
-zou de HA-app blokkeren).
+Registering: Home Assistant shows up under **Found in Authentik** as soon as Authentik knows the redirect URI;
+*Register* fills in the form. Or *Add device* > plugin *Home Assistant…*: name,
+web interface (`https://<domain>`), slug and group (default `home-assistant` and
+`homeassistant-admins`) and, for information, the mapping `authentik-user=HA-user`. On the
+SSO migration page, OIDC through this integration is the target method for Home Assistant (forward auth
+would block the HA app).
 
-## Al geïnstalleerd? Gevonden in Authentik
+## Already installed? Found in Authentik
 
-Staat een plugin al op een toestel (met de hand geïnstalleerd), dan herkent VaultX dat aan de
-redirect URI in Authentik (bv. `https://firewall2.example/authentik-sso/callback.php`). Onder
-**Gevonden in Authentik** klik je *Registreren*: het formulier staat ingevuld en "De plugin staat al op
-dit toestel" is aangevinkt. VaultX installeert dan niets, controleert meteen de loginpagina en de knop
-(zonder SSH) en zet de versie op *onbekend*; een uitrol vanuit VaultX zet de echte versie.
+If a plugin is already on a device (installed by hand), VaultX recognises that by the
+redirect URI in Authentik (e.g. `https://firewall2.example/authentik-sso/callback.php`). Under
+**Found in Authentik** you click *Register*: the form is filled in and "The plugin is already on
+this device" is ticked. VaultX then installs nothing, immediately checks the login page and the button
+(without SSH) and sets the version to *unknown*; a rollout from VaultX sets the real version.

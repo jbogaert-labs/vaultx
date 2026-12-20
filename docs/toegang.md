@@ -201,7 +201,7 @@ netwerk als Authentik GeoIP heeft), wanneer ze laatst gebruikt is en wanneer ze 
   **Alles afmelden** doet dat voor alle sessies van die gebruiker, bv. bij een verloren laptop.
 - Wie de sessie gebruikte, moet opnieuw aanmelden in Authentik. Apps achter forward auth volgen meteen
   (Authentik verwittigt zijn outposts), net als OIDC-apps met back-channel logout, zoals VaultX zelf
-  als je die volgens [authentik.md](authentik.md#uitloggen) instelde: meld je je eigen sessie af, dan
+  als je die volgens [authentik.md](authentik.md#signing-out) instelde: meld je je eigen sessie af, dan
   ben je ook in VaultX afgemeld. Andere apps houden hun eigen sessie tot ze vervalt: meld de persoon
   daar apart af als dat nodig is. Een kluis blijft hoe dan ook versleuteld.
 - Elke afmelding staat in de auditlog met de gebruikersnaam en het aantal sessies, zonder IP-adressen.

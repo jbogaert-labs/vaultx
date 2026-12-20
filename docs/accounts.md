@@ -1,197 +1,197 @@
-# Gewone accounts (inloggen zonder Authentik)
+# Regular accounts (signing in without Authentik)
 
-Naast "Inloggen met Authentik" kan je in VaultX inloggen met een gebruikersnaam (of e-mailadres)
-en een VaultX-wachtwoord. Handig voor iemand zonder Authentik-account, en als noodtoegang wanneer
-Authentik even niet bereikbaar is.
+Besides "Sign in with Authentik" you can sign in to VaultX with a username (or e-mail address)
+and a VaultX password. Handy for someone without an Authentik account, and as emergency access when
+Authentik is briefly unreachable.
 
-## Hoe het werkt
+## How it works
 
-- **Authentik is een toevoeging, geen omzetting.** Je gewone login (e-mail of gebruikersnaam,
-  wachtwoord en tweede stap) blijft altijd werken, ook als Authentik plat ligt en ook van
-  buitenaf (daar met verplichte tweede stap en een ntfy-melding, zie [lan-login.md](lan-login.md)). Een ander
-  Authentik-account (bv. akadmin) koppel je aan je account in plaats van er een nieuw account
-  mee te maken ([authentik.md](authentik.md#meerdere-authentik-accounts-één-vaultx-account)).
+- **Authentik is an addition, not a conversion.** Your regular login (e-mail or username,
+  password and second step) always keeps working, also when Authentik is down and also from
+  outside (there with a required second step and an ntfy notification, see [lan-login.md](lan-login.md)). Another
+  Authentik account (e.g. akadmin) is linked to your account instead of creating a new account
+  with it ([authentik.md](authentik.md#several-authentik-accounts-one-vaultx-account)).
 
-- **Geen open registratie.** Een instantiebeheerder maakt gewone accounts aan via *Gebruikers →
-  Account aanmaken* (gebruikersnaam, e-mail, weergavenaam, wachtwoord, optioneel beheerder).
-- **Een Authentik-account kan er ook een wachtwoord bij krijgen.** Op de pagina van de gebruiker:
-  *Toegang → Wachtwoord instellen*. Het blijft hetzelfde account, met dezelfde kluis, notities,
-  lidmaatschappen en rechten; je kan dan via Authentik of met het wachtwoord inloggen.
-  Een beheerder kan dat ook voor zichzelf doen (klik op je naam linksonder).
-- **Beheerdersrechten** komen uit de Authentik-groep `vaultx-admins` (VAULTX_OIDC_ADMIN_GROUPS) of
-  worden in VaultX toegekend (*Beheerder maken in VaultX*). Een toekenning in VaultX blijft staan
-  na een Authentik-login; je eigen rechten intrekken kan niet.
-- **Wachtwoord wijzigen**: wie een wachtwoord heeft, wijzigt het zelf via zijn eigen pagina (met
-  het huidige wachtwoord). Een beheerder kan elk wachtwoord resetten, of bij een Authentik-account
-  de wachtwoordlogin weer weghalen. Bij een gewoon account zonder Authentik kan dat niet; deactiveer
-  het dan.
-- **Deactiveren** (*Gebruikers* > de gebruiker > *Deactiveren…*) stopt alle sessies in VaultX en meldt de
-  Bitwarden-apps af; wie via Authentik inlogt, kan je daar meteen ook overal afmelden
+- **No open registration.** An instance administrator creates regular accounts through *Users →
+  Create account* (username, e-mail, display name, password, optionally administrator).
+- **An Authentik account can get a password too.** On the user's page:
+  *Access → Set password*. It stays the same account, with the same vault, notes,
+  memberships and rights; you can then sign in through Authentik or with the password.
+  An administrator can also do this for themselves (click your name at the bottom left).
+- **Administrator rights** come from the Authentik group `vaultx-admins` (VAULTX_OIDC_ADMIN_GROUPS) or
+  are granted in VaultX (*Make administrator in VaultX*). A grant in VaultX stays
+  after an Authentik login; you cannot revoke your own rights.
+- **Changing the password**: whoever has a password changes it themselves on their own page (with
+  the current password). An administrator can reset any password, or remove the password login
+  again for an Authentik account. For a regular account without Authentik that is not possible; deactivate
+  it instead.
+- **Deactivating** (*Users* > the user > *Deactivate…*) ends all sessions in VaultX and signs out the
+  Bitwarden apps; for someone who signs in through Authentik you can sign them out everywhere there too
   ([toegang.md](toegang.md#bij-deactiveren-ook-afmelden-in-authentik)).
-- **Kluis en Bitwarden-apps** werken voor gewone accounts op dezelfde manier: activeer de kluis op
-  *Mijn kluis*; het e-mailadres van het account wordt het kluisadres. Het VaultX-wachtwoord is
-  **niet** je master password: kies voor de kluis een ander wachtwoord. Het master password
-  verlaat je browser nooit, het VaultX-wachtwoord wel (over HTTPS naar de server).
+- **Vault and Bitwarden apps** work the same way for regular accounts: activate the vault on
+  *My vault*; the account's e-mail address becomes the vault address. The VaultX password is
+  **not** your master password: choose a different password for the vault. The master password
+  never leaves your browser, the VaultX password does (over HTTPS to the server).
 
-## Beveiliging
+## Security
 
-- Wachtwoorden staan als Argon2id-hash in de database.
-- Geen eisen aan het wachtwoord (lengte, tekens of gebruikersnaam); het mag alleen niet leeg zijn.
-- Na 5 foute wachtwoorden na elkaar (VAULTX_LOCAL_LOGIN_MAX_FAILED) is wachtwoordlogin voor dat
-  account 15 minuten vergrendeld (VAULTX_LOCAL_LOGIN_LOCKOUT_MINUTES). Inloggen via Authentik blijft
-  werken; een beheerder die het wachtwoord reset, heft de vergrendeling op.
-- Een onbekende gebruikersnaam en een fout wachtwoord geven hetzelfde antwoord, even snel.
-- Elke login, fout wachtwoord, vergrendeling en wachtwoordwijziging staat in de auditlog.
-  Pogingen met een onbekende gebruikersnaam niet (anders kan iedereen de log volschrijven).
-- Na een wachtwoordwijziging of -reset vervallen de sessies die met het oude wachtwoord begonnen
-  (je eigen huidige sessie blijft). Authentik-sessies blijven.
-- Uitloggen uit een wachtwoordsessie gaat niet langs Authentik.
-- Tweede stap: koppel een YubiKey, andere FIDO2-sleutel of passkey op je eigen gebruikerspagina
-  (klik op je naam linksonder → *Beveiligingssleutels voor het wachtwoordlogin*). Daarna vraagt
-  de loginpagina na je wachtwoord om de sleutel. Zie hieronder.
-- Een beheerder met een wachtwoord maar zonder tweede stap ziet bovenaan elke pagina een gele
-  vraag om die in te stellen (*Nu instellen* springt naar de juiste plek op je gebruikerspagina,
-  *Later* verbergt de vraag tot je de browser sluit). Wie enkel via Authentik inlogt, krijgt de
-  vraag niet: daar regelt Authentik de MFA.
+- Passwords are stored as an Argon2id hash in the database.
+- No requirements on the password (length, characters or username); it just cannot be empty.
+- After 5 wrong passwords in a row (VAULTX_LOCAL_LOGIN_MAX_FAILED) password login for that
+  account is locked for 15 minutes (VAULTX_LOCAL_LOGIN_LOCKOUT_MINUTES). Signing in through Authentik keeps
+  working; an administrator who resets the password lifts the lockout.
+- An unknown username and a wrong password give the same answer, equally fast.
+- Every login, wrong password, lockout and password change is in the audit log.
+  Attempts with an unknown username are not (otherwise anyone could fill up the log).
+- After a password change or reset, the sessions that started with the old password expire
+  (your own current session stays). Authentik sessions stay.
+- Signing out of a password session does not go through Authentik.
+- Second step: register a YubiKey, another FIDO2 key or a passkey on your own user page
+  (click your name at the bottom left → *Security keys for the password login*). After that
+  the login page asks for the key after your password. See below.
+- An administrator with a password but without a second step sees a yellow
+  request to set one up at the top of every page (*Set up now* jumps to the right place on your user page,
+  *Later* hides the request until you close the browser). Whoever only signs in through Authentik does not get the
+  request: Authentik handles MFA there.
 
-## Beveiligingssleutel na het wachtwoord
+## Security key after the password
 
-Op je eigen gebruikerspagina: *Sleutel of passkey toevoegen*, je wachtwoord invullen en de sleutel
-aanraken. Bij de eerste sleutel krijg je eenmalig een **herstelcode**; bewaar die buiten VaultX.
+On your own user page: *Add key or passkey*, enter your password and touch the
+key. With the first key you get a **recovery code** once; keep it outside VaultX.
 
-- Inloggen: gebruikersnaam en wachtwoord, daarna vraagt de browser om de sleutel. Pas dan is er
-  een sessie; zonder sleutel blijft het bij "wachtwoord klopt". Een fout antwoord telt mee voor
-  dezelfde vergrendeling als een fout wachtwoord.
-- Werkt enkel op de domeinnaam van VaultX (de host van `VAULTX_PUBLIC_URL`, of
-  `VAULTX_WEBAUTHN_RP_ID`). Op het IP-adres van de CT kan de browser de sleutel niet gebruiken;
-  koppel daarvoor ook een authenticator-app (hieronder). Zonder app log je daar in met de
-  herstelcode (die zet de tweede stap uit) of je gaat naar de domeinnaam.
-- Weghalen: wachtwoord plus een gekoppelde sleutel, een code uit je app of de herstelcode.
-- Sleutel én herstelcode kwijt: op de CT als root
-  `/opt/vaultx/venv/bin/python -m app.cli reset-login-2fa <gebruikersnaam>` (zie hieronder voor de
-  omgeving). Het wachtwoord blijft nodig.
-- Via Authentik inloggen vraagt deze stap niet: stel daarvoor in Authentik zelf een WebAuthn-
-  stage in (dan vraagt Authentik je YubiKey). De sleutels van je kluis stel je apart in op Mijn
-  kluis. Alle soorten naast elkaar: [passkeys.md](passkeys.md).
+- Signing in: username and password, then the browser asks for the key. Only then is there
+  a session; without the key it stays at "password correct". A wrong answer counts towards
+  the same lockout as a wrong password.
+- Only works on the VaultX domain name (the host of `VAULTX_PUBLIC_URL`, or
+  `VAULTX_WEBAUTHN_RP_ID`). On the IP address of the CT the browser cannot use the key;
+  register an authenticator app for that too (below). Without an app you sign in there with the
+  recovery code (which turns the second step off) or you go to the domain name.
+- Removing: password plus a registered key, a code from your app or the recovery code.
+- Lost both the key and the recovery code: on the CT as root
+  `/opt/vaultx/venv/bin/python -m app.cli reset-login-2fa <username>` (see below for the
+  environment). The password is still needed.
+- Signing in through Authentik does not ask for this step: set up a WebAuthn
+  stage in Authentik itself for that (then Authentik asks for your YubiKey). The keys for your vault are set up separately on My
+  vault. All kinds side by side: [passkeys.md](passkeys.md).
 
-## Authenticator-app na het wachtwoord
+## Authenticator app after the password
 
-Voor inloggen op het IP-adres (bv. `https://192.168.1.160/login?lokaal=1`), waar een sleutel
-niet werkt. Op je eigen gebruikerspagina: *Authenticator-app voor het wachtwoordlogin* →
-*Authenticator-app koppelen*, wachtwoord invullen, de QR-code scannen (Authenticator, Aegis, 2FAS, …) en een code
-ter bevestiging invullen. Was dit je eerste tweede stap, dan krijg je ook een herstelcode.
+For signing in on the IP address (e.g. `https://192.168.1.160/login?lokaal=1`), where a key
+does not work. On your own user page: *Authenticator app for the password login* →
+*Link authenticator app*, enter your password, scan the QR code (Authenticator, Aegis, 2FAS, …) and enter a code
+to confirm. If this was your first second step, you also get a recovery code.
 
-- Inloggen: na het wachtwoord vul je de zescijferige code in. Een code werkt maar één keer.
-- Heb je ook een sleutel, dan kies je op de loginpagina zelf: *Met mijn sleutel* of *Code uit de
+- Signing in: after the password you enter the six-digit code. A code only works once.
+- If you also have a key, you choose on the login page itself: *With my key* or *Code from the
   app*.
-- Weghalen: wachtwoord plus een code (of de herstelcode). De herstelcode en
-  `reset-login-2fa` zetten ook de app uit.
-- Dit staat los van de authenticator van je kluis (Mijn kluis), die de Bitwarden-apps vragen.
+- Removing: password plus a code (or the recovery code). The recovery code and
+  `reset-login-2fa` also turn the app off.
+- This is separate from your vault's authenticator (My vault), which the Bitwarden apps ask for.
 
-Op het IP toont de loginpagina geen gewone Authentik-knop, want Authentik stuurt je na het
-inloggen altijd terug naar de domeinnaam. Is `VAULTX_PUBLIC_URL` een https-domeinnaam, dan zie je
-wel *Inloggen via Authentik (op vaultx.example.com)*: die knop gaat expliciet naar de domeinnaam.
+On the IP the login page shows no regular Authentik button, because Authentik always sends you back to the
+domain name after signing in. If `VAULTX_PUBLIC_URL` is an https domain name, you do see
+*Sign in through Authentik (on vaultx.example.com)*: that button explicitly goes to the domain name.
 
-Wachtwoordlogin helemaal uitzetten: `VAULTX_LOCAL_LOGIN_ENABLED=false`. De loginpagina toont dan
-enkel Authentik en bestaande wachtwoorden werken niet meer (ze blijven wel bewaard).
+Turn password login off completely: `VAULTX_LOCAL_LOGIN_ENABLED=false`. The login page then only shows
+Authentik and existing passwords no longer work (they are kept, though).
 
-## Je sessies: waar je aangemeld bent
+## Your sessions: where you are signed in
 
-Op je eigen gebruikerspagina (klik op je naam linksonder) staat **Actieve sessies**: elke browser waar je
-in de webinterface aangemeld bent, met wanneer je begon, via wachtwoord of Authentik, laatst actief, IP
-en browser. *Deze sessie* is de browser waarin je kijkt. Dit geldt voor alle accounts, ook die enkel via
-Authentik inloggen.
+Your own user page (click your name at the bottom left) has **Active sessions**: every browser where you are
+signed in to the web interface, with when you started, by password or Authentik, last active, IP
+and browser. *This session* is the browser you are looking from. This applies to all accounts, including those that only sign in
+through Authentik.
 
-- **Afmelden** bij een sessie meldt enkel die browser af, bv. een pc die je vergat of een gsm die je
-  kwijt bent. Daar moet je daarna opnieuw inloggen.
-- **Alle andere afmelden** meldt elke andere browser af; deze sessie blijft.
-- Een beheerder ziet dezelfde lijst op de pagina van een gebruiker, met *Afmelden* per sessie en
-  *Alle sessies intrekken*.
-- Je sessie bij Authentik zelf blijft bestaan: wie via Authentik inlogde, komt met één klik terug
-  binnen. Daar ook afmelden: *Toegang* > *Sessies in Authentik* (zie
-  [toegang.md](toegang.md#wie-is-aangemeld-in-authentik)). De Bitwarden-apps en -extensie meld je af bij
-  *Mijn kluis* > *Apps, apparaten en beveiliging* > *Apparaten*.
-- Elke afmelding staat in de auditlog (*Een sessie afmelden*, *Alle andere sessies beëindigen*).
+- **Sign out** on a session signs out only that browser, e.g. a PC you forgot or a phone you
+  lost. You have to sign in again there afterwards.
+- **Sign out all others** signs out every other browser; this session stays.
+- An administrator sees the same list on a user's page, with *Sign out* per session and
+  *Revoke all sessions*.
+- Your session at Authentik itself stays: whoever signed in through Authentik gets back in
+  with one click. To sign out there too: *Access* > *Sessions in Authentik* (see
+  [toegang.md](toegang.md#wie-is-aangemeld-in-authentik)). You sign out the Bitwarden apps and extension under
+  *My vault* > *Apps, devices and security* > *Devices*.
+- Every sign-out is in the audit log (*Sign out a session*, *End all other sessions*).
 
-## Accountherstel: kan niet meer inloggen
+## Account recovery: cannot sign in any more
 
-Wachtwoord vergeten, of je beveiligingssleutel én herstelcode kwijt? Dan reset een beheerder je
-account met één commando op de server. Er gaat geen e-mail uit.
+Forgot your password, or lost your security key and recovery code? Then an administrator resets your
+account with one command on the server. No e-mail is sent.
 
-**Voor de gebruiker.** Op de gewone loginpagina (met automatisch doorsturen naar Authentik:
-`/login?lokaal=1`, of meteen `/login?herstel=1`) staat de link *Wachtwoord vergeten of kan je niet
-inloggen?*. Daar vul je je gebruikersnaam of e-mailadres in en klik je *Herstelcode aanvragen*.
-Je krijgt een **herstelcode** zoals `carol@example.com.K7QM-3XPA-9D2F-HJ4N`, met het commando
-voor je beheerder erbij. Geef de code aan je beheerder.
+**For the user.** The regular login page (with automatic redirect to Authentik:
+`/login?lokaal=1`, or directly `/login?herstel=1`) has the link *Forgot your password or cannot
+sign in?*. There you enter your username or e-mail address and click *Request recovery code*.
+You get a **recovery code** such as `carol@example.com.K7QM-3XPA-9D2F-HJ4N`, with the command
+for your administrator next to it. Give the code to your administrator.
 
-- De code hoort bij een openstaand verzoek op de server: 24 uur geldig, werkt één keer, en een
-  nieuwe aanvraag voor dezelfde login maakt de vorige ongeldig. In de database staat enkel een
-  hash van het geheime deel. Een zelfverzonnen code (andere naam, ander geheim deel) werkt niet.
-- Elke invoer krijgt dezelfde bevestiging en een code van dezelfde vorm: de server zoekt het
-  account bij de aanvraag niet op. Zo kan niemand er e-mailadressen mee uitproberen.
-- Hoogstens 500 openstaande verzoeken tegelijk; daarboven wordt een code wel getoond maar niet
-  bewaard (bescherming tegen iemand die de tabel volschrijft).
+- The code belongs to an open request on the server: valid for 24 hours, works once, and a
+  new request for the same login invalidates the previous one. The database only holds a
+  hash of the secret part. A made-up code (another name, another secret part) does not work.
+- Every input gets the same confirmation and a code of the same form: the server does not look up the
+  account at request time. So nobody can use it to try out e-mail addresses.
+- At most 500 open requests at a time; above that a code is shown but not
+  stored (protection against someone filling up the table).
 
-**Voor de beheerder**: plak de code in één commando op de VaultX-server (bij een
-ClusterForge-cluster op één van de nodes), als root. De loginpagina toont het volledige commando:
+**For the administrator**: paste the code into one command on the VaultX server (for a
+ClusterForge cluster on one of the nodes), as root. The login page shows the full command:
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend && \
   /opt/vaultx/venv/bin/python -m app.cli reset-account 'carol@example.com.K7QM-3XPA-9D2F-HJ4N'
 ```
 
-VaultX zoekt het account bij het verzoek, toont wie het is, wanneer en vanaf welk adres de code
-werd aangevraagd, en meteen het tijdelijke wachtwoord. Geef dat wachtwoord enkel aan de persoon
-zelf: wie de code inlevert, is nog niet bewezen de eigenaar van het account. Zonder code kan het
-ook rechtstreeks: `reset-account --login carol@example.com`.
+VaultX looks up the account for the request, shows who it is, when and from which address the code
+was requested, and right away the temporary password. Only give that password to the person
+themselves: whoever hands in the code has not yet proven to own the account. Without a code it also works
+directly: `reset-account --login carol@example.com`.
 
-Dat doet in één keer:
+In one go that:
 
-- een **tijdelijk wachtwoord** maken en tonen (vier groepen van vijf tekens). Het werkt
-  **één uur** (`--minutes 30` voor korter, hoogstens 7 dagen) en geeft zelf geen toegang: bij de
-  eerste login moet de gebruiker meteen een eigen wachtwoord kiezen, pas daarna is er een sessie.
-  Verlopen? Dan voer je het commando opnieuw uit;
-- de **MFA van het VaultX-login** weghalen: beveiligingssleutels, passkeys en herstelcode;
-- de **tweestapsverificatie van de kluis** uitzetten (authenticator-app/TOTP, sleutels en
-  herstelcode voor de Bitwarden-apps), tenzij je `--keep-vault-2fa` meegeeft;
-- **alle VaultX-sessies** van de gebruiker intrekken, ook die via Authentik, en een
-  vergrendeling na foute wachtwoorden opheffen (een gedeactiveerd account wordt weer actief);
-- alles in de **auditlog** zetten (`user.account_reset`, met wat er gereset is en het verzoek
-  achter de code; daarna
-  `user.password_change` als de gebruiker een eigen wachtwoord kiest).
+- creates and shows a **temporary password** (four groups of five characters). It works for
+  **one hour** (`--minutes 30` for shorter, at most 7 days) and gives no access by itself: at the
+  first login the user must choose their own password right away; only then is there a session.
+  Expired? Run the command again;
+- removes the **MFA of the VaultX login**: security keys, passkeys and recovery code;
+- turns off the **vault's two-step verification** (authenticator app/TOTP, keys and
+  recovery code for the Bitwarden apps), unless you pass `--keep-vault-2fa`;
+- revokes **all VaultX sessions** of the user, including those through Authentik, and lifts a
+  lockout after wrong passwords (a deactivated account becomes active again);
+- puts everything in the **audit log** (`user.account_reset`, with what was reset and the request
+  behind the code; then
+  `user.password_change` when the user chooses their own password).
 
-Zelf het tijdelijke wachtwoord kiezen kan met `--password-stdin`. Geef het tijdelijke wachtwoord
-persoonlijk door. Na het nieuwe wachtwoord komt de gebruiker op zijn eigen pagina, met de vraag
-om zijn beveiligingssleutel en de tweestapsverificatie van zijn kluis opnieuw in te stellen.
+You can choose the temporary password yourself with `--password-stdin`. Hand over the temporary password
+in person. After the new password the user lands on their own page, with the request
+to set up their security key and their vault's two-step verification again.
 
-**Wat niet gereset wordt: de kluis.** VaultX heeft twee lagen:
+**What is not reset: the vault.** VaultX has two layers:
 
-| Laag | Wachtwoord | Reset door beheerder? |
+| Layer | Password | Reset by administrator? |
 | --- | --- | --- |
-| VaultX-login (deze pagina's, fase 8) | VaultX-wachtwoord, op de server als Argon2id-hash | Ja, met `reset-account` |
-| Kluis (Mijn kluis, Bitwarden-apps) | master password, verlaat de browser nooit | **Nee** |
+| VaultX login (these pages, phase 8) | VaultX password, on the server as an Argon2id hash | Yes, with `reset-account` |
+| Vault (My vault, Bitwarden apps) | master password, never leaves the browser | **No** |
 
-De kluis is in je browser versleuteld met een sleutel uit je master password; de server kent die
-sleutel niet. Een beheerder kan het master password dus niet resetten zonder dat de inhoud
-verloren gaat, en `reset-account` raakt het nooit aan. Wie zijn master password kwijt is, kan
-enkel de kluis opnieuw aanmaken, zonder de oude items.
+The vault is encrypted in your browser with a key from your master password; the server does not know that
+key. So an administrator cannot reset the master password without the content being
+lost, and `reset-account` never touches it. Whoever has lost their master password can
+only create the vault again, without the old items.
 
-Wie via Authentik inlogt, herstelt zijn Authentik-wachtwoord en -MFA in Authentik. `reset-account`
-geeft zo'n account wel een tijdelijk VaultX-wachtwoord, als noodtoegang naast Authentik.
+Whoever signs in through Authentik recovers their Authentik password and MFA in Authentik. `reset-account`
+does give such an account a temporary VaultX password, as emergency access next to Authentik.
 
-## Noodtoegang vanaf de commandolijn
+## Emergency access from the command line
 
-Ligt Authentik plat en heeft niemand een wachtwoord, dan kan je op de server zelf een account
-aanmaken of een wachtwoord zetten. Op de Debian-container, als root:
+If Authentik is down and nobody has a password, you can create an account
+or set a password on the server itself. On the Debian container, as root:
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a
 cd /opt/vaultx/backend
-# Wachtwoord van een bestaand account (gebruikersnaam of e-mail, ook een Authentik-account):
-/opt/vaultx/venv/bin/python -m app.cli set-password jonas
-# Of een nieuw gewoon account dat beheerder is:
-/opt/vaultx/venv/bin/python -m app.cli create-user --username noodbeheer --email nood@jouwdomein.be --admin
+# Password of an existing account (username or e-mail, also an Authentik account):
+/opt/vaultx/venv/bin/python -m app.cli set-password alex
+# Or a new regular account that is an administrator:
+/opt/vaultx/venv/bin/python -m app.cli create-user --username emergency-admin --email emergency@example.com --admin
 ```
 
-Het wachtwoord wordt twee keer gevraagd (zonder echo). `set-password` activeert het account ook
-weer als het gedeactiveerd was. In Docker: `docker compose exec backend python -m app.cli ...`.
+The password is asked twice (without echo). `set-password` also reactivates the account
+if it was deactivated. In Docker: `docker compose exec backend python -m app.cli ...`.

@@ -105,7 +105,7 @@ sleutelrotatie nog met de vorige sleutel.
   verschijnt daar nooit. Meld je je af bij Authentik, of wordt het apparaat
   ingetrokken, dan vergrendelt de extensie. Zelf op **Vergrendelen** klikken
   houdt de kluis dicht tot je **Ontgrendelen met Authentik** of je master
-  password gebruikt. Zie [Authentik](authentik.md#kluis-openen-met-authentik-vaultx-invuller)
+  password gebruikt. Zie [Authentik](authentik.md#opening-the-vault-with-authentik-vaultx-invuller)
   voor de regels (MFA, 12 uur, intrekken). Sinds 0.9.12 staat de sleutelhelft van de browser
   enkel in het geheugen, nooit op schijf: na het opnieuw starten van de browser opent Authentik de
   kluis pas weer na één keer je master password of pincode (zie *Ontgrendelen met pincode*: een

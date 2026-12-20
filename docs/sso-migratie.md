@@ -25,7 +25,7 @@ Recommended methods:
 | TrueNAS | LDAP | roles via group privileges |
 | Nginx Proxy Manager, Uptime Kuma, pentest dashboard | forward auth | via NPM |
 | Homepage, cssthema | OIDC | |
-| Home Assistant | OIDC | via the custom integration `sso_login` ([SSO plugin](sso-plugins.md#home-assistant-uitrol-via-clusterforge)); only via the domain, local login stays |
+| Home Assistant | OIDC | via the custom integration `sso_login` ([SSO plugin](sso-plugins.md#home-assistant-rollout-via-clusterforge)); only via the domain, local login stays |
 | other apps with OIDC (Grafana, Gitea, Nextcloud, Immich, BookStack, ...) | OIDC | |
 | apps with LDAP but without OIDC (Jellyfin, Zabbix, pfSense, DokuWiki, ...) | LDAP | via the LDAP outpost |
 | apps without their own login or with a proxy header (Prometheus, Sonarr, Frigate, ...) | forward auth | |
