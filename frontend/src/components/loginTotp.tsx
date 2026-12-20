@@ -6,6 +6,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { LoginKeyStatus } from "../api/types";
 import { useT } from "../i18n";
+import { secondStepProof } from "./loginProof";
 import { QrCode } from "./QrCode";
 import { Badge, Card, ErrorBox } from "./ui";
 
@@ -23,6 +24,7 @@ export function LoginAuthenticatorApp() {
   const [code, setCode] = useState("");
   const [pending, setPending] = useState<{ secret: string; uri: string } | null>(null);
   const [recovery, setRecovery] = useState<string | null>(null);
+  const hasKeys = Boolean(q.data && q.data.keys.length > 0);
 
   const reset = () => {
     setPassword("");
@@ -34,9 +36,15 @@ export function LoginAuthenticatorApp() {
     void qc.invalidateQueries({ queryKey: ["me"], exact: true });
   };
   const start = useMutation({
-    mutationFn: () => api.post<{ secret: string; uri: string }>(`${BASE}/start`, { password }),
+    // Al een sleutel: die (of de herstelcode) bevestigt de app (security review VX-05).
+    mutationFn: async () =>
+      api.post<{ secret: string; uri: string }>(`${BASE}/start`, {
+        password,
+        ...(hasKeys ? await secondStepProof(code) : {}),
+      }),
     onSuccess: (data) => {
       setPassword("");
+      setCode("");
       setPending(data);
     },
   });
@@ -132,6 +140,12 @@ export function LoginAuthenticatorApp() {
             <label className="field">
               <span>{t("users.totp.codeOrRecovery")}</span>
               <input required autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
+            </label>
+          )}
+          {mode === "add" && hasKeys && (
+            <label className="field">
+              <span>{t("users.keys.proof")}</span>
+              <input autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
             </label>
           )}
           <ErrorBox error={mode === "add" ? start.error : remove.error} />

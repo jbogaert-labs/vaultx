@@ -6,8 +6,9 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { LoginKeyStatus, WebAuthnOptions } from "../api/types";
 import { formatDate, relative } from "../format";
-import { t as translate, useT } from "../i18n";
-import { createCredential, getAssertion, webAuthnSupported } from "../webauthn";
+import { useT } from "../i18n";
+import { createCredential, webAuthnSupported } from "../webauthn";
+import { secondStepProof } from "./loginProof";
 import { Badge, Card, ErrorBox } from "./ui";
 
 const BASE = "/api/v1/me/security-keys";
@@ -22,6 +23,7 @@ export function LoginSecurityKeys() {
   const [recoveryInput, setRecoveryInput] = useState("");
   const [recovery, setRecovery] = useState<string | null>(null);
   const supported = webAuthnSupported();
+  const hasFactor = Boolean(q.data && (q.data.keys.length > 0 || q.data.totp));
 
   const done = () => {
     setPassword("");
@@ -33,7 +35,9 @@ export function LoginSecurityKeys() {
   };
   const add = useMutation({
     mutationFn: async () => {
-      const { options } = await api.post<{ options: WebAuthnOptions }>(`${BASE}/options`, { password });
+      // Al een tweede stap: die bevestigt een extra sleutel (security review VX-05).
+      const proof = hasFactor ? await secondStepProof(recoveryInput) : {};
+      const { options } = await api.post<{ options: WebAuthnOptions }>(`${BASE}/options`, { password, ...proof });
       const credential = await createCredential(options);
       return api.post<{ recovery_code: string | null }>(BASE, { name, credential });
     },
@@ -44,15 +48,7 @@ export function LoginSecurityKeys() {
   });
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const given = recoveryInput.trim();
-      let proof: Record<string, unknown> = /^\d{6}$/.test(given) ? { code: given } : { recovery_code: given };
-      if (!given) {
-        const { options } = await api.post<{ options: WebAuthnOptions | null }>(`${BASE}/challenge`);
-        if (!options || !supported)
-          throw new Error(translate("users.keys.notHere"));
-        proof = { security_key: await getAssertion(options) };
-      }
-      return api.post(`${BASE}/${id}/remove`, { password, ...proof });
+      return api.post(`${BASE}/${id}/remove`, { password, ...(await secondStepProof(recoveryInput)) });
     },
     onSuccess: done,
   });
@@ -137,7 +133,7 @@ export function LoginSecurityKeys() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          {mode.kind === "remove" && (
+          {(mode.kind === "remove" || hasFactor) && (
             <label className="field">
               <span>{t("users.keys.proof")}</span>
               <input autoComplete="one-time-code" value={recoveryInput} onChange={(e) => setRecoveryInput(e.target.value)} />

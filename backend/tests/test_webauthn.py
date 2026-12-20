@@ -256,8 +256,9 @@ def test_challenge_is_bound_to_user_purpose_and_time(monkeypatch):
 # --- Wachtwoordlogin -----------------------------------------------------------------
 
 
-async def add_login_key(c, key: SoftKey, password: str = PW) -> dict:
-    r = await c.post_json("/api/v1/me/security-keys/options", {"password": password})
+async def add_login_key(c, key: SoftKey, password: str = PW, **proof) -> dict:
+    """``proof``: the existing second step (code, recovery_code or security_key), needed once there is one."""
+    r = await c.post_json("/api/v1/me/security-keys/options", {"password": password, **proof})
     assert r.status_code == 200, r.text
     r = await c.post_json(
         "/api/v1/me/security-keys", {"name": "YubiKey", "credential": key.create(r.json()["options"])}

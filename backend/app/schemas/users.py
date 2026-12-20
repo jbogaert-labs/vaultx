@@ -140,6 +140,10 @@ class LoginKeyStatus(BaseModel):
 
 class LoginKeyStart(BaseModel):
     password: str = Field(min_length=1, max_length=1024)
+    # Security review VX-05: with a second step already set up, adding or replacing one needs it too.
+    security_key: dict[str, Any] | None = None
+    recovery_code: str | None = Field(default=None, max_length=64)
+    code: str | None = Field(default=None, max_length=16, description="Code from the authenticator app")
 
 
 class LoginKeyRemove(BaseModel):

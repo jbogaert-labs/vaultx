@@ -77,6 +77,15 @@ async def change_my_password(
 # --- Beveiligingssleutels als tweede stap na het VaultX-wachtwoord ---------------------
 
 
+def _proof(body: LoginKeyStart) -> dict:
+    """The existing second step that confirms adding or replacing one (security review VX-05)."""
+    return {
+        "security_key": json.dumps(body.security_key) if body.security_key else None,
+        "recovery_code": body.recovery_code,
+        "code": body.code,
+    }
+
+
 @router.get("/security-keys", response_model=LoginKeyStatus, summary="My keys for the password login")
 async def my_security_keys(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> LoginKeyStatus:
     keys = await LoginSecurityKeyService(db, settings).keys(p.user.id)
@@ -97,7 +106,9 @@ async def my_security_keys(p: CurrentPrincipal, db: DbSession, settings: Setting
 async def security_key_options(
     body: LoginKeyStart, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> SecurityKeyOptions:
-    return SecurityKeyOptions(options=await LoginSecurityKeyService(db, settings).options(p, body.password))
+    return SecurityKeyOptions(
+        options=await LoginSecurityKeyService(db, settings).options(p, body.password, **_proof(body))
+    )
 
 
 @router.post(
@@ -154,7 +165,7 @@ async def remove_security_key(
 async def login_totp_start(
     body: LoginKeyStart, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> LoginTotpStarted:
-    secret, uri = await LoginSecurityKeyService(db, settings).totp_start(p, body.password)
+    secret, uri = await LoginSecurityKeyService(db, settings).totp_start(p, body.password, **_proof(body))
     return LoginTotpStarted(secret=secret, uri=uri)
 
 

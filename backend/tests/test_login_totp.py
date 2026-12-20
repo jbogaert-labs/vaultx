@@ -51,8 +51,13 @@ async def test_login_totp_on_the_lan_ip(admin, make_client):
     r = await again.post_json("/auth/password/second-step", {"ticket": step["ticket"], "code": ok["code"]})
     assert r.status_code == 401
 
-    # Met een sleutel erbij: beide kunnen; de herstelcode blijft dezelfde.
-    added = await add_login_key(c, SoftKey())
+    # Een sleutel erbij vraagt de bestaande tweede stap (security review VX-05): zonder of met een foute code
+    # geweigerd, met de herstelcode wel. Beide kunnen daarna; de herstelcode blijft dezelfde.
+    r = await c.post_json("/api/v1/me/security-keys/options", {"password": PW})
+    assert r.status_code == 422, r.text
+    r = await c.post_json("/api/v1/me/security-keys/options", {"password": PW, "code": "000000"})
+    assert r.status_code == 422, r.text
+    added = await add_login_key(c, SoftKey(), recovery_code=recovery)
     assert added["recovery_code"] is None
     step = (await pw_login(await make_client(), "carol")).json()
     assert step["totp"] is True and step["security_key_options"]
@@ -126,3 +131,22 @@ async def test_me_says_whether_the_password_has_a_second_step(admin, make_client
     assert (await d.get("/api/v1/me")).json()["login_second_factor"] is False
     await add_login_key(d, SoftKey())
     assert (await d.get("/api/v1/me")).json()["login_second_factor"] is True
+
+
+async def test_relinking_the_app_needs_the_current_second_step(admin, make_client):
+    """Security review VX-05: session plus password may not replace the authenticator app."""
+    await create(admin)
+    c = await make_client()
+    await pw_login(c, "carol")
+    started = (await c.post_json("/api/v1/me/login-totp/start", {"password": PW})).json()
+    r = await c.post_json("/api/v1/me/login-totp/confirm", {"code": _next_code(started["secret"])})
+    recovery = r.json()["recovery_code"]
+
+    r = await c.post_json("/api/v1/me/login-totp/start", {"password": PW})
+    assert r.status_code == 422, r.text
+    r = await c.post_json("/api/v1/me/login-totp/start", {"password": PW, "recovery_code": "x" * 20})
+    assert r.status_code == 422, r.text
+    r = await c.post_json("/api/v1/me/login-totp/start", {"password": PW, "recovery_code": recovery})
+    assert r.status_code == 200, r.text
+    failures = (await admin.get("/api/v1/audit", params={"action": "auth.2fa.enable"})).json()["items"]
+    assert sum(e["outcome"] == "failure" for e in failures) == 2
