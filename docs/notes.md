@@ -80,7 +80,7 @@ versleuteld in PostgreSQL. De meegeleverde nginx-configuratie laat voor
 `/api/v1/me/notes` uploads tot 30 MB toe (de rest van de API blijft op 1 MB);
 verhoog je de limiet, pas dan ook `client_max_body_size` daar aan. Werk je een
 bestaande installatie bij, gebruik dan `deploy/debian/update.sh` (zie
-[debian-ct.md](debian-ct.md#updaten)): dat kopieert ook de nieuwe nginx-configuratie,
+[debian-ct.md](debian-ct.md#updating)): dat kopieert ook de nieuwe nginx-configuratie,
 anders krijgen grote notities en bijlagen een 413.
 
 ## Taken

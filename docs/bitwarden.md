@@ -320,7 +320,7 @@ Terugzetten kan in VaultX (Bitwarden-extensie of -desktopapp: *Importeren*, of
 `bw import bitwardenjson <bestand> --passwordenv VAR`) en ook zonder VaultX in Bitwarden of
 Vaultwarden. De e2e-test importeert zo'n bestand met de echte Bitwarden-CLI. VaultX zelf ziet
 de export niet: alles gebeurt in de browser. Wel komt er een regel `vault.export` in de auditlog
-met enkel het aantal items en notities (zie [Auditlog](audit.md#exports-en-imports-van-je-gegevens)).
+met enkel het aantal items en notities (zie [Auditlog](audit.md#exports-and-imports-of-your-data)).
 
 ## Exporteren en importeren met bijlagen
 

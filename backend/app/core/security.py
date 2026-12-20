@@ -65,7 +65,7 @@ def seal_secret(master: str, plaintext: str, context: str) -> bytes:
 class SealedSecretError(ValueError):
     """Een geheim dat VaultX zelf versleutelde, gaat niet open. Meestal is VAULTX_SECRET_KEY anders dan
     toen het bewaard werd (na een terugzetting, een nieuwe sleutel, of een node met een andere sleutel);
-    zie docs/backup.md#een-andere-vaultx_secret_key."""
+    zie docs/backup.md#a-different-vaultx_secret_key."""
 
 
 def open_secret(master: str, sealed: bytes, context: str) -> str:

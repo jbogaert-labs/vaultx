@@ -125,7 +125,7 @@ OK      npm NPM       http://192.168.10.x:81 aangemeld (NPM 2.16.0)
   opengaan en wat je dan doet; de sleutel is veranderd (een terugzetting met een andere env-file, een
   nieuwe sleutel) of verschilt tussen de nodes. Zet eerst overal dezelfde, oude sleutel terug als je
   die nog hebt; anders vul je opnieuw in wat de melding noemt
-  ([backup.md](backup.md#een-andere-vaultx_secret_key)). **INFO**: nog niets om na te kijken. Nooit
+  ([backup.md](backup.md#a-different-vaultx_secret_key)). **INFO**: nog niets om na te kijken. Nooit
   een fout: de kluizen, sessies en het aanmelden met e-mail en master password werken gewoon.
 - **authentik FOUT**: token verlopen of ingetrokken, of Authentik onbereikbaar
   (zie [runbook-authentik-plat.md](runbook-authentik-plat.md)). Het token mag in de omgeving of in

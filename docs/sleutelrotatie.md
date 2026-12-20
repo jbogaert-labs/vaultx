@@ -1,127 +1,125 @@
-# Sleutel van je kluis vervangen (sleutelrotatie)
+# Replacing the key of your vault (key rotation)
 
-Plugin `sleutelrotatie` (standaard aan). Alles in je kluis is versleuteld met één *user key*. Denk
-je dat die gelekt is (een toestel dat in verkeerde handen was terwijl de kluis openstond, een
-gestolen export, een overgenomen server), dan volstaat een nieuw master password niet: dat pakt
-dezelfde sleutel enkel opnieuw in. Een sleutelrotatie maakt een **nieuwe user key** en versleutelt
-alles opnieuw, zoals *Ook mijn encryptiesleutel vervangen* in Bitwarden.
+Plugin `sleutelrotatie` (on by default). Everything in your vault is encrypted with one *user key*.
+If you think it leaked (a device that was in the wrong hands while the vault was open, a stolen
+export, a compromised server), a new master password is not enough: that only wraps the same key
+again. A key rotation creates a **new user key** and encrypts everything again, like *Also rotate
+my account's encryption key* in Bitwarden.
 
-## In de webkluis
+## In the web vault
 
-*Mijn kluis > Apps, apparaten en beveiliging > Master password wijzigen*: vul je huidige master
-password in en vink **Ook de encryptiesleutel van mijn kluis vervangen** aan. Een nieuw master
-password mag, maar hoeft niet: laat de nieuwe velden leeg om je huidige te houden. Je ziet per
-soort hoeveel er al opnieuw versleuteld is; laat het tabblad open tot *Sleutel van je kluis
-vervangen* verschijnt. Daaronder staat dan de kaart **Sleutelrotatie** met *Ongedaan maken* en
-*Back-up nu wissen*.
+*My vault > Apps, devices and security > Change master password*: enter your current master
+password and tick **Also replace the encryption key of my vault**. A new master password is
+allowed but not required: leave the new fields empty to keep your current one. You see per kind
+how much has been encrypted again; keep the tab open until *Key of your vault replaced* appears.
+Below it is the **Key rotation** card with *Undo* and *Delete backup now*.
 
-- Kan het niet, dan staat onder het vinkje waarom (zie *Hoe het werkt*, stap 1).
-- Waarden die al vóór de rotatie niet te ontsleutelen waren, blijven zoals ze waren; het resultaat
-  zegt hoeveel en welke soort.
-- Gebruikt een item nog een heel oud versleutelingsformaat (type 0 of 1, zonder sterke controle),
-  dan stopt de rotatie zonder iets te wijzigen: open en bewaar dat item eerst in een Bitwarden-app.
-- Noodtoegang voor iemand van wie de sleutel intussen veranderde (een nieuwe kluis), krijgt de
-  nieuwe sleutel niet: bevestig die persoon opnieuw bij *Noodtoegang*.
-- Viel de verbinding weg net bij het vervangen, dan kijkt de webkluis na of het toch lukte; enkel
-  als het niet lukte, breekt hij het klaarzetten af.
+- If it is not possible, the reason is shown under the checkbox (see *How it works*, step 1).
+- Values that could not be decrypted before the rotation stay as they were; the result says how
+  many and of which kind.
+- If an item still uses a very old encryption format (type 0 or 1, without strong integrity
+  check), the rotation stops without changing anything: open and save that item in a Bitwarden app
+  first.
+- Emergency access for someone whose key changed in the meantime (a new vault) does not get the
+  new key: confirm that person again under *Emergency access*.
+- If the connection dropped right when replacing, the web vault checks whether it succeeded
+  anyway; only if it did not, it cancels the staging.
 
-## Wat er vervangen wordt
+## What gets replaced
 
-Alles wat met je user key versleuteld is, in één keer:
+Everything encrypted with your user key, in one go:
 
-- je items, met hun versies (itemgeschiedenis), de sleutels en namen van hun bijlagen, en items in
-  de prullenbak of het archief;
-- mappen, Sends (de sleutel van elke Send; de link die je deelde blijft werken);
-- noodtoegang: elke vertrouwde persoon krijgt de nieuwe sleutel, versleuteld voor zijn publieke sleutel;
-- notities, met hun versies en bijlagen;
-- de Configs-kluis, met versies;
-- het browserprofiel van VaultX Invuller (bladwijzers, instellingen);
-- de private key van je sleutelpaar.
+- your items, with their versions (item history), the keys and names of their attachments, and
+  items in the trash or archive;
+- folders, Sends (the key of every Send; the link you shared keeps working);
+- emergency access: every trusted person gets the new key, encrypted for their public key;
+- notes, with their versions and attachments;
+- the Configs vault, with versions;
+- the browser profile of VaultX Invuller (bookmarks, settings);
+- the private key of your key pair.
 
-Het **sleutelpaar blijft**: je vingerafdrukzin verandert niet, en gedeelde kluizen (de
-organisatiesleutel is versleuteld met je publieke sleutel) blijven gewoon werken. De inhoud van
-bijlagen bij items verandert ook niet: die hebben elk hun eigen sleutel, enkel die sleutel wordt
-opnieuw versleuteld.
+The **key pair stays**: your fingerprint phrase does not change, and shared vaults (the
+organization key is encrypted with your public key) keep working. The content of item attachments
+does not change either: each has its own key, only that key is encrypted again.
 
-VaultX ziet daarbij nooit een sleutel: je browser ontsleutelt en versleutelt alles, de server
-vervangt enkel blobs.
+VaultX never sees a key in the process: your browser decrypts and encrypts everything, the server
+only replaces blobs.
 
-## Wat je merkt
+## What you notice
 
-- Alle apparaten worden afgemeld, zoals na een nieuw master password: de Bitwarden-apps, VaultX
-  Invuller, VaultX Sync in Obsidian en andere tabbladen met de webkluis. Meld daar opnieuw aan.
-- *Ontgrendelen met Authentik* in de Invuller wordt ingetrokken; zet het daarna opnieuw aan.
-- Open aanvragen *Inloggen met apparaat* worden geweigerd.
-- Een tabblad met *Notities* of de *Configs-kluis* dat nog openstond met de vorige sleutel, kan
-  niets meer opslaan: het krijgt de melding dat de sleutel vervangen is. Vergrendel en ontgrendel
-  daar opnieuw. Zo komt er nooit iets met de oude sleutel bij.
-- **VaultX Invuller** (0.9.4) meldt zelf af en zegt waarom op het aanmeldscherm; meld opnieuw aan.
-  Oudere versies tonen een fout tot je afmeldt en weer aanmeldt.
-- **VaultX Sync** in Obsidian meldt "je bent afgemeld"; ontgrendel opnieuw. Elke notitie heeft dan
-  een nieuwe revisie met dezelfde inhoud: vanaf 0.2.3 schrijft de plugin daarvoor niets opnieuw en
-  maakt ze geen conflictkopieën (oudere versies schrijven alles één keer opnieuw).
-- **Sync met media**: de volgende snapshot (of meteen met *Nu naar media sturen*) heeft de nieuwe
-  sleutel. Oudere snapshots bij media blijven leesbaar met je vorige master password; verwijder ze
-  daar als je oude sleutel gelekt is.
+- All devices are signed out, as after a new master password: the Bitwarden apps, VaultX Invuller,
+  VaultX Sync in Obsidian and other tabs with the web vault. Sign in again there.
+- *Unlock with Authentik* in the Invuller is revoked; turn it on again afterwards.
+- Open *Log in with device* requests are refused.
+- A *Notes* or *Configs vault* tab that was still open with the previous key can no longer save:
+  it gets the message that the key was replaced. Lock and unlock there again. That way nothing is
+  ever added with the old key.
+- **VaultX Invuller** (0.9.4) signs out by itself and says why on the sign-in screen; sign in
+  again. Older versions show an error until you sign out and in again.
+- **VaultX Sync** in Obsidian reports "you are signed out"; unlock again. Every note then has a
+  new revision with the same content: from 0.2.3 the plugin rewrites nothing for that and makes no
+  conflict copies (older versions rewrite everything once).
+- **Sync with media**: the next snapshot (or right away with *Send to media now*) has the new key.
+  Older snapshots at media stay readable with your previous master password; delete them there if
+  your old key leaked.
 
-## Back-up en ongedaan maken
+## Backup and undo
 
-De oude stand blijft **7 dagen** bewaard, versleuteld met de oude sleutel. Zolang er sindsdien
-niets veranderde (geen item, notitie, config, ... gewijzigd, en geen nieuw master password), kan je
-de rotatie **ongedaan maken**: alles komt terug zoals ervoor, **ook je vorige master password**, en
-alle apparaten worden opnieuw afgemeld.
+The old state is kept for **7 days**, encrypted with the old key. As long as nothing changed since
+(no item, note, config, ... changed, and no new master password), you can **undo** the rotation:
+everything comes back as before, **including your previous master password**, and all devices are
+signed out again.
 
-Rotatie omdat je denkt dat je oude sleutel gelekt is? **Wis de back-up dan meteen**: wie de oude
-sleutel heeft, kan die back-up lezen zolang ze bestaat. Een volgende rotatie wist de back-up van de
-vorige ook. Na 7 dagen ruimt VaultX ze zelf op (elk uur nagekeken).
+Rotating because you think your old key leaked? **Then delete the backup right away**: whoever has
+the old key can read that backup as long as it exists. A next rotation also deletes the backup of
+the previous one. After 7 days VaultX cleans it up by itself (checked every hour).
 
-## Hoe het werkt
+## How it works
 
-1. **Starten** met je master password. Een rotatie die nog liep, valt weg. Kan het niet (bv. een
-   bijlage in het oude formaat zonder eigen sleutel, of de nieuwere v2-sleutels van een
-   Bitwarden-app), dan zegt VaultX waarom.
-2. Je browser vraagt per soort de rijen op, ontsleutelt ze met de oude sleutel, versleutelt ze met
-   een nieuwe, **controleert** dat de nieuwe versie weer hetzelfde geeft, en zet ze klaar. Met elke
-   rij stuurt hij de versie die hij las (revisie of revisiedatum).
-3. **Vervangen**, opnieuw met je master password: in één transactie, onder het slot van je kluis.
-   Ontbreekt er iets, of veranderde iets intussen (een ander toestel bewaarde een notitie), dan
-   verandert er niets en zet je browser enkel dat opnieuw klaar. Wat intussen verwijderd werd,
-   valt gewoon weg.
+1. **Start** with your master password. A rotation that was still running is dropped. If it is not
+   possible (e.g. an attachment in the old format without its own key, or the newer v2 keys of a
+   Bitwarden app), VaultX says why.
+2. Per kind, your browser fetches the rows, decrypts them with the old key, encrypts them with a
+   new one, **verifies** that the new version gives the same result, and stages them. With every
+   row it sends the version it read (revision or revision date).
+3. **Replace**, again with your master password: in one transaction, under the lock of your vault.
+   If something is missing, or something changed in the meantime (another device saved a note),
+   nothing changes and your browser only stages that again. Whatever was deleted in the meantime
+   is simply dropped.
 
-Klaarzetten mag hoogstens 2 uur duren. Breek je af of sluit je het tabblad, dan ruimt VaultX het
-klaargezette op.
+Staging may take at most 2 hours. If you cancel or close the tab, VaultX cleans up what was staged.
 
-## Opslag
+## Storage
 
-Tijdens het klaarzetten en zolang de back-up bestaat, staat alles wat de user key versleutelt
-**twee keer** in de database (nieuw en oud), ook de inhoud van bijlagen bij notities. Met veel of
-grote bijlagen bij notities groeit de database (en de nachtelijke `pg_dump`) dus tijdelijk; wis de
-back-up als je zeker bent.
+During staging and as long as the backup exists, everything the user key encrypts is in the
+database **twice** (new and old), including the content of note attachments. With many or large
+note attachments the database (and the nightly `pg_dump`) therefore grows temporarily; delete the
+backup when you are sure.
 
 ## API
 
-Voor de webkluis; met de sessie van de webinterface (cookie en CSRF-header), alles per gebruiker.
+For the web vault; with the web interface session (cookie and CSRF header), everything per user.
 
-| Methode en pad | Wat |
+| Method and path | What |
 |---|---|
-| `GET /api/v1/me/vault/key-rotation` | Stand: `key_generation`, de lopende rotatie, de laatste (met `backup_until`), en waarom het niet kan (`blockers`) |
-| `POST /api/v1/me/vault/key-rotation` | Starten: `{"master_password_hash"}`; geeft het id en per soort het aantal rijen |
-| `GET .../key-rotation/{id}/rows?kind=...&after=...` | Rijen die nog klaargezet moeten worden (500 per pagina, `next` voor de volgende) |
-| `PUT /api/v1/me/notes/key-rotation/{id}/rows` | Klaarzetten: `{"kind", "rows": [{"id", "stamp", "values"}]}` |
-| `PUT /api/v1/me/notes/key-rotation/{id}/files/{file_id}` | Een bijlage van een notitie klaarzetten (de EncArrayBuffer, naam in `X-VaultX-File-Name`) |
-| `POST .../key-rotation/{id}/commit` | Vervangen: zoals *Master password wijzigen*, plus `private_key`; 409 `key_rotation_incomplete` met `pending` per soort |
-| `POST .../key-rotation/{id}/undo` | Ongedaan maken met de back-up: `{"master_password_hash"}` |
-| `DELETE .../key-rotation/{id}` | Klaarzetten afbreken, of de back-up meteen wissen |
+| `GET /api/v1/me/vault/key-rotation` | State: `key_generation`, the running rotation, the last one (with `backup_until`), and why it is not possible (`blockers`) |
+| `POST /api/v1/me/vault/key-rotation` | Start: `{"master_password_hash"}`; returns the id and the number of rows per kind |
+| `GET .../key-rotation/{id}/rows?kind=...&after=...` | Rows still to be staged (500 per page, `next` for the next one) |
+| `PUT /api/v1/me/notes/key-rotation/{id}/rows` | Stage: `{"kind", "rows": [{"id", "stamp", "values"}]}` |
+| `PUT /api/v1/me/notes/key-rotation/{id}/files/{file_id}` | Stage a note attachment (the EncArrayBuffer, name in `X-VaultX-File-Name`) |
+| `POST .../key-rotation/{id}/commit` | Replace: like *Change master password*, plus `private_key`; 409 `key_rotation_incomplete` with `pending` per kind |
+| `POST .../key-rotation/{id}/undo` | Undo with the backup: `{"master_password_hash"}` |
+| `DELETE .../key-rotation/{id}` | Cancel staging, or delete the backup right away |
 
-Soorten (`kind`): `cipher`, `cipher_version`, `attachment`, `folder`, `send`, `emergency`, `note`,
+Kinds (`kind`): `cipher`, `cipher_version`, `attachment`, `folder`, `send`, `emergency`, `note`,
 `note_version`, `note_file`, `config`, `config_version`, `profile`.
 
-Het klaarzetten staat onder `/api/v1/me/notes/`, omdat nginx daar grotere aanvragen toelaat (30 MB
-in `deploy/debian/nginx-vaultx.conf`, voor bijlagen van notities); de rest van de API houdt het bij
-1 MB. De webinterface stuurt bij elke wijziging de header `X-VaultX-Key-Generation` mee (de
-generatie die `POST /api/v1/me/vault/unlock` gaf); bij notities en configs is het antwoord 409
-`key_rotated` als die niet meer bij de kluis past. Bijlagen van notities haalt hij op met `?g=<generatie>`
-erbij: de browser bewaart een bijlage onder haar id, en een rotatie verandert de inhoud onder dat id.
+Staging lives under `/api/v1/me/notes/` because nginx allows larger requests there (30 MB in
+`deploy/debian/nginx-vaultx.conf`, for note attachments); the rest of the API keeps 1 MB. The web
+interface sends the header `X-VaultX-Key-Generation` with every change (the generation that
+`POST /api/v1/me/vault/unlock` returned); for notes and configs the answer is 409 `key_rotated`
+when it no longer matches the vault. It fetches note attachments with `?g=<generation>` added: the
+browser stores an attachment under its id, and a rotation changes the content under that id.
 
-Audit: `vault.key_rotation.start`, `.commit` (aantallen per soort, afgemelde toestellen),
-`.undo`, `.cancel`, `.backup_delete`.
+Audit: `vault.key_rotation.start`, `.commit` (counts per kind, signed-out devices), `.undo`,
+`.cancel`, `.backup_delete`.

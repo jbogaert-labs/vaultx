@@ -1,70 +1,73 @@
-# Sync met media
+# Sync with media
 
-VaultX zet af en toe een **versleutelde, alleen-lezen snapshot** van alle kluizen en notities
-op **media** (Jonas' media-project). Is VaultX kapot, dan blijft media draaien: daar open je de
-snapshot in de viewer (in je browser ontsleuteld), en een nieuwe VaultX kan hem terugzetten.
-De Bitwarden-apps en -extensies werken niet met de snapshot; dat hoeft ook niet.
+VaultX now and then puts an **encrypted, read-only snapshot** of all vaults and notes on
+**media** (a separate media server project that implements the receiving side). If VaultX breaks,
+media keeps running: there you open the snapshot in the viewer (decrypted in your browser), and a
+new VaultX can restore it. The Bitwarden apps and extensions do not work with the snapshot; they do
+not need to.
 
-## Instellen
+## Setting up
 
-1. In media: een token voor VaultX aanmaken (zie de opdracht voor media).
-2. VaultX > *Integraties* > **Sync met media**: URL van media, token en een **wachtzin** (minstens
-   12 tekens). Bewaar de wachtzin ook buiten VaultX (bv. in je noodkit of op papier): zonder
-   wachtzin kan niemand de snapshot openen, ook jij niet.
-3. **Opslaan** stuurt meteen een eerste snapshot en toont het resultaat onder het formulier (gelukt,
-   of mislukt met de fout van media); de kaart *Snapshots op media* eronder volgt zonder herladen.
-   Daarna: *Nu naar media sturen* (op die kaart) of wachten: elke `VAULTX_MEDIA_SYNC_INTERVAL_HOURS`
-   (standaard 6) gaat er een nieuwe snapshot heen, door één node tegelijk. `0` = enkel met de knop.
-   Ook een mislukte poging met de knop staat in de status (*Laatste fout*).
-4. De plugin *Sync met media* (Instellingen > Plugins) zet alles uit zonder iets te wissen.
+1. In media: create a token for VaultX.
+2. VaultX > *Integrations* > **Sync with media**: URL of media, token and a **passphrase** (at
+   least 12 characters). Also keep the passphrase outside VaultX (e.g. in your emergency kit or on
+   paper): without the passphrase nobody can open the snapshot, not even you.
+3. **Save** sends a first snapshot right away and shows the result below the form (succeeded, or
+   failed with media's error); the *Snapshots on media* card below it follows without reloading.
+   After that: *Send to media now* (on that card) or wait: every
+   `VAULTX_MEDIA_SYNC_INTERVAL_HOURS` (default 6) a new snapshot goes out, from one node at a time.
+   `0` = only with the button. A failed attempt with the button also shows in the status (*Last
+   error*).
+4. The *Sync with media* plugin (Settings > Plugins) turns everything off without deleting anything.
 
-## Wat zit erin, en wat niet
+## What is in it, and what is not
 
-- Gebruikers, organisaties, teams, lidmaatschappen, kluisaccounts (met de **versleutelde** user
-  key en KDF-instellingen), mappen, items met versies en bijlagen, gedeelde kluizen, notities met
-  versies en bijlagen, de [Configs-kluis](configs-kluis.md) met versies, noodtoegang,
-  beveiligingssleutels.
-- Niet: Sends, aangemelde apparaten, sessies, NPM/Authentik-configuratie (daarvoor is er de
-  config-back-up), audit.
-- De kluisinhoud is al end-to-end versleuteld; daarbovenop gaat de hele snapshot door
-  AES-256-GCM met een sleutel uit de wachtzin (PBKDF2-SHA256, 600 000 iteraties). Media ziet
-  enkel de kop: tijdstip, instantie, VaultX-versie, schema en aantallen.
+- Users, organizations, teams, memberships, vault accounts (with the **encrypted** user key and KDF
+  settings), folders, items with versions and attachments, shared vaults, notes with versions and
+  attachments, the [Configs vault](configs-kluis.md) with versions, emergency access, security keys.
+- Not: Sends, signed-in devices, sessions, NPM/Authentik configuration (that is what the config
+  backup is for), audit.
+- The vault content is already end-to-end encrypted; on top of that the whole snapshot goes through
+  AES-256-GCM with a key from the passphrase (PBKDF2-SHA256, 600,000 iterations). Media only sees
+  the header: time, instance, VaultX version, schema and counts.
 
-Formaat: `VXSNAP1\n<kop als JSON>\n<AES-GCM(gzip(JSON))>`, met de kop als additional data.
+Format: `VXSNAP1\n<header as JSON>\n<AES-GCM(gzip(JSON))>`, with the header as additional data.
 
-## Bewaking
+## Monitoring
 
-- Mislukt een geplande snapshot, dan stuurt VaultX een ntfy-melding (plugin *Meldingen (ntfy)*,
-  [ntfy.md](ntfy.md)) en toont het dashboard een waarschuwing tot de volgende snapshot lukt; dan
-  volgt *Opgelost*.
-- Ook als er langer dan twee intervallen (+1 uur) geen snapshot lukte, toont het dashboard een waarschuwing.
-- `python -m app.cli doctor` (en `GET /api/v1/health/details`) geeft dan *LET OP* `media-sync`,
-  nooit een fout: de node blijft gewoon verkeer krijgen.
-- `/api/v1/metrics`: `vaultx_media_sync_ok` (1 gelukt, 0 mislukt, -1 nog geen poging) en
+- If a scheduled snapshot fails, VaultX sends an ntfy notification (plugin *Notifications (ntfy)*,
+  [ntfy.md](ntfy.md)) and the dashboard shows a warning until the next snapshot succeeds; then
+  *Resolved* follows.
+- The dashboard also shows a warning when no snapshot succeeded for longer than two intervals
+  (+1 hour).
+- `python -m app.cli doctor` (and `GET /api/v1/health/details`) then gives *WARNING* `media-sync`,
+  never an error: the node keeps getting traffic.
+- `/api/v1/metrics`: `vaultx_media_sync_ok` (1 succeeded, 0 failed, -1 no attempt yet) and
   `vaultx_media_sync_last_success_timestamp_seconds`.
-- `GET /api/v1/media-sync/status?remote=false` geeft dezelfde stand zonder media te contacteren.
-- Grootte: de Integraties-kaart toont de grootte van de laatste snapshot, de metrics
-  `vaultx_media_sync_last_size_bytes`. Boven `VAULTX_MEDIA_SYNC_WARN_MB` (standaard 200, 0 = nooit)
-  geven het dashboard en `doctor` een waarschuwing: meestal groeien de bijlagen. Een snapshot met
-  5000 items duurt in de tests enkele seconden.
+- `GET /api/v1/media-sync/status?remote=false` gives the same state without contacting media.
+- Size: the Integrations card shows the size of the last snapshot, the metrics
+  `vaultx_media_sync_last_size_bytes`. Above `VAULTX_MEDIA_SYNC_WARN_MB` (default 200, 0 = never)
+  the dashboard and `doctor` give a warning: usually the attachments grow. A snapshot with 5000
+  items takes a few seconds in the tests.
 
-### Werkt de snapshot echt? `media-verify`
+### Does the snapshot really work? `media-verify`
 
-`python -m app.cli media-verify [--id <id>] [--json]` haalt de nieuwste (of gekozen) snapshot van
-media, opent hem met de wachtzin van deze VaultX, controleert of kop en inhoud overeenkomen en legt
-schema en aantallen (kluizen, items, notities) naast de live database. Er verandert niets; de uitkomst
-komt in de audit (`media_sync.verify`) en daarmee in:
+`python -m app.cli media-verify [--id <id>] [--json]` fetches the newest (or chosen) snapshot from
+media, opens it with this VaultX's passphrase, checks that header and content match and compares
+schema and counts (vaults, items, notes) with the live database. Nothing changes; the outcome goes
+into the audit log (`media_sync.verify`) and from there into:
 
-- `doctor`: *OK* "Snapshot gecontroleerd … geleden", *LET OP* als de controle mislukte of iets vond
-  (ander schema, veel minder items dan live, te oud), *INFO* als er nog nooit gecontroleerd is;
-- het dashboard (waarschuwing als de snapshot niet te openen was);
-- de metrics `vaultx_media_sync_verify_ok` (1/0/-1) en `vaultx_media_sync_last_verify_timestamp_seconds`;
-- *Integraties* > *Sync met media*: wanneer de laatste controle was en hoe ze afliep (*snapshot werkt*,
-  *met opmerkingen*, *controle mislukt* met de fout, *controle te oud* na 2 dagen, *nooit
-  gecontroleerd*). De knop **Nu controleren** doet hetzelfde als `media-verify` en toont elke
-  bevinding (`POST /api/v1/media-sync/verify`, enkel beheerders, zelfde antwoord als `media-verify --json`).
+- `doctor`: *OK* "Snapshot verified … ago", *WARNING* when the check failed or found something
+  (different schema, far fewer items than live, too old), *INFO* when it has never been checked;
+- the dashboard (warning when the snapshot could not be opened);
+- the metrics `vaultx_media_sync_verify_ok` (1/0/-1) and
+  `vaultx_media_sync_last_verify_timestamp_seconds`;
+- *Integrations* > *Sync with media*: when the last check was and how it went (*snapshot works*,
+  *with remarks*, *check failed* with the error, *check too old* after 2 days, *never checked*).
+  The **Check now** button does the same as `media-verify` and shows every finding
+  (`POST /api/v1/media-sync/verify`, admins only, same answer as `media-verify --json`).
 
-Dagelijks met de timer (op één node volstaat):
+Daily with the timer (one node is enough):
 
 ```
 cp /opt/vaultx/deploy/debian/vaultx-media-verify.service /opt/vaultx/deploy/debian/vaultx-media-verify.timer /etc/systemd/system/
@@ -72,84 +75,83 @@ systemctl daemon-reload && systemctl enable --now vaultx-media-verify.timer
 systemctl start vaultx-media-verify.service && journalctl -u vaultx-media-verify -n 20
 ```
 
-Is de laatste gelukte controle ouder dan 2 dagen, dan zegt `doctor` *let op* (de timer is
-stilgevallen of draait op geen enkele node).
+If the last successful check is older than 2 days, `doctor` says *warning* (the timer stopped or
+runs on no node).
 
-## Bekijken als VaultX plat ligt
+## Viewing when VaultX is down
 
-Open de viewer op media (bv. `https://media.example.com/vaultx/`), *Laatste snapshot van media
-laden* (of een snapshotbestand kiezen), wachtzin, kies je account, master password. Je ziet je
-items (wachtwoord tonen/kopiëren, TOTP-code), notities, configs (tekst kopiëren of downloaden) en
-bijlagen (downloaden). Alles gebeurt in je browser; *Vergrendelen* wist de sleutels.
+Open the viewer on media (e.g. `https://media.example.com/vaultx/`), *Load latest snapshot from
+media* (or choose a snapshot file), passphrase, choose your account, master password. You see your
+items (show/copy password, TOTP code), notes, configs (copy or download text) and attachments
+(download). Everything happens in your browser; *Lock* wipes the keys.
 
-De viewer is één HTML-bestand dat VaultX bij elke push meestuurt; je kan hem ook downloaden bij
-*Integraties* (*Viewer downloaden*) en lokaal openen met een snapshotbestand.
-Notities toont hij met dezelfde opmaak als *Notities* in VaultX (callouts, taken, voetnoten,
-links tussen notities, ```` ```tasks ```` en ```` ```dataview ````), alleen lezen; *Broncode* toont de
-platte tekst. Afbeeldingen uit de bijlagen (`![[schema.png]]`) staan in de notitie (in je browser
-ontsleuteld), een link naar een andere bijlage downloadt ze. Wiskunde en code-kleuren blijven
-broncode (KaTeX en highlight.js zijn te groot voor elke snapshot).
+The viewer is a single HTML file that VaultX sends along with every push; you can also download it
+under *Integrations* (*Download viewer*) and open it locally with a snapshot file. It shows notes
+with the same formatting as *Notes* in VaultX (callouts, tasks, footnotes, links between notes,
+```` ```tasks ```` and ```` ```dataview ````), read-only; *Source* shows the plain text. Images from
+the attachments (`![[schema.png]]`) are shown in the note (decrypted in your browser), a link to
+another attachment downloads it. Math and code colors stay source (KaTeX and highlight.js are too
+large for every snapshot).
 
-**Zoeken** kijkt bij notities en configs ook in de inhoud: onder elke treffer staat de eerste regel
-waar het woord voorkomt (*regel 12: …*, met *(+2)* als het op meer regels staat), en het geopende
-bestand toont elke treffer gemarkeerd, de eerste in beeld. De renderer staat in `backend/app/static/vendor/vaultx-markdown.iife.js`, gebouwd
-met `npm run viewer-md` in `frontend/`; CI controleert dat hij bij de code past.
+**Search** also looks in the content of notes and configs: under every hit is the first line where
+the word occurs (*line 12: …*, with *(+2)* if it is on more lines), and the opened file shows every
+hit highlighted, the first one in view. The renderer is in
+`backend/app/static/vendor/vaultx-markdown.iife.js`, built with `npm run viewer-md` in `frontend/`;
+CI checks that it matches the code.
 
-## Terugzetten in een nieuwe VaultX
+## Restoring into a new VaultX
 
-Het hele verhaal (cluster opnieuw, beheerder, terugzetten, apps opnieuw aanmelden) staat in
+The whole story (cluster again, admin, restore, signing apps in again) is in
 [runbook-herstel-media.md](runbook-herstel-media.md).
 
-Enkel in een **lege** kluis (nog geen kluisaccounts): VaultX overschrijft nooit iets.
-Gebruikers, organisaties en teams die er al zijn (zelfde e-mailadres of slug) worden hergebruikt.
-De nieuwe VaultX moet hetzelfde databaseschema hebben als de snapshot (staat in de kop); zet dus
-eerst die versie neer met ClusterForge.
+Only into an **empty** vault (no vault accounts yet): VaultX never overwrites anything. Users,
+organizations and teams that already exist (same e-mail address or slug) are reused. The new VaultX
+must have the same database schema as the snapshot (it is in the header); so first deploy that
+version with ClusterForge.
 
-- Webinterface (beheerder): *Integraties* > *Snapshots op media* > *Terugzetten in deze VaultX…*,
-  kies een snapshot (VaultX toont de onversleutelde kop: datum, instantie, VaultX-versie, schema en
-  aantallen; past het schema niet, dan kan je niet terugzetten) en typ `TERUGZETTEN`. Dat blok verschijnt enkel zolang er nog geen enkele kluis
-  is. De kop apart: `GET /api/v1/media-sync/snapshots/<id>/header`. Of via de API: `POST /api/v1/media-sync/restore` met `{"snapshot": "<id>", "confirm": "TERUGZETTEN"}`.
-- CLI op een node: `python -m app.cli media-restore` (nieuwste op media), `--id <id>`, of
-  `--file snapshot.vxsnap` als media niet bereikbaar is.
+- Web interface (admin): *Integrations* > *Snapshots on media* > *Restore into this VaultX…*, choose
+  a snapshot (VaultX shows the unencrypted header: date, instance, VaultX version, schema and
+  counts; if the schema does not match, you cannot restore) and type `TERUGZETTEN`. That block only
+  appears as long as there is not a single vault. The header alone:
+  `GET /api/v1/media-sync/snapshots/<id>/header`. Or via the API: `POST /api/v1/media-sync/restore`
+  with `{"snapshot": "<id>", "confirm": "TERUGZETTEN"}`.
+- CLI on a node: `python -m app.cli media-restore` (newest on media), `--id <id>`, or
+  `--file snapshot.vxsnap` when media is unreachable.
 
-Daarna log je in met hetzelfde e-mailadres en master password; de Bitwarden-apps synchroniseren
-opnieuw. Tweestapsverificatie van de kluis werkt enkel als de nieuwe VaultX dezelfde
-`VAULTX_SECRET_KEY` heeft; anders eerst `python -m app.cli reset-vault-2fa <e-mail>`.
+Then sign in with the same e-mail address and master password; the Bitwarden apps sync again.
+Two-step verification of the vault only works if the new VaultX has the same `VAULTX_SECRET_KEY`;
+otherwise first `python -m app.cli reset-vault-2fa <e-mail>`.
 
-De hele weg (snapshot van VaultX A, lege VaultX B, terugzetten in de webinterface, kluis weer open)
-draait in CI als `e2e/media_restore_e2e.py`, met een nep-media die het protocol hieronder volgt.
+The whole path (snapshot of VaultX A, empty VaultX B, restore in the web interface, vault open
+again) runs in CI as `e2e/media_restore_e2e.py`, with a fake media that follows the protocol below.
 
-Een snapshot als bestand bewaren zonder media: `python -m app.cli media-push --no-upload --out
+Keeping a snapshot as a file without media: `python -m app.cli media-push --no-upload --out
 /root/vaultx.vxsnap`.
 
-## Protocol met media
+## Protocol with media
 
-Alles onder `<media>/api/vaultx-sync/v1`, met `Authorization: Bearer <token>`:
+Everything under `<media>/api/vaultx-sync/v1`, with `Authorization: Bearer <token>`:
 
-| Methode | Pad | Wat |
+| Method | Path | What |
 |---------|-----|-----|
-| `PUT` | `/snapshots/{id}` | Snapshot opladen (`application/octet-stream`); `id` = `JJJJMMDDTHHMMSSZ`; headers `X-VaultX-Sha256`, `X-VaultX-Created-At`, `X-VaultX-Instance`. Antwoord `201` |
-| `GET` | `/snapshots` | `{"snapshots": [{"id", "size", "sha256", "created_at", "instance"}]}`, nieuwste eerst |
-| `GET` | `/snapshots/{id}` of `/snapshots/latest` | De blob |
-| `PUT` | `/viewer` | De viewer (`text/html`); media serveert hem voor ingelogde gebruikers |
-| `DELETE` | `/snapshots/{id}` | Oude snapshot weg (bewaarbeleid van VaultX, zie hieronder); `204`, `404` als hij al weg is, `409` voor de nieuwste. Kent media dit nog niet (`405`/`501`), dan slaat VaultX het opruimen over |
+| `PUT` | `/snapshots/{id}` | Upload a snapshot (`application/octet-stream`); `id` = `YYYYMMDDTHHMMSSZ`; headers `X-VaultX-Sha256`, `X-VaultX-Created-At`, `X-VaultX-Instance`. Answer `201` |
+| `GET` | `/snapshots` | `{"snapshots": [{"id", "size", "sha256", "created_at", "instance"}]}`, newest first |
+| `GET` | `/snapshots/{id}` or `/snapshots/latest` | The blob |
+| `PUT` | `/viewer` | The viewer (`text/html`); media serves it to signed-in users |
+| `DELETE` | `/snapshots/{id}` | Remove an old snapshot (VaultX's retention policy, see below); `204`, `404` if it is already gone, `409` for the newest. If media does not know this yet (`405`/`501`), VaultX skips the cleanup |
 
-De volledige opdracht voor media staat in het projectbestand
-`vaultx/media-sync/opdracht-voor-media.md`.
+## Retention on media
 
-## Bewaren op media
+After every successful push VaultX cleans up on media (backlog 95): it keeps the last
+`VAULTX_MEDIA_SYNC_KEEP_LAST` (14) snapshots, plus the newest of every week for
+`VAULTX_MEDIA_SYNC_KEEP_WEEKLY` (12) weeks and of every month for `VAULTX_MEDIA_SYNC_KEEP_MONTHLY`
+(12) months, and deletes the rest with `DELETE /snapshots/{id}`. The newest always stays.
+`KEEP_LAST=0` turns cleanup off. An error during cleanup still lets the push succeed; the audit log
+(`media_sync.push`) says how many were removed (`pruned`, with the ids in `pruned_ids`) or that
+media does not know `DELETE` yet (`prune_unsupported`).
 
-Na elke gelukte push ruimt VaultX op media op (backlog 95): het houdt de laatste
-`VAULTX_MEDIA_SYNC_KEEP_LAST` (14) snapshots, plus de nieuwste van elke week voor
-`VAULTX_MEDIA_SYNC_KEEP_WEEKLY` (12) weken en van elke maand voor `VAULTX_MEDIA_SYNC_KEEP_MONTHLY`
-(12) maanden, en verwijdert de rest met `DELETE /snapshots/{id}`. De nieuwste blijft altijd staan.
-`KEEP_LAST=0` zet het opruimen uit. Een fout bij het opruimen laat de push gewoon slagen; de audit
-(`media_sync.push`) zegt hoeveel er weg zijn (`pruned`, met de ids in `pruned_ids`) of dat media
-`DELETE` nog niet kent (`prune_unsupported`).
-
-*Integraties* > *Snapshots op media* toont wat de laatste push opruimde en, uitgeklapt, de nieuwste
-20 snapshots met hun grootte en waarom elk blijft: **laatste** (bij de laatste `KEEP_LAST`),
-**week** (de nieuwste van zijn week) en/of **maand** (de nieuwste van zijn maand). Een snapshot
-zonder reden gaat weg bij de volgende push (bv. nadat je het beleid verkleinde). Dezelfde
-informatie geeft `GET /api/v1/media-sync/status`: `retention`, `snapshot_count` en per snapshot
-`kept`.
+*Integrations* > *Snapshots on media* shows what the last push cleaned up and, expanded, the newest
+20 snapshots with their size and why each one stays: **last** (among the last `KEEP_LAST`),
+**week** (the newest of its week) and/or **month** (the newest of its month). A snapshot without a
+reason goes at the next push (e.g. after you shrank the policy). `GET /api/v1/media-sync/status`
+gives the same information: `retention`, `snapshot_count` and per snapshot `kept`.

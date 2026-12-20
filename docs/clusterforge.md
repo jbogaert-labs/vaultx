@@ -216,7 +216,7 @@ manieren, kies er één:
 ## Back-up controleren
 
 Elke nacht om 04:30 zet node 157 de nieuwste dump terug in de aparte database `vaultx_verify` en
-controleert hem (eenmalig instellen: [backup.md](backup.md#controleren-of-een-back-up-terug-te-zetten-is)).
+controleert hem (eenmalig instellen: [backup.md](backup.md#checking-whether-a-backup-can-be-restored)).
 Met de hand:
 
 ```bash

@@ -1,118 +1,118 @@
-# NPM volledig beheren vanuit VaultX
+# Managing NPM fully from VaultX
 
-Op **NPM > (koppeling) > NPM beheren** beheer je alles in Nginx Proxy Manager zonder de NPM-interface te openen:
+On **NPM > (connection) > Manage NPM** you manage everything in Nginx Proxy Manager without opening the NPM interface:
 
-| Tabblad | Wat kan |
+| Tab | What you can do |
 |---|---|
-| Proxy hosts | aanmaken, bewerken (domeinen, doel, websockets, block exploits, cache, access list, TLS, custom locations, Advanced), aan/uit, verwijderen |
-| Redirects | redirection hosts met HTTP-code, schema, doeldomein, pad behouden, TLS en Advanced |
-| 404-hosts | domeinen die een 404 geven, met TLS en Advanced |
-| Streams | TCP/UDP-doorsturen van een poort naar een host |
-| Access lists | gebruikers (basic auth) en adressen, Satisfy Any, auth doorgeven |
-| Certificaten | Let's Encrypt aanvragen (HTTP- of DNS-challenge), eigen certificaat opladen, vernieuwen, nieuw bestand opladen, verwijderen |
-| Beveiliging | per proxy host de beveiligingsinstellingen van NPM die uit staan, en ze in één keer aanzetten (zie hieronder) |
-| Journaal | elke wijziging met resultaat, controle, wat er veranderde en de volledige config ervoor; een verwijderd object kun je opnieuw aanmaken |
+| Proxy hosts | create, edit (domains, target, websockets, block exploits, cache, access list, TLS, custom locations, Advanced), on/off, delete |
+| Redirects | redirection hosts with HTTP code, scheme, target domain, preserve path, TLS and Advanced |
+| 404 hosts | domains that return a 404, with TLS and Advanced |
+| Streams | TCP/UDP forwarding from a port to a host |
+| Access lists | users (basic auth) and addresses, Satisfy Any, pass auth |
+| Certificates | request Let's Encrypt (HTTP or DNS challenge), upload your own certificate, renew, upload a new file, delete |
+| Security | per proxy host the NPM security settings that are off, and turning them on in one go (see below) |
+| Journal | every change with outcome, check, what changed and the full config before; you can recreate a deleted object |
 
-## Wat VaultX vereist
+## What VaultX requires
 
-- Op de koppeling staat **VaultX mag wijzigen** aan.
-- Het NPM-account heeft *Manage* op proxy hosts, redirection hosts, 404-hosts, streams, access lists en certificaten.
-- Enkel eigenaars en beheerders van de organisatie zien en gebruiken dit scherm (de Advanced-config kan geheimen bevatten).
+- **VaultX may change** is on for the connection.
+- The NPM account has *Manage* on proxy hosts, redirection hosts, 404 hosts, streams, access lists and certificates.
+- Only owners and admins of the organization see and use this screen (the Advanced config can contain secrets).
 
-## Hoe een wijziging verloopt
+## How a change goes
 
-1. **Voorbeeld.** VaultX leest alles live uit NPM en toont wat het zou doen, welke velden veranderen en de controles.
-2. **Controles vooraf.** Geweigerd wordt onder meer: een domein dat al bij een andere host hoort, een certificaat of access list die niet bestaat, accolades die niet kloppen, een stream op een poort die al bezet is of op 80/81/443, een certificaat of access list verwijderen die nog in gebruik is (NPM zou dat toelaten en hosts stil openzetten of laten wijzen naar een onbestaand certificaat), Satisfy Any op een access list van een host met Authentik forward auth, en hosts verwijderen die VaultX publiceerde of met Authentik beschermde (daarvoor zijn *Depubliceren* en *Bescherming weghalen*).
-3. **Schrijven via de NPM-API** en meteen nakijken of nginx de config aanvaardde (`meta.nginx_online`).
-4. **Controle van buitenaf.** VaultX spreekt de host aan zoals een bezoeker (via het controleadres van de koppeling): een proxy host mag geen 5xx geven als dat ervoor niet zo was, een redirect moet de juiste code en het doel teruggeven, een 404-host een 404.
-5. **Terugzetten** bij een fout: de vorige waarden terug, een nieuw object weer weg, aanzetten ongedaan.
+1. **Preview.** VaultX reads everything live from NPM and shows what it would do, which fields change and the checks.
+2. **Checks up front.** Refused, among other things: a domain that already belongs to another host, a certificate or access list that does not exist, unbalanced braces, a stream on a port that is already taken or on 80/81/443, deleting a certificate or access list that is still in use (NPM would allow that and silently open hosts or point them to a non-existent certificate), Satisfy Any on an access list of a host with Authentik forward auth, and deleting hosts that VaultX published or protected with Authentik (use *Unpublish* and *Remove protection* for that).
+3. **Writing via the NPM API** and checking right away whether nginx accepted the config (`meta.nginx_online`).
+4. **Check from outside.** VaultX requests the host like a visitor (via the connection's check address): a proxy host must not return a 5xx if it did not before, a redirect must return the right code and target, a 404 host a 404.
+5. **Rollback** on an error: the previous values back, a new object removed again, enabling undone.
 
-VaultX staat nooit in het aanvraagpad: het schrijft enkel via de NPM-API.
+VaultX is never in the request path: it only writes through the NPM API.
 
-## Je Advanced-config blijft heel
+## Your Advanced config stays intact
 
-- Blokken tussen `# >>> vaultx:<naam>` en `# <<< vaultx:<naam>` (Authentik-bescherming, app publiceren) moeten byte voor byte blijven staan; wie ze wijzigt, krijgt een weigering. Uitzonderingen: `vaultx:header-login`, `vaultx:websockets` (het herstel van de live sync op *Systeemstatus*) en `vaultx:onderhoud` (de onderhoudspagina) mag je hier aanpassen of weghalen; hun `add_header`-regels tellen niet als beschermde regels.
-- Verdwijnen er regels met `auth_request`, de Authentik-outpost, `sub_filter` (CSS-thema) of `add_header` (security headers), dan weigert VaultX tenzij je **Beschermde regels mogen weg** aanvinkt.
-- Bewerk je iets anders aan een host, dan stuurt VaultX enkel de gewijzigde velden: de Advanced-config raakt het niet aan.
-- Een eigen `location /` in Advanced vervangt de location van NPM. VaultX waarschuwt dan dat een access list op die host niet geldt voor `/`.
+- Blocks between `# >>> vaultx:<name>` and `# <<< vaultx:<name>` (Authentik protection, app publishing) must stay byte for byte; changing them gets a refusal. Exceptions: `vaultx:header-login`, `vaultx:websockets` (the live sync repair on *System status*) and `vaultx:onderhoud` (the maintenance page) may be changed or removed here; their `add_header` lines do not count as protected lines.
+- If lines with `auth_request`, the Authentik outpost, `sub_filter` (CSS theme) or `add_header` (security headers) disappear, VaultX refuses unless you tick **Protected lines may go**.
+- If you edit something else on a host, VaultX only sends the changed fields: it does not touch the Advanced config.
+- A custom `location /` in Advanced replaces NPM's location. VaultX then warns that an access list on that host does not apply to `/`.
 
-## Beveiliging per proxy host
+## Security per proxy host
 
-Het tabblad **Beveiliging** toont de actieve proxy hosts waar een of meer van deze instellingen van NPM uit
-staan:
+The **Security** tab shows the active proxy hosts where one or more of these NPM settings are off:
 
-| Instelling | Wat ze doet | Vooraf aangevinkt |
+| Setting | What it does | Ticked in advance |
 |---|---|---|
-| TLS afdwingen (*Force SSL*) | http wordt doorgestuurd naar https | ja |
-| HTTP/2 | sneller over https, de app merkt niets | ja |
-| HSTS | de browser gebruikt daarna lange tijd enkel nog https voor die naam, ook als je HSTS later weer uitzet | **nee** |
-| Block Common Exploits | NPM weigert bekende aanvalspatronen in de URL | ja |
+| Force SSL | http is redirected to https | yes |
+| HTTP/2 | faster over https, the app notices nothing | yes |
+| HSTS | the browser then uses only https for that name for a long time, even if you turn HSTS off later | **no** |
+| Block Common Exploits | NPM refuses known attack patterns in the URL | yes |
 
-- De eerste drie doen enkel iets met een certificaat. Een host zonder certificaat krijgt het label
-  *geen certificaat* en enkel Block Common Exploits.
-- HSTS staat nooit vooraf aangevinkt: open je een app thuis ook via http met dezelfde naam (bijvoorbeeld
-  zonder NPM ertussen), dan weigert de browser dat na HSTS. Vink het enkel aan als de naam altijd via https
-  gaat.
-- Block Common Exploits staat niet vooraf aangevinkt op een host met Authentik forward auth zonder
-  certificaat: NPM weigert dan een query string met `=http://`, en precies zo ziet de aanmeldredirect van
-  Authentik eruit (`?rd=http://…`). Niemand zou nog kunnen aanmelden. Het voorbeeld waarschuwt daar ook voor
-  als je de optie zelf aanvinkt, of als je bij zo'n host *TLS afdwingen* uitzet (ook in het gewone
-  bewerkvenster). Met een certificaat en afgedwongen TLS is het geen probleem.
-- Vink per host aan wat je wil, klik **Voorbeeld voor N host(s)** en daarna **Toepassen**. Elke host gaat
-  apart door dezelfde controle als een gewone wijziging: VaultX stuurt enkel de aangevinkte velden, kijkt na
-  of nginx de config aanvaardt en of de host nog antwoordt, en zet anders terug. Alles staat in het journaal.
-- Staat een host bewust zo, zet dan in *Advanced* van die host:
+- The first three only do something with a certificate. A host without certificate gets the label
+  *no certificate* and only Block Common Exploits.
+- HSTS is never ticked in advance: if you also open an app at home via http with the same name (for
+  example without NPM in between), the browser refuses that after HSTS. Only tick it if the name
+  always goes over https.
+- Block Common Exploits is not ticked in advance on a host with Authentik forward auth without a
+  certificate: NPM then refuses a query string with `=http://`, and that is exactly what
+  Authentik's sign-in redirect looks like (`?rd=http://…`). Nobody could sign in anymore. The
+  preview also warns about it if you tick the option yourself, or if you turn off *Force SSL* on
+  such a host (also in the normal edit dialog). With a certificate and forced TLS it is no problem.
+- Tick per host what you want, click **Preview for N host(s)** and then **Apply**. Every host goes
+  through the same check as a normal change separately: VaultX only sends the ticked fields, checks
+  whether nginx accepts the config and whether the host still answers, and rolls back otherwise.
+  Everything is in the journal.
+- If a host is like this on purpose, put this in the host's *Advanced*:
 
   ```nginx
   # vaultx.hardening = nee
   ```
 
-  Ze komt dan niet meer in de lijst, enkel in de regel *Bewust zo* eronder. Uitgeschakelde hosts tellen niet
-  mee.
+  It then no longer appears in the list, only in the line *On purpose* below it. Disabled hosts do
+  not count.
 
-## Onderhoudspagina
+## Maintenance page
 
-**Onderhoud…** bij een proxy host (ook op de pagina van de applicatie) zet de host tijdelijk op een
-eenvoudige pagina met je eigen titel en tekst, in plaats van de app. Handig tijdens een update of een
-verhuis van de app.
+**Maintenance…** on a proxy host (also on the application page) temporarily puts the host on a
+simple page with your own title and text, instead of the app. Handy during an update or a move of
+the app.
 
-- Elke bezoeker krijgt status **503** met **Retry-After** (15 minuten, 1 uur, 4 uur of 1 dag) en
-  `Cache-Control: no-store`. Zoekmachines komen zo later terug en vergeten de pagina niet; browsers en apps
-  bewaren de onderhoudspagina niet.
-- VaultX zet een beheerd blok `vaultx:onderhoud` achteraan in *Advanced* van de host, met voorbeeld,
-  controle en terugzetten zoals elke andere wijziging. Na het toepassen kijkt VaultX na dat een bezoeker de
-  onderhoudspagina krijgt (503 met die Retry-After); anders zet het de vorige config terug. *Onderhoud
-  beëindigen* haalt het blok weer weg, de rest van *Advanced* blijft zoals het was.
-- De pagina staat vóór Authentik en vóór een access list: wie ze ziet, hoeft niet aan te melden. Zet er dus
-  niets geheims in.
-- Let's Encrypt kan het certificaat blijven vernieuwen: `/.well-known/acme-challenge/` gaat gewoon door.
-- Titel en tekst komen letterlijk op de pagina: HTML, `$variabelen` van nginx en aanhalingstekens worden
-  tekst, nooit config. Een nieuwe regel in de tekst wordt een nieuwe regel op de pagina.
-- **Mijn eigen LAN mag wel door**: bezoekers uit de netwerken van `VAULTX_LAN_NETWORKS` komen dan gewoon bij
-  de app, zodat je kan testen terwijl de rest de onderhoudspagina ziet. nginx kent op dit niveau geen
-  netwerken, dus VaultX schrijft ze als reguliere expressie op het adres van de bezoeker. IPv6-netwerken
-  langer dan /16 (zoals `fd12:3456:789a::/48`) kan VaultX zo niet schrijven: die slaat het over, met een
-  waarschuwing. VaultX staat zelf op je LAN en ziet de app dan misschien zelf: kijk de pagina na met je gsm
-  zonder wifi.
-- De app-bewaking ziet een 503 met Retry-After als onderhoud, niet als storing: geen melding op het
-  dashboard. Dat geldt ook als de app zelf zo'n onderhoudspagina geeft.
-- VaultX weigert een onderhoudspagina voor zijn eigen host: dan zou je ze hier ook niet meer kunnen weghalen.
-- API: `GET`, `POST /preview` en `POST /apply` op
-  `/api/v1/organizations/{org}/npm-connections/{conn}/hosts/{npm_id}/maintenance` met
-  `{"enabled", "title", "text", "retry_after", "lan"}`. In de auditlog staat `npm_host.maintenance`, zonder
-  titel of tekst (die staan in het journaal).
+- Every visitor gets status **503** with **Retry-After** (15 minutes, 1 hour, 4 hours or 1 day)
+  and `Cache-Control: no-store`. Search engines come back later and do not forget the page;
+  browsers and apps do not keep the maintenance page.
+- VaultX puts a managed block `vaultx:onderhoud` at the end of the host's *Advanced*, with preview,
+  check and rollback like any other change. After applying, VaultX checks that a visitor gets the
+  maintenance page (503 with that Retry-After); otherwise it restores the previous config. *End
+  maintenance* removes the block again, the rest of *Advanced* stays as it was.
+- The page sits in front of Authentik and in front of an access list: whoever sees it does not
+  need to sign in. So put nothing secret in it.
+- Let's Encrypt can keep renewing the certificate: `/.well-known/acme-challenge/` simply passes.
+- Title and text appear literally on the page: HTML, nginx `$variables` and quotes become text,
+  never config. A new line in the text becomes a new line on the page.
+- **My own LAN may pass**: visitors from the networks in `VAULTX_LAN_NETWORKS` then simply reach
+  the app, so you can test while everyone else sees the maintenance page. nginx knows no networks
+  at this level, so VaultX writes them as a regular expression on the visitor's address. IPv6
+  networks longer than /16 (such as `fd12:3456:789a::/48`) cannot be written that way: VaultX skips
+  them, with a warning. VaultX itself is on your LAN and may see the app itself: check the page with
+  your phone without Wi-Fi.
+- App monitoring sees a 503 with Retry-After as maintenance, not as an outage: no notice on the
+  dashboard. That also applies when the app itself returns such a maintenance page.
+- VaultX refuses a maintenance page for its own host: you could then no longer remove it here.
+- API: `GET`, `POST /preview` and `POST /apply` on
+  `/api/v1/organizations/{org}/npm-connections/{conn}/hosts/{npm_id}/maintenance` with
+  `{"enabled", "title", "text", "retry_after", "lan"}`. The audit log shows `npm_host.maintenance`,
+  without title or text (those are in the journal).
 
-## Wachtwoorden en sleutels
+## Passwords and keys
 
-- Access lists: een leeg wachtwoord bij een bestaande gebruiker laat het oude wachtwoord staan (zoals in NPM). Wachtwoorden komen niet in het journaal of de auditlog.
-- Certificaten: de private key en de DNS-gegevens gaan rechtstreeks naar NPM. VaultX toont nooit de `meta` van een certificaat (daarin geeft NPM de sleutel terug) en bewaart ze niet.
-- Let's Encrypt kan tot vijf minuten duren; de HTTP-challenge werkt enkel als het domein van op het internet op poort 80 bij deze NPM uitkomt.
+- Access lists: an empty password for an existing user keeps the old password (as in NPM). Passwords never go into the journal or the audit log.
+- Certificates: the private key and the DNS credentials go straight to NPM. VaultX never shows the `meta` of a certificate (NPM returns the key in it) and does not store it.
+- Let's Encrypt can take up to five minutes; the HTTP challenge only works if the domain reaches this NPM on port 80 from the internet.
 
 ## API
 
 `/api/v1/organizations/{org}/npm-connections/{conn}/manage`
 
-- `GET` overzicht van alle objecten (bij proxy hosts ook `hardening`: `missing`, `skip`, `no_cert`); `GET /dns-providers`; `GET /changes?kind=`.
-- `POST /{kind}/preview` en `POST /{kind}/apply` met `{"action", "npm_id", "data", "expected_modified_on", "confirm_removals", "verify"}`; `kind` is `proxy_host`, `redirection_host`, `dead_host`, `stream`, `access_list` of `certificate`, `action` is `create`, `update`, `delete`, `enable`, `disable`, `renew` of `upload`.
+- `GET` overview of all objects (for proxy hosts also `hardening`: `missing`, `skip`, `no_cert`); `GET /dns-providers`; `GET /changes?kind=`.
+- `POST /{kind}/preview` and `POST /{kind}/apply` with `{"action", "npm_id", "data", "expected_modified_on", "confirm_removals", "verify"}`; `kind` is `proxy_host`, `redirection_host`, `dead_host`, `stream`, `access_list` or `certificate`, `action` is `create`, `update`, `delete`, `enable`, `disable`, `renew` or `upload`.
 
-Getest tegen een echte NPM 2.16 met `e2e/npm_manage_e2e.py` (CI-job `npm-e2e`).
+Tested against a real NPM 2.16 with `e2e/npm_manage_e2e.py` (CI job `npm-e2e`).
