@@ -1,670 +1,670 @@
-# Links (zoals Linkwarden)
+# Links (like Linkwarden)
 
-"Links" in het menu is een bladwijzerbeheerder zoals [Linkwarden](https://linkwarden.app):
-je bewaart links met een titel, beschrijving en tags in collecties, en VaultX houdt
-gearchiveerde versies bij (screenshot, pdf, leesbare versie, volledige pagina).
+"Links" in the menu is a bookmark manager like [Linkwarden](https://linkwarden.app):
+you save links with a title, description and tags in collections, and VaultX keeps
+archived versions (screenshot, PDF, readable version, full page).
 
-Dit is het eerste deel. Wat er nog komt staat onderaan.
+This is the first part. What is still to come is at the bottom.
 
-## Wat er al is
+## What is already there
 
-- **Collecties**, genest zo diep als je wil, met een naam, beschrijving en kleur. Een
-  collectie verplaatsen kan via "Collectie bewerken" (niet in zichzelf of een eigen
-  subcollectie). Een collectie verwijderen haalt haar subcollecties en hun links mee
-  weg, net als in Linkwarden; VaultX vraagt eerst bevestiging met het aantal links.
-- **Links** met URL, titel, beschrijving, collectie (of "Zonder collectie") en tags.
-  Een ster pint een link vast; "Vastgepind" toont ze allemaal.
-- **Tags**: klik een tag om te filteren. Onder "Tags > beheren" hernoem je of verwijder
-  je een tag; hernoemen naar een bestaande naam voegt beide samen.
-- **Zoeken** in titel, URL, beschrijving, tags, je markeringen en de tekst van gearchiveerde pagina's (een
-  leesbare kopie die VaultX zelf bewaarde, de tekst uit een Linkwarden-import of uit een RSS-feed).
-  Meerdere woorden moeten allemaal voorkomen, elk ergens. In titel, URL, beschrijving en tags
-  volstaat een stuk van een woord; in de tekst van een pagina het begin van een woord (`dedup` vindt
-  *deduplicatie*, `plicatie` niet), met PostgreSQL full-text: ook bij duizenden bewaarde pagina's
-  blijft dat snel. Vindt VaultX het woord in de tekst, dan staat onder de link **het stukje tekst
-  rond de treffer**, met het gezochte woord aangeduid. Een adres in de tekst blijft één woord
-  (`vaultx.example` vindt *vaultx.example.com*), een koppelteken niet (`e-mail`). Eén letter zoekt in
-  de tekst enkel als heel woord. VaultX zoekt in de eerste 100.000 tekens van een pagina (een lang
-  artikel past daar ruim in). Sorteren op datum of naam.
-- **Snelkiezer (Ctrl+O, ⌘O op Mac)**, zoals in Notities, de Configs-kluis en de webkluis: typ een
-  stuk van de titel (letters in volgorde volstaan), het adres of een tag en druk Enter; de link gaat
-  open in een nieuw tabblad. `#tag` zoekt enkel in tags. Zonder zoekterm staan de recent geopende
-  links bovenaan (per toestel, ook wat je in de lijst aanklikte), dan de vastgepinde, dan de
-  nieuwste. De browser bewaart enkel de id's van de laatste 30, nooit titels of adressen. Enkel
-  gewone adressen (http, https, ftp, mailto) gaan open. Met meer dan 5000 links kiest de snelkiezer
-  uit de nieuwste 5000; de zoekbalk zoekt in alles.
-- **Selecteren**, zoals de bulkacties van Linkwarden: **Selecteren** bovenaan zet een vinkje voor
-  elke link (Shift-klik vinkt een hele reeks aan) en een balk met **Verplaatsen** naar een collectie
-  (of *Zonder collectie*), **Tag toevoegen** en **Tag weghalen** (meerdere tags met komma's),
-  **Vastpinnen**, **Losmaken**, **Verwijderen** (tweede klik bevestigt) en met de plugin `links-leeslijst`
-  ook **Later lezen** en **Gelezen**. *Alles selecteren* neemt
-  de links die geladen zijn; *Meer laden* onderaan voegt er toe. Het is alles of niets: is één link
-  intussen weg, dan verandert er niets. De balk zegt hoeveel links echt veranderden (een link die al
-  in die collectie stond of die tag al had, telt niet). Elke actie is één regel in de auditlog
-  (`links.bulk`), bij verwijderen met de hosts van de links, niet de volledige adressen.
-- **Archieven** uit Linkwarden: screenshot (in een venster), leesbare versie (gesaneerd,
-  zonder scripts of afbeeldingen van buitenaf), pdf en volledige pagina (in een nieuw
-  tabblad). De volledige pagina komt met `Content-Security-Policy: sandbox` en laadt
-  niets van buitenaf: scripts en formulieren erin doen niets.
-- **Export** van alle collecties en links als JSON (zonder archieven, met je markeringen en je
-  leeslijst). Die export kan je ook weer importeren, bv. bij een andere gebruiker.
+- **Collections**, nested as deep as you like, with a name, description and colour. You can move a
+  collection through "Edit collection" (not into itself or one of its own
+  subcollections). Deleting a collection takes its subcollections and their links along,
+  just as in Linkwarden; VaultX first asks for confirmation with the number of links.
+- **Links** with URL, title, description, collection (or "No collection") and tags.
+  A star pins a link; "Pinned" shows them all.
+- **Tags**: click a tag to filter. Under "Tags > manage" you rename or delete
+  a tag; renaming to an existing name merges the two.
+- **Search** in title, URL, description, tags, your highlights and the text of archived pages (a
+  readable copy VaultX kept itself, the text from a Linkwarden import or from an RSS feed).
+  Several words must all occur, each somewhere. In title, URL, description and tags
+  part of a word is enough; in a page's text the start of a word (`dedup` finds
+  *deduplication*, `plication` does not), with PostgreSQL full-text: even with thousands of saved pages
+  that stays fast. If VaultX finds the word in the text, the link shows **the snippet of text
+  around the hit**, with the search word marked. An address in the text stays one word
+  (`vaultx.example` finds *vaultx.example.com*), a hyphen does not (`e-mail`). A single letter only searches
+  the text as a whole word. VaultX searches the first 100,000 characters of a page (a long
+  article fits easily). Sort by date or name.
+- **Quick switcher (Ctrl+O, ⌘O on Mac)**, as in Notes, the Configs vault and the web vault: type
+  part of the title (letters in order are enough), the address or a tag and press Enter; the link
+  opens in a new tab. `#tag` only searches tags. Without a search term the recently opened
+  links come first (per device, also what you clicked in the list), then the pinned ones, then the
+  newest. The browser only keeps the ids of the last 30, never titles or addresses. Only
+  regular addresses (http, https, ftp, mailto) open. With more than 5000 links the quick switcher picks
+  from the newest 5000; the search bar searches everything.
+- **Select**, like Linkwarden's bulk actions: **Select** at the top puts a checkbox before
+  every link (Shift-click ticks a whole range) and a bar with **Move** to a collection
+  (or *No collection*), **Add tag** and **Remove tag** (several tags with commas),
+  **Pin**, **Unpin**, **Delete** (a second click confirms) and with the `links-leeslijst` plugin
+  also **Read later** and **Read**. *Select all* takes
+  the links that are loaded; *Load more* at the bottom adds to them. It is all or nothing: if one link
+  is gone in the meantime, nothing changes. The bar says how many links really changed (a link that was already
+  in that collection or already had that tag does not count). Every action is one row in the audit log
+  (`links.bulk`), when deleting with the hosts of the links, not the full addresses.
+- **Archives** from Linkwarden: screenshot (in a dialog), readable version (sanitised,
+  without scripts or external images), PDF and full page (in a new
+  tab). The full page comes with `Content-Security-Policy: sandbox` and loads
+  nothing from outside: scripts and forms in it do nothing.
+- **Export** of all collections and links as JSON (without archives, with your highlights and your
+  reading list). You can import that export again too, e.g. for another user.
 
-Links zijn niet end-to-end versleuteld zoals de kluis en de notities: archiveren, zoeken
-in de tekst, RSS en geheime deellinks werken alleen als de server de URL en de tekst kan
-lezen. Ze horen bij je VaultX-account, niet bij je kluis, en zijn enkel voor jou zichtbaar
-(behalve een collectie die je zelf deelt, zie hieronder). Aanmaken, verwijderen, collecties, tags en imports staan in de
-auditlog (`links.*`).
+Links are not end-to-end encrypted like the vault and the notes: archiving, searching
+the text, RSS and secret share links only work if the server can read the URL and the text.
+They belong to your VaultX account, not to your vault, and are only visible to you
+(except a collection you share yourself, see below). Creating, deleting, collections, tags and imports are in the
+audit log (`links.*`).
 
-## RSS-feeds (plugin `links-rss`)
+## RSS feeds (plugin `links-rss`)
 
-Zoals in Linkwarden volg je RSS- en Atom-feeds per collectie. De plugin staat **standaard uit**:
-aan betekent dat VaultX die feeds zelf op het internet ophaalt (*Instellingen > Plugins* >
-*RSS-feeds in Links*). Daarna staat onderaan de zijbalk van Links de knop **RSS-feeds**.
+As in Linkwarden you follow RSS and Atom feeds per collection. The plugin is **off by default**:
+on means VaultX fetches those feeds from the internet itself (*Settings > Plugins* >
+*RSS feeds in Links*). Then the **RSS feeds** button is at the bottom of the Links sidebar.
 
-- Plak het adres van de feed, of gewoon van de site: VaultX zoekt dan de feed die de pagina aanwijst
-  (`<link rel="alternate" type="application/rss+xml">`). Kies de collectie en klik **Volgen**.
-- Bij het volgen komen meteen de **5 nieuwste items** in de collectie, daarna elk uur wat er bij
-  komt (hoogstens 50 per keer). Elk item wordt een gewone link met tag `#rss`, met de titel, een
-  samenvatting als beschrijving en de tekst uit de feed om in te zoeken.
-- Een link die je verwijdert, komt niet terug. Een adres dat je al als link hebt, komt er niet nog
-  eens bij.
-- Per feed zie je wanneer ze opgehaald is en wat het gaf. Mislukt het (bv. *de server antwoordde HTTP
-  500*), dan staat de reden erbij en wacht VaultX langer voor de volgende poging: 2, 4, 8 ... uur,
-  hoogstens 24. **Nu ophalen** kan om de 30 seconden.
-- **Niet meer volgen** laat de links staan. Een collectie verwijderen haalt ook haar feeds weg.
-- RSS 2.0 (en 0.9x), RSS 1.0 (RDF) en Atom 1.0. Hoogstens 100 feeds per gebruiker.
+- Paste the address of the feed, or simply of the site: VaultX then looks for the feed the page points to
+  (`<link rel="alternate" type="application/rss+xml">`). Choose the collection and click **Follow**.
+- When you follow, the **5 newest items** go into the collection at once, then every hour what is
+  new (at most 50 at a time). Every item becomes a regular link with tag `#rss`, with the title, a
+  summary as description and the text from the feed to search in.
+- A link you delete does not come back. An address you already have as a link is not added
+  again.
+- Per feed you see when it was fetched and what it gave. If it fails (e.g. *the server answered HTTP
+  500*), the reason is shown and VaultX waits longer for the next attempt: 2, 4, 8 ... hours,
+  at most 24. **Fetch now** works every 30 seconds.
+- **Unfollow** leaves the links. Deleting a collection also removes its feeds.
+- RSS 2.0 (and 0.9x), RSS 1.0 (RDF) and Atom 1.0. At most 100 feeds per user.
 
-Veiligheid: VaultX haalt een feed op met dezelfde beveiligde fetch als de websitepictogrammen. Het
-adres wordt vlak voor de verbinding opgelost en gecontroleerd, ook na elke doorverwijzing: enkel
-publieke adressen of je eigen apps uit NPM en de catalogus. Een **beheerder** mag ook een feed op het
-LAN volgen. Hoogstens 2 MB, 10 seconden en 3 doorverwijzingen; XML met eigen entiteiten weigert
-VaultX (geen XML-bommen), en HTML uit een feed wordt platte tekst (geen scripts). Een feedadres bevat
-soms een persoonlijke sleutel: de auditlog (`links.feed.*`) en de serverlog tonen enkel de host.
+Security: VaultX fetches a feed with the same secured fetch as the website icons. The
+address is resolved and checked right before connecting, also after every redirect: only
+public addresses or your own apps from NPM and the catalogue. An **administrator** may also follow a feed on the
+LAN. At most 2 MB, 10 seconds and 3 redirects; VaultX refuses XML with custom entities
+(no XML bombs), and HTML from a feed becomes plain text (no scripts). A feed address sometimes contains
+a personal key: the audit log (`links.feed.*`) and the server log only show the host.
 
-Met meerdere nodes haalt telkens één node een feed op (een atomaire claim in de database).
+With several nodes one node fetches a feed each time (an atomic claim in the database).
 
-### Feeds meenemen: OPML
+### Taking feeds along: OPML
 
-Onderaan het venster **RSS-feeds** staat *Uit een andere lezer (OPML)* (backlog 272).
+At the bottom of the **RSS feeds** dialog is *From another reader (OPML)* (backlog 272).
 
-- **Importeren**: exporteer je feeds als OPML in je huidige lezer (Miniflux, FreshRSS, Feedly,
-  NetNewsWire, ...), kies het bestand en de collectie, en klik **Importeren**. Met *Mappen uit het
-  bestand behouden* (standaard aan) wordt elke map een subcollectie van die collectie; een bestaande
-  subcollectie met dezelfde naam wordt hergebruikt. Uit, dan komt alles in de gekozen collectie.
-- VaultX haalt de feeds niet meteen op: ze staan klaar voor de volgende ronde, **binnen 5 minuten**, en
-  de eerste keer komen enkel de **5 nieuwste items**, net als bij *Volgen*. Zo overspoelt een groot
-  bestand je collecties niet.
-- Overgeslagen, met de reden erbij: een feed die je in die collectie al volgt (ook twee keer in
-  hetzelfde bestand), een adres dat geen http(s) is en wat boven de 100 feeds valt. Voor feeds die
-  niet passen, maakt VaultX geen lege collecties.
-- **Mijn feeds exporteren (OPML)** geeft al je feeds in één OPML-bestand (2.0), per collectie een map
-  met haar pad (bv. *Nieuws / Tech*), om in een andere lezer in te lezen. Het bestand bevat de volledige
-  feedadressen, ook een persoonlijke sleutel als die erin zit: hou het voor jezelf.
-- Hoogstens 1 MB en 2000 regels; XML met eigen entiteiten weigert VaultX. In de auditlog staan enkel
-  aantallen (`links.feed.import`, `links.feed.export`), nooit adressen.
+- **Import**: export your feeds as OPML in your current reader (Miniflux, FreshRSS, Feedly,
+  NetNewsWire, ...), choose the file and the collection, and click **Import**. With *Keep folders from the
+  file* (on by default) every folder becomes a subcollection of that collection; an existing
+  subcollection with the same name is reused. Off, everything goes into the chosen collection.
+- VaultX does not fetch the feeds at once: they are ready for the next round, **within 5 minutes**, and
+  the first time only the **5 newest items** come in, just as with *Follow*. That way a large
+  file does not flood your collections.
+- Skipped, with the reason: a feed you already follow in that collection (also twice in
+  the same file), an address that is not http(s) and what falls above 100 feeds. For feeds that
+  do not fit, VaultX creates no empty collections.
+- **Export my feeds (OPML)** gives all your feeds in one OPML file (2.0), per collection a folder
+  with its path (e.g. *News / Tech*), to read into another reader. The file contains the full
+  feed addresses, including a personal key if there is one: keep it to yourself.
+- At most 1 MB and 2000 lines; VaultX refuses XML with custom entities. The audit log only has
+  counts (`links.feed.import`, `links.feed.export`), never addresses.
 
-## Leesbare kopie bewaren (plugin `links-archief`)
+## Keeping a readable copy (plugin `links-archief`)
 
-Zoals in Linkwarden bewaar je van een link een **leesbare kopie**: de tekst van de pagina zonder
-menu's, reclame, scripts of afbeeldingen. Je leest ze in VaultX, ook als de site verdwenen of
-veranderd is, en het zoekveld van Links vindt ook woorden uit die tekst. De plugin staat **standaard
-uit**: aan betekent dat VaultX die pagina's zelf ophaalt (*Instellingen > Plugins* > *Leesbare kopie in
+As in Linkwarden you keep a **readable copy** of a link: the page's text without
+menus, ads, scripts or images. You read it in VaultX, even when the site has disappeared or
+changed, and the Links search field also finds words from that text. The plugin is **off by
+default**: on means VaultX fetches those pages itself (*Settings > Plugins* > *Readable copy in
 Links*).
 
-- Bij een link zonder kopie staat de knop **Kopie bewaren**. VaultX haalt de pagina meteen op; daarna
-  staat er **Leesbaar** bij de link. Had de link nog geen titel, dan krijgt hij die van de pagina.
-- In de leesbare versie zie je wanneer ze bewaard is, en kan je **Opnieuw bewaren** (de pagina
-  veranderde) of de **Kopie verwijderen** (de tekst om in te zoeken gaat dan ook weg). Een kopie uit
-  een Linkwarden-import vervang je zo ook.
-- Onderaan de zijbalk, **Leesbare kopieën**: nieuwe links automatisch bewaren? *Nee* (standaard),
-  *Links die ik zelf toevoeg* (in Links of via de API) of *Ook links uit RSS-feeds*. Een import (Linkwarden, bladwijzers, Raindrop.io, Pocket) bewaart niets vanzelf. Die links bewaart VaultX op
-  de achtergrond, hoogstens 20 per minuut; tot dan staat er *Wordt bewaard…* bij. Lukt het niet, dan
-  nog eens na 10 minuten en na een uur; daarna staat de reden bij de link (*Opnieuw bewaren*) en kan
-  je onder Leesbare kopieën alle mislukte **opnieuw proberen**.
+- A link without a copy has the button **Keep copy**. VaultX fetches the page at once; then
+  the link shows **Readable**. If the link had no title yet, it gets the page's.
+- In the readable version you see when it was saved, and you can **Save again** (the page
+  changed) or **Delete copy** (the text to search in goes too). You replace a copy from
+  a Linkwarden import the same way.
+- At the bottom of the sidebar, **Readable copies**: keep new links automatically? *No* (default),
+  *Links I add myself* (in Links or through the API) or *Also links from RSS feeds*. An import (Linkwarden, bookmarks, Raindrop.io, Pocket) keeps nothing by itself. VaultX keeps those links in
+  the background, at most 20 per minute; until then they show *Being saved…*. If it fails,
+  it tries again after 10 minutes and after an hour; after that the link shows the reason (*Save again*) and
+  under Readable copies you can **retry** all failed ones.
 
-Wat blijft: koppen, alinea's, lijsten, citaten, code, tabellen, definities, figuurbijschriften en
-links (absoluut, enkel http, https en mailto). Wat wegvalt: scripts, stijlen, formulieren, knoppen,
-iframes, video, afbeeldingen, navigatie, zijbalken, voetteksten, reacties en deelknoppen, en alle
-attributen behalve het adres van een link. VaultX zoekt het artikel zoals de leesweergave van
-Firefox (Readability, die Linkwarden ook gebruikt): elke alinea geeft punten aan het blok waarin ze
-staat, een blok met veel links verliest punten, en het blok met de meeste punten is het artikel. De
-kopie heeft hetzelfde formaat als die uit Linkwarden en de webinterface saneert ze bij het tonen nog
-eens. Een pagina die haar inhoud enkel met JavaScript laadt, heeft geen leesbare tekst: dat zegt
-VaultX dan. Een pdf of afbeelding bewaart VaultX niet (enkel HTML en tekst).
+What stays: headings, paragraphs, lists, quotes, code, tables, definitions, figure captions and
+links (absolute, only http, https and mailto). What goes: scripts, styles, forms, buttons,
+iframes, video, images, navigation, sidebars, footers, comments and share buttons, and all
+attributes except a link's address. VaultX finds the article like Firefox's reader view
+(Readability, which Linkwarden uses too): every paragraph gives points to the block it is
+in, a block with many links loses points, and the block with the most points is the article. The
+copy has the same format as the one from Linkwarden and the web interface sanitises it once more when
+showing it. A page that only loads its content with JavaScript has no readable text: VaultX
+says so then. VaultX does not keep a PDF or image (only HTML and text).
 
-Veiligheid: dezelfde beveiligde fetch als de RSS-feeds en de websitepictogrammen. Enkel publieke
-adressen of je eigen apps uit NPM en de catalogus; een **beheerder** mag ook een pagina op het LAN
-bewaren. Stuurt een eigen app door naar een andere host (de aanmeldpagina van Authentik), dan bewaart
-VaultX niets: er gaan geen cookies of aanmeldgegevens mee, dus je zou enkel de aanmeldpagina krijgen.
-Hoogstens 2 MB per pagina (een grotere: het begin, met een melding), 10 seconden per stap, 25 in
-totaal, 3 doorverwijzingen. De site ziet je VaultX-server, niet je browser. De auditlog
-(`links.archive.*`) en de serverlog tonen enkel de host; wat op de achtergrond bewaard wordt, staat
-niet in de auditlog. Met meerdere nodes bewaart telkens één node een link (een atomaire claim).
+Security: the same secured fetch as the RSS feeds and the website icons. Only public
+addresses or your own apps from NPM and the catalogue; an **administrator** may also keep a page on the LAN.
+If one of your own apps redirects to another host (the Authentik sign-in page), VaultX
+keeps nothing: no cookies or credentials go along, so you would only get the sign-in page.
+At most 2 MB per page (a larger one: the start, with a notice), 10 seconds per step, 25 in
+total, 3 redirects. The site sees your VaultX server, not your browser. The audit log
+(`links.archive.*`) and the server log only show the host; what is kept in the background is not
+in the audit log. With several nodes one node keeps a link each time (an atomic claim).
 
-## Markeringen (plugin `links-markeringen`)
+## Highlights (plugin `links-markeringen`)
 
-Zoals de *highlights* van Linkwarden markeer je in een **leesbare kopie** stukken tekst, met een kleur
-en een notitie. Het werkt met elke leesbare kopie: uit een Linkwarden-import of van de plugin
-`links-archief`. De plugin staat **standaard aan** (alles blijft in VaultX); uit zetten kan onder
-*Instellingen > Plugins* > *Markeringen in Links*. Uit = geen markeringen tonen of maken; wat je
-markeerde, blijft bewaard en staat er weer als je de plugin aanzet.
+Like Linkwarden's *highlights* you mark pieces of text in a **readable copy**, with a colour
+and a note. It works with every readable copy: from a Linkwarden import or from the
+`links-archief` plugin. The plugin is **on by default** (everything stays in VaultX); you can turn it off under
+*Settings > Plugins* > *Highlights in Links*. Off = no highlights shown or created; what you
+highlighted is kept and is back when you turn the plugin on.
 
-- Open de leesbare versie (**Leesbaar** bij een link) en **selecteer tekst**, met de muis, door te
-  dubbelklikken op een woord of op een gsm. Onderaan verschijnt een balk: typ eventueel een
-  **notitie** en kies een kleur (*Geel*, *Groen*, *Blauw* of *Roze*). *Annuleren* of Escape laat de
-  selectie vallen. Een selectie mag over meer alinea's lopen; hoogstens 5000 tekens.
-- Onder de kopie staat **Markeringen** met alles wat je in die kopie markeerde, in de volgorde van de
-  tekst: **Tonen** springt ernaartoe, **Bewerken** verandert de kleur of de notitie, **Weghalen** haalt
-  ze weg (met *Ongedaan maken*). Een markering aanklikken in de tekst opent ze om te bewerken; met de
-  muis erboven zie je de notitie.
-- Bij de link staat *Leesbaar · 3 markeringen*.
-- **Markeringen** in de zijbalk toont alle markeringen, de nieuwste eerst. Het zoekveld zoekt dan in
-  de gemarkeerde tekst, de notitie en de titel of het adres van de link (elk woord moet ergens staan,
-  een stuk van een woord volstaat); filteren op kleur kan ook. De naam van de link opent de kopie op
-  die markering.
-- Ook de gewone **zoekbalk** van Links vindt een link via de tekst of de notitie van een markering (een
-  stuk van een woord volstaat). Onder de link staat dan *Markering:* of *Notitie bij een markering:* met
-  het gevonden stuk in de kleur van de markering; een klik erop opent de kopie op die plek. De
-  markeringen blijven ook zonder kopie vindbaar.
+- Open the readable version (**Readable** on a link) and **select text**, with the mouse, by
+  double-clicking a word or on a phone. A bar appears at the bottom: optionally type a
+  **note** and choose a colour (*Yellow*, *Green*, *Blue* or *Pink*). *Cancel* or Escape drops the
+  selection. A selection may span several paragraphs; at most 5000 characters.
+- Below the copy, **Highlights** lists everything you highlighted in that copy, in the order of the
+  text: **Show** jumps to it, **Edit** changes the colour or the note, **Remove** removes
+  it (with *Undo*). Clicking a highlight in the text opens it for editing; hovering with the
+  mouse shows the note.
+- The link shows *Readable · 3 highlights*.
+- **Highlights** in the sidebar shows all highlights, newest first. The search field then searches
+  the highlighted text, the note and the link's title or address (every word must be somewhere,
+  part of a word is enough); filtering by colour works too. The link's name opens the copy at
+  that highlight.
+- The regular **search bar** of Links also finds a link through the text or note of a highlight (part
+  of a word is enough). The link then shows *Highlight:* or *Note on a highlight:* with
+  the found piece in the highlight's colour; clicking it opens the copy at that spot. The
+  highlights stay findable without a copy too.
 
-VaultX bewaart het gemarkeerde stuk zelf, met wat ervoor en erna staat en waar het ongeveer stond.
-Zo vindt het een markering terug als je de kopie **opnieuw bewaart** en de tekst verschoof. Staat het
-stuk er niet meer, dan blijft de markering in de lijst, met *Niet meer gevonden in deze kopie*. Zonder
-kopie (verwijderd) blijven de markeringen ook: onder Markeringen staat dan *geen leesbare kopie meer*
-en de naam opent de site zelf. Een link verwijderen haalt zijn markeringen mee weg. Twee markeringen
-die overlappen, toont de kopie na elkaar: de latere begint waar de eerste ophoudt. Hoogstens 500
-markeringen per link.
+VaultX keeps the highlighted piece itself, with what comes before and after it and roughly where it was.
+That way it finds a highlight again when you **save the copy again** and the text shifted. If the
+piece is no longer there, the highlight stays in the list, with *No longer found in this copy*. Without a
+copy (deleted) the highlights stay too: under Highlights it then says *no readable copy any more*
+and the name opens the site itself. Deleting a link removes its highlights too. Two highlights
+that overlap are shown one after the other by the copy: the later one starts where the first ends. At most 500
+highlights per link.
 
-Met het toetsenbord: zet *caret browsing* aan in de browser (F7) om tekst te selecteren; de balk volgt
-na de kopie (Tab). Een schermlezer hoort *Gemarkeerd in het groen.* na het bewaren.
+With the keyboard: turn on *caret browsing* in the browser (F7) to select text; the bar follows
+after the copy (Tab). A screen reader hears *Highlighted in green.* after saving.
 
-*Exporteren* neemt de markeringen mee bij hun link (`highlights`: tekst, kleur, notitie en de
-context om ze terug te vinden). Importeren zet ze terug, ook bij een ander account; dezelfde
-markering (zelfde tekst op dezelfde plek) komt er geen tweede keer bij. Staat de plugin uit, dan
-zitten ze niet in de export en slaat importeren ze over, met een melding hoeveel. De import uit de
-Linkwarden-database neemt je Linkwarden-markeringen mee (zie Importeren).
+*Export* takes the highlights along with their link (`highlights`: text, colour, note and the
+context to find them again). Importing puts them back, also for another account; the same
+highlight (same text in the same place) is not added a second time. If the plugin is off, they
+are not in the export and importing skips them, with a notice saying how many. The import from the
+Linkwarden database brings your Linkwarden highlights along (see Importing).
 
-## Kapotte links vinden (plugin `links-controle`)
+## Finding broken links (plugin `links-controle`)
 
-Sites verdwijnen of verhuizen. Met deze plugin kijkt VaultX **eens per week** na of elke link nog
-antwoordt. De plugin staat **standaard uit**: aan betekent dat VaultX die sites zelf bezoekt
-(*Instellingen > Plugins* > *Kapotte links vinden*).
+Sites disappear or move. With this plugin VaultX checks **once a week** whether every link still
+answers. The plugin is **off by default**: on means VaultX visits those sites itself
+(*Settings > Plugins* > *Find broken links*).
 
-- In de zijbalk van Links staat dan **Kapot**, met het aantal. Bovenaan die lijst staat hoeveel van
-  je links al nagekeken zijn en hoeveel de laatste keer niet antwoordden.
-- Bij een kapotte link staat waarom en sinds wanneer (*Kapot: HTTP 404, sinds 9 dec 2026*), met
-  **Opnieuw nakijken** (meteen; hoogstens eens per 30 seconden per link). Antwoordt de site weer,
-  dan verdwijnt de link uit *Kapot*.
-- **Er wordt niets vanzelf verwijderd.** Verwijderen of het adres aanpassen doe je zelf; een nieuw
-  adres wordt in de volgende ronde nagekeken.
+- The Links sidebar then has **Broken**, with the count. At the top of that list it says how many of
+  your links have been checked and how many did not answer last time.
+- A broken link shows why and since when (*Broken: HTTP 404, since 9 Dec 2026*), with
+  **Check again** (at once; at most once per 30 seconds per link). If the site answers again,
+  the link leaves *Broken*.
+- **Nothing is deleted automatically.** You delete it or change the address yourself; a new
+  address is checked in the next round.
 
-Wanneer is een link kapot?
+When is a link broken?
 
-| Antwoord | Gevolg |
+| Answer | Result |
 |----------|--------|
-| HTTP 404 of 410, of de host bestaat niet (meer) | meteen kapot |
-| HTTP 500 of hoger, geen antwoord binnen 10 seconden (15 in totaal), geen verbinding, een fout in het certificaat, meer dan 3 doorverwijzingen | onbereikbaar: de dag erna nog eens; **drie keer na elkaar** = kapot |
-| Elk ander antwoord, ook 401, 403 of 429 (de site bestaat, maar wil geen bezoek van een robot) | in orde |
-| Een adres op het LAN (bij een gewone gebruiker) of geen http/https | niet nagekeken |
+| HTTP 404 or 410, or the host does not exist (any more) | broken at once |
+| HTTP 500 or higher, no answer within 10 seconds (15 in total), no connection, a certificate error, more than 3 redirects | unreachable: try again the next day; **three times in a row** = broken |
+| Any other answer, including 401, 403 or 429 (the site exists, but does not want visits from a robot) | fine |
+| An address on the LAN (for a regular user) or no http/https | not checked |
 
-Antwoordt in een ronde geen enkele van minstens drie links die de vorige keer wel antwoordden, dan
-ligt het aan het netwerk van VaultX zelf: die ronde telt niet en VaultX probeert het na een uur
-opnieuw, hoogstens een dag lang.
+If in a round none of at least three links that answered last time answers, it is
+VaultX's own network: that round does not count and VaultX tries again after an hour,
+for at most a day.
 
-Veiligheid en privacy: dezelfde beveiligde fetch als de leesbare kopie, de RSS-feeds en de
-websitepictogrammen. Enkel publieke adressen of je eigen apps uit NPM en de catalogus; een
-**beheerder** laat ook links op het LAN nakijken. VaultX leest hoogstens 16 kB van het antwoord en
-stuurt geen cookies of aanmeldgegevens mee. De site ziet het IP-adres van je VaultX-server (en de
-User-Agent *VaultX link check*), niet je browser. Hoogstens 20 links per minuut en 2 per site per
-ronde; met meerdere nodes kijkt telkens één node een link na. Opnieuw nakijken met de hand staat in
-de auditlog (`links.check`) met enkel de host en de uitkomst; de wekelijkse ronde niet. De plugin
-uitzetten stopt de rondes en verbergt *Kapot*; de stand blijft bewaard tot je hem weer aanzet.
+Security and privacy: the same secured fetch as the readable copy, the RSS feeds and the
+website icons. Only public addresses or your own apps from NPM and the catalogue; an
+**administrator** also has links on the LAN checked. VaultX reads at most 16 kB of the answer and
+sends no cookies or credentials. The site sees your VaultX server's IP address (and the
+User-Agent *VaultX link check*), not your browser. At most 20 links per minute and 2 per site per
+round; with several nodes one node checks a link each time. Checking again by hand is in
+the audit log (`links.check`) with only the host and the outcome; the weekly round is not. Turning the plugin
+off stops the rounds and hides *Broken*; the state is kept until you turn it on again.
 
-## Een collectie delen (plugin `links-delen`)
+## Sharing a collection (plugin `links-delen`)
 
-Zoals de publieke collecties van Linkwarden, maar met een geheime link. De plugin staat **standaard
-uit**: aan betekent dat iedereen met zo'n link die collectie kan lezen (*Instellingen > Plugins* >
-*Collecties delen in Links*).
+Like Linkwarden's public collections, but with a secret link. The plugin is **off by
+default**: on means anyone with such a link can read that collection (*Settings > Plugins* >
+*Share collections in Links*).
 
-- Open een collectie en klik **Delen** (of **Gedeelde links** onderaan de zijbalk). Kies hoe lang de
-  link geldt (1 dag, 7, 30 of 90 dagen of 1 jaar; nooit voor altijd), of de **subcollecties**
-  meedoen (ook die er later bijkomen) en eventueel voor wie hij is: dat label ziet enkel jij.
-- **Geheime link maken** toont de link, `https://vaultx.example.com/gedeeld#…`, met **Kopiëren**.
-  **Je ziet hem één keer**: VaultX bewaart enkel een hash (SHA-256) van het geheime deel. Kwijt? Maak
-  een nieuwe en trek de oude in. De link begint met het adres uit `VAULTX_PUBLIC_URL`, ook als je
-  VaultX via het LAN opende.
-- Wie de link opent, ziet zonder in te loggen de naam en beschrijving van de collectie en per link
-  de titel, het adres, de beschrijving, de tags en de datum, met een zoekveld (subcollecties elk
-  onder een eigen kop). Niet: leesbare kopieën, screenshots of tekst van de pagina's, het label of
-  wie deelde. Enkel gewone adressen (http, https, ftp, mailto) zijn klikbaar. Bij meer dan 2000 links
-  toont de pagina de 2000 nieuwste.
-- Onder **Gedeelde links** staat per link tot wanneer hij geldt en hoe vaak (en wanneer laatst) hij
-  geopend werd. **Intrekken** werkt meteen; een verlopen link kan je er verwijderen.
-- Een collectie verwijderen haalt haar deellinks mee weg. Een gedeactiveerd account deelt niets
-  meer. De plugin uitzetten maakt elke deellink onbruikbaar; zet je hem weer aan, dan werken de
-  links die nog niet verlopen zijn opnieuw.
+- Open a collection and click **Share** (or **Shared links** at the bottom of the sidebar). Choose how long the
+  link is valid (1 day, 7, 30 or 90 days or 1 year; never forever), whether the **subcollections**
+  are included (also those added later) and optionally who it is for: only you see that label.
+- **Create secret link** shows the link, `https://vaultx.example.com/gedeeld#…`, with **Copy**.
+  **You see it once**: VaultX only keeps a hash (SHA-256) of the secret part. Lost it? Create
+  a new one and revoke the old one. The link starts with the address from `VAULTX_PUBLIC_URL`, even if you
+  opened VaultX through the LAN.
+- Whoever opens the link sees, without signing in, the collection's name and description and per link
+  the title, the address, the description, the tags and the date, with a search field (subcollections each
+  under their own heading). Not: readable copies, screenshots or page text, the label or
+  who shared. Only regular addresses (http, https, ftp, mailto) are clickable. With more than 2000 links
+  the page shows the 2000 newest.
+- Under **Shared links** each link shows until when it is valid and how often (and when last) it
+  was opened. **Revoke** works at once; you can delete an expired link there.
+- Deleting a collection removes its share links too. A deactivated account shares nothing
+  any more. Turning the plugin off makes every share link unusable; if you turn it on again, the
+  links that have not expired work again.
 
-Privacy en veiligheid: het geheime deel staat na de `#`, dus de browser stuurt het nooit mee als hij
-de pagina laadt: niet in de access log van NPM of nginx en niet in een Referer. De pagina vraagt de
-inhoud op met één `POST /api/v1/gedeeld`, met het token in de body. Zoekmachines nemen de pagina niet
-op (`X-Robots-Tag: noindex` op het antwoord en `<meta name="robots" content="noindex">` in de
-webinterface). Aanmaken en intrekken staan in de auditlog (`links.share.create`,
-`links.share.revoke`) met de naam van de collectie, nooit de link. Hoogstens 100 deellinks per
-gebruiker (ook verlopen).
+Privacy and security: the secret part is after the `#`, so the browser never sends it when it
+loads the page: not in the access log of NPM or nginx and not in a Referer. The page requests the
+content with one `POST /api/v1/gedeeld`, with the token in the body. Search engines do not index the page
+(`X-Robots-Tag: noindex` on the answer and `<meta name="robots" content="noindex">` in the
+web interface). Creating and revoking are in the audit log (`links.share.create`,
+`links.share.revoke`) with the collection's name, never the link. At most 100 share links per
+user (expired ones included).
 
-## Collecties delen met mensen (plugin `links-samenwerken`)
+## Sharing collections with people (plugin `links-samenwerken`)
 
-Zoals de gedeelde collecties van Linkwarden: deel een collectie met **gebruikers en teams van je
-organisaties**, zonder geheime link. Open een collectie en klik **Delen met mensen**. Zoek een gebruiker
-of een team, kies de rol en klik **Delen**:
+Like Linkwarden's shared collections: share a collection with **users and teams of your
+organisations**, without a secret link. Open a collection and click **Share with people**. Search for a user
+or a team, choose the role and click **Share**:
 
-- **Bekijken**: ze zien de collectie en haar subcollecties (ook die er later bijkomen) in Links onder
-  **Gedeeld met mij**, met de links, hun tags, de beschrijving en de bewaarde kopieën (leesbare kopie,
-  screenshot, pdf, bestanden), met een zoekveld.
-- **Bewerken**: ook links toevoegen, wijzigen, verplaatsen naar een andere collectie van jou die ze mogen
-  bewerken, en verwijderen. Wat ze toevoegen, blijft van jou (de eigenaar), net als nieuwe tags.
+- **View**: they see the collection and its subcollections (also those added later) in Links under
+  **Shared with me**, with the links, their tags, the description and the saved copies (readable copy,
+  screenshot, PDF, files), with a search field.
+- **Edit**: also add, change, move links to another collection of yours that they may
+  edit, and delete them. What they add stays yours (the owner), as do new tags.
 
-Wat van jou alleen is, zien ze niet: wat je vastpinde, je leeslijst, je markeringen en de tekst van de
-pagina's om in te zoeken. De collectie zelf beheer je enkel zelf (naam, subcollecties, verwijderen, met
-wie ze gedeeld is). Krijgt iemand dezelfde collectie via een team en rechtstreeks, dan telt de ruimste
-rol. Een team volgt Authentik: wie uit het team gaat, ziet de collectie vanaf de volgende aanmelding niet
-meer. Een subcollectie die je buiten de gedeelde collectie zet, is niet meer gedeeld.
+What is yours alone they do not see: what you pinned, your reading list, your highlights and the page
+text used for searching. You manage the collection itself only yourself (name, subcollections, deleting,
+with whom it is shared). If someone gets the same collection through a team and directly, the broadest
+role counts. A team follows Authentik: whoever leaves the team no longer sees the collection from the next sign-in
+on. A subcollection you move outside the shared collection is no longer shared.
 
-Wie je rechtstreeks toevoegde, kan de collectie zelf **verlaten** (een team kan enkel de eigenaar
-weghalen). Een collectie verwijderen haalt alle leden mee weg; een gedeactiveerd account deelt niets
-meer. Delen, een rol wijzigen, niet meer delen
-en verlaten staan in de auditlog (`links.collection.member_add`, `member_role`, `member_remove`,
-`member_leave`), met de naam van de collectie en wie; links toevoegen of verwijderen in een gedeelde
-collectie zoals gewoonlijk (`links.link.create`, `links.link.delete`) met `via` = `gedeeld`.
+Someone you added directly can **leave** the collection themselves (only the owner can remove
+a team). Deleting a collection removes all members too; a deactivated account shares nothing
+any more. Sharing, changing a role, unsharing
+and leaving are in the audit log (`links.collection.member_add`, `member_role`, `member_remove`,
+`member_leave`), with the collection's name and who; adding or deleting links in a shared
+collection as usual (`links.link.create`, `links.link.delete`) with `via` = `gedeeld`.
 
-De plugin staat **standaard aan**: er gaat niets naar buiten en wie een collectie ziet, is aangemeld en
-zit in een van je organisaties. Uit zetten kan onder *Instellingen > Plugins* > *Collecties delen met
-mensen in Links*; dan ziet niemand nog wat gedeeld werd, maar de leden blijven bewaard en zijn er terug
-als je de plugin weer aanzet.
+The plugin is **on by default**: nothing goes outside and whoever sees a collection is signed in and
+in one of your organisations. You can turn it off under *Settings > Plugins* > *Share collections with
+people in Links*; then nobody sees what was shared any more, but the members are kept and are back
+when you turn the plugin on again.
 
-## Kaarten (plugin `links-kaarten`)
+## Cards (plugin `links-kaarten`)
 
-Bovenaan Links kies je **Lijst** of **Kaarten**, zoals in Linkwarden; je browser onthoudt de keuze. Een
-kaart toont bovenaan een afbeelding, daaronder dezelfde titel, host, collectie, tags, kopieën en knoppen
-als in de lijst (ook *Selecteren* werkt). De plugin staat **standaard aan**; uit = enkel de lijst.
+At the top of Links you choose **List** or **Cards**, as in Linkwarden; your browser remembers the choice. A
+card shows an image at the top, below it the same title, host, collection, tags, copies and buttons
+as in the list (*Select* works too). The plugin is **on by default**; off = only the list.
 
-Welke afbeelding:
+Which image:
 
-1. de **voorbeeldafbeelding** (`preview`) uit een Linkwarden-import;
-2. of de afbeelding die de pagina zelf voor een voorbeeld opgeeft (`og:image` of `twitter:image`), die
-   VaultX bij een **nieuwe leesbare kopie** mee bewaart (plugin `links-archief`). Met dezelfde beveiligde
-   fetch als de kopie en de websitepictogrammen, hoogstens 512 KB en enkel PNG, JPEG of WebP, op de
-   inhoud gecontroleerd (geen SVG). Lukt dat niet, dan lukt de kopie toch, zonder afbeelding; een vorige
-   afbeelding blijft dan staan. *Opnieuw bewaren* vervangt ze. Staat `links-kaarten` uit, dan haalt VaultX
-   geen afbeelding op;
-3. anders de bovenkant van de **screenshot** uit Linkwarden;
-4. anders het pictogram van de site.
+1. the **preview image** (`preview`) from a Linkwarden import;
+2. or the image the page itself declares for a preview (`og:image` or `twitter:image`), which
+   VaultX keeps along with a **new readable copy** (plugin `links-archief`). With the same secured
+   fetch as the copy and the website icons, at most 512 KB and only PNG, JPEG or WebP, checked
+   on content (no SVG). If that fails, the copy still succeeds, without an image; a previous
+   image then stays. *Save again* replaces it. If `links-kaarten` is off, VaultX fetches
+   no image;
+3. otherwise the top of the **screenshot** from Linkwarden;
+4. otherwise the site's icon.
 
-De afbeeldingen laden pas als de kaart in beeld komt. In de auditlog staat bij `links.archive.save` enkel
-of er een afbeelding bij kwam, niet haar adres.
+The images only load when the card comes into view. The audit log only records with `links.archive.save`
+whether an image came along, not its address.
 
-## Bestanden bewaren (plugin `links-bestanden`)
+## Keeping files (plugin `links-bestanden`)
 
-Een pdf of afbeelding die je wil bijhouden, zoals een factuur, handleiding of foto van een
-typeplaatje, bewaar je als **link zonder adres**, zoals de opgeladen bestanden in Linkwarden. De plugin
-staat **standaard aan** (alles blijft in VaultX); uit zetten kan onder *Instellingen > Plugins* >
-*Bestanden bewaren in Links*.
+A PDF or image you want to keep, such as an invoice, manual or photo of a
+rating plate, you keep as a **link without an address**, like the uploaded files in Linkwarden. The plugin
+is **on by default** (everything stays in VaultX); you can turn it off under *Settings > Plugins* >
+*Keep files in Links*.
 
-- **Link toevoegen** > **Bestand**: kies het bestand, met een titel (leeg = de bestandsnaam zonder
-  extensie), beschrijving, collectie, tags en vastpinnen zoals bij een gewone link. Of **sleep** een
-  bestand op Links: dan opent dat venster met het bestand al gekozen.
-- Een **pdf** of een afbeelding in **PNG, JPEG, WebP of GIF**, tot **100 MB**. VaultX kijkt naar de
-  inhoud (de eerste bytes), niet naar de naam of naar wat de browser zegt; iets anders weigert het.
-- In de lijst staat het met 📄 of 🖼️ en de soort en grootte (*PDF · 1.6 MB*) in plaats van een host.
-  De **titel opent het bestand** in een nieuw tabblad (de pdf-viewer of de afbeelding van je browser);
-  **Downloaden** geeft het met de titel als bestandsnaam. Als kaart (plugin `links-kaarten`) is een
-  afbeelding haar eigen voorbeeld; een pdf krijgt een pictogram.
-- **Bewerken** werkt zoals bij een gewone link; het adres is optioneel. Vul je er toch een in, dan
-  wordt het een gewone link en blijft het bestand erbij.
-- **Zoeken** vindt een bestand op titel, beschrijving en tags (niet op de tekst in de pdf). Ctrl+O
-  opent het bestand.
+- **Add link** > **File**: choose the file, with a title (empty = the file name without
+  extension), description, collection, tags and pinning as with a regular link. Or **drop** a
+  file onto Links: that dialog then opens with the file already chosen.
+- A **PDF** or an image in **PNG, JPEG, WebP or GIF**, up to **100 MB**. VaultX looks at the
+  content (the first bytes), not at the name or at what the browser says; it refuses anything else.
+- In the list it shows with 📄 or 🖼️ and the type and size (*PDF · 1.6 MB*) instead of a host.
+  The **title opens the file** in a new tab (your browser's PDF viewer or image);
+  **Download** gives it with the title as file name. As a card (plugin `links-kaarten`) an
+  image is its own preview; a PDF gets an icon.
+- **Edit** works as for a regular link; the address is optional. If you do fill one in,
+  it becomes a regular link and the file stays with it.
+- **Search** finds a file by title, description and tags (not by the text in the PDF). Ctrl+O
+  opens the file.
 
-Hoe het opladen gaat: de browser stuurt het bestand in stukjes van **768 KB** (een stuk dat door de
-verbinding mislukt, probeert hij nog twee keer), en daarna zet één verzoek de stukken in PostgreSQL
-samen. Zo volstaat de standaardlimiet van nginx (`client_max_body_size 1m`): er is **geen extra
-nginx-regel** nodig, ook niet in het nginx-template van ClusterForge. Een afgebroken upload
-(*Afbreken*, het venster sluiten, een fout) haalt zijn stukken weg; wat toch blijft liggen, ruimt VaultX
-na een halve dag op. Eén gebruiker kan tegelijk hoogstens 200 MB aan stukken hebben liggen.
+How uploading works: the browser sends the file in pieces of **768 KB** (a piece that fails because of the
+connection is retried twice), and then one request assembles the pieces in
+PostgreSQL. That way nginx's default limit (`client_max_body_size 1m`) is enough: **no extra
+nginx line** is needed, not in the ClusterForge nginx template either. An aborted upload
+(*Abort*, closing the dialog, an error) removes its pieces; whatever is left anyway, VaultX cleans up
+after half a day. One user can have at most 200 MB of pieces lying around at a time.
 
-Het bestand is een archief van de link: een pdf als `pdf`, een afbeelding als `screenshot`. Het staat
-dus in PostgreSQL en in de nachtelijke back-up, maar niet in **Exporteren** (net als de andere
-archieven): daar staat de link met een leeg adres, en een import slaat hem over met een melding. Een
-gedeelde collectie (plugin `links-delen`) toont geen bestanden, Dubbels en *Kapotte links* slaan ze
-over. In de auditlog staat bij `links.link.create` enkel `bestand` (`pdf` of `afbeelding`) en de
-grootte, nooit de naam: die kan veel zeggen.
+The file is an archive of the link: a PDF as `pdf`, an image as `screenshot`. So it is
+in PostgreSQL and in the nightly backup, but not in **Export** (like the other
+archives): the link is there with an empty address, and an import skips it with a notice. A
+shared collection (plugin `links-delen`) shows no files; Duplicates and *Broken links* skip them.
+The audit log only has `bestand` (`pdf` or `afbeelding`, image) and the size with
+`links.link.create`, never the name: that can say a lot.
 
-## Dubbele links opruimen (plugin `links-dubbels`)
+## Cleaning up duplicate links (plugin `links-dubbels`)
 
-Na een paar imports (Linkwarden, de bladwijzers van twee browsers) staat dezelfde pagina vaak meer dan
-eens in Links. **Dubbels** in de zijbalk toont de links die op hetzelfde adres uitkomen, per groep met
-de collectie, de datum, de tags, de kopieën en de markeringen van elke link. De plugin staat **standaard
-aan** (alles blijft in VaultX); uit zetten kan onder *Instellingen > Plugins* > *Dubbele links opruimen*.
+After a few imports (Linkwarden, the bookmarks of two browsers) the same page is often in Links more than
+once. **Duplicates** in the sidebar shows the links that end up at the same address, per group with
+the collection, the date, the tags, the copies and the highlights of each link. The plugin is **on by
+default** (everything stays in VaultX); you can turn it off under *Settings > Plugins* > *Clean up duplicate links*.
 
-Hetzelfde adres betekent: na het opschonen gelijk. VaultX laat weg:
+The same address means: equal after cleaning up. VaultX leaves out:
 
-- volgcodes: alles wat met `utm_` begint, en `fbclid`, `gclid`, `msclkid`, `mc_cid`, `mc_eid`,
-  `igshid`, `yclid`, `_hsenc`, `mkt_tok`, de campagnes van Matomo (`pk_campaign`, `mtm_source`, ...)
-  en nog enkele (zie `TRACKING` in `backend/app/services/link_duplicates.py`);
-- `www.` voor de host, de standaardpoort (80 of 443) en een `/` op het einde van het pad;
-- het `#`-deel, behalve `#/…` en `#!…`: dat zijn de pagina's van een web-app.
+- tracking codes: everything starting with `utm_`, and `fbclid`, `gclid`, `msclkid`, `mc_cid`, `mc_eid`,
+  `igshid`, `yclid`, `_hsenc`, `mkt_tok`, Matomo's campaigns (`pk_campaign`, `mtm_source`, ...)
+  and a few more (see `TRACKING` in `backend/app/services/link_duplicates.py`);
+- `www.` before the host, the default port (80 or 443) and a `/` at the end of the path;
+- the `#` part, except `#/…` and `#!…`: those are a web app's pages.
 
-http en https tellen als hetzelfde adres, de parameters in een andere volgorde ook. Hoofdletters in de
-host tellen niet, in het pad wel (`/Docs` en `/docs` kunnen twee pagina's zijn); een andere
-parameter (`?id=1` en `?id=2`) of een andere host (`shop.example.com`) is een andere pagina.
+http and https count as the same address, as do the parameters in another order. Capitals in the
+host do not count, in the path they do (`/Docs` and `/docs` can be two pages); another
+parameter (`?id=1` and `?id=2`) or another host (`shop.example.com`) is another page.
 
-Per groep kies je welke link **blijft**; VaultX stelt er een voor: een vastgepinde, anders een in
-een collectie, anders de oudste. **Samenvoegen** (twee klikken: *Zeker?*) houdt van die link het
-adres, de collectie en de datum, en zet erbij wat de andere hebben:
+Per group you choose which link **stays**; VaultX suggests one: a pinned one, otherwise one in
+a collection, otherwise the oldest. **Merge** (two clicks: *Sure?*) keeps that link's
+address, collection and date, and adds what the others have:
 
-- hun **tags**;
-- hun **markeringen** (dezelfde tekst op dezelfde plaats maar één keer);
-- hun **leesbare kopieën en archieven**, voor elke soort die de link nog niet heeft (van de nieuwste
-  dubbel eerst), met de tekst van de pagina voor het zoeken;
-- een titel of beschrijving als die van de link leeg is, en vastgepind als een van hen dat was;
-- de leesstand (plugin `links-leeslijst`): wat je het laatst deed met een van hen.
+- their **tags**;
+- their **highlights** (the same text in the same place only once);
+- their **readable copies and archives**, for every kind the link does not have yet (from the newest
+  duplicate first), with the page text for searching;
+- a title or description if the link's is empty, and pinned if one of them was;
+- the reading state (plugin `links-leeslijst`): what you last did with one of them.
 
-Daarna gaan de andere weg. Alles of niets. **Alles samenvoegen** doet dat voor de eerste 200 groepen
-met het voorstel; zijn er meer, dan zegt VaultX hoeveel er nog over zijn. In de auditlog:
-`links.merge` met de aantallen en enkel de host, nooit het adres.
+Then the others go. All or nothing. **Merge all** does that for the first 200 groups
+with the suggestion; if there are more, VaultX says how many are left. In the audit log:
+`links.merge` with the counts and only the host, never the address.
 
-## Leeslijst (plugin `links-leeslijst`)
+## Reading list (plugin `links-leeslijst`)
 
-Zoals Pocket en Wallabag: zet een link op **Later lezen** met de bladwijzer naast de link (of vink
-*Later lezen* aan bij *Link toevoegen*). **Leeslijst** in de zijbalk toont wat je zo bewaarde en nog niet
-las, wat je het laatst erop zette eerst, met het aantal ernaast; *Oudste eerst* draait dat om. Het vinkje
-naast de link zet hem op **Gelezen**: dan gaat hij van de leeslijst en staat hij onder *Gelezen* (de
-knop bovenaan de leeslijst), het laatst gelezen eerst.
+Like Pocket and Wallabag: put a link on **Read later** with the bookmark next to the link (or tick
+*Read later* in *Add link*). **Reading list** in the sidebar shows what you saved that way and have not
+read yet, most recently added first, with the count next to it; *Oldest first* reverses that. The checkbox
+next to the link marks it **Read**: then it leaves the reading list and shows under *Read* (the
+button at the top of the reading list), most recently read first.
 
-- Een link is ook **vanzelf gelezen** als je zijn leesbare kopie tot het einde leest: komt het einde van
-  de tekst in beeld nadat je scrolde, dan zegt het venster *Gelezen: je las tot het einde.* Past de hele
-  kopie meteen op het scherm, dan niet (openen is nog geen lezen): daarvoor is er *Markeren als gelezen*
-  onder de kopie. Opende je de kopie vanuit een markering, dan ook niet.
-- **Ongelezen** (het vinkje nog eens) zet een link terug op de leeslijst als hij erop stond. Een gelezen
-  link opnieuw op *Later lezen* zetten maakt hem weer ongelezen, bovenaan de leeslijst.
-- Ook een link die nooit op de leeslijst stond, kan je op *Gelezen* zetten.
-- **Selecteren** heeft dan ook *Later lezen* en *Gelezen*: zo zet je in één keer een hele reeks op de
-  leeslijst, of lees je ze in één keer "weg".
-- **Exporteren** neemt de leesstand mee (`read_later_at` en `read_at`) en importeren zet hem terug; een
-  link die hier al een leesstand heeft, houdt die. **Dubbels** samenvoegen houdt wat je het laatst deed
-  met een van hen.
+- A link is also **read automatically** when you read its readable copy to the end: if the end of
+  the text comes into view after you scrolled, the dialog says *Read: you read to the end.* If the whole
+  copy fits on the screen right away, it does not (opening is not reading yet): for that there is *Mark as read*
+  below the copy. If you opened the copy from a highlight, it does not either.
+- **Unread** (the checkbox again) puts a link back on the reading list if it was on it. Putting a read
+  link on *Read later* again makes it unread again, at the top of the reading list.
+- A link that was never on the reading list can also be marked *Read*.
+- **Select** then also has *Read later* and *Read*: that way you put a whole series on the
+  reading list at once, or "read" them all at once.
+- **Export** takes the reading state along (`read_later_at` and `read_at`) and importing puts it back; a
+  link that already has a reading state here keeps it. Merging **Duplicates** keeps what you last did
+  with one of them.
 
-De plugin staat **standaard aan** (alles blijft in VaultX); uit zetten kan onder *Instellingen >
-Plugins* > *Leeslijst in Links*. Dan zie je geen leeslijst en geen knoppen meer, maar wat erop stond,
-blijft bewaard. Op of van de leeslijst zetten en lezen komen niet in de auditlog (lezen is geen beheer);
-een bulkactie wel, zoals de andere (`links.bulk`).
+The plugin is **on by default** (everything stays in VaultX); you can turn it off under *Settings >
+Plugins* > *Reading list in Links*. Then you see no reading list and no buttons, but what was on it
+is kept. Putting on or off the reading list and reading do not go into the audit log (reading is not administration);
+a bulk action does, like the others (`links.bulk`).
 
-## Bladwijzerbalk in Links (plugin `links-bladwijzerbalk`, experimenteel)
+## Bookmarks bar in Links (plugin `links-bladwijzerbalk`, experimental)
 
-Met VaultX Invuller (vanaf 0.9.15) is de **bladwijzerbalk van je browser een collectie in Links**, in beide
-richtingen. Een map op de balk is een subcollectie, een bladwijzer een link, in dezelfde volgorde.
+With VaultX Invuller (from 0.9.15) your **browser's bookmarks bar is a collection in Links**, in both
+directions. A folder on the bar is a subcollection, a bookmark a link, in the same order.
 
-- **Aanzetten**, per browser: klik op het VaultX-icoon > **Instellingen** > *Bladwijzerbalk in Links* >
-  **Bladwijzerbalk syncen met een collectie in Links**. De extensie vraagt dan de toestemming voor je
-  bladwijzers. De eerste keer maakt VaultX de collectie **Bladwijzerbalk** (*Bookmarks bar* in het Engels; hernoemen mag) en voegt samen wat
-  al in Links en op de balk stond: niets gaat verloren, dubbels komen er één keer in.
-- **Van de balk naar Links**: wat je op de balk toevoegt, hernoemt, verplaatst of verwijdert, staat binnen een
-  minuut in Links (een halve minuut na de wijziging, en anders bij elke synchronisatie om de 5 minuten).
-- **Van Links naar de balk**: een link toevoegen, hernoemen, verplaatsen of verwijderen in de collectie (of een
-  submap) staat bij de volgende ronde op de balk van **elke** browser waar het aan staat. Een link die je in Links
-  toevoegt, komt achteraan in zijn map.
-- In Links staat *· Bladwijzerbalk* achter de collectie, en in die collectie sorteert de lijst standaard op
-  **Volgorde van de balk** (ook de submappen in de zijbalk).
-- Tags, beschrijving, leesbare kopieën, markeringen en de leesstand zitten niet op de balk en blijven bij de
-  link, ook als je de bladwijzer hernoemt of naar een andere map sleept (VaultX herkent hem aan zijn adres).
-- **Enkel in de browser** blijft wat Links niet kan bewaren: bookmarklets (`javascript:`), scheidingslijnen en
-  slimme mappen (`place:`) van Firefox, interne pagina's (`chrome://`, `about:`) en mappen zonder naam. Ze
-  blijven op hun plaats staan; het popupvenster zegt hoeveel. Een bestand in Links (link zonder adres) staat
-  niet op de balk.
-- **Grote verwijderingen** wachten op jou, zoals bij het VaultX-profiel: zou een browser minstens 20 bladwijzers
-  en meer dan de helft uit Links halen (bv. een nieuw, leeg profiel), dan vraagt het popupvenster eerst
-  **Toch doorvoeren** of **Terughalen uit Links**.
-- **De collectie verwijderen** in Links haalt niets van de balk: bij de volgende ronde maakt de browser een nieuwe
-  collectie met wat op zijn balk staat.
-- Schrijven twee browsers (of jij in de webinterface) tegelijk, dan weigert VaultX de tweede (409) en voegt die
-  opnieuw samen: er gaat geen wijziging verloren.
+- **Turning it on**, per browser: click the VaultX icon > **Settings** > *Bookmarks bar in Links* >
+  **Sync the bookmarks bar with a collection in Links**. The extension then asks for permission for your
+  bookmarks. The first time VaultX creates the collection **Bookmarks bar** (*Bladwijzerbalk* in Dutch; you may rename it) and merges what
+  was already in Links and on the bar: nothing is lost, duplicates go in once.
+- **From the bar to Links**: what you add, rename, move or delete on the bar is in Links within a
+  minute (half a minute after the change, and otherwise at every sync every 5 minutes).
+- **From Links to the bar**: adding, renaming, moving or deleting a link in the collection (or a
+  subfolder) shows up at the next round on the bar of **every** browser where it is on. A link you add in Links
+  goes at the end of its folder.
+- In Links the collection shows *· Bookmarks bar*, and in that collection the list sorts by
+  **Order of the bar** by default (the subfolders in the sidebar too).
+- Tags, description, readable copies, highlights and the reading state are not on the bar and stay with the
+  link, even if you rename the bookmark or drag it to another folder (VaultX recognises it by its address).
+- **Only in the browser** stays what Links cannot keep: bookmarklets (`javascript:`), separators and
+  Firefox smart folders (`place:`), internal pages (`chrome://`, `about:`) and folders without a name. They
+  stay where they are; the popup says how many. A file in Links (link without an address) is
+  not on the bar.
+- **Large deletions** wait for you, as with the VaultX profile: if a browser would remove at least 20 bookmarks
+  and more than half from Links (e.g. a new, empty profile), the popup first asks
+  **Apply anyway** or **Restore from Links**.
+- **Deleting the collection** in Links removes nothing from the bar: at the next round the browser creates a new
+  collection with what is on its bar.
+- If two browsers (or you in the web interface) write at the same time, VaultX refuses the second (409) and it merges
+  again: no change is lost.
 
-Met het **VaultX-profiel** erbij: dat synct dan de rest (andere bladwijzers, het Firefox-menu, de instellingen)
-en laat de balk aan Links over. Het verschil: het profiel is end-to-end versleuteld, Links niet. Zoals de rest
-van Links kan de server de adressen en titels van je balk lezen; daardoor werken zoeken, tags en leesbare
-kopieën erop. In de auditlog staat per ronde met wijzigingen één regel `links.bar.sync` met aantallen en hosts,
-nooit adressen.
+With the **VaultX profile** as well: that then syncs the rest (other bookmarks, the Firefox menu, the settings)
+and leaves the bar to Links. The difference: the profile is end-to-end encrypted, Links is not. Like the rest
+of Links the server can read the addresses and titles of your bar; that is why search, tags and readable
+copies work on it. The audit log has one `links.bar.sync` row per round with changes, with counts and hosts,
+never addresses.
 
-API, met het kluistoken van de extensie: `GET /api/vaultx/links/bar` geeft `collection_id`, `revision` en de
-boom (`{ "t": titel, "c": [...] }` voor een map, `{ "t": titel, "u": adres }` voor een bladwijzer);
-`PUT /api/vaultx/links/bar` met `{ "base_revision", "tree" }` zet de collectie gelijk met die boom (409 als de
-revisie niet meer de huidige is). Hoogstens 20.000 onderdelen en 30 mappen diep.
+API, with the extension's vault token: `GET /api/vaultx/links/bar` returns `collection_id`, `revision` and the
+tree (`{ "t": title, "c": [...] }` for a folder, `{ "t": title, "u": address }` for a bookmark);
+`PUT /api/vaultx/links/bar` with `{ "base_revision", "tree" }` makes the collection equal to that tree (409 if the
+revision is no longer the current one). At most 20,000 items and 30 folders deep.
 
-## Importeren
+## Importing
 
-Opnieuw importeren is veilig. Een collectie met dezelfde naam op dezelfde plaats wordt
-hergebruikt; een link met dezelfde URL in dezelfde collectie wordt aangevuld (tags,
-vastgepind, beschrijving, ontbrekende archieven) in plaats van verdubbeld. Je kan dus
-eerst de JSON-export importeren en later nog eens de database met de bestanden.
+Importing again is safe. A collection with the same name in the same place is
+reused; a link with the same URL in the same collection is completed (tags,
+pinned, description, missing archives) instead of duplicated. So you can
+first import the JSON export and later the database with the files.
 
-### Linkwarden draait nog: de export
+### Linkwarden still runs: the export
 
-In Linkwarden: Instellingen > Data > Export Data. In VaultX: Links > Importeren >
-Linkwarden-export. Collecties met hun nesting, links, tags, vastgepinde links en de
-originele datums komen mee. Gearchiveerde bestanden en markeringen zitten niet in die
-export; daarvoor is de database-import hieronder. Opgeladen bestanden (een pdf of
-afbeelding als link, zonder URL) zitten er ook niet in: de import slaat ze over en meldt
-ze; de database-import neemt ze mee. Een VaultX-export importeer je op dezelfde plek, met
-de markeringen erbij.
+In Linkwarden: Settings > Data > Export Data. In VaultX: Links > Import >
+Linkwarden export. Collections with their nesting, links, tags, pinned links and the
+original dates come along. Archived files and highlights are not in that
+export; for those there is the database import below. Uploaded files (a PDF or
+image as a link, without a URL) are not in it either: the import skips them and reports
+them; the database import brings them along. You import a VaultX export in the same place, with
+the highlights included.
 
-### Bladwijzers van je browser
+### Your browser's bookmarks
 
-Edge: Favorieten > ... > Favorieten exporteren (Chrome en Firefox hebben dezelfde
-HTML-export). Links > Importeren > Browserbladwijzers. Alles komt onder de collectie
-"Geïmporteerde bladwijzers", met je mappen als subcollecties. Tags (Firefox) en
-beschrijvingen komen mee.
+Edge: Favourites > ... > Export favourites (Chrome and Firefox have the same
+HTML export). Links > Import > Browser bookmarks. Everything goes under the collection
+"Geïmporteerde bladwijzers" (imported bookmarks), with your folders as subcollections. Tags (Firefox) and
+descriptions come along.
 
 ### Raindrop.io
 
-In Raindrop.io: Instellingen > Backups > Export > CSV. In VaultX: Links > Importeren >
-Raindrop.io (.csv). Alles komt onder de collectie "Raindrop.io", met je collecties als
-subcollecties (een `/` in de map wordt een submap, zoals Raindrop.io zelf importeert). Wat in
-*Unsorted* zit, komt in "Raindrop.io" zelf; wat in de prullenbak zit, slaat VaultX over, met een
-melding hoeveel. Tags, de notitie (of anders het uittreksel) als beschrijving en de datum komen
-mee, en een favoriet wordt vastgepind. Markeringen hebben in die export geen plaats in de tekst:
-VaultX zet ze onder *Markeringen uit Raindrop.io* in de beschrijving. De afbeelding (`cover`)
-haalt VaultX niet op: bewaar je een leesbare kopie, dan komt de voorbeeldafbeelding van de pagina
-mee (zie *Kaarten* hierboven).
+In Raindrop.io: Settings > Backups > Export > CSV. In VaultX: Links > Import >
+Raindrop.io (.csv). Everything goes under the collection "Raindrop.io", with your collections as
+subcollections (a `/` in the folder becomes a subfolder, as Raindrop.io itself imports). What is in
+*Unsorted* goes into "Raindrop.io" itself; what is in the trash VaultX skips, with a
+notice saying how many. Tags, the note (or else the excerpt) as description and the date come
+along, and a favourite is pinned. Highlights have no position in the text in that export:
+VaultX puts them in the description under *Highlights from Raindrop.io*. VaultX does not fetch the image (`cover`):
+if you keep a readable copy, the page's preview image comes along
+(see *Cards* above).
 
 ### Pocket
 
-Pocket mailde een zip met `part_000000.csv` (en meer delen bij een lange lijst). Pak hem uit en
-kies in Links > Importeren > Pocket (.csv) alle CSV-bestanden tegelijk: VaultX importeert ze na
-elkaar en telt alles op. Alles komt in de collectie "Pocket", met de tags en de datum waarop je
-het bewaarde. Met de plugin *Leeslijst in Links* aan komt wat ongelezen was op de leeslijst en
-wat gearchiveerd was bij *Gelezen*. Pocket bewaarde niet wanneer je iets las: VaultX neemt het
-tijdstip van bewaren. Staat de leeslijst uit, dan komen de links mee zonder leesstand en zegt de
-import hoeveel; zet de plugin aan en importeer opnieuw, dan komt de leesstand er alsnog bij.
+Pocket e-mailed a zip with `part_000000.csv` (and more parts for a long list). Unpack it and
+choose all CSV files at once in Links > Import > Pocket (.csv): VaultX imports them one after
+another and adds everything up. Everything goes into the collection "Pocket", with the tags and the date on which you
+saved it. With the *Reading list in Links* plugin on, what was unread goes on the reading list and
+what was archived under *Read*. Pocket did not keep when you read something: VaultX takes the
+time of saving. If the reading list is off, the links come along without a reading state and the
+import says how many; turn the plugin on and import again, and the reading state is added after all.
 
-Koos je de verkeerde van de twee? Dan leest VaultX het bestand toch juist (Pocket heeft een kolom
-`time_added`) en zegt het dat bij de meldingen. Hoogstens 100.000 links per bestand.
+Chose the wrong one of the two? VaultX still reads the file correctly (Pocket has a
+`time_added` column) and says so in the notices. At most 100,000 links per file.
 
-### Rechtstreeks uit de Linkwarden-database
+### Straight from the Linkwarden database
 
-Als Linkwarden niet meer draait maar de PostgreSQL-database er nog is. VaultX leest
-enkel (read-only verbinding) en neemt collecties met nesting, links, tags, vastgepinde
-links, datums en de opgeslagen paginatekst mee. Met `--files` ook de archieven en de
-**opgeladen bestanden** (pdf's en afbeeldingen zonder URL): die worden een bestand in Links als de
-plugin *Bestanden bewaren in Links* aan staat (anders meldt de import hoeveel er overgeslagen zijn).
-Opnieuw importeren maakt ze niet dubbel: een bestand met dezelfde titel en datum in dezelfde
-collectie staat er al.
+When Linkwarden no longer runs but the PostgreSQL database is still there. VaultX only
+reads (read-only connection) and brings collections with nesting, links, tags, pinned
+links, dates and the saved page text along. With `--files` also the archives and the
+**uploaded files** (PDFs and images without a URL): those become a file in Links if the
+*Keep files in Links* plugin is on (otherwise the import reports how many were skipped).
+Importing again does not duplicate them: a file with the same title and date in the same
+collection is already there.
 
-Ook je **markeringen** (highlights) komen mee, met hun notitie: enkel die van de gekozen
-Linkwarden-gebruiker, en alleen als de plugin *Markeringen in Links* aan staat (anders meldt
-de import hoeveel er overgeslagen zijn). De kleur wordt de dichtste van VaultX: geel, groen,
-blauw, en rood wordt roze. Een Linkwarden zonder markeringen geeft er gewoon geen.
+Your **highlights** come along too, with their note: only those of the chosen
+Linkwarden user, and only if the *Highlights in Links* plugin is on (otherwise
+the import reports how many were skipped). The colour becomes VaultX's nearest: yellow, green,
+blue, and red becomes pink. A Linkwarden without highlights simply gives none.
 
-Op de VaultX-server, als root:
+On the VaultX server, as root:
 
 ```sh
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
-export PGPASSWORD='wachtwoord-van-de-linkwarden-db'
+export PGPASSWORD='password-of-the-linkwarden-db'
 DSN=postgresql://linkwarden@192.168.1.193:5433/linkwarden
 
-# Welke Linkwarden-gebruikers zijn er?
+# Which Linkwarden users are there?
 /opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --list-users
-# Enkel lezen en tellen
-/opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --from jonas --dry-run
-# Importeren naar je VaultX-account (gebruikersnaam of e-mail)
-/opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --from jonas --to jonas \
-  --files /pad/naar/linkwarden/data
+# Only read and count
+/opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --from alex --dry-run
+# Import into your VaultX account (username or e-mail)
+/opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --from alex --to alex \
+  --files /path/to/linkwarden/data
 ```
 
-- `--from` is de Linkwarden-gebruiker (id, gebruikersnaam of e-mail); weglaten mag als er
-  maar één gebruiker met collecties is.
-- `--files` is de map die Linkwarden als `STORAGE_FOLDER` gebruikt (standaard `data`, in
-  Docker meestal het volume op `/data/data`). Kopieer die map eerst naar de VaultX-server
-  (bv. `rsync -a oude-host:/pad/linkwarden/data/ /root/linkwarden-data/`). VaultX zoekt
-  de bestanden op het pad dat in de database staat (`archives/<collectie>/<link>.pdf`,
-  ...) en meldt hoeveel er ontbreken. Linkwarden met S3-opslag: download de bucket eerst
-  naar een map.
-- Heb je enkel een dump: zet die eerst terug in een tijdelijke database naast die van
-  VaultX, met de VaultX-databasegebruiker als eigenaar, en wijs `--dsn` daarnaar:
+- `--from` is the Linkwarden user (id, username or e-mail); you may leave it out if there is
+  only one user with collections.
+- `--files` is the folder Linkwarden uses as `STORAGE_FOLDER` (`data` by default, in
+  Docker usually the volume on `/data/data`). Copy that folder to the VaultX server first
+  (e.g. `rsync -a old-host:/path/linkwarden/data/ /root/linkwarden-data/`). VaultX looks for
+  the files at the path in the database (`archives/<collection>/<link>.pdf`,
+  ...) and reports how many are missing. Linkwarden with S3 storage: download the bucket to
+  a folder first.
+- If you only have a dump: restore it into a temporary database next to VaultX's first,
+  with the VaultX database user as owner, and point `--dsn` at it:
 
   ```sh
-  sudo -u postgres createdb -O vaultx linkwarden_oud
-  sudo -u postgres pg_restore --no-owner --role=vaultx -d linkwarden_oud linkwarden.dump
-  # (een .sql-dump: sudo -u postgres psql -d linkwarden_oud -f linkwarden.sql)
+  sudo -u postgres createdb -O vaultx linkwarden_old
+  sudo -u postgres pg_restore --no-owner --role=vaultx -d linkwarden_old linkwarden.dump
+  # (a .sql dump: sudo -u postgres psql -d linkwarden_old -f linkwarden.sql)
   /opt/vaultx/venv/bin/python -m app.cli import-linkwarden \
-    --dsn "${VAULTX_DATABASE_URL%/*}/linkwarden_oud" --from jonas --to jonas --files ...
-  sudo -u postgres dropdb linkwarden_oud   # achteraf
+    --dsn "${VAULTX_DATABASE_URL%/*}/linkwarden_old" --from alex --to alex --files ...
+  sudo -u postgres dropdb linkwarden_old   # afterwards
   ```
-- Ook een JSON-export of bladwijzerbestand kan via de commandolijn:
-  `--file export.json` of `--file bladwijzers.html` in plaats van `--dsn`.
+- A JSON export or bookmarks file also works from the command line:
+  `--file export.json` or `--file bookmarks.html` instead of `--dsn`.
 
-Archieven staan in PostgreSQL (tabel `link_archives`), dus ook in de nachtelijke back-up.
-Een archief mag hoogstens 100 MB zijn. De import via de webinterface mag tot 50 MB groot
-zijn (nginx); staat NPM ervoor met een kleinere `client_max_body_size`, gebruik dan de
-commandolijn.
+Archives are in PostgreSQL (table `link_archives`), so also in the nightly backup.
+An archive may be at most 100 MB. The import through the web interface may be up to 50 MB
+(nginx); if NPM is in front with a smaller `client_max_body_size`, use the
+command line.
 
-## Wat nog komt
+## What is still to come
 
-Zie `vaultx/fase-10/linkwarden-vergelijking.md` in het project:
+Compared with Linkwarden:
 
-2. VaultX archiveert verder zelf: de leesbare kopie is er (plugin `links-archief`);
-   screenshot, pdf en volledige pagina vragen een headless Chromium. Zoeken in de tekst met het
-   stukje tekst rond de treffer is er ook, en kaarten met de afbeelding van de pagina (plugin
-   `links-kaarten`), en bestanden bewaren als link (plugin `links-bestanden`).
-3. Delen met andere VaultX-gebruikers en teams is er (plugin `links-samenwerken`), en een publieke
-   alleen-lezen pagina via een geheime link (plugin `links-delen`).
-4. Markeringen in de leesbare versie zijn er (plugin `links-markeringen`), ook in *Exporteren*,
-   importeren en de import uit de Linkwarden-database.
+2. VaultX archives further itself: the readable copy is there (plugin `links-archief`);
+   screenshot, PDF and full page need a headless Chromium. Searching the text with the
+   snippet around the hit is there too, and cards with the page's image (plugin
+   `links-kaarten`), and keeping files as a link (plugin `links-bestanden`).
+3. Sharing with other VaultX users and teams is there (plugin `links-samenwerken`), and a public
+   read-only page through a secret link (plugin `links-delen`).
+4. Highlights in the readable version are there (plugin `links-markeringen`), also in *Export*,
+   importing and the import from the Linkwarden database.
 
-## Bewaren vanuit de browser
+## Saving from the browser
 
-**VaultX Invuller** (de browserextensie van VaultX, vanaf 0.9.5) vervangt de browserextensie van
-Linkwarden: rechtsklik > *VaultX* > *Pagina bewaren in Links…* (of *Link bewaren in Links…* op een
-link), of in het popupvenster *Tab* > *Bewaren in Links*. Met collectie, tags en de geselecteerde
-tekst als beschrijving; staat het adres er al, dan zegt de Invuller dat en werk je die link bij. Zie
+**VaultX Invuller** (VaultX's browser extension, from 0.9.5) replaces Linkwarden's
+browser extension: right-click > *VaultX* > *Save page in Links…* (or *Save link in Links…* on a
+link), or in the popup *Tab* > *Save in Links*. With collection, tags and the selected
+text as description; if the address is already there, the Invuller says so and you update that link. See
 [invuller.md](invuller.md#bewaren-in-links-095-plugin-links).
 
-### Met de Linkwarden-extensie (plugin `links-linkwarden`)
+### With the Linkwarden extension (plugin `links-linkwarden`)
 
-Gebruik je liever de officiële browserextensie van Linkwarden (Chrome, Edge, Firefox, Safari), dan
-bewaart die ook in VaultX. De plugin staat **standaard uit** (aan = een nieuwe manier om met een
-sleutel in Links te schrijven); zet hem aan bij *Instellingen > Plugins*. Dan staat in de zijbalk van
-Links **Linkwarden-extensie**:
+If you prefer Linkwarden's official browser extension (Chrome, Edge, Firefox, Safari), it
+also saves into VaultX. The plugin is **off by default** (on = a new way to write into Links with a
+key); turn it on under *Settings > Plugins*. Then the Links sidebar has
+**Linkwarden extension**:
 
-1. Installeer de extensie ([Chrome Web Store](https://chromewebstore.google.com/detail/linkwarden/pnidmkljnhbjfffciajlcpeldoljnidn),
+1. Install the extension ([Chrome Web Store](https://chromewebstore.google.com/detail/linkwarden/pnidmkljnhbjfffciajlcpeldoljnidn),
    [Firefox](https://addons.mozilla.org/firefox/addon/linkwarden/)).
-2. Kies in de instellingen van de extensie de methode **API Key** en vul als adres je VaultX in,
-   gevolgd door `/api/linkwarden` (bv. `https://vaultx.example.com/api/linkwarden`; het venster
-   toont het juiste adres om te kopiëren).
-3. Maak in het venster een **sleutel** (`vxl_…`, 30 dagen tot een jaar geldig) en plak hem in het
-   veld *API Key*. Je ziet hem één keer; VaultX bewaart enkel een hash.
+2. In the extension's settings choose the method **API Key** and fill in your VaultX as address,
+   followed by `/api/linkwarden` (e.g. `https://vaultx.example.com/api/linkwarden`; the dialog
+   shows the right address to copy).
+3. Create a **key** in the dialog (`vxl_…`, valid for 30 days to a year) and paste it into the
+   *API Key* field. You see it once; VaultX only keeps a hash.
 
-Wat werkt: een pagina bewaren met naam, beschrijving, collectie en tags (bestaande tags kiezen of
-nieuwe typen), het rechtermuismenu (*Add link to Linkwarden*, *Save all tabs to Linkwarden*), het
-teken op de knop als een pagina al in Links staat, en *Upload image from browser* (een screenshot van
-de pagina, PNG, tot 10 MB; komt bij de link als screenshot). De standaardcollectie *Unorganized*
-bewaart zonder collectie; een andere naam bewaart in je collectie met die naam op het hoogste niveau,
-en die maakt VaultX als ze nog niet bestaat (zoals Linkwarden).
+What works: saving a page with name, description, collection and tags (choose existing tags or
+type new ones), the context menu (*Add link to Linkwarden*, *Save all tabs to Linkwarden*), the
+badge on the button when a page is already in Links, and *Upload image from browser* (a screenshot of
+the page, PNG, up to 10 MB; goes with the link as a screenshot). The default collection *Unorganized*
+saves without a collection; another name saves into your top-level collection with that name,
+which VaultX creates if it does not exist yet (like Linkwarden).
 
-Wat niet werkt: aanmelden met gebruikersnaam en wachtwoord (de extensie zegt dan *Invalid
-credentials*); de sleutel is de enige manier, en hij werkt enkel voor deze routes, nooit voor je
-kluis, notities of `/api/v1`. Afmelden in de extensie laat de sleutel geldig: intrekken doe je in
-VaultX, in hetzelfde venster.
+What does not work: signing in with username and password (the extension then says *Invalid
+credentials*); the key is the only way, and it only works for these routes, never for your
+vault, notes or `/api/v1`. Signing out in the extension leaves the key valid: you revoke it in
+VaultX, in the same dialog.
 
-De **gsm-app van Linkwarden** is experimenteel en staat zo ook in het venster *Linkwarden-extensie*:
-ze gebruikt veel meer van de Linkwarden-API (aanmelden met een wachtwoord, het overzicht, lezen,
-archieven) en werkt nog niet met VaultX. Bewaren vanaf je gsm gaat via VaultX als app (hieronder).
+The **Linkwarden phone app** is experimental and is marked as such in the *Linkwarden extension* dialog:
+it uses much more of the Linkwarden API (signing in with a password, the overview, reading,
+archives) and does not work with VaultX yet. Saving from your phone goes through VaultX as an app (below).
 
-Linkwarden telt met getallen, VaultX met UUID's: het getal van een collectie, tag of link in de
-extensie zijn de eerste 6 bytes van de UUID. In de auditlog staat een link die zo binnenkwam als
-*Link toevoegen: …, via de Linkwarden-extensie*, en een screenshot als *Screenshot bij een link
-opladen*. Op de nodes laat nginx voor dat opladen 12 MB door (`deploy/debian/nginx-vaultx.conf`,
-route `/api/linkwarden/api/v1/archives/<n>`); zonder die regel geeft een screenshot boven 1 MB een
-fout, maar de link zelf is dan wel bewaard.
+Linkwarden counts with numbers, VaultX with UUIDs: the number of a collection, tag or link in the
+extension is the first 6 bytes of the UUID. In the audit log a link that came in this way shows as
+*Add link: …, through the Linkwarden extension*, and a screenshot as *Upload a screenshot for a link*.
+On the nodes nginx lets 12 MB through for that upload (`deploy/debian/nginx-vaultx.conf`,
+route `/api/linkwarden/api/v1/archives/<n>`); without that rule a screenshot above 1 MB gives an
+error, but the link itself is saved.
 
-## Bewaren vanaf je gsm
+## Saving from your phone
 
-Installeer VaultX als app (plugin `app-installeren`, zie [app.md](app.md)); op Android staat VaultX
-dan bij **Delen**. Een pagina delen opent *Link toevoegen* met adres en titel al ingevuld (het eerste
-`http(s)://`-adres uit wat de app deelde). Bewaren doe je zelf met *Toevoegen*; zonder adres in wat
-je deelde, zegt het venster dat. De browser opent daarvoor `/links/delen?title=…&text=…&url=…`.
+Install VaultX as an app (plugin `app-installeren`, see [app.md](app.md)); on Android VaultX
+then appears under **Share**. Sharing a page opens *Add link* with address and title already filled in (the first
+`http(s)://` address from what the app shared). You save it yourself with *Add*; without an address in what
+you shared, the dialog says so. The browser opens `/links/delen?title=…&text=…&url=…` for this.
 
 ## API
 
-Alles onder `/api/v1/links` (sessie of Authentik-token, zoals de rest van de API):
+Everything under `/api/v1/links` (session or Authentik token, like the rest of the API):
 `GET/POST /collections`, `PATCH/DELETE /collections/{id}`, `GET /tags`,
-`PATCH/DELETE /tags/{id}`, `GET /` (zoeken: `q`, `collection_id`, `unsorted`, `tag`,
-`pinned`, `reading`, `sort`, `limit`, `offset`; bij `q` geeft elke link die in de tekst gevonden werd `snippet`:
-stukken `{text, hit}`, gewone tekst), `POST /`, `GET/PATCH/DELETE /{id}`,
-`GET /{id}/archives/{screenshot|pdf|readable|page|preview}` (`download=true`: als bestand), `POST
-/import`, `GET /export`, `GET /quick` (al je links compact voor de snelkiezer: titel, adres, tags,
-collectie, vastgepind, en `file` = `pdf` of `screenshot` voor een bestand), `POST /bulk` (`ids` tot 1000, `action` = `move`, `tag`, `untag`, `pin`,
-`unpin`, `delete`, of met de plugin `links-leeslijst` `later` en `read`, met `collection_id` of `tags`;
-geeft `changed`), met de plugin `links-leeslijst`: `GET /reading` (`later` = op de leeslijst, `read` =
-gelezen), `PUT /{id}/reading` (`later` en/of `read`, `true` of `false`; geeft de link) en `reading` =
-`later` of `read` bij `GET /` (Nieuwste eerst = het laatst erop gezet of gelezen); een link heeft dan
-`read_later_at` en `read_at`, en `POST /` neemt `read_later`. Met de plugin `links-dubbels`:
-`GET /duplicates` (groepen met `key`, `keep` = het voorstel en `links`; hoogstens 200, met
-`total_groups`, `total_links` en `truncated`), `POST /duplicates/merge` (`keep` en `remove`, tot 100
-links; anders dan hetzelfde adres = 422) en `POST /duplicates/merge-all` (geeft `remaining`), met de
-plugin `links-bestanden`: `PUT /bestanden/{upload_id}/{n}` (stuk `n` vanaf 0, hoogstens 768 KB, als
-`application/octet-stream`; `upload_id` = een UUID die je zelf kiest; opnieuw sturen vervangt het
-stuk), `POST /bestanden/{upload_id}` (`parts`, `size`, `file_name`, `name`, `description`,
-`collection_id`, `tags`, `pinned`; geeft de nieuwe link met een leeg adres, 413 te groot, 422 niet
-volledig of geen pdf of afbeelding) en `DELETE /bestanden/{upload_id}` (afbreken), met de plugin `links-rss`: `GET/POST /feeds`, `GET/POST /feeds/opml` (OPML exporteren en importeren), `PATCH/DELETE /feeds/{id}`
-en `POST /feeds/{id}/refresh`, en met de plugin `links-archief`: `POST /archief/{id}` (leesbare kopie
-bewaren of vernieuwen), `DELETE /archief/{id}`, `GET/PUT /archief/instellingen` (`auto`: `uit`,
-`zelf` of `alles`) en `POST /archief/opnieuw`. Een link heeft dan ook `archive_status` (`wachtrij` of
-`mislukt`) en `archive_error`. Met de plugin `links-controle`: `GET /controle` (`kapot`,
-`onbereikbaar`, `overgeslagen`, `nagekeken`, `links`), `POST /controle/{id}` (meteen nakijken; 429
-binnen 30 seconden) en `broken=true` bij `GET /`; een kapotte link heeft `check_status` (`kapot`),
-`check_reason` en `check_since`. Met de plugin `links-delen`: `GET /shares` (optioneel
-`collection_id`), `POST /shares` (`collection_id`, `label`, `days` = 1, 7, 30, 90 of 365,
-`include_subcollections`; geeft `share` en enkel dan `url`) en `DELETE /shares/{id}`; zonder login
-`POST /api/v1/gedeeld` met `{"token": …}` (404 = onbekend of ingetrokken, 410 = verlopen). Met de
-plugin `links-samenwerken`: `GET /sharing` (per eigen collectie het aantal leden, en `shared_with_me`),
-`GET/POST /collections/{id}/members` (`user_id` of `team_id`, `role` = `view` of `edit`; 409 = al lid),
+`PATCH/DELETE /tags/{id}`, `GET /` (search: `q`, `collection_id`, `unsorted`, `tag`,
+`pinned`, `reading`, `sort`, `limit`, `offset`; with `q` every link found in the text gets `snippet`:
+pieces `{text, hit}`, plain text), `POST /`, `GET/PATCH/DELETE /{id}`,
+`GET /{id}/archives/{screenshot|pdf|readable|page|preview}` (`download=true`: as a file), `POST
+/import`, `GET /export`, `GET /quick` (all your links compactly for the quick switcher: title, address, tags,
+collection, pinned, and `file` = `pdf` or `screenshot` for a file), `POST /bulk` (`ids` up to 1000, `action` = `move`, `tag`, `untag`, `pin`,
+`unpin`, `delete`, or with the `links-leeslijst` plugin `later` and `read`, with `collection_id` or `tags`;
+returns `changed`), with the `links-leeslijst` plugin: `GET /reading` (`later` = on the reading list, `read` =
+read), `PUT /{id}/reading` (`later` and/or `read`, `true` or `false`; returns the link) and `reading` =
+`later` or `read` on `GET /` (Newest first = most recently added or read); a link then has
+`read_later_at` and `read_at`, and `POST /` takes `read_later`. With the `links-dubbels` plugin:
+`GET /duplicates` (groups with `key`, `keep` = the suggestion and `links`; at most 200, with
+`total_groups`, `total_links` and `truncated`), `POST /duplicates/merge` (`keep` and `remove`, up to 100
+links; anything other than the same address = 422) and `POST /duplicates/merge-all` (returns `remaining`), with the
+`links-bestanden` plugin: `PUT /bestanden/{upload_id}/{n}` (piece `n` from 0, at most 768 KB, as
+`application/octet-stream`; `upload_id` = a UUID you choose yourself; sending again replaces the
+piece), `POST /bestanden/{upload_id}` (`parts`, `size`, `file_name`, `name`, `description`,
+`collection_id`, `tags`, `pinned`; returns the new link with an empty address, 413 too large, 422 not
+complete or not a PDF or image) and `DELETE /bestanden/{upload_id}` (abort), with the `links-rss` plugin: `GET/POST /feeds`, `GET/POST /feeds/opml` (export and import OPML), `PATCH/DELETE /feeds/{id}`
+and `POST /feeds/{id}/refresh`, and with the `links-archief` plugin: `POST /archief/{id}` (keep or
+refresh the readable copy), `DELETE /archief/{id}`, `GET/PUT /archief/instellingen` (`auto`: `uit`,
+`zelf` or `alles`) and `POST /archief/opnieuw`. A link then also has `archive_status` (`wachtrij` or
+`mislukt`) and `archive_error`. With the `links-controle` plugin: `GET /controle` (`kapot`,
+`onbereikbaar`, `overgeslagen`, `nagekeken`, `links`), `POST /controle/{id}` (check at once; 429
+within 30 seconds) and `broken=true` on `GET /`; a broken link has `check_status` (`kapot`),
+`check_reason` and `check_since`. With the `links-delen` plugin: `GET /shares` (optionally
+`collection_id`), `POST /shares` (`collection_id`, `label`, `days` = 1, 7, 30, 90 or 365,
+`include_subcollections`; returns `share` and only then `url`) and `DELETE /shares/{id}`; without login
+`POST /api/v1/gedeeld` with `{"token": …}` (404 = unknown or revoked, 410 = expired). With the
+`links-samenwerken` plugin: `GET /sharing` (per own collection the number of members, and `shared_with_me`),
+`GET/POST /collections/{id}/members` (`user_id` or `team_id`, `role` = `view` or `edit`; 409 = already a member),
 `GET /collections/{id}/members/candidates` (`q`), `PATCH /collections/{id}/members/{member_id}` (`role`)
-en `DELETE /collections/{id}/members/{member_id}` (de eigenaar, of jezelf); voor wat met jou gedeeld is
-`GET /shared` (de collecties met `role`, `owner` en `member_id`), `GET/POST /shared/{collection_id}/links`
-(`q`, `limit`, `offset`; geeft ook je `role`), `PATCH/DELETE /shared/links/{id}` en
-`GET /shared/links/{id}/archives/{kind}`. Met de plugin `links-markeringen`: `GET /markeringen` (zoeken: `q`, `color` = `geel`, `groen`, `blauw` of
-`roze`, `limit`, `offset`; elke markering met `link_name`, `link_url` en `link_has_copy`),
+and `DELETE /collections/{id}/members/{member_id}` (the owner, or yourself); for what is shared with you
+`GET /shared` (the collections with `role`, `owner` and `member_id`), `GET/POST /shared/{collection_id}/links`
+(`q`, `limit`, `offset`; also returns your `role`), `PATCH/DELETE /shared/links/{id}` and
+`GET /shared/links/{id}/archives/{kind}`. With the `links-markeringen` plugin: `GET /markeringen` (search: `q`, `color` = `geel`, `groen`, `blauw` or
+`roze` (yellow, green, blue, pink), `limit`, `offset`; every highlight with `link_name`, `link_url` and `link_has_copy`),
 `GET/POST /markeringen/link/{id}` (`text`, `prefix`, `suffix`, `start`, `color`, `note`),
-`PATCH /markeringen/{id}` (`color`, `note`) en `DELETE /markeringen/{id}`; een link heeft dan
-`highlight_count`, en bij een zoekterm (`GET /links?q=`) die in een markering staat `highlight_match`
-(`id`, `color`, `in_note` en `parts` zoals bij `snippet`). Zie `/api/docs`.
+`PATCH /markeringen/{id}` (`color`, `note`) and `DELETE /markeringen/{id}`; a link then has
+`highlight_count`, and with a search term (`GET /links?q=`) that occurs in a highlight `highlight_match`
+(`id`, `color`, `in_note` and `parts` as with `snippet`). See `/api/docs`.
 
-Met de plugin `links-linkwarden`: `GET/POST /linkwarden/keys` (`name`, `expires_in_days`; geeft `key`
-en enkel dan `token`) en `DELETE /linkwarden/keys/{id}`; met zo'n sleutel (`Authorization: Bearer
-vxl_…`) onder `/api/linkwarden/api/v1`: `GET /collections`, `GET /tags`, `GET /search`
-(`searchQueryString`, ook `url:<adres>`), `POST /links`, `PUT/DELETE /links/{n}`, `POST
-/archives/{n}?format=0|1|2` (multipart `file`), `GET /users/me`, `GET /config`, in de vorm van
-Linkwarden (`{"response": …}`, ook bij een fout).
+With the `links-linkwarden` plugin: `GET/POST /linkwarden/keys` (`name`, `expires_in_days`; returns `key`
+and only then `token`) and `DELETE /linkwarden/keys/{id}`; with such a key (`Authorization: Bearer
+vxl_…`) under `/api/linkwarden/api/v1`: `GET /collections`, `GET /tags`, `GET /search`
+(`searchQueryString`, also `url:<address>`), `POST /links`, `PUT/DELETE /links/{n}`, `POST
+/archives/{n}?format=0|1|2` (multipart `file`), `GET /users/me`, `GET /config`, in Linkwarden's
+shape (`{"response": …}`, also on an error).
 
-Voor VaultX Invuller (met het kluis-token van de extensie, niet de sessie): `POST
-/api/vaultx/links/lookup` (`url`; geeft de links met dat adres, hoogstens 5, met `exact`, plus je
-collecties en de meest gebruikte tags), `POST /api/vaultx/links` en `PATCH /api/vaultx/links/{id}`.
+For VaultX Invuller (with the extension's vault token, not the session): `POST
+/api/vaultx/links/lookup` (`url`; returns the links with that address, at most 5, with `exact`, plus your
+collections and the most used tags), `POST /api/vaultx/links` and `PATCH /api/vaultx/links/{id}`.

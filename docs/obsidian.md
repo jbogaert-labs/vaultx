@@ -12,7 +12,7 @@ with the notes in VaultX, on desktop and mobile.
 - Optionally also `.obsidian` (themes, community plugins and their settings), so a new device gets
   the same plugins. Never: the workspace (`workspace.json`) and VaultX Sync itself. That way the web
   interface also gets the settings of *Daily notes* (`.obsidian/daily-notes.json`): **Today** in
-  VaultX then creates the same daily note as Obsidian, see [notes.md](notes.md#dagnotitie).
+  VaultX then creates the same daily note as Obsidian, see [notes.md](notes.md#daily-note).
 - Everything is end-to-end encrypted with your vault's user key, in the same format as the web
   interface. The server sees no titles, text or file names.
 

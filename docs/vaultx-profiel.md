@@ -36,7 +36,7 @@ leaves the other one.
 
 If you also want to see and edit the bookmarks bar in **Links**, turn on *Bookmarks bar in Links* per
 browser (plugin `links-bladwijzerbalk`, see
-[links.md](links.md#bladwijzerbalk-in-links-plugin-links-bladwijzerbalk-experimenteel)). The profile
+[links.md](links.md#bookmarks-bar-in-links-plugin-links-bladwijzerbalk-experimental)). The profile
 then no longer syncs the bar; the rest stays encrypted in the profile.
 
 ## Encryption
