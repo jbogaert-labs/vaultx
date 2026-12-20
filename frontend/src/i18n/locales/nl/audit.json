@@ -142,6 +142,7 @@
     "user.created": "Gebruiker aanmaken",
     "user.create": "Gebruiker aanmaken",
     "user.provisioned": "Gebruiker aanmaken via Authentik",
+    "user.login_name_conflict": "Naam uit de identiteitsprovider niet overgenomen (al in gebruik)",
     "user.updated": "Gebruiker wijzigen",
     "user.update": "Gebruiker wijzigen",
     "user.activated": "Gebruiker activeren",

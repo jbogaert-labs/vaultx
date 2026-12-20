@@ -142,6 +142,7 @@
     "user.created": "Create user",
     "user.create": "Create user",
     "user.provisioned": "Create user via Authentik",
+    "user.login_name_conflict": "Name from the identity provider not taken over (already in use)",
     "user.updated": "Change user",
     "user.update": "Change user",
     "user.activated": "Activate user",
