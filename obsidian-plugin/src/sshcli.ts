@@ -369,7 +369,11 @@ async function runStart(o: AgentOptions): Promise<number> {
   else if (isPipe(socketPath)) say(`  PowerShell: $env:SSH_AUTH_SOCK = "${socketPath}"`);
   else say(`  export SSH_AUTH_SOCK=${shellWord(socketPath)}`);
   if (written) {
-    say(`SSH config: ${written.path} (${written.hosts} host${written.hosts === 1 ? "" : "s"})`);
+    say(
+      written.hosts === 1
+        ? pt("sshcli.sshConfigOneHost", { path: written.path })
+        : pt("sshcli.sshConfigHosts", { path: written.path, hosts: written.hosts }),
+    );
     say(pt("sshcli.putAtTheTopOf", { configPath: configPath(written.path) ?? written.path }));
     for (const s of written.skipped) say(pt("sshcli.notInTheSshConfig", { s }));
   }
