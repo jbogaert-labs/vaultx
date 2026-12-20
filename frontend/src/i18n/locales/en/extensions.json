@@ -3,7 +3,7 @@
     "autoUpdate": "Updates itself",
     "autoUpdateOn": "yes, Firefox checks this address every day",
     "autoUpdateOff": "no: this version was signed without an update channel",
-    "channel": "Update channel for Firefox. Run the workflow Invuller ondertekenen voor Firefox with this address as update_url (or set it once as repository variable INVULLER_UPDATE_URL) and upload the signed .xpi here. From then on Firefox checks here every day for a newer signed version and installs it."
+    "channel": "Update channel for Firefox. Run the workflow Sign Invuller for Firefox with this address as update_url (or set it once as repository variable INVULLER_UPDATE_URL) and upload the signed .xpi here. From then on Firefox checks here every day for a newer signed version and installs it."
   },
   "store": {
     "title": "Chrome Web Store and Edge Add-ons (administrator)",

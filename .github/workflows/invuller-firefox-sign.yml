@@ -1,27 +1,27 @@
-# VaultX Invuller voor Firefox laten ondertekenen door Mozilla ("unlisted": niet openbaar op
-# addons.mozilla.org, enkel een handtekening). Gewone Firefox en Zen installeren enkel ondertekende
-# extensies blijvend. Met de hand te starten (Actions > Invuller ondertekenen voor Firefox > Run).
+# Have VaultX Invuller for Firefox signed by Mozilla ("unlisted": not public on addons.mozilla.org,
+# only a signature). Regular Firefox and Zen only keep signed extensions installed. Start by hand
+# (Actions > Sign Invuller for Firefox > Run workflow).
 #
-# Nodig: een API-sleutel van addons.mozilla.org (Tools > Manage API Keys) als repository-secrets
-# AMO_JWT_ISSUER en AMO_JWT_SECRET. Elke versie kan maar één keer ondertekend worden: verhoog
-# "version" in extension/manifest.json voor een nieuwe.
+# Needed: an API key from addons.mozilla.org (Tools > Manage API Keys) as repository secrets
+# AMO_JWT_ISSUER and AMO_JWT_SECRET. Each version can be signed only once: raise "version" in
+# extension/manifest.json for a new one.
 #
-# Het resultaat (artefact vaultx-invuller-firefox-ondertekend) laad je op in VaultX:
-# Browserextensies > Ondertekende Firefox-versie. Daarna installeert elke Firefox-browser de
-# extensie met één klik vanuit VaultX.
+# Upload the result (artifact vaultx-invuller-firefox-signed) in VaultX: Browser extensions > Signed
+# Firefox version. After that every Firefox browser installs the extension with one click from VaultX.
 #
-# Zelf bijwerken (client-apps 14/12, punt 1): geef bij "Run workflow" het adres van updates.json
-# van je VaultX (Browserextensies toont het, bv. https://vaultx.example.com/api/v1/browser-extensions/updates.json),
-# of zet het één keer als repository-variabele INVULLER_UPDATE_URL. Dat adres komt in de
-# ondertekende manifest (gecko.update_url); Firefox vraagt het elke dag en installeert zelf elke
-# nieuwere ondertekende versie die je in VaultX oplaadt. Het adres staat niet in de repo zelf.
-name: Invuller ondertekenen voor Firefox
+# Self-updating (client apps 14/12, point 1): at "Run workflow", give the address of your VaultX's
+# updates.json (Browser extensions shows it, e.g.
+# https://vaultx.example.com/api/v1/browser-extensions/updates.json), or set it once as repository
+# variable INVULLER_UPDATE_URL. That address goes into the signed manifest (gecko.update_url); Firefox
+# asks it every day and installs every newer signed version you upload in VaultX. The address is not in
+# the repository itself.
+name: Sign Invuller for Firefox
 
 on:
   workflow_dispatch:
     inputs:
       update_url:
-        description: "Adres van updates.json van je VaultX (leeg = repository-variabele INVULLER_UPDATE_URL)"
+        description: "Address of your VaultX's updates.json (empty = repository variable INVULLER_UPDATE_URL)"
         required: false
         default: ""
 
@@ -37,28 +37,28 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Inpakken (zelfde pakket als de downloads in VaultX, met update_url)
+      - name: Package (same package as the downloads in VaultX, with update_url)
         env:
           UPDATE_URL: ${{ inputs.update_url || vars.INVULLER_UPDATE_URL }}
         run: |
           if [ -n "$UPDATE_URL" ]; then
             node extension/build.mjs dist-extensie --unpacked --update-url "$UPDATE_URL"
           else
-            echo "::warning::Geen update_url (invoer of variabele INVULLER_UPDATE_URL): Firefox werkt deze versie niet zelf bij."
+            echo "::warning::No update_url (input or variable INVULLER_UPDATE_URL): Firefox will not update this version by itself."
             node extension/build.mjs dist-extensie --unpacked
           fi
-      - name: Ondertekenen (unlisted)
+      - name: Sign (unlisted)
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
-            echo "::error::Zet eerst de secrets AMO_JWT_ISSUER en AMO_JWT_SECRET (API-sleutel van addons.mozilla.org)."
+            echo "::error::First set the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (API key from addons.mozilla.org)."
             exit 1
           fi
           npx --yes web-ext@10 sign --channel=unlisted --source-dir dist-extensie/firefox --artifacts-dir signed --approval-timeout 900000
       - uses: actions/upload-artifact@v7
         with:
-          name: vaultx-invuller-firefox-ondertekend
+          name: vaultx-invuller-firefox-signed
           path: signed/*.xpi
           if-no-files-found: error

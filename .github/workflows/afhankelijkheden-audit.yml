@@ -1,14 +1,14 @@
-name: Afhankelijkheden-audit
+name: Dependency audit
 
-# Backlog 155: elke week nakijken of een afhankelijkheid een bekende kwetsbaarheid heeft:
-# pip-audit op backend/requirements.txt (wat op de nodes draait) en npm audit op elk pakket met een
-# lockfile (frontend, e2e, obsidian-plugin). De automatische beveiligingsupdates van Dependabot
-# staan uit in de repo; faalt deze geplande run, dan mailt GitHub de eigenaar. Bewust niet op elke
-# PR: een nieuwe melding blokkeert dan geen PR die er niets mee te maken heeft. Met de hand starten:
-# Actions > Afhankelijkheden-audit > Run workflow. Uitleg: docs/afhankelijkheden.md.
+# Backlog 155: check every week whether a dependency has a known vulnerability: pip-audit on
+# backend/requirements.txt (what runs on the nodes) and npm audit on every package with a lockfile
+# (frontend, e2e, obsidian-plugin). Dependabot's automatic security updates are off in the repo; if
+# this scheduled run fails, GitHub mails the owner. Deliberately not on every PR: a new advisory then
+# doesn't block a PR that has nothing to do with it. Start by hand: Actions > Dependency audit > Run
+# workflow. Explained in docs/afhankelijkheden.md.
 on:
   schedule:
-    - cron: "41 4 * * 1" # maandag 04:41 UTC
+    - cron: "41 4 * * 1" # Monday 04:41 UTC
   workflow_dispatch:
   pull_request:
     paths:
@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install pip-audit
-      - name: pip-audit op backend/requirements.txt
+      - name: pip-audit on backend/requirements.txt
         run: |
           set +e
           pip-audit --requirement backend/requirements.txt --desc on --progress-spinner off \
@@ -43,9 +43,9 @@ jobs:
             if [ -s "$RUNNER_TEMP/pip-audit.md" ]; then
               cat "$RUNNER_TEMP/pip-audit.md"
             elif [ "$code" = 0 ]; then
-              echo "Geen bekende kwetsbaarheden."
+              echo "No known vulnerabilities."
             else
-              echo "pip-audit stopte met code $code: zie de log van deze stap."
+              echo "pip-audit stopped with code $code: see the log of this step."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
@@ -62,9 +62,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      # Wat meegaat in de build (dependencies): vanaf "moderate". De rest (bouw- en testgereedschap,
-      # devDependencies): vanaf "high", zodat een kleine melding in een testpakket geen wekelijkse
-      # mail wordt. npm audit leest enkel package-lock.json; er wordt niets geïnstalleerd.
+      # What ships in the build (dependencies): from "moderate". The rest (build and test tools,
+      # devDependencies): from "high", so a small advisory in a test package doesn't become a weekly
+      # mail. npm audit only reads package-lock.json; nothing is installed.
       - name: npm audit (${{ matrix.package }})
         working-directory: ${{ matrix.package }}
         env:
@@ -86,7 +86,7 @@ jobs:
             const via = (x) => (x.isDirect || !(x.effects || []).length ? "" : `, via ${x.effects.join(", ")}`);
             const names = Object.values(r.vulnerabilities || {}).map((x) => `- ${x.name} (${x.severity})${via(x)}`);
             console.log(`## npm audit: ${process.env.PACKAGE}`);
-            console.log(parts.length ? parts.join(", ") : "Geen bekende kwetsbaarheden.");
+            console.log(parts.length ? parts.join(", ") : "No known vulnerabilities.");
             if (names.length) console.log("\n" + names.join("\n"));
           ' "$RUNNER_TEMP/npm-audit.json" >> "$GITHUB_STEP_SUMMARY"
           if [ "$shipped" != 0 ] || [ "$all" != 0 ]; then exit 1; fi

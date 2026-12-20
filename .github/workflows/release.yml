@@ -1,14 +1,13 @@
-# Releases van jbogaert-labs/vaultx (de bronrepo, zie docs/releasing.md).
+# Releases of jbogaert-labs/vaultx (the source repository, see docs/releasing.md).
 #
-# De eigenaar publiceert elke release zelf in de webinterface van GitHub (Releases > Draft a new
-# release > tag vX.Y.Z > Publish release); deze workflow maakt of wijzigt nooit een release. Bij
-# "published":
-# - images: controleert dat de tag gelijk is aan de versie in de code en bouwt
-#   ghcr.io/<organisatie>/vaultx-backend en vaultx-web (amd64 en arm64) met de tags vX.Y.Z, X.Y.Z
-#   en X.Y, en latest behalve voor een pre-release, elk met een herkomstattest. De installers
-#   (docs/install.sh, docs/install.ps1) nemen latest, of de tag in VAULTX_VERSION;
-# - docs: de documentatiesite (docs/ en mkdocs.yml) naar GitHub Pages, met de gedeelde workflow van
-#   de organisatie.
+# The owner publishes every release in GitHub's web interface (Releases > Draft a new release > tag
+# vX.Y.Z > Publish release); this workflow never creates or changes a release. On "published":
+# - images: checks that the tag equals the version in the code and builds
+#   ghcr.io/<organisation>/vaultx-backend and vaultx-web (amd64 and arm64) with the tags vX.Y.Z,
+#   X.Y.Z and X.Y, and latest except for a pre-release, each with a provenance attestation. The
+#   installers (docs/install.sh, docs/install.ps1) take latest, or the tag in VAULTX_VERSION;
+# - docs: the documentation site (docs/ and mkdocs.yml) to GitHub Pages, with the organisation's
+#   shared workflow.
 name: Release
 
 on:
@@ -32,7 +31,7 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name }}
 
-      - name: Tag gelijk aan de versie in de code
+      - name: Tag equals the version in the code
         id: v
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -40,7 +39,7 @@ jobs:
         run: |
           tag="$TAG"
           version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' backend/app/__init__.py)
-          [ "$tag" = "v$version" ] || { echo "::error::tag $tag hoort v$version te zijn (backend/app/__init__.py)"; exit 1; }
+          [ "$tag" = "v$version" ] || { echo "::error::tag $tag should be v$version (backend/app/__init__.py)"; exit 1; }
           owner=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
           image="ghcr.io/$owner/vaultx"
           if [ "$PRERELEASE" = "true" ]; then prerelease=true; else
@@ -64,7 +63,7 @@ jobs:
             tags "$image-web"
             echo "TAGS"
           } >>"$GITHUB_OUTPUT"
-          echo "Release $tag: $image-backend en $image-web (pre-release: $prerelease)" >>"$GITHUB_STEP_SUMMARY"
+          echo "Release $tag: $image-backend and $image-web (pre-release: $prerelease)" >>"$GITHUB_STEP_SUMMARY"
 
       - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
@@ -108,7 +107,7 @@ jobs:
             org.opencontainers.image.licenses=AGPL-3.0-only
 
       - uses: actions/attest-build-provenance@v2
-        # Een attest kan op het gratis plan enkel in een publieke repo; de image staat er dan al.
+        # On the free plan an attestation only works in a public repository; the image is pushed already.
         continue-on-error: ${{ github.event.repository.private }}
         with:
           subject-name: ${{ steps.v.outputs.image }}-backend
@@ -116,7 +115,7 @@ jobs:
           push-to-registry: true
 
       - uses: actions/attest-build-provenance@v2
-        # Een attest kan op het gratis plan enkel in een publieke repo; de image staat er dan al.
+        # On the free plan an attestation only works in a public repository; the image is pushed already.
         continue-on-error: ${{ github.event.repository.private }}
         with:
           subject-name: ${{ steps.v.outputs.image }}-web
@@ -124,7 +123,7 @@ jobs:
           push-to-registry: true
 
   docs:
-    # De gedeelde workflow vraagt deze rechten voor al zijn jobs; hier bouwt hij enkel de docs.
+    # The shared workflow asks these permissions for all its jobs; here it only builds the docs.
     permissions:
       contents: write
       packages: write

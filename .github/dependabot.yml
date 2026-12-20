@@ -1,4 +1,4 @@
-# Wekelijks voorstellen voor nieuwere versies (als PR naar main).
+# Weekly proposals for newer versions (as a PR to main).
 version: 2
 updates:
   - package-ecosystem: pip

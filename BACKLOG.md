@@ -24,7 +24,7 @@ erbij (die nummers vallen samen met oudere rijen en kunnen daarom niet in de kol
 312. [x] **Fixes van 20/12 uit de vroegere ontwikkelrepo** (#477-#480, labs PR 8): laatste vaste Nederlandse teksten,
      dubbele items met een passkey, ruwe vertaalsleutels, changelog 0.9.5.
 313. [x] **CI, lekscan, dependabot en deze werklijst naar jbogaert-labs** (#481): `ci.yml` en de andere workflows,
-     `.github/scripts/lekscan.sh` in plaats van de export-controle, `.release-allow`, `dependabot.yml`, `BACKLOG.md`.
+     `.github/scripts/leak-scan.sh` in plaats van de export-controle, `.release-allow`, `dependabot.yml`, `BACKLOG.md`.
 314. [x] (#481, #483) **Vier rode e2e-tests uit de code van 0.9.1-0.9.5**: Invuller (*Ontgrendelen met vingerafdruk* in
      het Engels in headless Chromium), notes-e2e kluis (keuzescherm voor een onbekend Authentik-account: de pagina
      volgde de standaardtaal niet), notes-e2e notities (vaultx-notes is nu tweetalig: de test zet LC_ALL), sso-e2e
@@ -34,6 +34,9 @@ erbij (die nummers vallen samen met oudere rijen en kunnen daarom niet in de kol
      bij een nieuwere CLI.
 316. [ ] **Gedeelde collectie uit Links (`/gedeeld`) volgt de taal van de bezoeker niet**: Send en een gepubliceerde
      notitie kiezen de taal van de browser (`setVisitorLocale`), deze pagina blijft op de laatst gekozen taal of Engels.
+317. [ ] **Flaky backendtest: 401 "Sessie verlopen of ingetrokken" net na login, enkel in de volledige reeks**
+     (20/12: test_large_notes_links, test_link_members; apart groen). Zoeken wat de sessie intrekt of de gebruiker
+     inactief maakt tussen twee tests.
 
 ## Webcheck 13/12 (Jonas, vóór online): enkel bugfixes
 
