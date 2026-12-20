@@ -118,3 +118,27 @@ async def test_my_apps_shows_only_apps_authentik_lets_me_into(admin, make_client
     fake_authentik.down = True
     out = (await gast.get("/api/v1/me/apps")).json()
     assert out["error"] and {a["login"] for a in out["apps"]} == {"unknown", "own"}
+
+
+async def test_my_apps_hides_apps_whose_hosts_are_gone(admin, make_client, fake_npm, fake_authentik):
+    """An app whose proxy hosts all disappeared from NPM is "removed" in the catalogue; My apps no longer
+    lists it (nor offers to request access to it), so the page stops asking for its icon too."""
+    await _setup(admin, fake_npm, fake_authentik)
+    for u in fake_authentik.users.values():
+        u["uid"] = u["username"]
+    gast = await make_client()
+    await gast.login("gast", groups=["vaultx:thuis"])
+    before = (await gast.get("/api/v1/me/apps")).json()
+    assert {a["domain"] for a in before["apps"]} == {"wiki.domain.be", "status.domain.be"}
+    names = {a["name"] for a in before["apps"]} | {r["name"] for r in before["requestable"]}
+
+    fake_npm.hosts = [h for h in fake_npm.hosts if h["id"] != 2]
+    [org] = [o for o in (await admin.get("/api/v1/organizations")).json()["items"] if o["slug"] == "thuis"]
+    [conn] = (await admin.get(f"/api/v1/organizations/{org['id']}/npm-connections")).json()
+    r = await admin.post_json(f"/api/v1/organizations/{org['id']}/npm-connections/{conn['id']}/sync", {})
+    assert r.status_code == 200, r.text
+
+    after = (await gast.get("/api/v1/me/apps")).json()
+    assert {a["domain"] for a in after["apps"]} == {"wiki.domain.be"}
+    left = {a["name"] for a in after["apps"]} | {r["name"] for r in after["requestable"]}
+    assert len(left) == len(names) - 1, (names, left)
