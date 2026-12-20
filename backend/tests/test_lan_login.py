@@ -105,7 +105,9 @@ async def test_default_allows_outside_with_second_step_only(admin, make_client, 
     m = (await c.get("/auth/methods")).json()
     assert m["password"] and m["mfa_outside"] and not m["lan_only"] and not m["auto_redirect"]
     r = await pw_login(c, "carol")
-    assert r.status_code == 403 and "tweede stap" in r.json()["detail"]
+    # Security review VX-10: the same answer as a wrong password (no password oracle from outside);
+    # the login page already says that a second step is needed from outside (mfa_outside).
+    assert r.status_code == 401, r.text
 
 
 async def test_extra_origin_domain_is_not_lan(admin, make_client, monkeypatch):

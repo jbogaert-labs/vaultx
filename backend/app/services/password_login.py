@@ -26,7 +26,6 @@ from app.core.errors import (
     AuthenticationError,
     InvalidOperationError,
     NotFoundError,
-    PermissionDeniedError,
     TooManyAttemptsError,
 )
 from app.core.i18n import N_, _
@@ -222,7 +221,9 @@ class PasswordLoginService:
                 await self._deny(
                     user, Actor.for_user(user, meta), "denied", _("from outside: second step required")
                 )
-                raise PermissionDeniedError(_(MFA_REQUIRED_OUTSIDE))
+                # Security review VX-10: the same answer as a wrong password, so this is no way to test
+                # passwords from the Internet. The audit log and docs/lan-login.md say why.
+                raise AuthenticationError(_(WRONG_CREDENTIALS))
             await self._finish(user, Actor.for_user(user, meta), password, external=external)
             return user
         await self.db.commit()
@@ -368,7 +369,13 @@ class PasswordLoginService:
 
         now = datetime.now(UTC)
         actor = Actor.for_user(user, meta)
+        valid = await run_in_threadpool(verify_password, password, user.password_hash)
         if user.locked_until is not None and user.locked_until > now:
+            # Security review VX-10: only a correct password learns about the lock; a wrong one gets the
+            # same answer as an unknown name, so the lock doesn't tell which accounts exist.
+            if not valid:
+                await self._deny(user, actor, "failure", _("wrong password (account temporarily locked)"))
+                raise AuthenticationError(_(WRONG_CREDENTIALS))
             await self._deny(user, actor, "denied", _("temporarily locked after too many wrong passwords"))
             raise TooManyAttemptsError(
                 _(
@@ -376,7 +383,7 @@ class PasswordLoginService:
                     "try again later."
                 )
             )
-        if not await run_in_threadpool(verify_password, password, user.password_hash):
+        if not valid:
             locked = await self._count_failure(user, now)
             await self._deny(user, actor, "failure", _("wrong password"), locked=locked)
             raise AuthenticationError(_(WRONG_CREDENTIALS))

@@ -42,7 +42,9 @@ async def test_outside_password_login_needs_second_step_and_alerts(admin, make_c
 
     # Zonder tweede stap: geweigerd (wel in de auditlog), geen sessie.
     r = await pw_login(out, "carol")
-    assert r.status_code == 403 and "tweede stap" in r.json()["detail"]
+    # Security review VX-10: the same answer as a wrong password (no password oracle from outside);
+    # the login page already says that a second step is needed from outside (mfa_outside).
+    assert r.status_code == 401, r.text
     assert (await out.get("/api/v1/me")).status_code == 401
 
     secret = await _with_totp(make_client)

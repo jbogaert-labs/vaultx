@@ -2269,6 +2269,7 @@
   "wrong code (two-step login)": "foute code (tweestapsverificatie)",
   "wrong master password": "fout master password",
   "wrong password": "fout wachtwoord",
+  "wrong password (account temporarily locked)": "fout wachtwoord (account tijdelijk vergrendeld)",
   "wrong recovery key": "foute herstelsleutel",
   "you already follow it in {name}": "volg je al in {name}",
   "{IDENTITY_IP_LIMIT} failed sign-ins in {value} minutes from one address (Bitwarden apps, password, API key or Send): VaultX refuses that address for a while. Details in the audit log.": "{IDENTITY_IP_LIMIT} mislukte aanmeldingen in {value} minuten vanaf één adres (Bitwarden-apps, wachtwoord, API-sleutel of Send): VaultX weigert dat adres even. Details in de auditlog.",
