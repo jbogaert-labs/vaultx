@@ -1,64 +1,64 @@
-# Lees-API voor je dashboard
+# Read API for your dashboard
 
-Met `GET /api/v1/stats` leest een ander programma, bijvoorbeeld je eigen dashboard,
-statistieken uit VaultX: hoeveel kluisitems, op hoeveel toestellen je bent ingelogd,
-actieve sessies, apps uit NPM, links en logins van de laatste 24 uur.
+With `GET /api/v1/stats` another program, for example your own dashboard, reads statistics from
+VaultX: how many vault items, on how many devices you are logged in, active sessions, apps from NPM,
+links and logins of the last 24 hours.
 
-Wat de API **niet** geeft: wachtwoorden, namen of URL's van kluisitems, de inhoud van
-notities of links. Kluis en notities zijn end-to-end versleuteld; VaultX kent daar zelf
-enkel het type en het aantal van, en meer geeft deze API ook niet. Met een API-sleutel kan
-je bovendien niets wijzigen en niets anders opvragen dan `/api/v1/stats`.
+What the API does **not** give: passwords, names or URLs of vault items, the content of notes or
+links. The vault and notes are end-to-end encrypted; VaultX itself only knows their type and count,
+and this API gives no more. With an API key you can also change nothing and ask for nothing other than
+`/api/v1/stats`.
 
-## 1. Sleutel aanmaken
+## 1. Create a key
 
-1. Open in VaultX je eigen account (klik rechtsboven op je naam).
-2. Bij **API-sleutels voor je dashboard**: **Sleutel aanmaken**, geef een naam (bv. "Dashboard")
-   en kies hoe lang hij geldig is: 7, 30 of 90 dagen (standaard) of een jaar. Een sleutel die
-   nooit verloopt, kan niet meer; via de API is `expires_in_days` 1 tot 365 (standaard 90).
-3. Kopieer de sleutel (`vxk_...`). Je ziet hem maar één keer; VaultX bewaart enkel een hash.
+1. Open your own account in VaultX (click your name at the top right).
+2. At **API keys for your dashboard**: **Create key**, give it a name (e.g. "Dashboard") and choose how
+   long it is valid: 7, 30 or 90 days (default) or a year. A key that never expires is no longer
+   possible; through the API `expires_in_days` is 1 to 365 (default 90).
+3. Copy the key (`vxk_...`). You see it only once; VaultX only keeps a hash.
 
-In de lijst zie je per sleutel wanneer en vanaf welk IP hij laatst gebruikt werd. **Intrekken**
-maakt hem meteen ongeldig. Aanmaken en intrekken staan in de auditlog.
+The list shows for each key when and from which IP it was last used. **Revoke** makes it invalid at
+once. Creating and revoking are in the audit log.
 
-VaultX markeert een sleutel met **geen vervaldatum** (van vóór deze regel), **verlopen**,
-**nooit gebruikt** (een week na het aanmaken) of **… dagen niet gebruikt** (na 90 dagen). Zo'n
-sleutel blijft werken tot hij verloopt of je hem intrekt; dat doe je zelf. `python -m app.cli
-doctor` toont dezelfde opmerkingen als *LET OP*.
+VaultX marks a key with **no expiry date** (from before this rule), **expired**, **never used** (a
+week after creating it) or **not used for … days** (after 90 days). Such a key keeps working until it
+expires or you revoke it; you do that yourself. `python -m app.cli doctor` shows the same remarks as
+*LET OP*.
 
-Ben je instantiebeheerder, dan krijg je de cijfers van heel VaultX (`"scope": "instance"`,
-met een blok `users`). Een gewone gebruiker krijgt enkel zijn eigen cijfers (`"scope": "user"`).
+If you are an instance administrator, you get the figures of all of VaultX (`"scope": "instance"`,
+with a block `users`). A regular user only gets their own figures (`"scope": "user"`).
 
-## 2. Uitlezen
+## 2. Reading it
 
 ```bash
-curl -s -H "Authorization: Bearer vxk_..." https://vaultx.jouwdomein.be/api/v1/stats
+curl -s -H "Authorization: Bearer vxk_..." https://vaultx.example.com/api/v1/stats
 ```
 
-Vanuit een backend (Node, Python, ...) werkt dat altijd. Wil je VaultX rechtstreeks vanuit de
-browser van je dashboard aanroepen (fetch in de frontend), zet dan het adres van je dashboard in
-`/etc/vaultx/vaultx.env` en herstart VaultX:
+From a backend (Node, Python, ...) that always works. If you want to call VaultX directly from your
+dashboard's browser (fetch in the frontend), put your dashboard's address in `/etc/vaultx/vaultx.env`
+and restart VaultX:
 
 ```bash
-VAULTX_DASHBOARD_ORIGINS=https://dashboard.jouwdomein.be
+VAULTX_DASHBOARD_ORIGINS=https://dashboard.example.com
 ```
 
 ```js
-const res = await fetch("https://vaultx.jouwdomein.be/api/v1/stats", {
+const res = await fetch("https://vaultx.example.com/api/v1/stats", {
   headers: { Authorization: `Bearer ${import.meta.env.VITE_VAULTX_API_KEY}` },
 });
 const stats = await res.json();
 console.log(stats.vault.items.total, stats.vault.devices.total);
 ```
 
-Let op: een sleutel in de frontend kan iedereen die je dashboard opent, uitlezen. Haal de cijfers
-liever op in de backend van je dashboard, of maak een sleutel aan op een account zonder
-beheerdersrechten als je dashboard publiek bereikbaar is. Cookies gaan nooit mee (CORS zonder
-credentials), dus een andere website kan niet met jouw VaultX-sessie lezen.
+Watch out: anyone who opens your dashboard can read a key in the frontend. Rather fetch the figures in
+your dashboard's backend, or create a key on an account without administrator rights if your dashboard
+is publicly reachable. Cookies are never sent along (CORS without credentials), so another website
+cannot read with your VaultX session.
 
-De lokale nginx laat per IP 60 aanvragen per minuut toe (met wat speling); daarboven komt `429`.
-Eén keer per 30 à 60 seconden verversen is ruim genoeg.
+The local nginx allows 60 requests per minute per IP (with some slack); above that comes `429`.
+Refreshing once every 30 to 60 seconds is plenty.
 
-## 3. Antwoord
+## 3. Response
 
 ```json
 {
@@ -111,15 +111,15 @@ Eén keer per 30 à 60 seconden verversen is ruim genoeg.
 }
 ```
 
-| Veld | Betekenis |
+| Field | Meaning |
 | --- | --- |
-| `sessions` | Actieve sessies in de webinterface van VaultX en hoeveel verschillende gebruikers |
-| `vault.devices` | Bitwarden-apps, extensies en de webkluis die ingelogd zijn (niet ingetrokken); "actief" = gezien in de laatste 30 dagen |
-| `vault.items` | Kluisitems per soort, zonder de prullenbak; `in_trash` apart |
-| `catalog.by_status` | Zoals in de catalogus: `protected` (Authentik), `restricted`, `unprotected`, `offline`, `removed`, `unknown` |
-| `invuller` | VaultX Invuller: browsers die de kluis openen met Authentik (niet ingetrokken), en invullingen en mislukte logins na invullen in de laatste 24 uur |
-| `activity_last_24h` | Uit de auditlog: logins op VaultX en op de kluis, gelukt en mislukt |
+| `sessions` | Active sessions in VaultX's web interface and how many different users |
+| `vault.devices` | Bitwarden apps, extensions and the web vault that are logged in (not revoked); "active" = seen in the last 30 days |
+| `vault.items` | Vault items per kind, without the trash; `in_trash` separately |
+| `catalog.by_status` | As in the catalog: `protected` (Authentik), `restricted`, `unprotected`, `offline`, `removed`, `unknown` |
+| `invuller` | VaultX Invuller: browsers that open the vault with Authentik (not revoked), and fills and failed logins after filling in the last 24 hours |
+| `activity_last_24h` | From the audit log: logins on VaultX and on the vault, succeeded and failed |
 
-Tijdstippen zijn in UTC (ISO 8601). Ook ingelogd in de webinterface werkt `/api/v1/stats`
-(zonder sleutel), handig om het antwoord even te bekijken. De volledige beschrijving staat in
-de OpenAPI-documentatie op `/api/docs` onder "stats".
+Times are in UTC (ISO 8601). `/api/v1/stats` also works when logged in to the web interface (without a
+key), handy to look at the response. The full description is in the OpenAPI documentation at
+`/api/docs` under "stats".

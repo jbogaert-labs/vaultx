@@ -1,80 +1,80 @@
-# Teams naar Authentik schrijven
+# Writing teams to Authentik
 
-VaultX las de Authentik-groepen altijd al: wie in `vaultx:<org>` of `vaultx:<org>/<team>` zit, wordt
-bij het inloggen lid van die organisatie of dat team (zie [authentik.md](authentik.md)). Nu kan
-VaultX die groepen ook **aanmaken en vullen**. Toegang tot een app geef je dan zo:
+VaultX always read the Authentik groups: whoever is in `vaultx:<org>` or `vaultx:<org>/<team>` becomes
+a member of that organization or team when logging in (see [authentik.md](authentik.md)). Now VaultX
+can also **create and fill** those groups. You then give access to an app like this:
 
-1. Bescherm de app (catalogus > *Beschermen met Authentik*, of de SSO-migratie) met toegang voor
-   een team, bv. "team beheer".
-2. Zet iemand in VaultX in dat team (team > *Teamleden*).
-3. Op dezelfde teampagina, kaart **Groep in Authentik**: klik **Doorvoeren**.
+1. Protect the app (catalog > *Protect with Authentik*, or the SSO migration) with access for a team,
+   e.g. "team admin".
+2. Put someone in that team in VaultX (team > *Team members*).
+3. On the same team page, card **Group in Authentik**: click **Apply**.
 
-## De kaart "Groep in Authentik"
+## The card "Group in Authentik"
 
-Op de pagina van een team en van een organisatie (enkel voor beheerders van de organisatie):
+On the page of a team and of an organization (only for administrators of the organization):
 
-- **Groep aanmaken** maakt `vaultx:<org>/<team>` aan, met `vaultx:<org>` als parent (die maakt
-  VaultX mee aan als hij nog niet bestaat). Een app die aan de hele organisatie gebonden is, laat
-  zo ook elk teamlid binnen.
-- **Erbij in Authentik**: teamleden die nog niet in de groep zitten. **Doorvoeren** zet ze erin.
-- **Enkel in Authentik in de groep**: mensen die je in Authentik zelf in de groep zette, maar die
-  in VaultX niet in het team zitten (bv. omdat ze nog nooit in VaultX inlogden). VaultX laat ze
-  staan, tenzij je ze aanvinkt.
-- **Niet gekoppeld**: wie enkel met een VaultX-wachtwoord inlogt, of geen Authentik-account heeft.
+- **Create group** creates `vaultx:<org>/<team>`, with `vaultx:<org>` as parent (VaultX creates that
+  one too if it does not exist yet). An app bound to the whole organization then also lets every team
+  member in.
+- **To add in Authentik**: team members not in the group yet. **Apply** puts them in.
+- **Only in the group in Authentik**: people you put in the group in Authentik itself, but who are not
+  in the team in VaultX (e.g. because they never logged in to VaultX). VaultX leaves them, unless you
+  tick them.
+- **Not linked**: whoever only logs in with a VaultX password, or has no Authentik account.
 
-## Hoe VaultX iemand in Authentik terugvindt
+## How VaultX finds someone in Authentik
 
-Via de OIDC-subject van zijn login in VaultX. Met de standaard subject-modus van de provider
-("hashed user ID") is dat de `uid` van de gebruiker in Authentik. Bij een andere modus kijkt VaultX
-naar de pk, de uuid of de gebruikersnaam. Op e-mail koppelt VaultX nooit: een e-mailadres is in
-Authentik niet uniek.
+Through the OIDC subject of their login in VaultX. With the provider's default subject mode ("hashed
+user ID") that is the user's `uid` in Authentik. With another mode VaultX looks at the pk, the uuid
+or the user name. VaultX never links on email: an email address is not unique in Authentik.
 
-Het Authentik-token van VaultX heeft hiervoor `authentik_core.view_user`, `view_group`,
-`add_group`, `add_user_to_group` en `remove_user_from_group` nodig (het recht om een groep te
-wijzigen volstaat niet om iemand erin te zetten). Ze zitten in de rol *VaultX* van de blueprint
+For this VaultX's Authentik token needs `authentik_core.view_user`, `view_group`, `add_group`,
+`add_user_to_group` and `remove_user_from_group` (the permission to change a group is not enough to
+put someone in it). They are in the role *VaultX* of the blueprint
 ([toegang.md](toegang.md#rechten-van-vaultx-in-authentik)).
 
-Alles staat in de auditlog (`authentik_group.create`, `authentik_group.sync`).
+Everything is in the audit log (`authentik_group.create`, `authentik_group.sync`).
 
-## Iemand uitnodigen (plugin `uitnodigen`)
+## Inviting someone (plugin `uitnodigen`)
 
-Iemand die nog geen Authentik-account heeft, nodig je uit vanaf de pagina van het team (of van de
-organisatie), kaart **Iemand uitnodigen** (enkel voor beheerders van de organisatie). Vul
-eventueel het e-mailadres en de naam in (die staan dan al ingevuld; de persoon kan ze nog aanpassen),
-kies hoe lang de uitnodiging geldt (1, 3, 7, 14 of 30 dagen) en klik **Uitnodiging maken**.
+You invite someone who has no Authentik account yet from the team page (or the organization page),
+card **Invite someone** (only for administrators of the organization). Fill in the email address and
+name if you like (they are then filled in; the person can still change them), choose how long the
+invitation is valid (1, 3, 7, 14 or 30 days) and click **Create invitation**.
 
-- VaultX toont de link **één keer** om te kopiëren en door te geven (mail, Signal, ...). Hij komt nooit
-  in de database, de auditlog, een log of een melding van VaultX. Kwijt? Trek de uitnodiging in en maak
-  een nieuwe.
-- Wie de link opent, maakt in Authentik zelf een account (gebruikersnaam, naam, e-mail en twee keer het
-  wachtwoord, zonder regels voor de sterkte) en is meteen aangemeld in Authentik. Het account zit in de
-  groep van het team (`vaultx:<org>/<team>`, of `vaultx:<org>` voor de organisatie); bij de eerste
-  aanmelding in VaultX volgt het lidmaatschap daaruit, zoals altijd. Open de link in een venster waar
-  je niet in Authentik aangemeld bent: de flow is enkel voor wie nog niet aangemeld is.
-- De link werkt **één keer**: Authentik verwijdert de uitnodiging zodra iemand ze gebruikt. Onder
-  *Open uitnodigingen* staan de uitnodigingen die nog niet gebruikt werden, met tot wanneer ze gelden en
-  wie ze maakte; **Intrekken** werkt meteen. Een verlopen uitnodiging werkt niet meer en verdwijnt
-  vanzelf (Authentik ruimt ze op).
-- De groep moet al bestaan: maak ze eerst met de kaart *Groep in Authentik* hierboven.
+- VaultX shows the link **once** to copy and pass on (mail, Signal, ...). It never goes into the
+  database, the audit log, a log or a notification of VaultX. Lost it? Revoke the invitation and make
+  a new one.
+- Whoever opens the link creates an account in Authentik themselves (user name, name, email and the
+  password twice, without strength rules) and is signed in to Authentik at once. The account is in the
+  team's group (`vaultx:<org>/<team>`, or `vaultx:<org>` for the organization); at the first sign-in
+  to VaultX the membership follows from it, as always. Open the link in a window where you are not
+  signed in to Authentik: the flow is only for whoever is not signed in yet.
+- The link works **once**: Authentik deletes the invitation as soon as someone uses it. Under *Open
+  invitations* are the invitations not used yet, with until when they are valid and who made them;
+  **Revoke** works at once. An expired invitation no longer works and disappears by itself (Authentik
+  cleans them up).
+- The group must already exist: create it first with the card *Group in Authentik* above.
 
-Eén keer klaarzetten in Authentik (als beheerder):
+Set up once in Authentik (as administrator):
 
-1. Download op de kaart de **blueprint** (`vaultx-uitnodiging.yaml`, met het formulier in jouw taal; ook
-   in de repo als [`deploy/authentik/vaultx-uitnodiging.yaml`](../deploy/authentik/vaultx-uitnodiging.yaml),
-   in het Engels) en importeer hem in Authentik: `/if/admin/#/blueprints/instances` > **Import** > *File
-   upload*. Dat maakt de flow `vaultx-uitnodiging`: de uitnodiging nakijken, het formulier, het account
-   aanmaken en aanmelden. Een expressiebeleid op de stap die het account aanmaakt, zet de nieuwe
-   gebruiker in de groepen van de uitnodiging (het veld `vaultx_groups` in de vaste gegevens). Zo'n
-   beleid is code in Authentik: daarom importeer jij de flow, en kan het token van VaultX zelf geen
-   flow, stap of beleid maken.
-2. Zet de rol **VaultX uitnodigen** bij de groep `vaultx-serviceaccount` (zie
-   [toegang.md](toegang.md#rechten-van-vaultx-in-authentik)): uitnodigingen lezen, maken en intrekken.
-3. Zet de plugin aan: *Instellingen > Plugins* > *Uitnodigen via Authentik*. Hij staat standaard uit,
-   want hij laat mensen zelf een account maken.
+1. Download the **blueprint** on the card (`vaultx-uitnodiging.yaml`, with the form in your language;
+   also in the repository as
+   [`deploy/authentik/vaultx-uitnodiging.yaml`](../deploy/authentik/vaultx-uitnodiging.yaml), in
+   English) and import it in Authentik: `/if/admin/#/blueprints/instances` > **Import** > *File
+   upload*. That creates the flow `vaultx-uitnodiging`: check the invitation, the form, create the
+   account and sign in. An expression policy on the stage that creates the account puts the new user
+   in the invitation's groups (the field `vaultx_groups` in the fixed data). Such a policy is code in
+   Authentik: that is why you import the flow, and VaultX's token cannot create a flow, stage or policy
+   itself.
+2. Add the role **VaultX invite** to the group `vaultx-serviceaccount` (see
+   [toegang.md](toegang.md#rechten-van-vaultx-in-authentik)): read, create and revoke invitations.
+3. Turn the plugin on: *Settings > Plugins* > *Invite through Authentik*. It is off by default,
+   because it lets people create an account themselves.
 
-De kaart zegt wat er nog ontbreekt (de flow, de groep of een recht). Maken en intrekken staan in de
-auditlog (`authentik_invite.create` met de groep, het aantal dagen en het e-mailadres als je dat invulde;
-`authentik_invite.revoke`), en met ntfy aan krijg je bij elke nieuwe uitnodiging een melding (zonder de
-link). Wil je de flow aanpassen (bv. een extra veld of een eigen tekst), doe dat in Authentik zelf;
-opnieuw importeren zet hem terug zoals VaultX hem levert. Op de server toont
-`python -m app.cli authentik-invite-blueprint --lang nl` dezelfde blueprint.
+The card says what is still missing (the flow, the group or a permission). Creating and revoking are
+in the audit log (`authentik_invite.create` with the group, the number of days and the email address
+if you filled it in; `authentik_invite.revoke`), and with ntfy on you get a notification for every new
+invitation (without the link). Want to change the flow (e.g. an extra field or your own text)? Do it
+in Authentik itself; importing again resets it to how VaultX delivers it. On the server
+`python -m app.cli authentik-invite-blueprint --lang en` shows the same blueprint.

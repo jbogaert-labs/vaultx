@@ -1,52 +1,52 @@
-# Config-back-up van NPM en Authentik
+# Config backup of NPM and Authentik
 
-Elke nacht schrijft VaultX de config van NPM en Authentik weg als JSON. Gaat NPM kapot, of
-verandert je netwerk (zoals de VLAN-wissel van 19 oktober), dan zie je zo hoe elke proxy host,
-provider en applicatie stond.
+Every night VaultX writes the config of NPM and Authentik away as JSON. If NPM breaks, or your
+network changes (like the VLAN change of 19 October), you see how every proxy host, provider and
+application was set up.
 
-## Wat erin staat
+## What is in it
 
-| Bron | Wat |
+| Source | What |
 |---|---|
-| Elke actieve NPM-koppeling | proxy hosts (met forward-adres, locations en Advanced-config), redirection hosts, 404-hosts, streams, access lists, certificaten (naam, domeinen, vervaldatum) |
-| Authentik (als `VAULTX_AUTHENTIK_API_TOKEN` ingesteld is) | applicaties, OAuth2-, proxy- en LDAP-providers, outposts, groepen (zonder ledenlijst), bindings |
+| Every active NPM connection | proxy hosts (with forward address, locations and Advanced config), redirection hosts, 404 hosts, streams, access lists, certificates (name, domains, expiry date) |
+| Authentik (if `VAULTX_AUTHENTIK_API_TOKEN` is set) | applications, OAuth2, proxy and LDAP providers, outposts, groups (without member list), bindings |
 
-**Nooit erin:** private keys van certificaten, client secrets, wachtwoorden (ook die van access
-lists), tokens en DNS-credentials. VaultX laat elk veld met zo'n naam weg, op elke diepte. Wie iets
-terugzet, vult die opnieuw in.
+**Never in it:** private keys of certificates, client secrets, passwords (also those of access lists),
+tokens and DNS credentials. VaultX leaves out every field with such a name, at any depth. Whoever
+restores something fills those in again.
 
-## Waar en wanneer
+## Where and when
 
-- Elke dag vanaf `VAULTX_CONFIG_EXPORT_HOUR` (standaard 3 uur, tijd van de server), dus voor de
-  nachtelijke databasedump. Met meerdere nodes maakt maar één node de export.
-- De export staat in de database (tabel `config_exports`), dus de databasedump neemt hem mee.
-  VaultX bewaart de laatste `VAULTX_CONFIG_EXPORT_KEEP` (standaard 30).
-- Lukt een nachtelijke export niet (helemaal), dan toont het dashboard een waarschuwing.
-- Uitzetten: `VAULTX_CONFIG_EXPORT_ENABLED=false`.
+- Every day from `VAULTX_CONFIG_EXPORT_HOUR` (3 o'clock by default, server time), so before the
+  nightly database dump. With several nodes only one node makes the export.
+- The export is in the database (table `config_exports`), so the database dump takes it along.
+  VaultX keeps the last `VAULTX_CONFIG_EXPORT_KEEP` (30 by default).
+- If a nightly export fails (completely or partly), the dashboard shows a warning.
+- Turn it off: `VAULTX_CONFIG_EXPORT_ENABLED=false`.
 
-## Bekijken en downloaden
+## View and download
 
-*Config-back-up* in het menu (enkel voor instantiebeheerders): de lijst met per export wat erin
-zit, de knop **Nu exporteren**, en per export **Downloaden** (een JSON-bestand). Maken en
-downloaden staan in de auditlog (`config_export.*`).
+*Config backup* in the menu (only for instance administrators): the list with what is in each
+export, the button **Export now**, and per export **Download** (a JSON file). Creating and downloading
+are in the audit log (`config_export.*`).
 
-Op de server, bv. vlak voor een netwerkwijziging:
+On the server, e.g. just before a network change:
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a
 cd /opt/vaultx/backend
-/opt/vaultx/venv/bin/python -m app.cli export-config --out /root/config-voor-wissel.json
+/opt/vaultx/venv/bin/python -m app.cli export-config --out /root/config-before-change.json
 ```
 
-Het bestand krijgt rechten 600.
+The file gets permissions 600.
 
-## Terugzetten
+## Restore
 
-VaultX zet een export niet zelf terug. Gebruik hem als referentie:
+VaultX does not restore an export itself. Use it as a reference:
 
-- Een proxy host opnieuw maken: neem `domain_names`, `forward_host`, `forward_port`,
-  `forward_scheme`, de vinkjes en `advanced_config` over in NPM (of via *NPM beheren* in VaultX).
-- Een Authentik-provider: neem de redirect-URI's, flows en de applicatie met haar bindings over.
-  Client secret en certificaten vul je opnieuw in.
-- Na een netwerkwissel: zoek in de JSON op het oude subnet (bv. `192.168.0.`) om te zien welke
-  hosts je moet aanpassen.
+- Recreate a proxy host: copy `domain_names`, `forward_host`, `forward_port`, `forward_scheme`, the
+  check boxes and `advanced_config` into NPM (or through *Manage NPM* in VaultX).
+- An Authentik provider: copy the redirect URIs, flows and the application with its bindings. Fill in
+  the client secret and certificates again.
+- After a network change: search the JSON for the old subnet (e.g. `192.168.0.`) to see which hosts
+  you have to change.

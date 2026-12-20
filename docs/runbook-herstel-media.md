@@ -1,85 +1,83 @@
-# Runbook: VaultX volledig herstellen vanuit media
+# Runbook: fully restoring VaultX from media
 
-Voor als VaultX weg is (cluster kapot, database verloren, nodes opnieuw opgebouwd) en de
-snapshot op **media** je laatste kopie is. Volg de stappen in volgorde. Tot en met stap 1 heb je
-VaultX niet nodig.
+For when VaultX is gone (cluster broken, database lost, nodes rebuilt) and the snapshot on **media**
+is your last copy. Follow the steps in order. Up to and including step 1 you don't need VaultX.
 
-Wat je nodig hebt:
+What you need:
 
-- de **wachtzin van de snapshot** (staat in je noodkit of op papier, niet enkel in VaultX);
-- je **master password** (e-mailadres + master password openen de kluis na het terugzetten);
-- toegang tot ClusterForge en media.
+- the **snapshot passphrase** (in your emergency kit or on paper, not only in VaultX);
+- your **master password** (email address + master password open the vault after the restore);
+- access to ClusterForge and media.
 
-Heb je een recente pg_dump van de nodes (`/var/backups/vaultx` op node 157)? Die is vollediger
-(ook Sends, apparaten, audit, NPM- en Authentik-instellingen): zie [backup.md](backup.md). Dit
-runbook is voor als die er niet meer is.
+Do you have a recent pg_dump of the nodes (`/var/backups/vaultx` on the database node)? That one is
+more complete (also Sends, devices, audit, NPM and Authentik settings): see [backup.md](backup.md).
+This runbook is for when it is no longer there.
 
-## 1. Eerst lezen: de viewer op media
+## 1. Read first: the viewer on media
 
-Open de viewer op media, laad de nieuwste snapshot en ontgrendel met wachtzin + master password.
-Zo heb je meteen je wachtwoorden (bv. Proxmox, ClusterForge, OPNsense) om de rest te doen. De
-viewer werkt in je browser; VaultX hoeft daarvoor niet te draaien. Noteer uit de kop van de
-snapshot (bovenaan in de viewer): **datum**, **VaultX-versie** en **schema** (bv. `0045`).
+Open the viewer on media, load the newest snapshot and unlock with passphrase + master password. So
+you have your passwords at once (e.g. Proxmox, ClusterForge, OPNsense) to do the rest. The viewer
+works in your browser; VaultX does not need to run for it. Note from the snapshot header (at the top
+of the viewer): **date**, **VaultX version** and **schema** (e.g. `0045`).
 
-## 2. Een lege VaultX met hetzelfde schema neerzetten
+## 2. Setting up an empty VaultX with the same schema
 
-Terugzetten lukt enkel als de nieuwe VaultX **hetzelfde databaseschema** heeft als de snapshot.
+Restoring only works if the new VaultX has **the same database schema** as the snapshot.
 
-1. Zoek de commit van dat schema: in [CHANGELOG.md](../CHANGELOG.md) staat bij elke PR met een
-   migratie het schema (kolom *Migratie*). Neem de merge-commit van die PR, of een latere commit
-   zonder nieuwe migratie. Met git:
-   `git log --format=%h -1 -- backend/alembic/versions/*_<schema>_*.py` en dan de merge-commit
-   daarna op `main`.
-2. ClusterForge: cluster *vaultx* (opnieuw) aanmaken of herstellen met template *vaultx*, en bij
-   **Versie van VaultX** die commit (niet `main`). Zie [clusterforge.md](clusterforge.md).
-3. Zelfde `VAULTX_PUBLIC_URL` (`https://vaultx.example.com`) en, als je hem nog hebt, dezelfde
-   `VAULTX_SECRET_KEY` (dan blijft de tweestapsverificatie van de kluizen werken, zie stap 5).
-4. Op een node: `python -m app.cli doctor` moet `OK database` en `OK migraties` geven.
+1. Find the commit of that schema: [CHANGELOG.md](../CHANGELOG.md) shows the schema for every PR with
+   a migration (column *Migration*). Take the merge commit of that PR, or a later commit without a new
+   migration. With git: `git log --format=%h -1 -- backend/alembic/versions/*_<schema>_*.py` and then
+   the merge commit after it on `main`.
+2. ClusterForge: create or repair cluster *vaultx* with template *vaultx*, and at **Version of
+   VaultX** that commit (not `main`). See [clusterforge.md](clusterforge.md).
+3. The same `VAULTX_PUBLIC_URL` (`https://vaultx.example.com`) and, if you still have it, the same
+   `VAULTX_SECRET_KEY` (then the two-step verification of the vaults keeps working, see step 5).
+4. On a node: `python -m app.cli doctor` must give `OK database` and `OK migraties`.
 
-## 3. Beheerder en media instellen
+## 3. Setting up the administrator and media
 
-1. Log in als beheerder: via Authentik (groep `vaultx-admins`) of, als Authentik ook plat ligt,
-   met `python -m app.cli create-user --username jonas --email <e-mail> --admin` en daarna
-   `python -m app.cli set-password jonas` en *Inloggen zonder Authentik*. Gebruik hetzelfde
-   e-mailadres als voordien: terugzetten hergebruikt die gebruiker in plaats van een tweede te maken.
-2. *Integraties* > **Sync met media**: URL van media, token, en **dezelfde wachtzin** als de
-   snapshot. Maak in media zo nodig een nieuw token voor VaultX.
-3. **Zet je kluis nog niet aan** in *Mijn kluis*: terugzetten kan enkel zolang er nog geen enkele
-   kluis is.
+1. Log in as administrator: through Authentik (group `vaultx-admins`) or, if Authentik is down too,
+   with `python -m app.cli create-user --username admin --email <email> --admin` followed by
+   `python -m app.cli set-password admin` and *Log in without Authentik*. Use the same email address
+   as before: restoring reuses that user instead of making a second one.
+2. *Integrations* > **Sync with media**: URL of media, token, and **the same passphrase** as the
+   snapshot. Make a new token for VaultX in media if needed.
+3. **Don't activate your vault yet** in *My vault*: restoring only works as long as there is no vault
+   at all.
 
-## 4. Terugzetten
+## 4. Restoring
 
-*Integraties* > *Snapshots op media* > **Terugzetten in deze VaultX…**
+*Integrations* > *Snapshots on media* > **Restore into this VaultX…**
 
-1. Kies de snapshot. VaultX toont de kop: datum, instantie, VaultX-versie, schema en aantallen.
-   Staat er een waarschuwing over het schema, ga dan terug naar stap 2.
-2. Typ `TERUGZETTEN` en klik *Terugzetten*. Je ziet hoeveel kluizen, items en notities terug zijn.
+1. Choose the snapshot. VaultX shows the header: date, instance, VaultX version, schema and counts. If
+   there is a warning about the schema, go back to step 2.
+2. Type `TERUGZETTEN` and click *Restore*. You see how many vaults, items and notes are back.
 
-Zonder webinterface, op een node: `python -m app.cli media-restore` (nieuwste) of
-`--id <id>`, of `--file <snapshot.vxsnap>` als media zelf ook weg is maar je het bestand hebt.
+Without the web interface, on a node: `python -m app.cli media-restore` (newest) or `--id <id>`, or
+`--file <snapshot.vxsnap>` if media itself is gone too but you have the file.
 
-Controle: `python -m app.cli media-verify` geeft dezelfde aantallen als live.
+Check: `python -m app.cli media-verify` gives the same counts as live.
 
-## 5. Weer in gebruik nemen
+## 5. Back in use
 
-- **Web vault**: *Mijn kluis* > ontgrendelen met je master password.
-- **Tweestapsverificatie van de kluis**: werkt enkel met dezelfde `VAULTX_SECRET_KEY`. Anders:
-  `python -m app.cli reset-vault-2fa <e-mail>` en opnieuw instellen. Beveiligingssleutels
-  (WebAuthn) zijn mee teruggezet, maar werken enkel op `vaultx.example.com`.
-- **Bitwarden-apps en -extensie**: aangemelde apparaten zitten niet in de snapshot. Overal
-  afmelden en opnieuw aanmelden (server `https://vaultx.example.com`, e-mail, master password).
-- **VaultX Invuller**: opnieuw koppelen (apparaatgebonden ontgrendelen opnieuw instellen).
-- **Obsidian (VaultX Sync)**: in de plugin opnieuw ontgrendelen; je notities staan er al.
-- **Sends**: zitten niet in de snapshot; maak ze opnieuw als je ze nog nodig hebt.
-- **NPM en Authentik**: hun instellingen zitten niet in de snapshot. Koppel NPM opnieuw bij
-  *Integraties* en zet het Authentik-API-token opnieuw; de config-back-up (*Config-back-up*) helpt
-  als je die nog hebt.
-- **API-sleutels** (dashboard, ClusterForge): opnieuw aanmaken op je accountpagina.
-- **Sync met media**: zodra alles werkt, *Nu naar media sturen*, en `media-verify` (of de timer
-  `vaultx-media-verify`) weer aanzetten.
+- **Web vault**: *My vault* > unlock with your master password.
+- **Two-step verification of the vault**: only works with the same `VAULTX_SECRET_KEY`. Otherwise:
+  `python -m app.cli reset-vault-2fa <email>` and set it up again. Security keys (WebAuthn) are
+  restored too, but only work on `vaultx.example.com`.
+- **Bitwarden apps and extension**: signed-in devices are not in the snapshot. Sign out everywhere
+  and sign in again (server `https://vaultx.example.com`, email, master password).
+- **VaultX Invuller**: connect again (set up device-bound unlocking again).
+- **Obsidian (VaultX Sync)**: unlock again in the plugin; your notes are already there.
+- **Sends**: are not in the snapshot; make them again if you still need them.
+- **NPM and Authentik**: their settings are not in the snapshot. Connect NPM again at *Integrations*
+  and set the Authentik API token again; the config backup (*Config backup*) helps if you still have
+  it.
+- **API keys** (dashboard, ClusterForge): create them again on your account page.
+- **Sync with media**: once everything works, *Send to media now*, and turn `media-verify` (or the
+  timer `vaultx-media-verify`) on again.
 
-## 6. Wat niet terugkomt
+## 6. What does not come back
 
-Sends, aangemelde apparaten en sessies, de audit, NPM- en Authentik-koppelingen en API-sleutels.
-Alles in de kluis en in Notities (met versies en bijlagen), gedeelde kluizen en noodtoegang komt
-wel terug.
+Sends, signed-in devices and sessions, the audit, NPM and Authentik connections and API keys.
+Everything in the vault and in Notes (with versions and attachments), shared vaults and emergency
+access does come back.

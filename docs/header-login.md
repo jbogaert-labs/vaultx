@@ -1,26 +1,24 @@
-# Inloggen via een header
+# Logging in through a header
 
-Sommige apps aanvaarden de gebruiker in een header als ze achter een vertrouwde
-proxy staan: `Remote-User` (veel apps), `X-WEBAUTH-USER` (Grafana),
-`X-Forwarded-User`, ... Staat Authentik voor de app (forward auth, door VaultX
-gezet), dan kent nginx in NPM de gebruiker al. VaultX kan die als header
-doorgeven: je bent dan meteen in de app aangemeld, zonder tweede login.
+Some apps accept the user in a header when they are behind a trusted proxy: `Remote-User` (many
+apps), `X-WEBAUTH-USER` (Grafana), `X-Forwarded-User`, ... When Authentik is in front of the app
+(forward auth, set up by VaultX), nginx in NPM already knows the user. VaultX can pass it on as a
+header: you are then signed in to the app at once, without a second login.
 
-Dit is enkel NPM-config, geen connector naar de app.
+This is only NPM config, not a connector to the app.
 
-## Aanzetten
+## Turn it on
 
-**Catalogus → app → Proxy hosts → Inloggen via header.** Kies de header die
-de app verwacht en de waarde: gebruikersnaam, e-mail, naam of uid uit
-Authentik. **Voorbeeld** toont wat er in NPM verandert; **Toepassen** voert het
-uit via NPM beheren, met journaal, controle achteraf en automatisch terugzetten.
+**Catalog → app → Proxy hosts → Log in through a header.** Choose the header the app expects and the
+value: user name, email, name or uid from Authentik. **Preview** shows what changes in NPM; **Apply**
+carries it out through Manage NPM, with a journal, a check afterwards and automatic rollback.
 
-De kaart staat enkel bij hosts die VaultX met Authentik beschermde. Zonder
-Authentik ervoor kan iedereen de header zelf meesturen.
+The card is only on hosts that VaultX protected with Authentik. Without Authentik in front, anyone can
+send the header themselves.
 
-## Wat VaultX in NPM zet
+## What VaultX puts in NPM
 
-In elke custom location met de Authentik-bescherming van VaultX:
+In every custom location with VaultX's Authentik protection:
 
 ```nginx
 # >>> vaultx:header-login (Remote-User = gebruikersnaam uit Authentik)
@@ -28,7 +26,7 @@ proxy_set_header Remote-User $authentik_username;
 # <<< vaultx:header-login
 ```
 
-In *Advanced* van de host, voor alle locations:
+In *Advanced* of the host, for all locations:
 
 ```nginx
 # >>> vaultx:header-login (Remote-User van buitenaf geweigerd)
@@ -38,28 +36,26 @@ if ($http_remote_user) {
 # <<< vaultx:header-login
 ```
 
-`proxy_set_header` overschrijft een meegestuurde header al, maar enkel in die
-locations. De weigering op serverniveau geldt ook voor een location zonder
-Authentik, bv. een eigen `location /api` in Advanced. Zo kan niemand zich als
-een andere gebruiker voordoen door de header zelf mee te sturen.
+`proxy_set_header` already overwrites a header that was sent along, but only in those locations. The
+refusal at server level also applies to a location without Authentik, e.g. your own `location /api`
+in Advanced. So nobody can pose as another user by sending the header themselves.
 
-## Uitzetten
+## Turn it off
 
-**Uitzetten** haalt de doorgifte weg, maar laat de weigering staan: zolang de
-app de header vertrouwt, moet hij van buitenaf geweigerd blijven. Zet je de
-header-login in de app zelf ook uit, dan kan je de weigering weghalen via
-**NPM beheren** (het blok `vaultx:header-login` mag je daar aanpassen).
+**Turn off** removes passing the header on, but keeps the refusal: as long as the app trusts the
+header, it must stay refused from outside. If you also turn off the header login in the app itself,
+you can remove the refusal through **Manage NPM** (you may change the block `vaultx:header-login`
+there).
 
-Haal je de Authentik-bescherming weg (of draai je een SSO-migratie terug), dan
-gaat de doorgifte mee weg. De weigering blijft.
+If you remove the Authentik protection (or roll back an SSO migration), passing the header on goes
+with it. The refusal stays.
 
-## Let op
+## Watch out
 
-- De app moet enkel via NPM bereikbaar zijn. Luistert hij ook rechtstreeks op
-  het LAN, dan kan wie hem daar bereikt de header zelf zetten. Zet in de app NPM
-  als vertrouwde proxy (bv. Grafana `[auth.proxy] whitelist`), of laat de app
-  enkel op een intern netwerk luisteren.
-- Een header met een liggend streepje (`_`) laat nginx standaard vallen; VaultX
-  aanvaardt enkel letters, cijfers en streepjes.
-- Headers die nginx, NPM of Authentik zelf zetten (`Host`, `Authorization`,
-  `X-authentik-*`, ...) kan je niet kiezen.
+- The app must only be reachable through NPM. If it also listens directly on the LAN, whoever reaches
+  it there can set the header themselves. Set NPM as a trusted proxy in the app (e.g. Grafana
+  `[auth.proxy] whitelist`), or let the app listen only on an internal network.
+- nginx drops a header with an underscore (`_`) by default; VaultX only accepts letters, digits and
+  dashes.
+- You cannot choose headers that nginx, NPM or Authentik set themselves (`Host`, `Authorization`,
+  `X-authentik-*`, ...).

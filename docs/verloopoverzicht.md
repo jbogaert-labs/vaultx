@@ -1,76 +1,75 @@
-# Verloopoverzicht
+# Expiry overview
 
-Eén pagina met alles wat verloopt, en een herinnering op je gsm (via [ntfy](ntfy.md)) voordat het
-zover is. Het is een plugin (`verloopoverzicht`, *Instellingen > Plugins*): uit = geen pagina, geen
-herinneringen en het dashboard meldt certificaten weer zelf.
+One page with everything that expires, and a reminder on your phone (through [ntfy](ntfy.md)) before
+it gets there. It is a plugin (`verloopoverzicht`, *Settings > Plugins*): off = no page, no reminders,
+and the dashboard reports certificates itself again.
 
-Menu **Verloopoverzicht**, gesorteerd op vervaldatum: verlopen (rood), binnen 7 dagen (oranje),
-binnen 30 dagen, in orde, verloopt niet.
+Menu **Expiry overview**, sorted by expiry date: expired (red), within 7 days (orange), within 30
+days, fine, does not expire.
 
-## Wat erin staat
+## What is in it
 
-| Wat | Wie ziet het | Herinneringen |
+| What | Who sees it | Reminders |
 |-----|--------------|---------------|
-| Certificaten van NPM-hosts die in gebruik zijn | instantiebeheerder | Let's Encrypt: 14, 7 en 1 dag vooraf (NPM vernieuwt zelf rond 30 dagen, dus 14 dagen = het vernieuwen liep mis). Zelf opgeladen: 30, 7 en 1 dag. Verlopen = **dringend** (de site ligt plat). |
-| Certificaten in Authentik (*System > Certificates*) | instantiebeheerder | enkel voor wat een provider (OAuth2, SAML, LDAP, proxy) of brand gebruikt |
-| Het API-token van VaultX in Authentik | instantiebeheerder | als Authentik de vervaldatum toont (zie hieronder) |
-| API-sleutels (`vxk_`, plugin *Dashboard-API*) | de eigenaar | over de sleutels van instantiebeheerders |
-| Kluisitems met een vervaldatum | de eigenaar | over de items van instantiebeheerders |
-| Lopende aanvragen voor noodtoegang tot je kluis (plugin *Noodtoegang*) | de eigenaar van de kluis | 1 dag voor de toegang opengaat en als ze open is (prioriteit 5 als de vertrouwde persoon mag overnemen); de aanvraag zelf meldt [ntfy](ntfy.md) al. *Opgelost* als je ze goedkeurt, weigert of intrekt. |
+| Certificates of NPM hosts in use | instance administrator | Let's Encrypt: 14, 7 and 1 day ahead (NPM renews by itself around 30 days, so 14 days = renewing went wrong). Uploaded yourself: 30, 7 and 1 day. Expired = **urgent** (the site is down). |
+| Certificates in Authentik (*System > Certificates*) | instance administrator | only for what a provider (OAuth2, SAML, LDAP, proxy) or brand uses |
+| VaultX's API token in Authentik | instance administrator | if Authentik shows the expiry date (see below) |
+| API keys (`vxk_`, plugin *Dashboard API*) | the owner | about the keys of instance administrators |
+| Vault items with an expiry date | the owner | about the items of instance administrators |
+| Pending requests for emergency access to your vault (plugin *Emergency access*) | the owner of the vault | 1 day before access opens and when it is open (priority 5 if the trusted person may take over); [ntfy](ntfy.md) already reports the request itself. *Resolved* when you approve, refuse or revoke it. |
 
-Herinneringen gaan over ntfy, en dat topic is van de instantie: daarom enkel over dingen van
-instantiebeheerders. Een gewone gebruiker ziet zijn eigen API-sleutels en kluisitems wel op de
-pagina.
+Reminders go over ntfy, and that topic belongs to the instance: that is why only about things of
+instance administrators. A regular user does see their own API keys and vault items on the page.
 
-## Kluisitems een vervaldatum geven
+## Giving vault items an expiry date
 
-Twee manieren, in de webkluis, de Bitwarden-apps of de Invuller:
+Two ways, in the web vault, the Bitwarden apps or the Invuller:
 
-- een eigen veld **`vx:verloopt`** met een datum: `2027-03-31`, `31/03/2027`, `31-03-27`, of enkel
-  een maand (`03/2027`, dan het einde van die maand). Handig voor een paspoort, een domeinnaam, een
-  licentie of een token van een andere dienst;
-- een **kaart** met vervalmaand en -jaar: verloopt op de laatste dag van die maand.
+- a custom field **`vx:verloopt`** with a date: `2027-03-31`, `31/03/2027`, `31-03-27`, or only a
+  month (`03/2027`, then the end of that month). Handy for a passport, a domain name, a license or a
+  token of another service;
+- a **card** with an expiry month and year: expires on the last day of that month.
 
-De webkluis rekent dat uit in de browser en geeft enkel het **id van het item en de datum** door
-(`PUT /api/v1/verloop/kluis`), na elke keer dat de kluis geladen wordt en enkel als er iets
-veranderde. Naam en inhoud blijven end-to-end versleuteld: op de pagina staat de naam enkel als je
-kluis in deze browser ontgrendeld is, en in een ntfy-melding staat "Kluisitem verloopt" zonder naam.
-Een item in de prullenbak telt niet mee.
+The web vault works that out in the browser and only passes on the **id of the item and the date**
+(`PUT /api/v1/verloop/kluis`), after every time the vault is loaded and only if something changed.
+Name and content stay end-to-end encrypted: the page only shows the name when your vault is unlocked
+in this browser, and an ntfy notification says "Vault item expires" without a name. An item in the
+trash does not count.
 
-## Herinneringen
+## Reminders
 
-- Elke stap één keer, met de vaste prioriteitentabel ([ntfy.md](ntfy.md)): 30 dagen 2 (info),
-  7 dagen en 1 dag 3 (waarschuwing), verlopen 4 (degraded), of 5 als de vertrouwde persoon je kluis
-  mag overnemen. Prioriteiten onder de minimale prioriteit van ntfy gaan niet weg.
-- **Certificaten** (NPM en Authentik) zijn infra: die meldt ClusterForge. De pagina toont ze wel,
-  met *meldt ClusterForge*; enkel met `VAULTX_NTFY_INFRA` (VaultX zonder ClusterForge) stuurt VaultX
-  er zelf herinneringen over (5 als een site met een verlopen certificaat plat ligt).
-- **Vernieuwd** (een latere vervaldatum): één melding *Opgelost: ...* met de nieuwe datum. **Weg**
-  (sleutel ingetrokken, item verwijderd, certificaat niet meer in gebruik): ook *Opgelost*.
-- Elk uur kijkt één node alles na. Ligt Authentik plat, dan beslist VaultX niets over de
-  Authentik-regels (geen valse *Opgelost*). Staat ntfy niet ingesteld, dan onthoudt VaultX ook
-  niets: de herinneringen komen zodra ntfy werkt.
-- In de melding staat enkel wat er verloopt (certificaatnaam, naam van de API-sleutel) en waar je
-  het vernieuwt, nooit een persoon, e-mailadres of token.
+- Every step once, with the fixed priority table ([ntfy.md](ntfy.md)): 30 days 2 (info), 7 days and 1
+  day 3 (warning), expired 4 (degraded), or 5 if the trusted person may take over your vault.
+  Priorities below ntfy's minimum priority are not sent.
+- **Certificates** (NPM and Authentik) are infrastructure: ClusterForge reports those. The page does
+  show them, with *reported by ClusterForge*; only with `VAULTX_NTFY_INFRA` (VaultX without
+  ClusterForge) VaultX sends reminders about them itself (5 if a site with an expired certificate is
+  down).
+- **Renewed** (a later expiry date): one notification *Resolved: ...* with the new date. **Gone** (key
+  revoked, item deleted, certificate no longer in use): also *Resolved*.
+- Every hour one node checks everything. If Authentik is down, VaultX decides nothing about the
+  Authentik rows (no false *Resolved*). If ntfy is not set, VaultX remembers nothing either: the
+  reminders come as soon as ntfy works.
+- The notification only says what expires (certificate name, name of the API key) and where you renew
+  it, never a person, email address or token.
 
-## Het Authentik-token van VaultX
+## VaultX's Authentik token
 
-VaultX zoekt zijn eigen token: het vraagt aan Authentik wie het is (`/core/users/me/`), welke
-API-tokens dat account heeft, en vergelijkt hun sleutel (`view_key`, dat mag voor je eigen tokens).
-Gevonden en *verloopt* aangevinkt: die datum. Verloopt het niet, dan staat er "verloopt niet". Mag
-het token dat niet lezen (of is het een token van een ander account), dan staat er waarom, zonder
-herinneringen. Een nieuw token zet je in *Integraties > Authentik-API* (of
-`VAULTX_AUTHENTIK_API_TOKEN`).
+VaultX looks for its own token: it asks Authentik who it is (`/core/users/me/`), which API tokens that
+account has, and compares their key (`view_key`, allowed for your own tokens). Found and *expiring*
+ticked: that date. If it does not expire, it says "does not expire". If the token may not read that
+(or it is a token of another account), it says why, without reminders. You set a new token in
+*Integrations > Authentik API* (or `VAULTX_AUTHENTIK_API_TOKEN`).
 
-## Wat er niet in staat
+## What is not in it
 
-- Het token van media en het ntfy-token: hun vervaldatum kent enkel media of ntfy zelf.
-- Toestellen van VaultX Sync en andere Bitwarden-apps: hun tokens verlopen niet, je meldt ze af in
-  *Notities* of *Mijn kluis > Apps, apparaten en beveiliging*.
+- The token of media and the ntfy token: only media or ntfy itself knows their expiry date.
+- Devices of VaultX Sync and other Bitwarden apps: their tokens don't expire, you sign them out in
+  *Notes* or *My vault > Apps, devices and security*.
 
-## In de database
+## In the database
 
-- `expiry_reminders`: per ding (soort plus id, geen persoonsgegevens) de vervaldatum en tot welke
-  stap er gemeld is.
-- `vault_expiry_marks`: per gebruiker het id van een kluisitem, de datum en of ze uit het veld of de
-  kaart komt.
+- `expiry_reminders`: per thing (kind plus id, no personal data) the expiry date and up to which step
+  it was reported.
+- `vault_expiry_marks`: per user the id of a vault item, the date and whether it comes from the field
+  or the card.

@@ -1,60 +1,60 @@
-# VaultX als app installeren (plugin `app-installeren`)
+# Installing VaultX as an app (plugin `app-installeren`)
 
-VaultX kan als app op je gsm, tablet of pc: een eigen venster zonder adresbalk en een pictogram op je
-startscherm, bureaublad of taakbalk. Het is dezelfde webinterface met dezelfde login (ook via
-Authentik); er komt niets bij op de server. Op Android staat VaultX daarna ook bij **Delen**: een
-pagina delen opent *Link toevoegen* in Links met adres en titel al ingevuld.
+VaultX can go on your phone, tablet or PC as an app: its own window without an address bar and an
+icon on your home screen, desktop or taskbar. It is the same web interface with the same login (also
+through Authentik); nothing is added on the server. On Android VaultX then also appears under
+**Share**: sharing a page opens *Add link* in Links with the address and title filled in.
 
-De plugin staat **standaard aan**. Uit zetten kan onder *Instellingen > Plugins* > *Installeren als
-app*: dan biedt de browser VaultX niet meer als app aan. Een app die al geïnstalleerd is, blijft
-gewoon een venster op de webinterface; verwijderen doe je op het toestel zelf.
+The plugin is **on by default**. Turn it off under *Settings > Plugins* > *Install as an app*: the
+browser then no longer offers VaultX as an app. An app that is already installed stays a window on
+the web interface; you remove it on the device itself.
 
-## Installeren
+## Install
 
-Eerst inloggen: de browser ziet pas na het inloggen dat VaultX een app is.
+Log in first: the browser only sees that VaultX is an app after you log in.
 
-| Waar | Hoe |
+| Where | How |
 |------|-----|
-| Android (Chrome, Edge, Samsung Internet) | menu ⋮ > *App installeren* (of *Toevoegen aan startscherm* > *Installeren*) |
-| pc (Chrome) | het installatie-icoon rechts in de adresbalk, of menu ⋮ > *Opslaan en delen* (of *Casten, opslaan en delen*) > *VaultX installeren…* |
-| pc (Edge) | menu … > *Apps* > *Deze site als app installeren* |
-| iPhone en iPad (Safari) | deelknop > *Zet op beginscherm* |
+| Android (Chrome, Edge, Samsung Internet) | menu ⋮ > *Install app* (or *Add to home screen* > *Install*) |
+| PC (Chrome) | the install icon on the right of the address bar, or menu ⋮ > *Save and share* (or *Cast, save and share*) > *Install VaultX…* |
+| PC (Edge) | menu … > *Apps* > *Install this site as an app* |
+| iPhone and iPad (Safari) | share button > *Add to Home Screen* |
 
-De app opent op het dashboard. Firefox op de pc installeert geen web-apps; op Android kan het via
-menu > *Toevoegen aan startscherm*.
+The app opens on the dashboard. Firefox on the PC does not install web apps; on Android it can, via
+menu > *Add to home screen*.
 
-## Delen naar Links (Android)
+## Share to Links (Android)
 
-Met Links aan (plugin `links`): in Chrome, YouTube, een nieuwsapp, ... > **Delen** > **VaultX**. Links
-opent met *Link toevoegen*:
+With Links on (plugin `links`): in Chrome, YouTube, a news app, ... > **Share** > **VaultX**. Links
+opens with *Add link*:
 
-- **adres**: het eerste `http(s)://`-adres in wat de app deelde (de meeste apps sturen het adres mee
-  in de tekst, soms met tekst errond); leestekens erachter vallen weg;
-- **titel**: de titel die de app meegaf (bij Chrome de titel van de pagina), anders de tekst zonder
-  het adres;
-- **beschrijving**: de tekst zonder het adres, als er ook een titel was.
+- **address**: the first `http(s)://` address in what the app shared (most apps send the address
+  along in the text, sometimes with text around it); punctuation after it is dropped;
+- **title**: the title the app gave (for Chrome the page title), otherwise the text without the
+  address;
+- **description**: the text without the address, if there was a title too.
 
-**Niets wordt vanzelf bewaard**: je kiest eventueel een collectie en tags en klikt *Toevoegen*. Zat er
-geen adres in wat je deelde, dan zegt het venster dat en vul je het zelf in. Ben je niet ingelogd, dan
-log je eerst in en opent *Link toevoegen* daarna. Een heel lange gedeelde tekst (meer dan ongeveer
-1000 tekens) overleeft het inloggen niet: deel dan opnieuw.
+**Nothing is saved by itself**: you choose a collection and tags if you like and click *Add*. If what
+you shared had no address, the window says so and you fill it in yourself. If you are not logged in,
+you log in first and *Add link* opens afterwards. A very long shared text (more than about 1000
+characters) does not survive the login: share again.
 
-Op iPhone en iPad kan een web-app niet bij *Delen* staan; gebruik daar de deelknop > *Kopiëren* en
-plak het adres in *Link toevoegen*. Op de pc bewaar je pagina's met
+On iPhone and iPad a web app cannot appear under *Share*; use the share button > *Copy* there and
+paste the address in *Add link*. On the PC you save pages with
 [VaultX Invuller](invuller.md#bewaren-in-links-095-plugin-links).
 
-## Geen offline-modus
+## No offline mode
 
-VaultX installeert geen *service worker*: de app bewaart niets offline en laadt na elke update de
-nieuwe versie, net als de browser. Zonder verbinding toont de app de foutpagina van de browser.
-Installeren via het menu vraagt geen service worker (Chrome 108 en later op Android, 112 en later op
-de pc); het voorstel om te installeren dat sommige browsers vanzelf tonen, verschijnt daardoor niet
-altijd: gebruik dan het menu.
+VaultX installs no *service worker*: the app keeps nothing offline and loads the new version after
+every update, just like the browser. Without a connection the app shows the browser's error page.
+Installing through the menu does not need a service worker (Chrome 108 and later on Android, 112 and
+later on the PC); the install suggestion some browsers show by themselves therefore doesn't always
+appear: use the menu then.
 
-## Achter NPM of ClusterForge
+## Behind NPM or ClusterForge
 
-Niets in te stellen: het manifest en de pictogrammen zijn bestanden van de webinterface
-(`/manifest.webmanifest`, `/app-192.png`, `/app-512.png`, `/app-maskable-512.png`, `/app-180.png`) en
-gaan via dezelfde nginx als de rest. De Content-Security-Policy van VaultX (`default-src 'self'`) laat
-ze toe. Een nieuw logo: pas `frontend/public/favicon.svg` en `frontend/scripts/app-icons.mjs` aan en
-maak de pictogrammen opnieuw met `node scripts/app-icons.mjs` (in `frontend/`).
+Nothing to set: the manifest and the icons are files of the web interface (`/manifest.webmanifest`,
+`/app-192.png`, `/app-512.png`, `/app-maskable-512.png`, `/app-180.png`) and go through the same nginx
+as the rest. VaultX's Content-Security-Policy (`default-src 'self'`) allows them. A new logo: change
+`frontend/public/favicon.svg` and `frontend/scripts/app-icons.mjs` and recreate the icons with
+`node scripts/app-icons.mjs` (in `frontend/`).

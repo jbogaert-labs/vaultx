@@ -1,66 +1,66 @@
-# Runbook: Authentik ligt plat
+# Runbook: Authentik is down
 
-Voor als `https://authentik.example.com` niet antwoordt (server, worker of database
-weg, of een netwerkwissel). Alles hieronder werkt zonder Authentik. Volg de stappen in volgorde.
+For when `https://authentik.example.com` does not answer (server, worker or database gone, or a
+network change). Everything below works without Authentik. Follow the steps in order.
 
-Antwoordt Authentik wel, maar lukt enkel inloggen via LDAP niet? Zie
+Does Authentik answer, but only logging in through LDAP fails? See
 [runbook-ldap-login.md](runbook-ldap-login.md).
 
-Merk je het via VaultX? Het dashboard toont "De LDAP-outpost van … antwoordt niet" zodra de
-automatische controle (elke 10 minuten) mislukt. Dat kan ook de outpost alleen zijn: kijk eerst of
-Authentik zelf nog antwoordt.
+Do you notice it through VaultX? The dashboard shows "The LDAP outpost of … does not answer" as soon
+as the automatic check (every 10 minutes) fails. That can also be the outpost alone: first check
+whether Authentik itself still answers.
 
-## 1. In VaultX geraken
+## 1. Getting into VaultX
 
-| Waar | Hoe |
+| Where | How |
 |---|---|
-| Op het LAN | `https://<VIP of node-IP>/login?lokaal=1`, tab **VaultX-account**, met je VaultX-wachtwoord (en 2FA). Het automatisch doorsturen staat daar uit. |
-| Van buitenaf | `https://vaultx.example.com/login?lokaal=1` (of *Inloggen zonder Authentik*), met je VaultX-wachtwoord **en** je tweede stap (authenticator-app of sleutel). Je krijgt een ntfy-melding. Enkel in de strenge modus (`VAULTX_PASSWORD_LOGIN_LAN_ONLY=true`) gaat dit niet; gebruik dan VPN. |
-| Tab "Authentik (LDAP)" | Werkt niet als de outpost Authentik niet bereikt. De loginpagina zegt dan "Log in met je VaultX-wachtwoord". |
+| On the LAN | `https://<VIP or node IP>/login?lokaal=1`, tab **VaultX account**, with your VaultX password (and 2FA). Automatic redirecting is off there. |
+| From outside | `https://vaultx.example.com/login?lokaal=1` (or *Log in without Authentik*), with your VaultX password **and** your second step (authenticator app or key). You get an ntfy notification. Only in strict mode (`VAULTX_PASSWORD_LOGIN_LAN_ONLY=true`) this does not work; use VPN then. |
+| Tab "Authentik (LDAP)" | Does not work if the outpost does not reach Authentik. The login page then says "Log in with your VaultX password". |
 
-Een sessie die al open was via Authentik blijft geldig tot ze verloopt.
+A session that was already open through Authentik stays valid until it expires.
 
-## 2. De kluis
+## 2. The vault
 
-- De Bitwarden-extensie, de VaultX Invuller en de webkluis ontgrendelen met je **master password**.
-  "Ontgrendelen met Authentik" lukt niet zolang Authentik plat ligt; een open kluis blijft open.
-- Per omgezette app staat er een item **"Break-glass: &lt;app&gt;"** met een lokaal account.
+- The Bitwarden extension, VaultX Invuller and the web vault unlock with your **master password**.
+  "Unlock with Authentik" does not work while Authentik is down; an open vault stays open.
+- For every migrated app there is an item **"Break-glass: &lt;app&gt;"** with a local account.
 
-## 3. De apps
+## 3. The apps
 
-| Methode van de app | Wat je merkt | Wat je doet |
+| Method of the app | What you notice | What you do |
 |---|---|---|
-| OIDC (Proxmox, PBS, homepage, …) | De knop "Aanmelden met Authentik" geeft een fout. | Log in met het lokale account of het break-glass account. Proxmox: realm **Linux PAM** of **Proxmox VE authentication server**. |
-| LDAP (OPNsense, TrueNAS) | Wie kort ervoor inlogde, kan vaak nog binnen (de outpost onthoudt binds in *cached*-modus tot hij herstart). Anderen niet. | Log in met het lokale account of het break-glass account (OPNsense: `root`, TrueNAS: de lokale beheerder). |
-| Forward-auth via NPM (NPM, Uptime Kuma, …) | NPM geeft een foutpagina (500 of 502): de app is via haar domein onbereikbaar. | Ga rechtstreeks naar het LAN-adres van de app (bv. NPM-beheer op poort 81). Lang plat? Zie stap 4. |
+| OIDC (Proxmox, PBS, homepage, …) | The button "Sign in with Authentik" gives an error. | Log in with the local account or the break-glass account. Proxmox: realm **Linux PAM** or **Proxmox VE authentication server**. |
+| LDAP (OPNsense, TrueNAS) | Whoever logged in shortly before can often still get in (the outpost remembers binds in *cached* mode until it restarts). Others can't. | Log in with the local account or the break-glass account (OPNsense: `root`, TrueNAS: the local administrator). |
+| Forward auth through NPM (NPM, Uptime Kuma, …) | NPM gives an error page (500 or 502): the app cannot be reached through its domain. | Go directly to the LAN address of the app (e.g. NPM admin on port 81). Down for long? See step 4. |
 
-SSH met sleutels staat los van Authentik en werkt gewoon.
+SSH with keys is separate from Authentik and just works.
 
-## 4. Een app tijdelijk van Authentik losmaken
+## 4. Temporarily detaching an app from Authentik
 
-Enkel nodig als Authentik langer wegblijft en je een app via haar domein nodig hebt.
+Only needed if Authentik stays away longer and you need an app through its domain.
 
-- **Forward-auth:** in VaultX, *SSO-migratie* > de app > **SSO terugdraaien…**. VaultX toont eerst
-  wat er in NPM verandert en haalt daarna de Authentik-config van de proxy host. Dat gaat enkel via
-  NPM, dus het werkt zonder Authentik. Het journaal op de NPM-pagina toont de wijziging; terugzetten
-  kan daar ook.
-- **OIDC en LDAP:** niets doen. Terugdraaien wil de provider in Authentik weghalen en lukt dus niet;
-  het lokale account werkt intussen al.
+- **Forward auth:** in VaultX, *SSO migration* > the app > **Roll back SSO…**. VaultX first shows what
+  changes in NPM and then removes the Authentik config from the proxy host. That only goes through
+  NPM, so it works without Authentik. The journal on the NPM page shows the change; you can roll it
+  back there too.
+- **OIDC and LDAP:** do nothing. Rolling back wants to remove the provider in Authentik and therefore
+  fails; the local account already works in the meantime.
 
-## 5. Als Authentik terug is
+## 5. When Authentik is back
 
-1. Inloggen via Authentik op `https://vaultx.example.com` lukt weer.
-2. Heb je in stap 4 een app losgemaakt: zet hem opnieuw om via *SSO-migratie* (dry-run, dan
-   **Omzetten**). Het break-glass account blijft geldig.
-3. Op *LDAP-outpost* > **Uitrollen en status**: de outpost moet weer "verbonden" tonen, en de knop
-   **Bind testen** moet lukken.
-4. Heb je een break-glass account gebruikt? Klik bij die app in *SSO-migratie* op **Nieuw break-glass
-   account**, zet het nieuwe wachtwoord in de app en test het opnieuw.
+1. Logging in through Authentik on `https://vaultx.example.com` works again.
+2. Did you detach an app in step 4: migrate it again through *SSO migration* (dry run, then
+   **Migrate**). The break-glass account stays valid.
+3. On *LDAP outpost* > **Roll out and status**: the outpost must show "connected" again, and the
+   button **Test bind** must succeed.
+4. Did you use a break-glass account? At that app in *SSO migration* click **New break-glass
+   account**, put the new password in the app and test it again.
 
-## Wat je nooit doet
+## What you never do
 
-- Geen lokale login in een app uitzetten zolang Authentik plat ligt.
-- Van buitenaf kom je ook zonder Authentik in VaultX: *Inloggen zonder Authentik*, je
-  VaultX-wachtwoord en je tweede stap (zie [lan-login.md](lan-login.md)). Je krijgt dan een
-  ntfy-melding. In de strenge modus (`VAULTX_PASSWORD_LOGIN_LAN_ONLY=true`) gaat dat niet: gebruik
-  dan VPN.
+- Never turn off a local login in an app while Authentik is down.
+- From outside you also get into VaultX without Authentik: *Log in without Authentik*, your VaultX
+  password and your second step (see [lan-login.md](lan-login.md)). You then get an ntfy
+  notification. In strict mode (`VAULTX_PASSWORD_LOGIN_LAN_ONLY=true`) that does not work: use VPN
+  then.

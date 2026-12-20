@@ -1,55 +1,54 @@
-# Integraties instellen in VaultX zelf
+# Setting up integrations in VaultX itself
 
-VaultX is standalone in te stellen: de koppelingen met andere diensten zet een instantiebeheerder
-in de webinterface, zonder env-bestand en zonder ClusterForge. Menu links: **Integraties**
+VaultX can be set up standalone: an instance administrator sets the connections to other services in
+the web interface, without an env file and without ClusterForge. Menu on the left: **Integrations**
 (`/instellingen/integraties`).
 
-| Groep | Instellingen | Env-variabele (fallback) |
+| Group | Settings | Env variable (fallback) |
 |-------|--------------|--------------------------|
-| Authentik-API | URL, API-token, publieke URL, TLS controleren | `VAULTX_AUTHENTIK_API_URL`, `VAULTX_AUTHENTIK_API_TOKEN`, `VAULTX_AUTHENTIK_PUBLIC_URL`, `VAULTX_AUTHENTIK_VERIFY_TLS` |
-| Meldingen (ntfy) | server, access token, topic, minimale prioriteit, melding bij een volledige export, ook infra melden | `NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC` (of `VAULTX_NTFY_*`), `VAULTX_NTFY_MIN_PRIORITY`, `VAULTX_NTFY_EXPORTS`, `VAULTX_NTFY_INFRA`; zie [ntfy.md](ntfy.md) |
-| Have I Been Pwned | gelekte wachtwoorden opzoeken aan/uit | `VAULTX_HIBP_ENABLED` |
-| Pushmeldingen op gsm (Bitwarden-relay) | regio, installatie-id en -sleutel; enkel met de plugin *Pushmeldingen op gsm* (standaard uit) | `VAULTX_PUSH_REGION`, `VAULTX_PUSH_INSTALLATION_ID`, `VAULTX_PUSH_INSTALLATION_KEY`; zie [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push) |
+| Authentik API | URL, API token, public URL, verify TLS | `VAULTX_AUTHENTIK_API_URL`, `VAULTX_AUTHENTIK_API_TOKEN`, `VAULTX_AUTHENTIK_PUBLIC_URL`, `VAULTX_AUTHENTIK_VERIFY_TLS` |
+| Notifications (ntfy) | server, access token, topic, minimum priority, notification on a full export, also report infrastructure | `NTFY_URL`, `NTFY_TOKEN`, `NTFY_TOPIC` (or `VAULTX_NTFY_*`), `VAULTX_NTFY_MIN_PRIORITY`, `VAULTX_NTFY_EXPORTS`, `VAULTX_NTFY_INFRA`; see [ntfy.md](ntfy.md) |
+| Have I Been Pwned | look up leaked passwords on/off | `VAULTX_HIBP_ENABLED` |
+| Push notifications on phones (Bitwarden relay) | region, installation id and key; only with the plugin *Push notifications on phones* (off by default) | `VAULTX_PUSH_REGION`, `VAULTX_PUSH_INSTALLATION_ID`, `VAULTX_PUSH_INSTALLATION_KEY`; see [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push) |
 
-**Nginx Proxy Manager** staat ook op deze pagina: de bestaande koppelingen met hun status en een
-knop *Verbinding testen*, en een formulier om NPM te koppelen (en meteen de catalogus te vullen),
-ook met *Verbinding testen* vóór je bewaart. Gebruik daarvoor een apart NPM-account zonder
-tweestapsverificatie ([npm.md](npm.md#1-een-npm-account-voor-vaultx)). Het wachtwoord staat
-versleuteld in de database. ClusterForge en dashboards gebruiken een API-sleutel van je
-accountpagina.
+**Nginx Proxy Manager** is on this page too: the existing connections with their status and a button
+*Test connection*, and a form to connect NPM (and fill the catalog at once), also with *Test
+connection* before you save. Use a separate NPM account without two-step verification for it
+([npm.md](npm.md#1-een-npm-account-voor-vaultx)). The password is stored encrypted in the database.
+ClusterForge and dashboards use an API key from your account page.
 
-## Hoe het werkt
+## How it works
 
-- **Voorrang**: een waarde die je hier opslaat, wint van de env-variabele. *Wissen* haalt ze weg;
-  dan geldt de env-variabele (of de standaard) weer. Elk veld toont waar de waarde vandaan komt:
-  *ingesteld in VaultX*, *uit env-variabele* of *niet ingesteld*.
-- **Versleuteld**: de waarden staan in de tabel `integration_settings`, versleuteld met
-  AES-GCM en een sleutel afgeleid van `VAULTX_SECRET_KEY`. Elke node heeft dezelfde
-  `VAULTX_SECRET_KEY` nodig (dat was al zo voor de NPM-wachtwoorden).
-- **Geheimen komen nooit terug**: een token toont de pagina enkel als *ingesteld* met de laatste
-  4 tekens. Leeg laten bij opslaan = ongewijzigd.
-- **Alle nodes**: de node waarop je opslaat, gebruikt de waarde meteen; de andere nodes lezen de
-  tabel opnieuw binnen 15 seconden (`VAULTX_INTEGRATION_REFRESH_SECONDS`).
-- **Auditlog**: `integration.updated` met welke instellingen wijzigden, nooit de waarden.
-- **Nooit eindeloos laden**: elke testknop (Authentik, ntfy, NPM, de LDAP-bind, de pushrelay) geeft na 10
-  seconden op met een duidelijke fout, bv. *Geen verbinding met https://authentik.example.com
-  (time-out na 10 s)*. Krijg je die, dan bereikt de VaultX-node dat adres niet (DNS, firewall,
-  NPM ervoor): test vanaf de node met `curl -sS -m 10 <url>/api/v3/root/config/`.
-- **Testen**: *Verbinding testen* (Authentik: token geldig, outposts leesbaar, versie; pushrelay:
-  Bitwarden aanvaardt de installatie-id en -sleutel) en *Testmelding sturen* (ntfy) gebruiken wat in
-  het formulier staat, of anders de opgeslagen waarde. Zo test je een nieuw token vóór je het
-  opslaat. Een opgeslagen sleutel gaat enkel mee met de opgeslagen installatie-id en regio.
+- **Precedence**: a value you save here wins over the env variable. *Clear* removes it; then the env
+  variable (or the default) applies again. Every field shows where the value comes from: *set in
+  VaultX*, *from env variable* or *not set*.
+- **Encrypted**: the values are in the table `integration_settings`, encrypted with AES-GCM and a key
+  derived from `VAULTX_SECRET_KEY`. Every node needs the same `VAULTX_SECRET_KEY` (that was already
+  the case for the NPM passwords).
+- **Secrets never come back**: the page only shows a token as *set* with the last 4 characters.
+  Leaving it empty when saving = unchanged.
+- **All nodes**: the node you save on uses the value at once; the other nodes read the table again
+  within 15 seconds (`VAULTX_INTEGRATION_REFRESH_SECONDS`).
+- **Audit log**: `integration.updated` with which settings changed, never the values.
+- **Never endless loading**: every test button (Authentik, ntfy, NPM, the LDAP bind, the push relay)
+  gives up after 10 seconds with a clear error, e.g. *No connection to https://authentik.example.com
+  (timeout after 10 s)*. If you get that, the VaultX node does not reach that address (DNS, firewall,
+  NPM in front): test from the node with `curl -sS -m 10 <url>/api/v3/root/config/`.
+- **Testing**: *Test connection* (Authentik: token valid, outposts readable, version; push relay:
+  Bitwarden accepts the installation id and key) and *Send test notification* (ntfy) use what is in
+  the form, or else the saved value. So you test a new token before you save it. A saved key only goes
+  along with the saved installation id and region.
 
-## Authentik-API-token maken
+## Creating an Authentik API token
 
-1. In Authentik: een serviceaccount met enkel de rechten die VaultX gebruikt. Het snelst met de
-   blueprint `deploy/authentik/vaultx-rechten.yaml` (rollen, groep en serviceaccount
-   `vaultx-serviceaccount`, zie [toegang.md](toegang.md#rechten-van-vaultx-in-authentik)); de
-   rechten per functie staan daar in een tabel. Geen superuser-token.
-2. *Directory > Tokens and App passwords* > *Create* > intent **API**, user het serviceaccount.
-   Kopieer de key.
-3. In VaultX: *Integraties* > *Authentik-API* > URL (bv. `https://authentik.example.com`) en het
-   token > *Verbinding testen* > *Opslaan*.
+1. In Authentik: a service account with only the permissions VaultX uses. Fastest with the blueprint
+   `deploy/authentik/vaultx-rechten.yaml` (roles, group and service account `vaultx-serviceaccount`,
+   see [toegang.md](toegang.md#rechten-van-vaultx-in-authentik)); the permissions per feature are in
+   a table there. No superuser token.
+2. *Directory > Tokens and App passwords* > *Create* > intent **API**, user the service account. Copy
+   the key.
+3. In VaultX: *Integrations* > *Authentik API* > URL (e.g. `https://authentik.example.com`) and the
+   token > *Test connection* > *Save*.
 
-Inloggen met Authentik (OIDC: issuer, client ID en secret) staat hier los van en blijft in de
-env-variabelen `VAULTX_OIDC_*`.
+Logging in with Authentik (OIDC: issuer, client ID and secret) is separate from this and stays in the
+env variables `VAULTX_OIDC_*`.

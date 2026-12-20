@@ -1,52 +1,52 @@
-# Aan de slag met je kluis
+# Getting started with your vault
 
-Voor wie net een account op VaultX heeft. Bovenaan *Mijn kluis* staat dezelfde checklist
-(**Aan de slag**); hij verdwijnt zodra alles klaar is, of met **Verbergen** (enkel in die browser).
+For whoever just got an account on VaultX. The same checklist is at the top of *My vault* (**Getting
+started**); it disappears once everything is done, or with **Hide** (only in that browser).
 
-## 1. Kluis activeren
+## 1. Activate the vault
 
-*Mijn kluis* > kies een **master password** > **Kluis activeren**.
+*My vault* > choose a **master password** > **Activate vault**.
 
-- Je browser leidt daar je sleutels uit af. VaultX ziet het wachtwoord nooit en kan het dus niet
-  herstellen: schrijf het op en bewaar het veilig (of maak straks een noodkit, stap 5).
-- Een lange zin werkt goed. VaultX legt geen regels op.
+- Your browser derives your keys from it. VaultX never sees the password and therefore cannot recover
+  it: write it down and keep it safe (or make an emergency kit later, step 5).
+- A long sentence works well. VaultX imposes no rules.
 
-## 2. Een Bitwarden-app of -extensie koppelen
+## 2. Connect a Bitwarden app or extension
 
-VaultX werkt met de officiële Bitwarden-apps, -extensies en -CLI.
+VaultX works with the official Bitwarden apps, extensions and CLI.
 
-1. Installeer de extensie (Edge, Chrome, Firefox) of de app.
-2. Kies bij het aanmelden **Zelf gehost** en vul de server-URL in die op
-   *Apps, apparaten en beveiliging* staat (bv. `https://vaultx.example.com`).
-3. Log in met je e-mailadres en master password.
+1. Install the extension (Edge, Chrome, Firefox) or the app.
+2. When signing in choose **Self-hosted** and fill in the server URL shown at *Apps, devices and
+   security* (e.g. `https://vaultx.example.com`).
+3. Log in with your email address and master password.
 
-Het apparaat verschijnt in de lijst op dat tabblad; je kan het daar ook afmelden. Een nieuw
-apparaat zie je ook als beveiligingsmelding bovenaan *Mijn kluis*. Zie [bitwarden.md](bitwarden.md).
+The device appears in the list on that tab; you can sign it out there too. You also see a new device
+as a security notice at the top of *My vault*. See [bitwarden.md](bitwarden.md).
 
-## 3. Tweestapsverificatie aanzetten
+## 3. Turn on two-step verification
 
-*Apps, apparaten en beveiliging* > **Tweestapsverificatie**: een authenticator-app (TOTP) en/of een
-beveiligingssleutel of passkey (enkel op de domeinnaam, niet op het IP-adres). Bewaar de
-herstelcode die je krijgt. Daarna vragen de apps en de webkluis bij een nieuwe aanmelding ook de
-tweede stap. Welke passkey waarvoor dient: [passkeys.md](passkeys.md).
+*Apps, devices and security* > **Two-step verification**: an authenticator app (TOTP) and/or a
+security key or passkey (only on the domain name, not on the IP address). Keep the recovery code you
+get. After that the apps and the web vault also ask for the second step on a new sign-in. Which
+passkey is for what: [passkeys.md](passkeys.md).
 
-## 4. Noodtoegang instellen
+## 4. Set up emergency access
 
-*Items* > **Noodtoegang…** > een vertrouwd persoon met een eigen kluis op deze VaultX, een
-wachttijd en wat die mag (bekijken, of ook overnemen). Vraagt die persoon toegang, dan krijg je een
-melding en kan je weigeren tot de wachttijd voorbij is. Zie
+*Items* > **Emergency access…** > a trusted person with their own vault on this VaultX, a waiting
+time and what they may do (view, or also take over). When that person asks for access, you get a
+notice and can refuse until the waiting time is over. See
 [bitwarden.md](bitwarden.md#noodtoegang).
 
-## 5. Noodkit (aanbevolen)
+## 5. Emergency kit (recommended)
 
-*Items* > **Noodkit…**: een versleutelde export voor een USB-stick plus een blad om af te drukken.
-Daarmee raak je niet alles kwijt als de server ooit weg is.
+*Items* > **Emergency kit…**: an encrypted export for a USB stick plus a sheet to print. With it you
+don't lose everything if the server is ever gone.
 
-## Daarna
+## After that
 
-- Bestaande wachtwoorden importeren: in de Bitwarden-webkluis of -CLI (`bw import`), of een
-  Vaultwarden-export; zie [bitwarden.md](bitwarden.md#importeren).
-- *Items* > **Gezondheid** toont zwakke, dubbele en gelekte wachtwoorden; gelekte controleert de
-  webkluis vanzelf één keer per dag (melding via ntfy bij een nieuw lek).
-- **Sends** om een wachtwoord of bestand met iemand zonder VaultX te delen.
-- Op een server die VaultX Invuller gebruikt: [invuller.md](invuller.md).
+- Import existing passwords: in the Bitwarden web vault or CLI (`bw import`), or a Vaultwarden
+  export; see [bitwarden.md](bitwarden.md#importeren).
+- *Items* > **Health** shows weak, reused and leaked passwords; the web vault checks for leaks by
+  itself once a day (notice via ntfy on a new leak).
+- **Sends** to share a password or file with someone without VaultX.
+- On a server that uses VaultX Invuller: [invuller.md](invuller.md).

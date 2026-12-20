@@ -1,36 +1,36 @@
-# Netwerkwissel: NPM naar een nieuw subnet
+# Network change: NPM to a new subnet
 
-Verhuizen je apps naar een ander subnet (zoals de VLAN-wissel van 19 oktober, `192.168.0.x` naar
-`192.168.10.x`), dan wijzen de proxy hosts in NPM nog naar de oude adressen. De
-netwerkwissel-assistent zet ze in één keer goed.
+When your apps move to another subnet (like the VLAN change of 19 October, `192.168.0.x` to
+`192.168.10.x`), the proxy hosts in NPM still point to the old addresses. The network change
+assistant fixes them in one go.
 
-## Zo werkt het
+## How it works
 
-1. Maak eerst een config-back-up (*Config-back-up* > **Nu exporteren**, zie
-   [config-export.md](config-export.md)). Dan heb je de oude adressen nog.
-2. NPM > de koppeling > kaart **Netwerkwissel**. Vul het oude en het nieuwe subnet in (even groot,
-   bv. `192.168.0.0/24` en `192.168.1.0/24`) en klik **Voorbeeld**. Er verandert nog niets.
-3. Het voorbeeld toont per proxy host, location, stream of redirect het oude en het nieuwe adres.
-   De host-bits blijven: `192.168.0.12` wordt `192.168.1.12`. Vink uit wat niet mee moet.
-4. **Uitvoeren**: VaultX past één object tegelijk aan via *NPM beheren*, met journaal, controle
-   achteraf en automatisch terugzetten. Bij de eerste wijziging die niet lukt, stopt het. De rest
-   blijft dan staan.
+1. First make a config backup (*Config backup* > **Export now**, see
+   [config-export.md](config-export.md)). Then you still have the old addresses.
+2. NPM > the connection > card **Network change**. Fill in the old and the new subnet (the same
+   size, e.g. `192.168.0.0/24` and `192.168.1.0/24`) and click **Preview**. Nothing changes yet.
+3. The preview shows, per proxy host, location, stream or redirect, the old and the new address.
+   The host bits stay: `192.168.0.12` becomes `192.168.1.12`. Untick what should not change.
+4. **Run**: VaultX changes one object at a time through *Manage NPM*, with a journal, a check
+   afterwards and automatic rollback. At the first change that fails, it stops. The rest then stays
+   as it was.
 
-Draaien de apps nog niet op hun nieuwe adres, zet dan *Na elke wijziging controleren* uit.
-Anders zet VaultX elke wijziging terug, omdat de app (nog) niet antwoordt.
+If the apps don't run on their new address yet, turn off *Check after every change*. Otherwise
+VaultX rolls back every change, because the app does not answer (yet).
 
-Alleen forward-adressen die een IP-adres zijn, past de assistent aan. Hostnamen (`kuma`,
-`pve.lan`) laat hij staan; die los je op in DNS.
+The assistant only changes forward addresses that are an IP address. It leaves host names (`kuma`,
+`pve.lan`) alone; you solve those in DNS.
 
-## Wat je zelf doet
+## What you do yourself
 
-Het voorbeeld toont onder **Niet automatisch** wat VaultX vindt maar niet zelf aanpast:
+The preview shows under **Not automatic** what VaultX finds but does not change itself:
 
-- een IP in de Advanced-config van een host of location: pas het aan via *NPM beheren*;
-- de Authentik-outpost in het blok dat VaultX beheert: zet de outpost-URL op de NPM-koppeling
-  goed en bescherm de host opnieuw;
-- de koppeling zelf (adres van de NPM-API, controleadres, outpost-URL);
-- in Authentik: de `authentik_host` van een outpost en de interne host van een proxy-provider.
+- an IP in the Advanced config of a host or location: change it through *Manage NPM*;
+- the Authentik outpost in the block VaultX manages: correct the outpost URL on the NPM connection
+  and protect the host again;
+- the connection itself (address of the NPM API, check address, outpost URL);
+- in Authentik: the `authentik_host` of an outpost and the internal host of a proxy provider.
 
-Alles staat in het NPM-journaal van de koppeling, en het geheel in de auditlog
+Everything is in the connection's NPM journal, and the whole in the audit log
 (`npm.network_change`).

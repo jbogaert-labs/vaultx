@@ -1,48 +1,51 @@
-# Ontwikkelen aan VaultX
+# Developing VaultX
 
-Zelf bouwen, de structuur van de repository, ontwikkelen en testen, en de belangrijkste
-ontwerpkeuzes. Stond vroeger in README.nl.md. Kort in het Engels: [CONTRIBUTING.md](../CONTRIBUTING.md).
+Building it yourself, the repository structure, developing and testing, and the main design
+choices. Used to be in README.nl.md. Short version: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## Zelf bouwen met Docker Compose
+## Building it yourself with Docker Compose
 
-Installeren met de images van een release: zie [Installeren](install.nl.md). Zelf bouwen uit de broncode:
+Installing with the images of a release: see [Install](install.md). Building from source:
 
 ```bash
-cp docker/env.example docker/.env      # vul database-wachtwoord, secret key en Authentik in
+cp docker/env.example docker/.env      # fill in the database password, secret key and Authentik
 docker compose -f docker/docker-compose.yml up -d --build
 curl http://localhost:8080/health
 ```
 
-Zet Nginx Proxy Manager voor poort 8080. De Authentik-kant staat in
-[authentik.md](authentik.md), de NPM-koppeling in [npm.md](npm.md). Zonder Docker: [debian-ct.md](debian-ct.md). Back-up en terugzetten: [backup.md](backup.md). Als ClusterForge-cluster (updaten, terugdraaien, back-up): [clusterforge.md](clusterforge.md), config van NPM en Authentik: [config-export.md](config-export.md).
+Put Nginx Proxy Manager in front of port 8080. The Authentik side is in
+[authentik.md](authentik.md), the NPM connection in [npm.md](npm.md). Without Docker:
+[debian-ct.md](debian-ct.md). Backup and restore: [backup.md](backup.md). As a ClusterForge cluster
+(updating, rolling back, backup): [clusterforge.md](clusterforge.md), config of NPM and Authentik:
+[config-export.md](config-export.md).
 
-## Structuur
+## Structure
 
 ```
 backend/
   app/
     api/            routers: health, auth (OIDC), v1 (me, vault, users, organizations, audit, catalog, npm),
-                    bitwarden (/identity en /api voor Bitwarden-clients)
-    core/           config, database, fouten, request-context
-    models/         SQLAlchemy 2-modellen
-    repositories/   data-toegang, geen businessregels
-    schemas/        Pydantic-modellen voor de API
-    services/       businesslogica, autorisatie, transacties, audit
+                    bitwarden (/identity and /api for Bitwarden clients)
+    core/           config, database, errors, request context
+    models/         SQLAlchemy 2 models
+    repositories/   data access, no business rules
+    schemas/        Pydantic models for the API
+    services/       business logic, authorization, transactions, audit
     main.py
-  alembic/          migraties
-  tests/            pytest tegen PostgreSQL + een nep-OIDC-provider over HTTP
+  alembic/          migrations
+  tests/            pytest against PostgreSQL + a fake OIDC provider over HTTP
 frontend/           React 19 + Vite + TanStack Query
-docker/             Dockerfiles, Compose, nginx, lokale Authentik met blueprint
-deploy/debian/      systemd-unit, nginx-site, update- en back-upscript voor een Debian-container
-e2e/                browsertest tegen echte Authentik, connectortest tegen echte NPM,
-                    Bitwarden CLI tegen de kluis
-docs/               Authentik, NPM, automatische login, app publiceren, Bitwarden-clients,
-                    notities, Debian-installatie, back-up
+docker/             Dockerfiles, Compose, nginx, local Authentik with blueprint
+deploy/debian/      systemd unit, nginx site, update and backup script for a Debian container
+e2e/                browser test against real Authentik, connector test against real NPM,
+                    Bitwarden CLI against the vault
+docs/               Authentik, NPM, automatic login, publishing apps, Bitwarden clients,
+                    notes, Debian install, backup
 ```
 
-## Ontwikkelen
+## Developing
 
-Backend (Python 3.13, zoals CI en de Docker-image, en een PostgreSQL-database):
+Backend (Python 3.13, like CI and the Docker image, and a PostgreSQL database):
 
 ```bash
 cd backend
@@ -50,45 +53,41 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 export VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx
 alembic upgrade head
-uvicorn app.main:app --reload            # met de VAULTX_OIDC_* en VAULTX_SECRET_KEY variabelen gezet
+uvicorn app.main:app --reload            # with the VAULTX_OIDC_* and VAULTX_SECRET_KEY variables set
 
-# tests: aparte database, wordt bij elke test leeggemaakt
+# tests: a separate database, emptied before every test
 VAULTX_TEST_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_test pytest
 ruff check . && ruff format --check .
 ```
 
-Een `DeprecationWarning` uit de eigen code (`app`, `tests`) laat een test falen (`pytest.ini`), net als
-twee routes met dezelfde operationId in de OpenAPI: zo zie je bij de eerste test dat een bibliotheek iets
-afschaft, niet pas als het weg is.
+A `DeprecationWarning` from our own code (`app`, `tests`) makes a test fail (`pytest.ini`), just like
+two routes with the same operationId in the OpenAPI: so you see at the first test that a library
+deprecates something, not only once it is gone.
 
 Frontend:
 
 ```bash
 cd frontend
 npm ci
-npm run dev        # http://localhost:5173, proxyt /api en /auth naar :8000
+npm run dev        # http://localhost:5173, proxies /api and /auth to :8000
 npm run build
-npm run budget     # na de build: grens op de eerste download en per pagina (gzip); Mermaid, KaTeX,
-                   # Cytoscape, elk en highlight.js mogen enkel via import() laden
+npm run budget     # after the build: limit on the first download and per page (gzip); Mermaid, KaTeX,
+                   # Cytoscape, elk and highlight.js may only load through import()
 ```
 
-Lokale Authentik met testgebruikers (`alice` is beheerder, `bob` gewoon lid):
-zie [e2e/README.md](../e2e/README.md).
+Local Authentik with test users (`alice` is an administrator, `bob` a regular member): see
+[e2e/README.md](../e2e/README.md).
 
-## Belangrijkste ontwerpkeuzes in phase-0
+## Main design choices in phase 0
 
-- **Sessies zitten server-side.** De cookie bevat een willekeurig token; de
-  database bewaart enkel de SHA-256 ervan. Zo kan een sessie ingetrokken
-  worden (door de gebruiker, een beheerder, deactivatie of Authentik).
-- **CSRF**: cookies zijn `HttpOnly`, `SameSite=Lax`, en elke wijzigende
-  request met cookie-authenticatie moet de header `X-VaultX-CSRF: 1` dragen.
-- **Tokens**: enkel asymmetrisch ondertekende ID- en access tokens, met
-  controle op issuer, audience, nonce en vervaldatum. JWKS wordt ververst bij
-  een onbekende sleutel.
-- **Audit**: elke wijziging schrijft in dezelfde transactie een auditregel.
-  Een databasetrigger verbiedt `UPDATE`, `DELETE` en `TRUNCATE` op de
-  audittabel; `/api/v1/audit/verify` herberekent de hashketen. Ondertekende
-  checkpoints buiten de database (KB-26 in het dossier) volgen later.
-- **Tenancy**: een teamlidmaatschap kan via een samengestelde foreign key
-  enkel naar een team van dezelfde organisatie wijzen; een organisatie houdt
-  altijd minstens één eigenaar.
+- **Sessions are server-side.** The cookie holds a random token; the database only keeps its
+  SHA-256. So a session can be revoked (by the user, an administrator, deactivation or Authentik).
+- **CSRF**: cookies are `HttpOnly`, `SameSite=Lax`, and every changing request with cookie
+  authentication must carry the header `X-VaultX-CSRF: 1`.
+- **Tokens**: only asymmetrically signed ID and access tokens, with checks on issuer, audience, nonce
+  and expiry. The JWKS is refreshed on an unknown key.
+- **Audit**: every change writes an audit row in the same transaction. A database trigger forbids
+  `UPDATE`, `DELETE` and `TRUNCATE` on the audit table; `/api/v1/audit/verify` recomputes the hash
+  chain. Signed checkpoints outside the database (KB-26 in the dossier) follow later.
+- **Tenancy**: through a composite foreign key a team membership can only point to a team of the same
+  organization; an organization always keeps at least one owner.
