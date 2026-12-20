@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>VaultX: beveiligingssleutel</title>
+    <title>VaultX: security key</title>
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/webauthn-connector.css" />
   </head>
   <body data-mode="fallback">
     <main class="card">
       <img src="/favicon.svg" alt="" />
-      <h1>Bevestig met je beveiligingssleutel</h1>
-      <p>Je Bitwarden-app of -extensie vraagt de tweede stap voor je VaultX-kluis.</p>
-      <button type="button" id="webauthn-button">Beveiligingssleutel gebruiken</button>
-      <label><input type="checkbox" id="remember" /> Dit apparaat 30 dagen onthouden</label>
+      <h1 data-t="heading">Confirm with your security key</h1>
+      <p data-t="intro">Your Bitwarden app or extension asks for the second step for your VaultX vault.</p>
+      <button type="button" id="webauthn-button" data-t="button">Use security key</button>
+      <label><input type="checkbox" id="remember" /> <span data-t="remember">Remember this device for 30 days</span></label>
       <div id="msg" hidden></div>
     </main>
+    <script src="/connector-i18n.js"></script>
     <script src="/webauthn-connector.js"></script>
   </body>
 </html>

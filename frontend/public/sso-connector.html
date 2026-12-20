@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>VaultX: aanmelden via Authentik</title>
+    <title>VaultX: sign in with Authentik</title>
     <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/webauthn-connector.css" />
   </head>
   <body>
     <main class="card">
       <img src="/favicon.svg" alt="" />
-      <h1>Aanmelden via Authentik</h1>
-      <p id="sso-text">Even geduld: de aanmelding gaat terug naar je Bitwarden-extensie.</p>
+      <h1 data-t="heading">Sign in with Authentik</h1>
+      <p id="sso-text" data-t="wait">One moment: the sign-in goes back to your Bitwarden extension.</p>
       <div id="msg" hidden></div>
     </main>
+    <script src="/connector-i18n.js"></script>
     <script src="/sso-connector.js"></script>
   </body>
 </html>
