@@ -336,7 +336,9 @@ class OrgCipherService:
         last_known_revision: datetime | None,
     ) -> VaultCipher:
         found = await self.find(c, cipher_id)
-        assert found is not None
+        if found is None:
+            # A personal item or an unknown id: no collections to change (not a 500).
+            raise NotFoundError(_("Item not found"))
         cipher, perm, _unused = found
         self._need_edit(perm)
         assert cipher.organization_id is not None
@@ -359,7 +361,9 @@ class OrgCipherService:
         self, c: VaultCaller, cipher_id: UUID, collection_ids: list[UUID]
     ) -> VaultCipher:
         found = await self.find(c, cipher_id)
-        assert found is not None
+        if found is None:
+            # A personal item or an unknown id: no collections to change (not a 500).
+            raise NotFoundError(_("Item not found"))
         cipher, perm, current = found
         self._need_edit(perm)
         assert cipher.organization_id is not None
