@@ -56,7 +56,10 @@ the variable no longer does anything. If you don't want to type a password over 
 ## What counts as the home network
 
 1. The address in the browser is a private IP or loopback (`192.168.x.x`, `10.x`, `127.0.0.1`), a name
-   without a dot, or ends in `.lan`, `.local`, `.home.arpa` or `.internal`.
+   without a dot, or ends in `.lan`, `.local`, `.home.arpa` or `.internal`, **and** the client itself is
+   on the home network: its address (behind `VAULTX_TRUSTED_PROXIES`: the real client from
+   `X-Forwarded-For`) is in `VAULTX_LAN_NETWORKS`. The browser chooses the address it sends, so a
+   port-forward straight to VaultX with `Host: vaultx` still counts as outside.
 2. On any other domain name (also from `VAULTX_EXTRA_ORIGINS`): only if `VAULTX_TRUSTED_PROXIES` is set
    (the IP of NPM, comma-separated) and the client's real IP from `X-Forwarded-For` is in
    `VAULTX_LAN_NETWORKS` (the private networks by default). Without `VAULTX_TRUSTED_PROXIES` a domain
