@@ -154,7 +154,8 @@ def notes_cli(base: str, user: httpx.Client) -> None:
         subprocess.run(["node", "esbuild.config.mjs"], cwd=PLUGIN, check=True)
     work = Path(tempfile.mkdtemp(prefix="vaultx-notes-e2e-"))
     a, b, cfg = work / "A", work / "B", work / "config"
-    env = {**os.environ, "VAULTX_NOTES_CONFIG": str(cfg), "VX_PW": PASSWORD}
+    # De controles lezen Nederlands: vaultx-notes volgt LC_ALL/LANG (zoals gettext), standaard Engels.
+    env = {**os.environ, "VAULTX_NOTES_CONFIG": str(cfg), "VX_PW": PASSWORD, "LC_ALL": "nl_BE.UTF-8"}
 
     def run(*args: str, code: int = 0, pw: str = "VX_PW") -> str:
         r = subprocess.run(

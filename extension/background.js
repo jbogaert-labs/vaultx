@@ -42,6 +42,21 @@ const { t, nl } = VXI18n;
 // Eigen meldingen worden in het Nederlands bewaard (nl) en pas bij het tonen vertaald; meldingen
 // van de server (Nederlands) blijven zoals ze zijn.
 const known = (s) => (s && Object.prototype.hasOwnProperty.call(VXI18n.EN, s) ? t(s) : s);
+// Waarom VaultX ontgrendelen met Authentik weigert (veld reason van /api/v1/vault/device-unlock), in de taal
+// van de Invuller: de tekst van de server volgt de taal van de gebruiker in VaultX, en die kan anders zijn.
+const UNLOCK_REASONS = {
+  server_disabled: nl("Ontgrendelen met Authentik staat uit op deze server (VAULTX_DEVICE_UNLOCK)."),
+  no_vault: nl("Je hebt nog geen kluis."),
+  user_disabled: nl("Je zette ontgrendelen met Authentik uit voor je kluis."),
+  not_browser_session: nl("Enkel met een VaultX-sessie in de browser, niet met een token."),
+  not_authentik: nl("Je meldde je aan met een VaultX-wachtwoord, niet via Authentik."),
+  mfa_required: nl("Je aanmelding bij Authentik gebruikte geen tweede stap (MFA). Zet MFA aan in Authentik en meld je opnieuw aan."),
+  too_old: nl("Je aanmelding bij Authentik is te oud. Meld je opnieuw aan."),
+};
+const unlockReason = (info) =>
+  info?.reason && Object.prototype.hasOwnProperty.call(UNLOCK_REASONS, info.reason)
+    ? t(UNLOCK_REASONS[info.reason])
+    : known(info?.message || null);
 const SYNC_MINUTES = 5;
 /** Om de zoveel minuten kijken of VaultX een nieuwere Invuller aanbiedt, ook zonder aanmelding. */
 const VERSION_MINUTES = 360;
@@ -1300,7 +1315,7 @@ async function status() {
       registered: keyHere,
       // Na een herstart van de browser: Authentik opent pas weer na het master password of de pincode.
       afterRestart: Boolean(du) && !keyHere,
-      message: info?.code === "no-session" ? t("niet aangemeld bij VaultX via Authentik. Meld je aan en ontgrendel opnieuw.") : known(info?.message || null),
+      message: info?.code === "no-session" ? t("niet aangemeld bij VaultX via Authentik. Meld je aan en ontgrendel opnieuw.") : unlockReason(info),
       via: u?.via || null,
     },
     lockReason: unlocked ? null : known((await session.get("lockReason")) || null),

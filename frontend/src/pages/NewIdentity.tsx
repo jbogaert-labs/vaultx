@@ -8,7 +8,7 @@ import { api } from "../api/client";
 import type { Me } from "../api/types";
 import { ErrorBox } from "../components/ui";
 import { userLabel } from "../format";
-import { t } from "../i18n";
+import { setDefaultLocale, useT } from "../i18n";
 
 interface Pending {
   username: string | null;
@@ -18,6 +18,7 @@ interface Pending {
 }
 
 export function NewIdentityPage() {
+  const t = useT();
   const [params] = useSearchParams();
   const next = params.get("next") ?? "/";
   const [pending, setPending] = useState<Pending | null | undefined>(undefined);
@@ -27,6 +28,11 @@ export function NewIdentityPage() {
   const [linked, setLinked] = useState<string | null>(null);
 
   useEffect(() => {
+    // Nog niemand aangemeld: zoals de loginpagina de taal van deze browser, anders die van de installatie.
+    api
+      .get<{ default_locale?: string }>("/auth/methods")
+      .then((m) => setDefaultLocale(m.default_locale))
+      .catch(() => undefined);
     api
       .get<Pending>("/auth/pending")
       .then(setPending)
