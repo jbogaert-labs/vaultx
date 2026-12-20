@@ -235,13 +235,27 @@ class AccessOverviewService:
             "apps": out,
         }
 
-    async def _org_rows(self, org_id: UUID, directory: _Directory | None) -> list[AppAccess]:
-        """De apps van één organisatie met hun deuren (zonder rechtencontrole)."""
+    async def _org_rows(
+        self, org_id: UUID, directory: _Directory | None, *, skip_removed: bool = False
+    ) -> list[AppAccess]:
+        """De apps van één organisatie met hun deuren (zonder rechtencontrole). skip_removed: zonder de
+        apps die de catalogus "verdwenen" noemt (al hun hosts zijn uit NPM verdwenen)."""
         apps = (
             await self.db.scalars(
                 select(Application).where(Application.organization_id == org_id).order_by(Application.name)
             )
         ).all()
+        if skip_removed:
+            live: dict[UUID, bool] = {}
+            for app_id, removed_at in (
+                await self.db.execute(
+                    select(DiscoveredHost.application_id, DiscoveredHost.removed_at).where(
+                        DiscoveredHost.organization_id == org_id, DiscoveredHost.application_id.is_not(None)
+                    )
+                )
+            ).all():
+                live[app_id] = live.get(app_id, False) or removed_at is None
+            apps = [a for a in apps if live.get(a.id, True)]
         hosts = (
             await self.db.scalars(
                 select(DiscoveredHost).where(
@@ -438,7 +452,7 @@ class MyAppsService(AccessOverviewService):
         out: list[MyApp] = []
         requestable: list[dict[str, Any]] = []
         for org_id, org in orgs.items():
-            for row in await self._org_rows(org_id, directory):
+            for row in await self._org_rows(org_id, directory, skip_removed=True):
                 view = my_view(row, me, directory is not None)
                 if view is None:
                     requestable.append(
