@@ -45,11 +45,17 @@ DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.
 MAX_PAGE_BYTES = 512 * 1024
 MAX_ICON_BYTES = 256 * 1024
 MAX_REDIRECTS = 3
-TIMEOUT = 5.0
+# Per connect/read. A site that does not answer must not hold anything up: an app that no longer
+# exists used to take up to a minute (several addresses, each with its own timeout).
+TIMEOUT = 3.0
+# All attempts for one domain together (upstreams, https, http, the icon itself).
+TOTAL_SECONDS = 8.0
 CACHE_ENTRIES = 1000
 CACHE_SECONDS = 7 * 24 * 3600
-# Een gemist pictogram (bv. de app lag even plat) niet te lang onthouden.
-MISS_SECONDS = 3600
+# A missed icon (the app was down, or is gone) is tried again after a few hours, not on every page.
+MISS_SECONDS = 6 * 3600
+# At most this many fetches at the same time per process.
+PARALLEL = 8
 USER_AGENT = "Mozilla/5.0 (compatible; VaultX icon fetcher)"
 
 
@@ -261,40 +267,62 @@ async def fetch_icon(
 
 
 class IconCache:
-    """Kleine LRU per proces, ook voor domeinen zonder pictogram (minder vaak opnieuw proberen)."""
+    """Small LRU per process, also for domains without an icon (tried again less often).
+
+    A fetch runs as a background task: a caller can wait for it for a limited time (``lookup`` with
+    ``wait``) and get "not yet" instead of holding its request open; the result lands in the cache
+    for the next request."""
 
     def __init__(self, fetcher: IconFetcher = fetch_icon, max_entries: int = CACHE_ENTRIES) -> None:
         self._fetcher = fetcher
         self._max = max_entries
         self._entries: OrderedDict[str, tuple[float, Icon | None]] = OrderedDict()
-        self._inflight: dict[str, asyncio.Future[Icon | None]] = {}
-        self._limit = asyncio.Semaphore(4)
+        self._inflight: dict[str, asyncio.Task[Icon | None]] = {}
+        self._limit = asyncio.Semaphore(PARALLEL)
 
-    async def get(
-        self, domain: str, allow_private: Callable[[str], bool], upstreams: tuple[str, ...] = ()
+    async def _fetch(
+        self, domain: str, allow_private: Callable[[str], bool], upstreams: tuple[str, ...]
     ) -> Icon | None:
-        now = time.monotonic()
-        hit = self._entries.get(domain)
-        if hit is not None and hit[0] > now:
-            self._entries.move_to_end(domain)
-            return hit[1]
-        if domain in self._inflight:
-            return await self._inflight[domain]
-        future: asyncio.Future[Icon | None] = asyncio.get_running_loop().create_future()
-        self._inflight[domain] = future
         icon: Icon | None = None
         try:
-            async with self._limit:
+            async with self._limit, asyncio.timeout(TOTAL_SECONDS):
                 extra = {"upstreams": upstreams} if upstreams else {}
                 icon = await self._fetcher(domain, allow_private, **extra)
         except Exception:  # noqa: BLE001 - een pictogram is nooit belangrijk genoeg voor een 500
             log.debug("Fetching icon for %s failed", domain, exc_info=True)
         finally:
-            del self._inflight[domain]
-            future.set_result(icon)
-        self._entries[domain] = (now + (CACHE_SECONDS if icon else MISS_SECONDS), icon)
-        while len(self._entries) > self._max:
-            self._entries.popitem(last=False)
+            self._inflight.pop(domain, None)
+            self._entries[domain] = (time.monotonic() + (CACHE_SECONDS if icon else MISS_SECONDS), icon)
+            while len(self._entries) > self._max:
+                self._entries.popitem(last=False)
+        return icon
+
+    async def lookup(
+        self,
+        domain: str,
+        allow_private: Callable[[str], bool],
+        upstreams: tuple[str, ...] = (),
+        wait: float | None = None,
+    ) -> tuple[Icon | None, bool]:
+        """(icon or None, done). ``done`` is False when the fetch took longer than ``wait`` seconds;
+        it goes on in the background."""
+        hit = self._entries.get(domain)
+        if hit is not None and hit[0] > time.monotonic():
+            self._entries.move_to_end(domain)
+            return hit[1], True
+        task = self._inflight.get(domain)
+        if task is None:
+            task = asyncio.create_task(self._fetch(domain, allow_private, upstreams))
+            self._inflight[domain] = task
+        try:
+            return await asyncio.wait_for(asyncio.shield(task), wait), True
+        except TimeoutError:
+            return None, False
+
+    async def get(
+        self, domain: str, allow_private: Callable[[str], bool], upstreams: tuple[str, ...] = ()
+    ) -> Icon | None:
+        icon, _done = await self.lookup(domain, allow_private, upstreams)
         return icon
 
 

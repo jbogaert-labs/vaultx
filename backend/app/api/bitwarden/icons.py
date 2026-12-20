@@ -11,8 +11,9 @@ from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import DbSession, SettingsDep
+from app.api.deps import SettingsDep
 from app.core.config import Settings
+from app.core.db import get_sessionmaker
 from app.models import Application, DiscoveredHost
 from app.services.authentik_icons import IconFor
 from app.services.icons import IconCache, normalize_domain
@@ -24,6 +25,10 @@ ICON_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; sandbox",
 }
 KNOWN_TTL = 60.0
+# How long a request waits for an icon that is not in the cache yet. After that it gets the neutral
+# fallback with a short cache time; the fetch goes on in the background and the next request has it.
+ROUTE_WAIT = 2.0
+PENDING_MAX_AGE = 60
 
 
 def _fallback_png(size: int = 32) -> bytes:
@@ -52,12 +57,12 @@ def _fallback_png(size: int = 32) -> bytes:
 FALLBACK_PNG = _fallback_png()
 
 
-def _fallback() -> Response:
+def _fallback(max_age: int = 3600, kind: str = "fallback") -> Response:
     """Geen pictogram: een neutraal bolletje in plaats van een 404, zodat de apps iets tonen."""
     return Response(
         FALLBACK_PNG,
         media_type="image/png",
-        headers={"Cache-Control": "public, max-age=3600", "X-VaultX-Icon": "fallback", **ICON_HEADERS},
+        headers={"Cache-Control": f"public, max-age={max_age}", "X-VaultX-Icon": kind, **ICON_HEADERS},
     )
 
 
@@ -108,14 +113,21 @@ def _cache(request: Request) -> IconCache:
 
 
 @router.get("/{domain}/icon.png", summary="Icon of a website (for the Bitwarden apps)")
-async def icon(domain: str, request: Request, db: DbSession, settings: SettingsDep) -> Response:
+async def icon(domain: str, request: Request, settings: SettingsDep) -> Response:
     name = normalize_domain(domain)
     if not settings.vault_enabled or not settings.vault_icons:
         return Response(status_code=404, headers={"Cache-Control": "public, max-age=86400"})
     if name is None:  # bv. een IP-adres: niets ophalen, wel het neutrale bolletje
         return _fallback()
-    known = await known_domains(request, db)
-    found = await _cache(request).get(name, lambda host: host.lower() in known, known.get(name, ()))
+    # A short database session of its own, closed before fetching: a page with many icons must
+    # never hold the connection pool while slow sites answer (the rest of VaultX would wait).
+    async with get_sessionmaker()() as db:
+        known = await known_domains(request, db)
+    found, done = await _cache(request).lookup(
+        name, lambda host: host.lower() in known, known.get(name, ()), wait=ROUTE_WAIT
+    )
+    if not done:
+        return _fallback(PENDING_MAX_AGE, "pending")
     if found is None:
         return _fallback()
     return Response(
