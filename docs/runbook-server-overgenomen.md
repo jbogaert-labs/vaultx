@@ -98,10 +98,10 @@ organisaties), zet dan een dump van **vóór** dat moment terug:
    wachtwoord), zodat je ziet wat er sindsdien bijkwam. Behandel die export als verdacht en bewaar ze
    niet langer dan nodig.
 2. Controleer de dump: `python -m app.cli verify-backup --into vaultx_verify --upgrade <dump>`
-   (zie [backup.md](backup.md#controleren-of-een-back-up-terug-te-zetten-is)). Met de nieuwe
+   (zie [backup.md](backup.md#checking-whether-a-backup-can-be-restored)). Met de nieuwe
    `VAULTX_SECRET_KEY` faalt de controle *geheime sleutel* (de oude NPM-wachtwoorden gaan niet open);
    dat klopt.
-3. Zet hem terug zoals in [backup.md](backup.md#terugzetten) en zet daarna met de hand terug wat
+3. Zet hem terug zoals in [backup.md](backup.md#restoring) en zet daarna met de hand terug wat
    sindsdien echt van jou bijkwam.
 
 ### 6. Geheimen buiten VaultX vernieuwen

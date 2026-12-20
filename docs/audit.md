@@ -1,137 +1,138 @@
-# Auditlog: doorzoeken, exporteren en bewaartermijn
+# Audit log: search, export and retention
 
-Elke login, wijziging en weigering staat in de **auditlog** (pagina *Audit*). De log is
-append-only: elke regel bevat de SHA-256-hash van de vorige regel in dezelfde keten (één keten per
-organisatie en één voor de instantie). Een databasetrigger verbiedt wijzigen en wissen; **Keten
-controleren** rekent de hele keten na en toont de eerste regel die niet klopt. VaultX doet dat ook
-zelf, [elke dag](#elke-dag-nagerekend).
+Every sign-in, change and refusal is in the **audit log** (page *Audit*). The log is append-only:
+every row holds the SHA-256 hash of the previous row in the same chain (one chain per organization
+and one for the instance). A database trigger forbids changing and deleting rows; **Verify chain**
+recomputes the whole chain and shows the first row that does not match. VaultX also does this by
+itself, [every day](#verified-every-day).
 
-## Kolom *Wat*
+## Column *What*
 
-De tabel toont per regel een korte zin in gewoon Nederlands met de details samengevat, bv.
-*Configs exporteren: 8 bestanden, hele kluis* of *Aanmelden met wachtwoord: wachtwoord onjuist*.
-De technische actie (`vault.config.export`) staat er klein onder; daarop filtert *Actie-prefix*.
-Bij een mislukte of geweigerde poging komt de reden achter de zin, bij kluisacties de client
-(*via Edge-extensie*). Resultaten heten *gelukt*, *mislukt* en *geweigerd*. Elke actie die de
-backend kan schrijven heeft een zin, ook die enkel als *geweigerd* voorkomen (een test in
-`backend/tests/test_audit_text.py` zoekt ze in de code en faalt als er een ontbreekt). Enkel een
-regel van een oudere of nieuwere versie kan zonder zin staan: dan toont de tabel de code. De
-details staan altijd volledig onder *bekijk*. De CSV-export blijft technisch (actie en details als
-JSON).
+The table shows a short plain-language sentence per row with the details summarized, e.g.
+*Export configs: 8 files, whole vault* or *Sign in with password: wrong password*. The technical
+action (`vault.config.export`) is shown in small print below it; *Action prefix* filters on that.
+For a failed or refused attempt the reason follows the sentence, for vault actions the client
+(*via Edge extension*). Outcomes are called *succeeded*, *failed* and *denied*. Every action the
+backend can write has a sentence, also those that only occur as *denied* (a test in
+`backend/tests/test_audit_text.py` finds them in the code and fails when one is missing). Only a
+row from an older or newer version can lack a sentence: the table then shows the code. The full
+details are always under *view*. The CSV export stays technical (action and details as JSON).
 
-## Exports en imports van je gegevens
+## Exports and imports of your data
 
-Exports en imports gebeuren in de browser (de server ziet de inhoud nooit), maar staan wel in de
-auditlog, met **enkel aantallen**, nooit titels, paden of inhoud:
+Exports and imports happen in the browser (the server never sees the content), but they are in the
+audit log, with **counts only**, never titles, paths or content:
 
-| Actie | Wanneer | Details |
+| Action | When | Details |
 |---|---|---|
-| `vault.export` | *Noodkit…* of *Exporteren…* in de webkluis | `format` (`noodkit`, `json` of `zip`), `items`, `notes`, `attachments`, `versleuteld` |
-| `vault.note.export` | *Notities* > ⋯ > *Exporteren* (onversleutelde zip) | `notes`, `attachments` |
-| `vault.note.import.done` | na een import van notities | `notes`, `attachments`, `skipped` |
-| `vault.config.export` | *Configs-kluis* > *Exporteren (zip)* | `count`, `scope` (`alles` of `map`) |
-| `vault.config.import.done` | na een import in de Configs-kluis | `created`, `updated`, `unchanged`, `skipped` |
+| `vault.export` | *Emergency kit…* or *Export…* in the web vault | `format` (`noodkit`, `json` or `zip`), `items`, `notes`, `attachments`, `versleuteld` |
+| `vault.note.export` | *Notes* > ⋯ > *Export* (unencrypted zip) | `notes`, `attachments` |
+| `vault.note.import.done` | after an import of notes | `notes`, `attachments`, `skipped` |
+| `vault.config.export` | *Configs vault* > *Export (zip)* | `count`, `scope` (`alles` or `map`) |
+| `vault.config.import.done` | after an import into the Configs vault | `created`, `updated`, `unchanged`, `skipped` |
 
-De browser meldt ze na afloop (zoals Bitwarden een kluis-export meldt). Lukt dat melden niet, dan
-gaat de export of import toch door. Een volledige export (hele Configs-kluis, alle notities,
-noodkit, kluis-export) geeft ook een ntfy-melding met prioriteit 3, zonder naam (zie [ntfy.md](ntfy.md)). Daarnaast zet de server zelf `vault.note.import` en
-`vault.config.import` per pakje dat hij aanmaakt, en bij *Importeren…* in de webkluis (of een
-import met een Bitwarden-app) `vault.import` met het aantal items en nieuwe mappen, plus
-`vault.item.create` voor elk item met bijlagen.
+The browser reports them when done (as Bitwarden reports a vault export). If reporting fails, the
+export or import still goes ahead. A full export (whole Configs vault, all notes, emergency kit,
+vault export) also sends an ntfy notification with priority 3, without a name (see
+[ntfy.md](ntfy.md)). The server itself also writes `vault.note.import` and `vault.config.import`
+per batch it creates, and on *Import…* in the web vault (or an import with a Bitwarden app)
+`vault.import` with the number of items and new folders, plus `vault.item.create` for every item
+with attachments.
 
-## Exporteren (CSV)
+## Export (CSV)
 
-Knop **Exporteren (CSV)** op de pagina *Audit*: dezelfde filters als de lijst (keten, actie-prefix,
-resultaat), nieuwste eerst, hoogstens 100.000 regels. Kolommen: id, tijd, organisatie, actor,
-actie, resultaat, doel, IP, user-agent, request-id, details (JSON) en hash. Excel opent het bestand
-meteen correct (UTF-8 met BOM). Cellen die met `=`, `+`, `-` of `@` beginnen, krijgen een `'`
-ervoor, zodat een spreadsheet ze nooit als formule uitvoert.
+Button **Export (CSV)** on the *Audit* page: the same filters as the list (chain, action prefix,
+outcome), newest first, at most 100,000 rows. Columns: id, time, organization, actor, action,
+outcome, target, IP, user agent, request id, details (JSON) and hash. Excel opens the file
+correctly right away (UTF-8 with BOM). Cells that start with `=`, `+`, `-` or `@` get a `'` in
+front, so a spreadsheet never runs them as a formula.
 
-Rechten zoals bij zoeken: instantiebeheerders zien alles, organisatiebeheerders enkel hun
-organisaties. Elke export staat zelf ook in de auditlog (`audit.export`, met het aantal regels).
+Permissions as for searching: instance admins see everything, organization admins only their
+organizations. Every export is itself in the audit log (`audit.export`, with the number of rows).
 
-API (sessie of browser): `GET /api/v1/audit/export.csv?action=auth.&outcome=denied`.
+API (session or browser): `GET /api/v1/audit/export.csv?action=auth.&outcome=denied`.
 
-## CSP-overtredingen
+## CSP violations
 
-De webapp stuurt een strikte Content-Security-Policy mee: enkel scripts, stijlen en verbindingen van
-VaultX zelf. Blokkeert de browser toch iets, dan meldt hij dat aan VaultX (`report-uri` en
-`report-to` in de CSP, `POST /api/v1/csp-report`, zonder login). In de auditlog staat dat als
-**`security.csp_violation`** (resultaat *denied*), met:
+The web app sends a strict Content-Security-Policy: only scripts, styles and connections from
+VaultX itself. If the browser still blocks something, it reports that to VaultX (`report-uri` and
+`report-to` in the CSP, `POST /api/v1/csp-report`, without sign-in). In the audit log it shows up
+as **`security.csp_violation`** (outcome *denied*), with:
 
-- de directive (bv. `script-src-elem`),
-- de geblokkeerde bron: enkel schema en host (`https://ergens.example`) of `inline`/`eval`/`data:`,
-- het pad van de pagina, zonder query of `#`-deel (daar kan een token of Send-sleutel in staan).
+- the directive (e.g. `script-src-elem`),
+- the blocked source: only scheme and host (`https://somewhere.example`) or `inline`/`eval`/`data:`,
+- the path of the page, without query or `#` part (a token or Send key could be in there).
 
-Iedereen kan zo'n melding sturen. Daarom komt dezelfde melding hoogstens één keer per uur in de
-audit, en per VaultX-proces hoogstens 30 meldingen per uur; de rest wordt niet bewaard. Grotere
-meldingen dan 64 KiB weigert VaultX.
+Anyone can send such a report. That is why the same report reaches the audit log at most once an
+hour, and at most 30 reports an hour per VaultX process; the rest is not stored. VaultX refuses
+reports larger than 64 KiB.
 
-Wat betekent een melding?
+What does a report mean?
 
-- **Na een update, bij iedereen**: waarschijnlijk een fout in VaultX (een script of stijl die de CSP
-  niet toelaat). Meld het, met de directive en de pagina.
-- **Een vreemde host als bron**: een browserextensie die in pagina's schrijft, of een poging om een
-  script in te voegen. Kijk naar IP en user-agent van de regel.
+- **After an update, for everyone**: probably a bug in VaultX (a script or style the CSP does not
+  allow). Report it, with the directive and the page.
+- **A foreign host as source**: a browser extension writing into pages, or an attempt to inject a
+  script. Look at the IP and user agent of the row.
 
-Zoeken: actie-prefix `security.` op de pagina *Audit*.
+Search: action prefix `security.` on the *Audit* page.
 
-Of de CSP en `Reporting-Endpoints` de browser echt bereiken (en NPM er geen tweede CSP bij zet), zegt
-`doctor` met de controle `proxy` ([bewaking.md](bewaking.md#na-een-update-doctor)).
+Whether the CSP and `Reporting-Endpoints` really reach the browser (and NPM does not add a second
+CSP) is checked by `doctor` with the `proxy` check ([bewaking.md](bewaking.md#na-een-update-doctor)).
 
-## Elke dag nagerekend
+## Verified every day
 
-Een regel wijzigen of wissen kan enkel buiten VaultX om, met toegang tot de database en de trigger
-uitgeschakeld. Om dat ook te zien als niemand op **Keten controleren** klikt, rekent VaultX elke dag
-elke keten na (backlog 198):
+Changing or deleting a row is only possible outside VaultX, with access to the database and the
+trigger disabled. To notice that even when nobody clicks **Verify chain**, VaultX recomputes every
+chain every day (backlog 198):
 
-- Elke node kijkt elk uur, de eerste keer 10 minuten na de start, of de laatste controle ouder is dan
-  24 uur. Er rekent er maar één tegelijk; de rest slaat over.
-- De controle leest alles in één momentopname, dus nieuwe regels of een opruiming tijdens het narekenen
-  geven geen vals alarm. Lijkt een keten gebroken, dan rekent VaultX ze nog eens na met het slot van die
-  keten voor hij iets meldt.
-- `doctor` en *Systeemstatus* tonen het resultaat als de controle `audit`. Ze geven **LET OP** als een
-  keten gebroken is (met het eerste regelnummer en waarom), of als de laatste controle ouder is dan 48 uur.
-  Ze geven nooit een FOUT: een gebroken keten is bewijs, geen reden om een node uit de VIP te halen.
-- Met de plugin *ntfy* volgt één melding *Auditlog: keten gebroken* (prioriteit 4), en *Opgelost* zodra
-  de keten weer klopt. De melding noemt geen organisatie.
+- Every node checks every hour, the first time 10 minutes after start, whether the last check is
+  older than 24 hours. Only one computes at a time; the others skip.
+- The check reads everything in one snapshot, so new rows or a cleanup during the check give no
+  false alarm. If a chain looks broken, VaultX recomputes it once more while holding that chain's
+  lock before it reports anything.
+- `doctor` and *System status* show the result as the `audit` check. They give **WARNING** when a
+  chain is broken (with the first row number and why), or when the last check is older than 48
+  hours. They never give an ERROR: a broken chain is evidence, not a reason to take a node out of
+  the VIP.
+- With the *ntfy* plugin, one notification *Audit log: chain broken* follows (priority 4), and
+  *Resolved* as soon as the chain is correct again. The notification names no organization.
 
-Nu narekenen (bv. na het terugzetten van een dump):
+Recompute now (e.g. after restoring a dump):
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
 /opt/vaultx/venv/bin/python -m app.cli audit-check
 ```
 
-Een gebroken keten: volg [runbook-server-overgenomen.md](runbook-server-overgenomen.md). Bewaar eerst een
-dump en een export van de auditlog, en zoek dan uit sinds wanneer.
+A broken chain: follow [runbook-server-overgenomen.md](runbook-server-overgenomen.md). First keep a
+dump and an export of the audit log, then find out since when.
 
-## Bewaartermijn
+## Retention
 
-Standaard bewaart VaultX alles. Met een bewaartermijn ruimt hij elke nacht oudere regels op:
+By default VaultX keeps everything. With a retention period it cleans up older rows every night:
 
 ```bash
-# /etc/vaultx/vaultx.env (in ClusterForge: extra omgevingsvariabele)
+# /etc/vaultx/vaultx.env (in ClusterForge: extra environment variable)
 VAULTX_AUDIT_RETENTION_DAYS=365
 ```
 
-- Minstens **90 dagen**: VaultX start niet met een kortere termijn, en de databasetrigger weigert
-  jongere regels hoe dan ook te verwijderen. Wijzigen blijft altijd verboden.
-- Per keten controleert VaultX eerst het stuk dat weg mag. Is de keten daar gebroken, dan
-  verwijdert hij **niets** (opruimen mag het bewijs van een wijziging niet wissen) en schrijft
-  hij `audit.prune` met resultaat *failure*.
-- Van de laatst verwijderde regel bewaart hij de hash als **checkpoint**. **Keten controleren**
-  begint daar, dus elke wijziging in wat overblijft, blijft zichtbaar.
-- Elke opruiming staat in de instantieketen (`audit.prune`, met keten en aantal).
+- At least **90 days**: VaultX does not start with a shorter period, and the database trigger
+  refuses to delete younger rows regardless. Changing rows stays forbidden at all times.
+- Per chain, VaultX first verifies the part that may go. If the chain is broken there, it deletes
+  **nothing** (a cleanup must not erase the evidence of a change) and writes `audit.prune` with
+  outcome *failure*.
+- It keeps the hash of the last deleted row as a **checkpoint**. **Verify chain** starts there,
+  so any change in what remains stays visible.
+- Every cleanup is in the instance chain (`audit.prune`, with chain and count).
 
-Wil je oude regels bewaren voor ze weg zijn, exporteer ze dan eerst als CSV.
+If you want to keep old rows before they go, export them as CSV first.
 
-Met de hand (bv. eenmalig, of om te zien wat er weg zou gaan):
+By hand (e.g. once, or to see what would go):
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
-/opt/vaultx/venv/bin/python -m app.cli audit-prune --days 365 --dry-run   # enkel tellen
+/opt/vaultx/venv/bin/python -m app.cli audit-prune --days 365 --dry-run   # count only
 /opt/vaultx/venv/bin/python -m app.cli audit-prune --days 365
 ```
 
-`GET /api/v1/audit/retention` (instantiebeheerders) geeft de termijn en per keten het checkpoint.
+`GET /api/v1/audit/retention` (instance admins) returns the period and the checkpoint per chain.

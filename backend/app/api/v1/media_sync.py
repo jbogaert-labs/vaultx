@@ -55,7 +55,7 @@ async def status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep, remo
         "health": jsonable_encoder(await media_sync.health(db, settings)),
         # Terugzetten kan enkel in een lege VaultX (nog geen enkele kluis).
         "restorable": await media_sync.restorable(db),
-        # Het bewaarbeleid (docs/media-sync.md#bewaren-op-media); 0 laatste = opruimen uit.
+        # Het bewaarbeleid (docs/media-sync.md#retention-on-media); 0 laatste = opruimen uit.
         "retention": {
             "keep_last": settings.media_sync_keep_last,
             "weekly": settings.media_sync_keep_weekly,

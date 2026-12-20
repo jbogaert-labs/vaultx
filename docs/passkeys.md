@@ -1,131 +1,131 @@
-# Passkeys en beveiligingssleutels in VaultX
+# Passkeys and security keys in VaultX
 
-Een passkey of beveiligingssleutel (een YubiKey of andere FIDO2-sleutel, Windows Hello, je gsm, een
-wachtwoordmanager) kan in VaultX vier dingen doen. Elk doel stel je apart in en heeft zijn eigen
-regels. Deze pagina zet ze naast elkaar; de details staan in de handleiding die erbij hoort.
+A passkey or security key (a YubiKey or other FIDO2 key, Windows Hello, your phone, a password
+manager) can do four things in VaultX. You set up each purpose separately and each has its own
+rules. This page puts them side by side; the details are in the guide that goes with each.
 
-| Soort | Waarvoor | Instellen | Werkt in | Kwijt? |
+| Kind | What for | Set up | Works in | Lost? |
 |---|---|---|---|---|
-| [1. Tweede stap van het VaultX-login](#1-tweede-stap-van-het-vaultx-login) | na je VaultX-wachtwoord op de loginpagina | je naam linksonder > *Beveiligingssleutels voor het wachtwoordlogin* | de webinterface, bij inloggen met een wachtwoord | herstelcode, authenticator-app of `reset-login-2fa` |
-| [2. Tweede stap van de kluis](#2-tweede-stap-van-de-kluis) | na je master password | *Mijn kluis* > *Apps, apparaten en beveiliging* > *Tweestapsverificatie* | de webkluis en de Bitwarden-extensie; niet de CLI | herstelcode, authenticator-app of `reset-vault-2fa` |
-| [3. De kluis ontgrendelen](#3-de-kluis-ontgrendelen-plugin-kluis-passkey) (plugin `kluis-passkey`, standaard uit) | in plaats van je master password | *Mijn kluis* > *Apps, apparaten en beveiliging* > *Ontgrendelen met een passkey* | de webkluis, *Notities* en de *Configs-kluis*; niet de Bitwarden-apps | je master password werkt altijd |
-| [4. Passkeys in je kluis](#4-passkeys-in-je-kluis-voor-andere-sites-plugin-passkeys) (plugin `passkeys`, standaard aan) | aanmelden op andere websites | de Bitwarden-extensie of -app bewaart ze bij een login | de Bitwarden-apps en -extensie, VaultX Invuller | ze zitten in je kluis, de noodkit en de export |
+| [1. Second step of the VaultX sign-in](#1-second-step-of-the-vaultx-sign-in) | after your VaultX password on the login page | your name at the bottom left > *Security keys for password sign-in* | the web interface, when signing in with a password | recovery code, authenticator app or `reset-login-2fa` |
+| [2. Second step of the vault](#2-second-step-of-the-vault) | after your master password | *My vault* > *Apps, devices and security* > *Two-step verification* | the web vault and the Bitwarden extension; not the CLI | recovery code, authenticator app or `reset-vault-2fa` |
+| [3. Unlocking the vault](#3-unlocking-the-vault-plugin-kluis-passkey) (plugin `kluis-passkey`, off by default) | instead of your master password | *My vault* > *Apps, devices and security* > *Unlock with a passkey* | the web vault, *Notes* and the *Configs vault*; not the Bitwarden apps | your master password always works |
+| [4. Passkeys in your vault](#4-passkeys-in-your-vault-for-other-sites-plugin-passkeys) (plugin `passkeys`, on by default) | signing in to other websites | the Bitwarden extension or app stores them with a login | the Bitwarden apps and extension, VaultX Invuller | they are in your vault, the emergency kit and the export |
 
-Log je in via Authentik, dan vraagt Authentik zelf om je passkey: zie [En Authentik?](#en-authentik).
+If you sign in through Authentik, Authentik itself asks for your passkey: see [And Authentik?](#and-authentik).
 
-## Wat de eerste drie gemeen hebben
+## What the first three have in common
 
-De eerste drie zijn sleutels van VaultX zelf (WebAuthn):
+The first three are VaultX's own keys (WebAuthn):
 
-- **Apart per doel.** Een YubiKey die je als tweede stap van het login koppelt, is daarmee nog geen
-  tweede stap van de kluis: koppel hem daar ook (VaultX bewaart per doel een eigen sleutel). Weghalen
-  gaat ook per doel. Zo kan je bv. een YubiKey voor de kluis gebruiken en Windows Hello voor het login.
-- **Enkel op de domeinnaam, over https.** Een sleutel hangt aan een domeinnaam, de *rp-id*: de host van
-  `VAULTX_PUBLIC_URL`, of `VAULTX_WEBAUTHN_RP_ID` als je die zet (bv. `example.com` voor alle
-  subdomeinen). Op het IP-adres van VaultX (bv. `https://192.168.1.160`) geeft de browser hem niet:
-  gebruik daar een authenticator-app, je herstelcode of je master password. Verander je de rp-id, dan
-  werken de bestaande sleutels niet meer en registreert iedereen ze opnieuw, van alle drie de soorten.
-- **Nagekeken door `doctor`.** De controle `passkeys` (`python -m app.cli doctor --only passkeys`, of
-  *Systeemstatus*) zegt aan welke naam ze hangen, op welke adressen ze werken en hoeveel er van elke
-  soort zijn, en waarschuwt als iets niet klopt. Zie [bewaking.md](bewaking.md#na-een-update-doctor).
-- **Niets geheims op de server.** VaultX bewaart per sleutel de publieke sleutel, de teller, de naam en
-  wanneer hij laatst gebruikt werd ([wat-ziet-de-server.md](wat-ziet-de-server.md)). Een andere
-  `VAULTX_SECRET_KEY` verandert daar niets aan
-  ([backup.md](backup.md#een-andere-vaultx_secret_key)).
-- **Hoeveel.** Hoogstens 20 sleutels per doel voor de tweede stap, en 10 passkeys om te ontgrendelen.
+- **Separate per purpose.** A YubiKey you link as second step of the sign-in is not yet a second
+  step of the vault: link it there too (VaultX stores a separate key per purpose). Removing also
+  goes per purpose. So you can e.g. use a YubiKey for the vault and Windows Hello for the sign-in.
+- **Only on the domain name, over https.** A key is bound to a domain name, the *rp id*: the host
+  of `VAULTX_PUBLIC_URL`, or `VAULTX_WEBAUTHN_RP_ID` if you set it (e.g. `example.com` for all
+  subdomains). On VaultX's IP address (e.g. `https://192.168.1.160`) the browser does not offer it:
+  use an authenticator app, your recovery code or your master password there. If you change the rp
+  id, the existing keys stop working and everyone registers them again, of all three kinds.
+- **Checked by `doctor`.** The `passkeys` check (`python -m app.cli doctor --only passkeys`, or
+  *System status*) says which name they are bound to, on which addresses they work and how many of
+  each kind exist, and warns if something is off. See [bewaking.md](bewaking.md#na-een-update-doctor).
+- **Nothing secret on the server.** Per key VaultX stores the public key, the counter, the name and
+  when it was last used ([wat-ziet-de-server.md](wat-ziet-de-server.md)). A different
+  `VAULTX_SECRET_KEY` changes nothing about that
+  ([backup.md](backup.md#a-different-vaultx_secret_key)).
+- **How many.** At most 20 keys per purpose for the second step, and 10 passkeys for unlocking.
 
-## 1. Tweede stap van het VaultX-login
+## 1. Second step of the VaultX sign-in
 
-Na je VaultX-wachtwoord vraagt de loginpagina om de sleutel; pas dan is er een sessie.
+After your VaultX password the login page asks for the key; only then is there a session.
 
-- **Kan**: de webinterface beschermen als je inlogt met een wachtwoord, ook van buitenaf. Bij de eerste
-  sleutel krijg je een herstelcode: bewaar die buiten VaultX.
-- **Kan niet**: je kluis openen (daarvoor blijft je master password nodig). Inloggen via Authentik vraagt
-  deze stap niet; daar vraagt Authentik zijn eigen tweede stap.
-- **Kwijt**: log in met de herstelcode of een code uit je authenticator-app, of een beheerder draait
-  `python -m app.cli reset-login-2fa <gebruikersnaam>`. Je wachtwoord blijft nodig.
+- **Can**: protect the web interface when you sign in with a password, also from outside. With the
+  first key you get a recovery code: keep it outside VaultX.
+- **Cannot**: open your vault (that still needs your master password). Signing in through Authentik
+  does not ask for this step; Authentik asks its own second step there.
+- **Lost**: sign in with the recovery code or a code from your authenticator app, or an admin runs
+  `python -m app.cli reset-login-2fa <username>`. Your password is still required.
 
-Meer: [accounts.md](accounts.md#beveiligingssleutel-na-het-wachtwoord).
+More: [accounts.md](accounts.md#beveiligingssleutel-na-het-wachtwoord).
 
-## 2. Tweede stap van de kluis
+## 2. Second step of the vault
 
-Na je master password vraagt de kluis om de sleutel: de webkluis meteen, de Bitwarden-extensie via een
-tabblad op VaultX (*Beveiligingssleutel gebruiken*).
+After your master password the vault asks for the key: the web vault right away, the Bitwarden
+extension via a tab on VaultX (*Use security key*).
 
-- **Kan**: je kluis beschermen tegen wie je master password kent. *Dit apparaat 30 dagen onthouden*
-  werkt zoals bij een code.
-- **Kan niet**: de CLI (`bw`) kent geen beveiligingssleutels. De gsm-apps openen er een pagina van
-  VaultX voor in de browser van je gsm; dat is nog niet getest met de echte apps. Houd daar een
-  authenticator-app of je herstelcode bij de hand.
-- **Kwijt**: de herstelcode (die zet de tweede stap uit), een code uit je authenticator-app, of
-  `python -m app.cli reset-vault-2fa <e-mail>`. Je master password blijft nodig.
-- Beheerders zien onder [*Kluizen*](bitwarden.md#kluisoverzicht-voor-beheerders) hoeveel sleutels een
-  kluis heeft, nooit hun namen.
+- **Can**: protect your vault against someone who knows your master password. *Remember this device
+  for 30 days* works as with a code.
+- **Cannot**: the CLI (`bw`) knows no security keys. The phone apps open a VaultX page for it in
+  your phone's browser; that has not been tested with the real apps yet. Keep an authenticator app
+  or your recovery code at hand there.
+- **Lost**: the recovery code (it turns the second step off), a code from your authenticator app,
+  or `python -m app.cli reset-vault-2fa <e-mail>`. Your master password is still required.
+- Admins see under [*Vaults*](bitwarden.md#kluisoverzicht-voor-beheerders) how many keys a vault
+  has, never their names.
 
-Meer: [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn), en voor de gsm
-[bitwarden-gsm.md](bitwarden-gsm.md#tweede-stap-op-de-gsm).
+More: [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn), and for the
+phone [bitwarden-gsm.md](bitwarden-gsm.md#tweede-stap-op-de-gsm).
 
-## 3. De kluis ontgrendelen (plugin `kluis-passkey`)
+## 3. Unlocking the vault (plugin `kluis-passkey`)
 
-Standaard uit: een beheerder zet hem aan onder *Instellingen > Plugins*. Een passkey met de uitbreiding
-**PRF** opent de webkluis, *Notities* en de *Configs-kluis* zonder dat je je master password typt, zoals
-*Log in with passkey* bij Bitwarden.
+Off by default: an admin turns it on under *Settings > Plugins*. A passkey with the **PRF**
+extension opens the web vault, *Notes* and the *Configs vault* without typing your master password,
+like *Log in with passkey* in Bitwarden.
 
-- **Kan**: ontgrendelen met de pincode, vingerafdruk of het gezicht van de passkey, als je al bij VaultX
-  aangemeld bent. De tweede stap van de kluis komt er dan niet bij: de passkey en je sessie zijn er al
-  twee.
-- **Kan niet**: de Bitwarden-apps, -extensie of CLI ontgrendelen (die vragen je master password), of je
-  aanmelden bij VaultX. Een passkey zonder PRF kan het niet; VaultX zegt dat bij het koppelen. Met PRF
-  lukt het meestal met een YubiKey 5, Google Wachtwoordmanager op Android, de iCloud-sleutelhanger en
-  Windows Hello op Windows 11.
-- **Koppelen** vraagt je master password en, als die aan staat, de tweede stap van de kluis. Elke nieuwe
-  passkey komt bij de beveiligingsmeldingen bovenaan *Mijn kluis*, en via ntfy als die aan staat.
-- **Gaat vanzelf weg** als je je master password wijzigt, de sleutel van je kluis vervangt, iemand je
-  kluis via noodtoegang overneemt of de kluis leeggemaakt wordt: koppel hem daarna opnieuw.
-- **Kwijt**: niets aan de hand, je master password werkt altijd. Haal hem weg in dezelfde kaart; dat
-  kan zonder master password.
-- **Wat VaultX bewaart**: naast de publieke sleutel je user key, ingepakt met een sleutel die enkel de
-  passkey kan maken. VaultX kan hem niet openen.
-- Beheerders zien onder [*Kluizen*](bitwarden.md#kluisoverzicht-voor-beheerders) hoeveel passkeys om te
-  ontgrendelen een kluis heeft, nooit hun namen.
+- **Can**: unlock with the PIN, fingerprint or face of the passkey, when you are already signed in to
+  VaultX. The second step of the vault is not added then: the passkey and your session already make
+  two.
+- **Cannot**: unlock the Bitwarden apps, extension or CLI (they ask for your master password), or
+  sign you in to VaultX. A passkey without PRF cannot do it; VaultX says so when linking. With PRF it
+  usually works with a YubiKey 5, Google Password Manager on Android, iCloud Keychain and Windows
+  Hello on Windows 11.
+- **Linking** asks for your master password and, if it is on, the second step of the vault. Every
+  new passkey shows up in the security notices at the top of *My vault*, and via ntfy if that is on.
+- **Goes away by itself** when you change your master password, replace the key of your vault,
+  someone takes over your vault through emergency access or the vault is emptied: link it again
+  afterwards.
+- **Lost**: no problem, your master password always works. Remove it in the same card; that works
+  without master password.
+- **What VaultX stores**: next to the public key, your user key, wrapped with a key only the passkey
+  can produce. VaultX cannot open it.
+- Admins see under [*Vaults*](bitwarden.md#kluisoverzicht-voor-beheerders) how many unlock passkeys
+  a vault has, never their names.
 
-Meer: [bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey).
+More: [bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey).
 
-## 4. Passkeys in je kluis, voor andere sites (plugin `passkeys`)
+## 4. Passkeys in your vault, for other sites (plugin `passkeys`)
 
-Standaard aan. Maak je op een website een passkey aan met de Bitwarden-extensie of -app, dan bewaart die
-hem bij het login-item in je kluis, versleuteld zoals de rest van het item. Daarmee meld je je aan op
-die website, niet bij VaultX.
+On by default. If you create a passkey on a website with the Bitwarden extension or app, it stores
+it with the login item in your vault, encrypted like the rest of the item. With it you sign in to
+that website, not to VaultX.
 
-- **Kan**: aanmelden met de Bitwarden-apps en -extensie, en met VaultX Invuller (vanaf 0.8.0). De
-  webkluis toont per item welk account op welk domein, en je kan er een verwijderen. Ze gaan mee als je
-  een item deelt met een gedeelde kluis, in de noodkit en in de export.
-- **Kan niet**: VaultX Invuller maakt (nog) geen nieuwe passkeys aan; dat doen de Bitwarden-extensie en
-  -apps. Een passkey uit je kluis ontgrendelt je kluis niet: daarvoor dient soort 3.
-- **Kwijt** raak je ze enkel met je kluis. Verwijder je er een uit je kluis, verwijder hem dan ook op de
-  website zelf (bij je beveiligingsinstellingen daar).
-- **Wat VaultX bewaart**: niets leesbaars; de sleutel zit versleuteld in het item en enkel je browser of
-  app ondertekent ermee.
+- **Can**: sign in with the Bitwarden apps and extension, and with VaultX Invuller (from 0.8.0). The
+  web vault shows per item which account on which domain, and you can delete one. They go along
+  when you share an item with a shared vault, in the emergency kit and in the export.
+- **Cannot**: a passkey from your vault does not unlock your vault: that is what kind 3 is for.
+- **Lost**: only together with your vault. If you delete one from your vault, also delete it on the
+  website itself (in your security settings there).
+- **What VaultX stores**: nothing readable; the key is encrypted in the item and only your browser
+  or app signs with it.
 
-Meer: [bitwarden.md](bitwarden.md#passkeys-plugin-passkeys),
-[invuller.md](invuller.md#aanmelden-met-een-passkey-uit-de-kluis-080-plugin-passkeys) en
+More: [bitwarden.md](bitwarden.md#passkeys-plugin-passkeys),
+[invuller.md](invuller.md#aanmelden-met-een-passkey-uit-de-kluis-080-plugin-passkeys) and
 [bitwarden-gsm.md](bitwarden-gsm.md#passkeys-voor-websites).
 
-## En Authentik?
+## And Authentik?
 
-Log je via Authentik in, dan vraagt Authentik zelf om je passkey of YubiKey: als tweede stap of zonder
-wachtwoord. Dat stel je in Authentik in (de stage *WebAuthn / FIDO2 / Passkeys authenticator setup* om
-ze te registreren, *Authenticator validation* om erom te vragen). VaultX bewaart daar niets van. Wel
-toont *Toegang* welke Authentik-gebruikers geen tweede factor hebben, en daar telt een passkey mee:
-zie [toegang.md](toegang.md#wie-heeft-geen-tweede-factor). Hetzelfde Authentik-login gebruiken de
-Bitwarden-apps via Authentik (plugin `bitwarden-sso`) en het ontgrendelen met Authentik in VaultX
-Invuller.
+If you sign in through Authentik, Authentik itself asks for your passkey or YubiKey: as second step
+or without password. You set that up in Authentik (the stage *WebAuthn / FIDO2 / Passkeys
+authenticator setup* to register them, *Authenticator validation* to ask for them). VaultX stores
+nothing of it. *Access* does show which Authentik users have no second factor, and a passkey counts
+there: see [toegang.md](toegang.md#wie-heeft-geen-tweede-factor). The Bitwarden apps via Authentik
+(plugin `bitwarden-sso`) and unlocking with Authentik in VaultX Invuller use the same Authentik
+sign-in.
 
-## Welke kies je?
+## Which one to choose?
 
-- **Eén ding**: koppel een YubiKey als tweede stap van de kluis (soort 2). Dat beschermt de webkluis en
-  de Bitwarden-extensie, waar je wachtwoorden staan.
-- **Vooral de webinterface**: ontgrendelen met een passkey (soort 3) scheelt typen; je master password
-  blijft je reserve.
-- **Altijd een reserve**: een tweede sleutel of een authenticator-app, en de herstelcode buiten VaultX
-  (bv. op papier). Koppel nieuwe sleutels op de domeinnaam, niet via het IP-adres.
+- **One thing**: link a YubiKey as second step of the vault (kind 2). That protects the web vault
+  and the Bitwarden extension, where your passwords are.
+- **Mostly the web interface**: unlocking with a passkey (kind 3) saves typing; your master password
+  stays your fallback.
+- **Always a fallback**: a second key or an authenticator app, and the recovery code outside VaultX
+  (e.g. on paper). Link new keys on the domain name, not via the IP address.

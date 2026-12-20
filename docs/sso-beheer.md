@@ -1,129 +1,131 @@
-# SSO: overzicht, migratie en SSO-plugins
+# SSO: overview, migration and SSO plugins
 
-Menu **SSO** met drie tabs:
+Menu **SSO** with three tabs:
 
-| Tab | Plugin | Wat |
+| Tab | Plugin | What |
 |-----|--------|-----|
-| **Overzicht** | `sso-beheer` | Alle apps met de echte stand uit Authentik (dit document). |
-| **Migratie** | `sso-migratie` | Apps één voor één omzetten, break-glass, dry-run ([sso-migratie.md](sso-migratie.md)). |
-| **SSO-plugins** | `sso-plugins` | Eigen SSO-scripts per toestel ([sso-plugins.md](sso-plugins.md)). |
+| **Overview** | `sso-beheer` | All apps with the real state from Authentik (this document). |
+| **Migration** | `sso-migratie` | Move apps over one by one, break-glass, dry run ([sso-migratie.md](sso-migratie.md)). |
+| **SSO plugins** | `sso-plugins` | Your own SSO scripts per device ([sso-plugins.md](sso-plugins.md)). |
 
-Een uitgezette plugin verdwijnt als tab; het menu blijft zolang er één tab aan staat. Oude adressen
-(`/sso-beheer`, `/sso-plugins`) sturen door.
+A plugin that is turned off disappears as a tab; the menu stays as long as one tab is on. Old
+addresses (`/sso-beheer`, `/sso-plugins`) redirect.
 
-Authentik doet de SSO zelf; VaultX, Authentik en NPM blijven aparte stukken. Lokale login blijft altijd
-werken: VaultX past nooit iets aan in de apps zelf.
+Authentik does the SSO itself; VaultX, Authentik and NPM stay separate pieces. Local login always
+keeps working: VaultX never changes anything in the apps themselves.
 
-## Echte stand uit Authentik
+## Real state from Authentik
 
-Is Authentik gekoppeld (Instellingen > Integraties, plugin `authentik` aan), dan leest het overzicht
-bij elke keer openen alle **applicaties en providers in Authentik**, ook die je met de hand maakte
-(bv. `proxmoxve`, `pbsoidc`, `zabbixsaml`, `truecommandsaml`, `opnsense-fw2`): methode (OIDC, SAML,
-LDAP, forward-auth), redirect URI's, external host, client-id (nooit het secret) en de groepen met
-toegang. VaultX vraagt de volledige lijst (`superuser_full_list`); toont Authentik toch niet elke
-applicatie aan het token (apps enkel voor een groep zoals `homeassistant-admins`), dan komen ze uit de
-providers (`assigned_application_slug`), zodat elke app met een provider erin staat. Mist het token een
-leesrecht, dan valt enkel dat stuk weg en staat bovenaan welk (bv. *Policy bindings lezen*: groepen
-onbekend). VaultX koppelt ze aan de apps uit de catalogus op slug (wat je bij *Instellen* invulde of wat
-VaultX zelf aanmaakte) en anders op host. Apps die enkel in Authentik staan, staan er ook in (*enkel in
-Authentik*); met *Instellen* > *In de catalogus zetten* krijgen ze een autofill-account en noodlogin.
+When Authentik is connected (Settings > Integrations, plugin `authentik` on), the overview reads all
+**applications and providers in Authentik** every time it opens, including those you made by hand
+(e.g. `proxmoxve`, `pbsoidc`, `zabbixsaml`, `truecommandsaml`, `opnsense-fw2`): method (OIDC, SAML,
+LDAP, forward auth), redirect URIs, external host, client id (never the secret) and the groups with
+access. VaultX asks for the full list (`superuser_full_list`); if Authentik still does not show every
+application to the token (apps only for a group such as `homeassistant-admins`), they come from the
+providers (`assigned_application_slug`), so every app with a provider is listed. If the token lacks a
+read permission, only that part is missing and the top says which (e.g. *Read policy bindings*:
+groups unknown). VaultX links them to the apps from the catalog by slug (what you entered under
+*Set up* or what VaultX created itself) and otherwise by host. Apps that only exist in Authentik are
+listed too (*only in Authentik*); with *Set up* > *Add to catalog* they get an autofill account and
+emergency login.
 
-**Werkt het?** (kolom *Werkt*, instantiebeheerder) controleert per Authentik-app, enkel lezend:
+**Does it work?** (column *Works*, instance admin) checks per Authentik app, read-only:
 
-- OIDC: de discovery van Authentik (`/application/o/<slug>/.well-known/openid-configuration`) en
-  minstens één redirect URI;
-- SAML: de metadata (`/application/saml/<slug>/metadata/`);
-- forward-auth en LDAP: de provider zit in een outpost;
-- een groep gekoppeld (zonder groep mag iedereen met een Authentik-account erin: *let op*);
-- het adres van de app antwoordt vanaf VaultX (enkel de statuscode: een app die eindeloos streamt,
-  zoals een camera of iptv, houdt de controle niet op).
+- OIDC: Authentik's discovery (`/application/o/<slug>/.well-known/openid-configuration`) and at
+  least one redirect URI;
+- SAML: the metadata (`/application/saml/<slug>/metadata/`);
+- forward auth and LDAP: the provider is in an outpost;
+- a group is bound (without a group, everyone with an Authentik account gets in: *warning*);
+- the address of the app answers from VaultX (only the status code: an app that streams forever,
+  such as a camera or IPTV, does not hold up the check).
 
-De pagina controleert in stukken van tien apps (twee tegelijk) en vult de kolom in zodra een stuk
-klaar is; de knop toont hoe ver het is (*Controleren… (40/95)*). Eén app duurt nooit langer dan 15
-seconden: daarna staat er *Controle afgebroken* bij die app en gaat de rest door. Een vreemd adres
-(een regex als redirect URI, een ongeldige hostnaam) of een onverwachte fout wordt een *let op* bij
-die ene app. Lukt een heel stuk niet (bv. een proxy ertussen geeft een fout of time-out), dan staat
-er *controle mislukt* met de reden bij die apps en een melding boven de tabel; *Opnieuw controleren*
-probeert alles opnieuw. Na *Toepassen in Authentik* wordt enkel die app opnieuw gecontroleerd.
+The page checks in chunks of ten apps (two at a time) and fills in the column as soon as a chunk is
+done; the button shows the progress (*Checking… (40/95)*). One app never takes longer than 15
+seconds: after that it shows *Check aborted* for that app and the rest continues. An odd address (a
+regex as redirect URI, an invalid host name) or an unexpected error becomes a *warning* on that one
+app. If a whole chunk fails (e.g. a proxy in between returns an error or time-out), those apps show
+*check failed* with the reason and a notice appears above the table; *Check again* retries
+everything. After *Apply in Authentik* only that app is checked again.
 
-**Aanpassen in Authentik**: bij *Instellen* per Authentik-app het adres (launch URL), de redirect
-URI's (OIDC), de external host (forward-auth) en de groepen. Eerst *Voorbeeld* (wijzigt niets), dan
-*Toepassen in Authentik*. VaultX weigert de laatste groep weg te halen (dan mag iedereen erin) en de
-laatste redirect URI (dan werkt de login niet meer). Elke wijziging staat in de audit
+**Change in Authentik**: under *Set up*, per Authentik app, the address (launch URL), the redirect
+URIs (OIDC), the external host (forward auth) and the groups. First *Preview* (changes nothing),
+then *Apply in Authentik*. VaultX refuses to remove the last group (then everyone gets in) and the
+last redirect URI (then sign-in stops working). Every change is in the audit log
 (`sso_beheer.authentik`).
 
-**Pictogrammen** (backlog 268): VaultX kent het pictogram van je eigen apps al (hetzelfde als naast je
-kluisitems, `/icons/<domein>/icon.png`, opgehaald bij de app zelf via het adres waar NPM naartoe
-doorstuurt). **Pictogrammen uit VaultX…** bovenaan toont de apps in Authentik zonder pictogram waarvoor
-VaultX er een kent, en zet ze met **Zetten in Authentik**; per app kan het ook bij *Instellen* (*Pictogram
-van VaultX zetten*). Een app die VaultX zelf in Authentik aanmaakt (*Beschermen met Authentik*,
-automatisch inloggen), krijgt het meteen. Regels:
+**Icons** (backlog 268): VaultX already knows the icon of your own apps (the same as next to your
+vault items, `/icons/<domain>/icon.png`, fetched from the app itself via the address NPM forwards
+to). **Icons from VaultX…** at the top shows the apps in Authentik without an icon for which VaultX
+knows one, and sets them with **Set in Authentik**; per app it can also be done under *Set up*
+(*Set VaultX icon*). An app that VaultX creates in Authentik itself (*Protect with Authentik*,
+auto-login) gets it right away. Rules:
 
-- een pictogram dat al in Authentik staat, blijft altijd staan; een app die het token van VaultX niet in
-  de applicatielijst ziet, raakt VaultX ook niet aan;
-- Authentik toont het pictogram vanaf het adres van VaultX (`VAULTX_PUBLIC_URL`), dus enkel als dat een
-  https-adres is, en enkel als VaultX echt een pictogram vond (anders houdt Authentik zijn letter);
-- Authentik 2025.12 en nieuwer bewaart het adres in `meta_icon`; oudere versies krijgen het via
-  `set_icon_url`. VaultX kiest zelf. Het token heeft het recht nodig om applicaties te wijzigen (dat
-  heeft het al voor *Aanpassen in Authentik*);
-- in de audit: `sso_beheer.authentik_icons` (welke apps) of `sso_beheer.authentik` (per app).
+- an icon already in Authentik always stays; VaultX also leaves alone an app that its token does not
+  see in the application list;
+- Authentik shows the icon from the address of VaultX (`VAULTX_PUBLIC_URL`), so only if that is an
+  https address, and only if VaultX really found an icon (otherwise Authentik keeps its letter);
+- Authentik 2025.12 and newer stores the address in `meta_icon`; older versions get it through
+  `set_icon_url`. VaultX chooses by itself. The token needs the permission to change applications (it
+  already has that for *Change in Authentik*);
+- in the audit log: `sso_beheer.authentik_icons` (which apps) or `sso_beheer.authentik` (per app).
 
-**SSO-plugins herkennen**: een OIDC-provider met de redirect URI van een SSO-plugin (bv.
-`/authentik-sso/callback.php` van de OPNsense-knop) betekent dat die plugin op dat toestel staat. Het
-overzicht en de tab *SSO-plugins* tonen zulke toestellen die nog niet in de lijst staan; *Registreren*
-voegt ze toe met "staat er al": VaultX installeert niets, controleert meteen de loginpagina en de knop,
-en toont de versie als onbekend tot je zelf uitrolt.
+**Recognizing SSO plugins**: an OIDC provider with the redirect URI of an SSO plugin (e.g.
+`/authentik-sso/callback.php` of the OPNsense button) means that plugin is installed on that device.
+The overview and the *SSO plugins* tab show such devices that are not in the list yet; *Register*
+adds them as "already installed": VaultX installs nothing, checks the login page and the button
+right away, and shows the version as unknown until you roll out yourself.
 
 ## Per app
 
-Per app zie je:
+Per app you see:
 
-| Kolom | Waar het vandaan komt |
+| Column | Where it comes from |
 |-------|------------------------|
-| **SSO-methode** | De SSO-migratie: lokaal, OIDC/SAML, LDAP of forward-auth, met een waarschuwing bij dubbele login (forward-auth én native SSO). |
-| **Authentik-app** | De slug van de applicatie in Authentik, met een link naar Authentik. Maakte VaultX de provider zelf aan (automatisch inloggen), dan staat die er al; anders vul je hem in (bv. `proxmoxve`, `pbsoidc`). |
-| **Autofill-account** | Het kluisitem dat VaultX Invuller op die app invult. Vooral voor apps zonder SSO, zoals NPM. |
-| **Noodlogin** | Het break-glass account van de SSO-migratie (lokaal account in de app), en of het getest is. |
-| **SSO-plugin** | Uitgerolde SSO-plugins (bv. de Authentik-knop op OPNsense), zie [sso-plugins.md](sso-plugins.md). |
+| **SSO method** | The SSO migration: local, OIDC/SAML, LDAP or forward auth, with a warning on double login (forward auth and native SSO). |
+| **Authentik app** | The slug of the application in Authentik, with a link to Authentik. If VaultX created the provider itself (auto-login), it is already filled in; otherwise you enter it (e.g. `proxmoxve`, `pbsoidc`). |
+| **Autofill account** | The vault item that VaultX Invuller fills in on that app. Mainly for apps without SSO, such as NPM. |
+| **Emergency login** | The break-glass account of the SSO migration (local account in the app), and whether it was tested. |
+| **SSO plugin** | Rolled-out SSO plugins (e.g. the Authentik button on OPNsense), see [sso-plugins.md](sso-plugins.md). |
 
-Bovenaan tellen apps zonder SSO en zonder autofill-account, en apps met SSO maar zonder noodlogin.
+At the top VaultX counts apps without SSO and without autofill account, and apps with SSO but
+without emergency login.
 
-## Autofill-account (VaultX Invuller)
+## Autofill account (VaultX Invuller)
 
-Klik **Instellen** bij een app en kies een login-item uit je kluis. Items die al op het adres van de
-app passen, staan bovenaan. Vanaf VaultX Invuller 0.4.0 geldt dan op de hosts van die app (domeinen
-uit NPM en de URL in de catalogus):
+Click **Set up** on an app and choose a login item from your vault. Items that already match the
+address of the app are at the top. From VaultX Invuller 0.4.0, on the hosts of that app (domains
+from NPM and the URL in the catalog):
 
-- passen er meerdere items, dan vult de Invuller het gekozen item in (de keuze in VaultX wint van een
-  keuze die je eerder in de extensie maakte);
-- past er geen item op adres (bv. het item heeft het IP-adres en je surft via de domeinnaam), dan vult
-  de Invuller toch het gekozen item in.
+- if several items match, the Invuller fills in the chosen item (the choice in VaultX wins over a
+  choice you made earlier in the extension);
+- if no item matches by address (e.g. the item has the IP address and you browse via the domain
+  name), the Invuller fills in the chosen item anyway.
 
-De regels van het item blijven gelden: `vx:invullen = nee` en "opnieuw vragen" vullen nooit vanzelf in.
-Aan de app zelf verandert niets.
+The item's rules still apply: `vx:invullen = nee` and "ask again" never fill in by themselves.
+Nothing changes in the app itself.
 
-Het autofill-account is per gebruiker, want het item staat in je eigen kluis. VaultX bewaart enkel het
-id van het item; naam, gebruikersnaam en wachtwoord blijven versleuteld en deze pagina toont ze pas
-als je webkluis open is. De Invuller haalt `GET /api/vaultx/autofill-accounts` op (enkel hosts en ids)
-bij elke synchronisatie. Een item in de prullenbak valt weg; het overzicht toont dan *kluisitem weg*.
+The autofill account is per user, because the item is in your own vault. VaultX only stores the id
+of the item; name, username and password stay encrypted and this page only shows them when your web
+vault is open. The Invuller fetches `GET /api/vaultx/autofill-accounts` (only hosts and ids) on
+every sync. An item in the trash drops out; the overview then shows *vault item gone*.
 
-## Noodlogin
+## Emergency login
 
-Heeft een app nog geen noodlogin, dan kies je in **Instellen** een bestaand kluisitem met het lokale
-account (bv. `breakglass@pve`), of je maakt een nieuw break-glass account op **SSO-migratie**. Bevestig
-daar ook dat je ermee binnenkomt; pas dan staat het op *getest*.
+If an app has no emergency login yet, choose under **Set up** an existing vault item with the local
+account (e.g. `breakglass@pve`), or create a new break-glass account on **SSO migration**. Confirm
+there too that you can get in with it; only then is it *tested*.
 
 ## Plugin
 
-`sso-beheer` hangt af van `sso-migratie` (dat NPM en Authentik gebruikt). Staat de plugin uit, dan
-verdwijnt de pagina, geven de routes 404 en krijgt de Invuller een lege lijst (hij vult dan weer enkel
-op adres in). De gegevens blijven bewaard.
+`sso-beheer` depends on `sso-migratie` (which uses NPM and Authentik). When the plugin is off, the
+page disappears, the routes return 404 and the Invuller gets an empty list (it then fills in by
+address only again). The data is kept.
 
-API (sessie in VaultX):
+API (session in VaultX):
 
-- `GET /api/v1/sso-beheer[?organization_id=]` (met `authentik_apps` per app en `detected_plugins`)
-- `POST /api/v1/sso-beheer/check` (instantiebeheerder)
-- `POST /api/v1/sso-beheer/authentik/{slug}/preview` en `PUT /api/v1/sso-beheer/authentik/{slug}`
-  `{launch_url, redirect_uris, external_host, groups}` (instantiebeheerder; leeg veld = niet aanpassen)
-- `PUT /api/v1/organizations/{org}/applications/{app}/sso-beheer` `{authentik_slug, notes}` (beheerder van de organisatie)
-- `PUT /api/v1/organizations/{org}/applications/{app}/sso-beheer/autofill` `{cipher_id}` (leeg = wissen)
+- `GET /api/v1/sso-beheer[?organization_id=]` (with `authentik_apps` per app and `detected_plugins`)
+- `POST /api/v1/sso-beheer/check` (instance admin)
+- `POST /api/v1/sso-beheer/authentik/{slug}/preview` and `PUT /api/v1/sso-beheer/authentik/{slug}`
+  `{launch_url, redirect_uris, external_host, groups}` (instance admin; empty field = do not change)
+- `PUT /api/v1/organizations/{org}/applications/{app}/sso-beheer` `{authentik_slug, notes}` (organization admin)
+- `PUT /api/v1/organizations/{org}/applications/{app}/sso-beheer/autofill` `{cipher_id}` (empty = clear)

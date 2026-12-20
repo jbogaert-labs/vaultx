@@ -1,77 +1,73 @@
-# Back-up en terugzetten
+# Backup and restore
 
-Alles wat VaultX bewaart, staat op twee plaatsen:
+Everything VaultX stores is in two places:
 
-- **De PostgreSQL-database**: gebruikers, organisaties, catalogus, auditlog,
-  de versleutelde kluis, notities en hun bijlagen. Bijlagen kunnen de database
-  groot maken (standaard tot 1 GB per gebruiker).
-- **`VAULTX_SECRET_KEY`** (in `/etc/vaultx/vaultx.env` of `docker/.env`).
-  Daarmee versleutelt VaultX een paar eigen geheimen (Integraties, NPM-wachtwoorden,
-  client secrets van automatische login, het bindwachtwoord van de LDAP-outpost,
-  authenticator-apps en API-sleutels van kluizen) en ondertekent het kortlevende
-  tokens. Een database zonder die sleutel kan je terugzetten: accounts, kluizen,
-  sessies en de Bitwarden-apps werken gewoon, maar die geheimen vul je opnieuw in;
-  zie [Een andere `VAULTX_SECRET_KEY`](#een-andere-vaultx_secret_key).
+- **The PostgreSQL database**: users, organizations, catalog, audit log, the encrypted vault,
+  notes and their attachments. Attachments can make the database large (by default up to 1 GB per
+  user).
+- **`VAULTX_SECRET_KEY`** (in `/etc/vaultx/vaultx.env` or `docker/.env`). With it VaultX encrypts a
+  few secrets of its own (Integrations, NPM passwords, client secrets of auto-login, the bind
+  password of the LDAP outpost, authenticator apps and API keys of vaults) and signs short-lived
+  tokens. A database without that key can be restored: accounts, vaults, sessions and the Bitwarden
+  apps simply work, but you fill in those secrets again; see
+  [A different `VAULTX_SECRET_KEY`](#a-different-vaultx_secret_key).
 
-Kluis en notities zijn end-to-end versleuteld met het master password van elke
-gebruiker. Een back-up bevat dus nooit klare tekst, en zonder dat master
-password kan niemand ze openen, ook jij niet.
+Vault and notes are end-to-end encrypted with every user's master password. A backup therefore
+never contains plain text, and without that master password nobody can open it, not even you.
 
-Daarnaast exporteert VaultX elke nacht de config van NPM en Authentik naar JSON
-(zonder geheimen), in dezelfde database: zie [config-export.md](config-export.md).
+In addition, VaultX exports the config of NPM and Authentik to JSON every night (without secrets),
+in the same database: see [config-export.md](config-export.md).
 
-Bewaar back-ups en de env-file op een andere machine dan de container
-(bv. Proxmox Backup Server of een NAS) en test af en toe of terugzetten lukt.
+Keep backups and the env file on another machine than the container (e.g. Proxmox Backup Server or
+a NAS) and test now and then whether restoring works.
 
-## Debian-container
+## Debian container
 
-### Elke nacht automatisch
+### Automatically every night
 
 ```bash
 cp /opt/vaultx/deploy/debian/vaultx-backup.service /opt/vaultx/deploy/debian/vaultx-backup.timer /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now vaultx-backup.timer
-systemctl start vaultx-backup.service     # meteen een eerste back-up
+systemctl start vaultx-backup.service     # a first backup right away
 ls -l /var/backups/vaultx
 ```
 
-`deploy/debian/backup.sh` schrijft `vaultx-<tijd>.dump` (`pg_dump -Fc`) en
-`vaultx-<tijd>.env` naar `/var/backups/vaultx` (enkel leesbaar voor root) en
-houdt de laatste 14. Andere map of aantal: zet `VAULTX_BACKUP_DIR` of
-`VAULTX_BACKUP_KEEP` met `systemctl edit vaultx-backup.service`
+`deploy/debian/backup.sh` writes `vaultx-<time>.dump` (`pg_dump -Fc`) and `vaultx-<time>.env` to
+`/var/backups/vaultx` (readable by root only) and keeps the last 14. Another folder or count: set
+`VAULTX_BACKUP_DIR` or `VAULTX_BACKUP_KEEP` with `systemctl edit vaultx-backup.service`
 (`[Service]` + `Environment=VAULTX_BACKUP_KEEP=30`).
 
-`deploy/debian/update.sh` maakt voor elke update ook een back-up in dezelfde map.
+`deploy/debian/update.sh` also makes a backup in the same folder before every update.
 
-### Terugzetten
+### Restoring
 
 ```bash
 systemctl stop vaultx
 runuser -u postgres -- dropdb vaultx
 runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 vaultx
-runuser -u postgres -- pg_restore -d vaultx --no-owner --role=vaultx /var/backups/vaultx/vaultx-<tijd>.dump
-install -m 640 -g vaultx /var/backups/vaultx/vaultx-<tijd>.env /etc/vaultx/vaultx.env   # als de config weg is
+runuser -u postgres -- pg_restore -d vaultx --no-owner --role=vaultx /var/backups/vaultx/vaultx-<time>.dump
+install -m 640 -g vaultx /var/backups/vaultx/vaultx-<time>.env /etc/vaultx/vaultx.env   # if the config is gone
 systemctl start vaultx && curl -s http://127.0.0.1:8000/health/ready
 ```
 
-Zet je een back-up van een oudere versie terug op nieuwere code, dan migreert
-VaultX bij het starten verder. Een back-up van nieuwere code op oudere code
-terugzetten werkt niet: zet dan eerst de code terug (`git checkout` van de
-commit die `update.sh` toonde).
+If you restore a backup of an older version on newer code, VaultX migrates further on start.
+Restoring a backup of newer code on older code does not work: restore the code first
+(`git checkout` of the commit that `update.sh` showed).
 
-### Controleren of een back-up terug te zetten is
+### Checking whether a backup can be restored
 
-Een dump die niet terug te zetten is, is geen back-up. `verify-backup` zet hem terug in een
-**aparte** database op dezelfde PostgreSQL-server en controleert hem. De live database blijft
-onaangeroerd; terugzetten in een database waarvan de naam niet met `vaultx_verify` begint, weigert hij.
+A dump that cannot be restored is not a backup. `verify-backup` restores it into a **separate**
+database on the same PostgreSQL server and checks it. The live database stays untouched; it refuses
+to restore into a database whose name does not start with `vaultx_verify`.
 
-Eenmalig, als root op de node met PostgreSQL (een lege controledatabase, zodat de VaultX-gebruiker
-geen extra rechten nodig heeft):
+Once, as root on the node with PostgreSQL (an empty check database, so the VaultX user needs no
+extra rights):
 
 ```bash
 runuser -u postgres -- createdb -O vaultx vaultx_verify
 ```
 
-Daarna, zo vaak je wil (bv. na de nachtelijke back-up):
+Then, as often as you like (e.g. after the nightly backup):
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
@@ -79,7 +75,7 @@ set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
   "$(ls -1 /var/backups/vaultx/vaultx-*.dump | tail -n 1)"
 ```
 
-Voorbeelduitvoer:
+Example output (in Dutch here; in English the same lines appear in English):
 
 ```text
 OK      dump             vaultx-20261201-031500.dump: 4.2 MiB, database vaultx, gemaakt 01/12/2026 02:15 UTC
@@ -91,24 +87,24 @@ OK      geheime sleutel  De huidige VAULTX_SECRET_KEY opent alle 7 geheimen in d
 OK      migraties        Migraties van deze code lopen zonder fout op de teruggezette data
 ```
 
-- **FOUT** (exitcode 1): de dump is onleesbaar, niet terug te zetten, bevat iets onversleuteld,
-  of de huidige `VAULTX_SECRET_KEY` opent geen enkel geheim in de dump (zet dan de `.env` van
-  dezelfde nacht terug). *versleuteling* kijkt alles na wat end-to-end versleuteld hoort: kluisitems
-  (naam, notities, gebruikersnaam, wachtwoord, TOTP) en hun versies, sleutels van kluizen, mappen,
-  bijlagen, notities met versies en bijlagen, de Configs-kluis, Sends, het VaultX-profiel,
-  noodtoegang, organisatiesleutels, collecties, ontgrendelen met Authentik en inloggen met apparaat.
-  Elke waarde moet een EncString zijn, en een bestand moet met het type van Bitwarden beginnen; de
-  melding noemt per onderdeel hoeveel rijen niet kloppen, nooit een waarde.
-- **LET OP**: de dump is ouder dan 48 uur (`--max-age-hours`), of nieuwer dan deze code; of een deel
-  van de geheimen gaat niet open met de huidige sleutel (die gaan dan ook op de server niet open:
-  zie [Een andere `VAULTX_SECRET_KEY`](#een-andere-vaultx_secret_key)).
-- `--upgrade` voert ook de migraties van deze code uit op de kopie: zo weet je vóór een update dat
-  ze op je echte data werken. `--json` geeft hetzelfde als object, voor een ClusterForge-taak.
-- Zonder `--into` maakt hij zelf een tijdelijke database `vaultx_verify_<tijd>` en verwijdert die
-  daarna; dat vraagt `CREATEDB` voor de VaultX-databasegebruiker. `--keep` laat ze staan.
-- De `pg_restore` op de node moet minstens de versie van de server hebben (Debian 13: 17).
+- **ERROR** (exit code 1): the dump is unreadable, cannot be restored, contains something
+  unencrypted, or the current `VAULTX_SECRET_KEY` opens none of the secrets in the dump (then
+  restore the `.env` of the same night). *encryption* checks everything that should be end-to-end
+  encrypted: vault items (name, notes, username, password, TOTP) and their versions, vault keys,
+  folders, attachments, notes with versions and attachments, the Configs vault, Sends, the VaultX
+  profile, emergency access, organization keys, collections, unlock with Authentik and log in with
+  device. Every value must be an EncString, and a file must start with the Bitwarden type; the
+  message names per part how many rows are wrong, never a value.
+- **WARNING**: the dump is older than 48 hours (`--max-age-hours`), or newer than this code; or part
+  of the secrets does not open with the current key (they then do not open on the server either:
+  see [A different `VAULTX_SECRET_KEY`](#a-different-vaultx_secret_key)).
+- `--upgrade` also runs this code's migrations on the copy: that way you know before an update that
+  they work on your real data. `--json` gives the same as an object, for a ClusterForge task.
+- Without `--into` it creates a temporary database `vaultx_verify_<time>` itself and drops it
+  afterwards; that needs `CREATEDB` for the VaultX database user. `--keep` leaves it in place.
+- The `pg_restore` on the node must be at least the server's version (Debian 13: 17).
 
-Elke nacht automatisch, na de back-up (04:30, op de node met de back-ups):
+Automatically every night, after the backup (04:30, on the node with the backups):
 
 ```bash
 cp /opt/vaultx/deploy/debian/vaultx-verify-backup.service /opt/vaultx/deploy/debian/vaultx-verify-backup.timer /etc/systemd/system/
@@ -116,7 +112,7 @@ systemctl daemon-reload && systemctl enable --now vaultx-verify-backup.timer
 systemctl start vaultx-verify-backup.service && journalctl -u vaultx-verify-backup -n 20
 ```
 
-Een mislukte controle zie je met `systemctl --failed` of `journalctl -u vaultx-verify-backup`.
+A failed check shows up with `systemctl --failed` or `journalctl -u vaultx-verify-backup`.
 
 ## Docker Compose
 
@@ -125,50 +121,50 @@ docker compose -f docker/docker-compose.yml exec -T db pg_dump -U vaultx -Fc vau
 cp docker/.env vaultx-$(date +%F).env
 ```
 
-Terugzetten:
+Restoring:
 
 ```bash
 docker compose -f docker/docker-compose.yml stop backend
 docker compose -f docker/docker-compose.yml exec -T db dropdb -U vaultx vaultx
 docker compose -f docker/docker-compose.yml exec -T db createdb -U vaultx -E UTF8 -T template0 vaultx
-docker compose -f docker/docker-compose.yml exec -T db pg_restore -U vaultx -d vaultx < vaultx-<datum>.dump
+docker compose -f docker/docker-compose.yml exec -T db pg_restore -U vaultx -d vaultx < vaultx-<date>.dump
 docker compose -f docker/docker-compose.yml start backend
 ```
 
-## Een andere `VAULTX_SECRET_KEY`
+## A different `VAULTX_SECRET_KEY`
 
-Dat gebeurt als je een database terugzet zonder de env-file van dezelfde nacht, als je bewust een
-nieuwe sleutel kiest (bv. na een lek), of als één node een andere sleutel heeft dan de andere. De
-controle `geheime-sleutel` van `python -m app.cli doctor` (en *Systeemstatus*) zegt dan per soort
-hoeveel geheimen niet opengaan, en wat je doet. Heb je de oude sleutel nog, zet die dan op elke node
-terug: dan werkt alles weer zoals voorheen en gaat er niets verloren.
+This happens when you restore a database without the env file of the same night, when you
+deliberately choose a new key (e.g. after a leak), or when one node has a different key than the
+others. The `geheime-sleutel` check of `python -m app.cli doctor` (and *System status*) then says
+per kind how many secrets do not open, and what to do. If you still have the old key, put it back on
+every node: everything then works as before and nothing is lost.
 
-**Blijft gewoon werken**, want het staat als hash of end-to-end versleuteld in de database, niet met
-de sleutel van de server:
+**Keeps working**, because it is stored as a hash or end-to-end encrypted in the database, not with
+the server's key:
 
-- accounts, VaultX-wachtwoorden en master passwords, de kluizen (ook gedeelde kluizen en
-  noodtoegang), notities en bijlagen;
-- aangemelde sessies in de webapp, en ontgrendelen met Authentik in de Invuller;
-- de Bitwarden-apps: hun access token is met de sleutel ondertekend en wordt geweigerd, waarna ze het
-  zelf verversen met hun refresh token. Niemand hoeft opnieuw in te loggen;
-- onthouden toestellen (*2FA onthouden*), herstelcodes, beveiligingssleutels en passkeys, en de
-  API-sleutels van het dashboard (`vxk_...`);
-- de auditlog en de dagelijkse controle van de auditketen.
+- accounts, VaultX passwords and master passwords, the vaults (including shared vaults and
+  emergency access), notes and attachments;
+- signed-in sessions in the web app, and unlock with Authentik in the Invuller;
+- the Bitwarden apps: their access token is signed with the key and gets refused, after which they
+  refresh it themselves with their refresh token. Nobody has to sign in again;
+- remembered devices (*remember 2FA*), recovery codes, security keys and passkeys, and the dashboard
+  API keys (`vxk_...`);
+- the audit log and the daily check of the audit chain.
 
-**Opnieuw invullen**, want VaultX versleutelde of ondertekende het zelf met de sleutel:
+**Fill in again**, because VaultX encrypted or signed it itself with the key:
 
-| Wat | Wat je doet |
+| What | What you do |
 | --- | --- |
-| Waarden in *Integraties* (Authentik-token, ntfy, wachtzin van Sync met media, pushrelay, ...) | Opnieuw invullen. Tot dan geldt de env-variabele; de pagina toont ze als *niet te lezen*. |
-| Wachtwoord van een NPM-koppeling | Opnieuw invullen bij de koppeling (`doctor`: FOUT bij `npm <koppeling>`). |
-| Client secret van een automatische login | Die login weghalen en opnieuw inrichten. |
-| Bindwachtwoord van de LDAP-outpost | De outpost weghalen en opnieuw opzetten (SSO-migratie). Tot dan lukt LDAP-login enkel met de gebruikersnaam. |
-| Authenticator-app van een kluis | Aanmelden met de herstelcode (die zet de tweede stap uit) en de app opnieuw koppelen, of `python -m app.cli reset-vault-2fa <e-mail>`. |
-| Authenticator-app van een VaultX-login | Aanmelden met de herstelcode of een beveiligingssleutel, of `python -m app.cli reset-login-2fa <gebruiker>`. |
-| API-sleutel van een kluis (`bw login --apikey`) | *Vernieuwen* in de webkluis en de nieuwe sleutel in je script zetten. |
-| Wachtwoord van een Send | De Send bewerken en het wachtwoord opnieuw zetten (of weghalen). |
+| Values in *Integrations* (Authentik token, ntfy, passphrase of Sync with media, push relay, ...) | Fill in again. Until then the env variable applies; the page shows them as *unreadable*. |
+| Password of an NPM connection | Fill in again on the connection (`doctor`: ERROR on `npm <connection>`). |
+| Client secret of an auto-login | Remove that login and set it up again. |
+| Bind password of the LDAP outpost | Remove the outpost and set it up again (SSO migration). Until then LDAP login only works with the username. |
+| Authenticator app of a vault | Sign in with the recovery code (it turns off the second step) and link the app again, or `python -m app.cli reset-vault-2fa <e-mail>`. |
+| Authenticator app of a VaultX login | Sign in with the recovery code or a security key, or `python -m app.cli reset-login-2fa <user>`. |
+| API key of a vault (`bw login --apikey`) | *Renew* in the web vault and put the new key in your script. |
+| Password of a Send | Edit the Send and set the password again (or remove it). |
 
-Een downloadlink van een bijlage of een Send-bestand die net open stond, en een aanmelding die net
-bezig was (via Authentik of bij de tweede stap), begin je opnieuw. VaultX geeft in deze gevallen
-geen interne fout: de Bitwarden-apps en de loginpagina zeggen wat er aan de hand is, en een code die
-VaultX niet kan nakijken, telt niet als foute poging (vanaf #350).
+A download link of an attachment or a Send file that was just open, and a sign-in that was in
+progress (via Authentik or at the second step), you start again. VaultX gives no internal error in
+these cases: the Bitwarden apps and the login page say what is going on, and a code that VaultX
+cannot verify does not count as a failed attempt (from #350).

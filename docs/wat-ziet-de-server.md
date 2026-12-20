@@ -125,7 +125,7 @@ Per regel: tijd, wie (e-mailadres of gebruikersnaam, of *system*), actie, uitkom
 id), IP-adres, browser (user-agent), request-ID en details. Details zijn ids, aantallen en hosts:
 nooit inhoud, titels, paden of wachtwoorden. Exports en imports staan er met enkel aantallen in.
 Standaard bewaart VaultX alles; met `VAULTX_AUDIT_RETENTION_DAYS` (minstens 90) ruimt het oudere regels
-op ([audit.md](audit.md#bewaartermijn)).
+op ([audit.md](audit.md#retention)).
 
 ### Accounts, sessies en toestellen
 
@@ -167,7 +167,7 @@ Zonder `VAULTX_SECRET_KEY` is een dump van deze gegevens waardeloos; met de sleu
 Wat ClusterForge in de omgeving zet (`/etc/vaultx/vaultx.env`, zoals `NTFY_TOKEN`), staat daar
 leesbaar voor root en de dienst. Met een andere sleutel gaan precies deze gegevens (en wachtwoorden
 van Sends) niet meer open; de rest werkt gewoon: zie
-[backup.md](backup.md#een-andere-vaultx_secret_key) en de controle `geheime-sleutel` van `doctor`.
+[backup.md](backup.md#a-different-vaultx_secret_key) en de controle `geheime-sleutel` van `doctor`.
 
 Nooit leesbaar, enkel als hash: het VaultX-wachtwoord, de hash van je master password, tokens van
 sessies en apps, API-sleutels, herstelcodes en het wachtwoord van een Send. **Nooit bewaard**: je
@@ -214,7 +214,7 @@ zekerheid nog eens uit. Meldingen blijven 72 uur in de cache van ntfy. Zie
   KDF-instellingen), alles samen nog eens versleuteld met AES-256-GCM en de wachtzin. Media ziet enkel de kop: tijdstip, instantie, versie,
   schema en aantallen. Links, Sends, sessies, toestellen en de auditlog gaan niet mee. De wachtzin
   staat versleuteld in VaultX (nodig om te sturen): wie de server heeft, opent de buitenste laag, niet
-  je kluis ([media-sync.md](media-sync.md#wat-zit-erin-en-wat-niet)).
+  je kluis ([media-sync.md](media-sync.md#what-is-in-it-and-what-is-not)).
 - **Wat je zelf exporteert** (kluis, notities, Configs-kluis, noodkit) maakt je browser. VaultX krijgt
   enkel de aantallen, voor de auditlog en een ntfy-melding. Een export zonder wachtwoord staat
   onversleuteld op je toestel.
