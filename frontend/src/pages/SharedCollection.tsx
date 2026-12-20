@@ -3,7 +3,7 @@ import { api, ApiError } from "../api/client";
 import type { SharedCollection, SharedLink } from "../api/types";
 import { linkHost } from "../links/quickOpen";
 import { groupShared, sharedHref, shareToken } from "../links/share";
-import { locale, t as tx } from "../i18n";
+import { locale, setVisitorLocale, t as tx, useLocale } from "../i18n";
 
 const tag = () => (locale() === "nl" ? "nl-BE" : locale());
 const longDate = { format: (d: Date) => new Intl.DateTimeFormat(tag(), { dateStyle: "long" }).format(d) };
@@ -61,26 +61,32 @@ function SharedRow({ link }: { link: SharedLink }) {
 /** Publieke pagina voor een gedeelde collectie uit Links (`/gedeeld#<token>`, backlog 226): zonder login,
  *  alleen lezen. Het token blijft in het #-deel en gaat enkel in de body van één POST naar VaultX. */
 export function SharedCollectionPage() {
+  // Zonder login, zoals Send en een gepubliceerde notitie: de taal van de browser van de bezoeker.
+  const lang = useLocale();
+  useEffect(() => setVisitorLocale(navigator.language), []);
   const [token] = useState(() => shareToken(window.location.hash));
   const [data, setData] = useState<SharedCollection | null>(null);
-  const [error, setError] = useState<string | null>(token ? null : tx("linksUi.sharedCollection.incomplete"));
+  // De fout zelf (niet de tekst), zodat ze mee vertaalt als de taal nog wisselt.
+  const [failure, setFailure] = useState<{ err: unknown } | null>(null);
+  const error = !token ? tx("linksUi.sharedCollection.incomplete") : failure ? problem(failure.err) : null;
   const [q, setQ] = useState("");
 
   useEffect(() => {
-    document.title = tx("linksUi.sharedCollection.sharedCollection");
     if (!token) return;
     let current = true;
     load(token)
-      .then((d) => {
-        if (!current) return;
-        setData(d);
-        document.title = tx("linksUi.sharedCollection.nameSharedCollection", { name: d.name });
-      })
-      .catch((err) => current && setError(problem(err)));
+      .then((d) => current && setData(d))
+      .catch((err) => current && setFailure({ err }));
     return () => {
       current = false;
     };
   }, [token]);
+
+  useEffect(() => {
+    document.title = data
+      ? tx("linksUi.sharedCollection.nameSharedCollection", { name: data.name })
+      : tx("linksUi.sharedCollection.sharedCollection");
+  }, [data, lang]);
 
   const groups = useMemo(() => groupShared(data?.links ?? [], q), [data, q]);
   const shown = groups.reduce((n, g) => n + g.links.length, 0);

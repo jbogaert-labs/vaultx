@@ -32,7 +32,7 @@ erbij (die nummers vallen samen met oudere rijen en kunnen daarom niet in de kol
 315. [ ] **Niet van VaultX: `bw send -f` met de Bitwarden-CLI 2026.11.2** (*UploadSendFileError: builder error*): de SDK
      negeert het upload-adres en de CLI vervangt `FormData`; workflow *bitwarden-latest* is daardoor rood. Opvolgen
      bij een nieuwere CLI.
-316. [ ] **Gedeelde collectie uit Links (`/gedeeld`) volgt de taal van de bezoeker niet**: Send en een gepubliceerde
+316. [x] (#485) **Gedeelde collectie uit Links (`/gedeeld`) volgt de taal van de bezoeker niet**: Send en een gepubliceerde
      notitie kiezen de taal van de browser (`setVisitorLocale`), deze pagina blijft op de laatst gekozen taal of Engels.
 317. [ ] **Flaky backendtest: 401 "Sessie verlopen of ingetrokken" net na login, enkel in de volledige reeks**
      (20/12: test_large_notes_links, test_link_members; apart groen). Zoeken wat de sessie intrekt of de gebruiker
