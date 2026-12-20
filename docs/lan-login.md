@@ -1,91 +1,87 @@
-# Inloggen van buitenaf en thuis
+# Logging in from outside and at home
 
-**Principe (Jonas, 1/12): Authentik en LDAP zijn een toevoeging, geen omzetting.** Je gewone
-VaultX-login (e-mail of gebruikersnaam, wachtwoord en een tweede stap) blijft altijd werken: voor de
-extensie, als Authentik of de LDAP-cluster plat ligt, en ook van buitenaf (op afstand, 4G).
+**Principle (owner, 1/12): Authentik and LDAP are an addition, not a conversion.** Your regular VaultX
+login (email or user name, password and a second step) always keeps working: for the extension, when
+Authentik or the LDAP cluster is down, and also from outside (remotely, 4G).
 
-## Standaard
+## Default
 
-- **Authentik blijft de standaardknop.** Onder de knop staat *Inloggen zonder Authentik*: die
-  opent het formulier voor je VaultX-wachtwoord. Met `/login?lokaal=1`, op een adres waar
-  Authentik niet kan (het LAN-IP) of na een fout (bv. *Authentik is momenteel niet bereikbaar*)
-  staat het formulier meteen open.
-- **Van buitenaf** (een domeinnaam zoals `https://vaultx.example.com`, via NPM):
-  - **Tweede stap verplicht**: na je wachtwoord altijd een code uit je authenticator-app of je
-    beveiligingssleutel (of de herstelcode). Zonder tweede stap weigert VaultX met de uitleg hoe
-    je er een instelt (thuis, of na een login via Authentik, op je accountpagina).
-  - **Limiet per IP**: na 10 mislukte logins vanaf één IP binnen 15 minuten even geen pogingen
-    meer (`VAULTX_EXTERNAL_LOGIN_MAX_FAILED_PER_IP`, `VAULTX_EXTERNAL_LOGIN_WINDOW_MINUTES`),
-    bovenop de vergrendeling per account (5 fouten, 15 minuten).
-  - **Melding naar ntfy** bij een geslaagde lokale login van buitenaf (hoe: wachtwoord + code of
-    sleutel; per account en toestel hoogstens één keer per uur). Wie, vanaf welk IP en met welke
-    browser staat in de auditlog, niet in de melding. Instellen: plugin *Meldingen (ntfy)*,
-    `NTFY_TOKEN` of *Integraties* > *Meldingen (ntfy)* ([ntfy.md](ntfy.md)).
-  - In de auditlog: `auth.login` met `van_buitenaf: true`, of geweigerd met de reden.
-  - **LDAP-login en een tijdelijk wachtwoord** (accountherstel) kunnen enkel thuis.
-  - Een wachtwoordsessie zonder tweede stap (thuis gestart) werkt van buitenaf niet: daar log
-    je opnieuw in.
-- **Op het thuisnetwerk** (bv. `https://192.168.1.160`): alles zoals voorheen, ook zonder
-  tweede stap en via *Authentik (LDAP)*.
-- **Niet geraakt:** de Bitwarden-clients (extensie, app) met je master password, de kluis zelf
-  en de dashboard-API met een API-sleutel.
+- **Authentik stays the default button.** Under the button is *Log in without Authentik*: it opens the
+  form for your VaultX password. With `/login?lokaal=1`, on an address where Authentik cannot work (the
+  LAN IP) or after an error (e.g. *Authentik cannot be reached right now*) the form is open at once.
+- **From outside** (a domain name like `https://vaultx.example.com`, through NPM):
+  - **Second step required**: after your password always a code from your authenticator app or your
+    security key (or the recovery code). Without a second step VaultX refuses, with an explanation of
+    how to set one up (at home, or after a login through Authentik, on your account page).
+  - **Limit per IP**: after 10 failed logins from one IP within 15 minutes, no attempts for a while
+    (`VAULTX_EXTERNAL_LOGIN_MAX_FAILED_PER_IP`, `VAULTX_EXTERNAL_LOGIN_WINDOW_MINUTES`), on top of the
+    lock per account (5 failures, 15 minutes).
+  - **Notification to ntfy** on a successful local login from outside (how: password + code or key; per
+    account and device at most once per hour). Who, from which IP and with which browser is in the
+    audit log, not in the notification. Set up: plugin *Notifications (ntfy)*, `NTFY_TOKEN` or
+    *Integrations* > *Notifications (ntfy)* ([ntfy.md](ntfy.md)).
+  - In the audit log: `auth.login` with `van_buitenaf: true`, or refused with the reason.
+  - **LDAP login and a temporary password** (account recovery) only work at home.
+  - A password session without a second step (started at home) does not work from outside: you log in
+    again there.
+- **On the home network** (e.g. `https://192.168.1.160`): everything as before, also without a second
+  step and through *Authentik (LDAP)*.
+- **Not affected:** the Bitwarden clients (extension, app) with your master password, the vault itself
+  and the dashboard API with an API key.
 
-Tweede stap van buitenaf niet verplicht maken (afgeraden): `VAULTX_EXTERNAL_LOGIN_REQUIRE_MFA=false`.
+Making the second step from outside optional (not recommended): `VAULTX_EXTERNAL_LOGIN_REQUIRE_MFA=false`.
 
-## Strenge modus: van buitenaf enkel Authentik
+## Strict mode: only Authentik from outside
 
-Met `VAULTX_PASSWORD_LOGIN_LAN_ONLY=true` geldt het oude gedrag (SSO stap 4): van buitenaf enkel
-*Inloggen met Authentik*, de loginpagina stuurt meteen door, `/auth/password`, `/auth/ldap`, het
-herstelverzoek en de tweede stap antwoorden met 403 en een wachtwoord- of LDAP-sessie werkt van
-buitenaf niet. Let op: ligt Authentik dan plat, dan kan je van buitenaf niet in VaultX.
+With `VAULTX_PASSWORD_LOGIN_LAN_ONLY=true` the old behaviour applies (SSO step 4): from outside only
+*Log in with Authentik*, the login page redirects at once, `/auth/password`, `/auth/ldap`, the recovery
+request and the second step answer 403, and a password or LDAP session does not work from outside.
+Watch out: if Authentik is down then, you cannot get into VaultX from outside.
 
-## Standalone: nooit doorsturen naar de domeinnaam
+## Standalone: never redirect to the domain name
 
-VaultX werkt op elk adres op zichzelf, ook als Authentik, NPM of de domeinnaam plat ligt.
-Op een IP-adres of LAN-naam (`https://192.168.1.160`, `http://192.168.1.157`, `vaultx.lan`):
+VaultX works on its own on every address, also when Authentik, NPM or the domain name is down. On an IP
+address or LAN name (`https://192.168.1.160`, `http://192.168.1.157`, `vaultx.lan`):
 
-- stuurt de loginpagina **nooit** door: niet naar `VAULTX_PUBLIC_URL`, niet naar Authentik, ook
-  niet stil. Je krijgt altijd het formulier voor e-mail + hoofdwachtwoord (+ tweede stap);
-- blijft `?lokaal=1` gelden tot je het tabblad sluit: ook als je sessie verloopt en de webapp je
-  terug naar de loginpagina stuurt, gaat ze niet naar Authentik;
-- de knop *Inloggen via Authentik (op vaultx.example.com)* blijft een gewone link die je zelf
-  aanklikt.
+- the login page **never** redirects: not to `VAULTX_PUBLIC_URL`, not to Authentik, not silently
+  either. You always get the form for email + master password (+ second step);
+- `?lokaal=1` stays in force until you close the tab: also when your session expires and the web app
+  sends you back to the login page, it does not go to Authentik;
+- the button *Log in through Authentik (on vaultx.example.com)* stays a plain link you click yourself.
 
-Het vroegere doorsturen van plain http op een IP-adres naar https (#69, `VAULTX_HTTP_REDIRECT`) is
-geschrapt: de variabele doet niets meer. Wil je geen wachtwoord over plain http typen, gebruik dan
-`https://<IP>` (zelfondertekend certificaat) of de domeinnaam.
+The former redirect of plain http on an IP address to https (#69, `VAULTX_HTTP_REDIRECT`) is dropped:
+the variable no longer does anything. If you don't want to type a password over plain http, use
+`https://<IP>` (self-signed certificate) or the domain name.
 
-## Wat telt als thuisnetwerk
+## What counts as the home network
 
-1. Het adres in de browser is een privé-IP of loopback (`192.168.x.x`, `10.x`, `127.0.0.1`), een
-   naam zonder punt, of eindigt op `.lan`, `.local`, `.home.arpa` of `.internal`.
-2. Op elke andere domeinnaam (ook uit `VAULTX_EXTRA_ORIGINS`): enkel als `VAULTX_TRUSTED_PROXIES` gezet is (het IP van NPM, kommagescheiden)
-   en het echte IP van de client uit `X-Forwarded-For` in `VAULTX_LAN_NETWORKS` ligt (standaard
-   de privé-netwerken). Zonder `VAULTX_TRUSTED_PROXIES` is een domeinnaam altijd "van buitenaf":
-   achter NPM ziet VaultX anders het IP van NPM, en dat staat zelf op het LAN.
+1. The address in the browser is a private IP or loopback (`192.168.x.x`, `10.x`, `127.0.0.1`), a name
+   without a dot, or ends in `.lan`, `.local`, `.home.arpa` or `.internal`.
+2. On any other domain name (also from `VAULTX_EXTRA_ORIGINS`): only if `VAULTX_TRUSTED_PROXIES` is set
+   (the IP of NPM, comma-separated) and the client's real IP from `X-Forwarded-For` is in
+   `VAULTX_LAN_NETWORKS` (the private networks by default). Without `VAULTX_TRUSTED_PROXIES` a domain
+   name is always "from outside": behind NPM VaultX would otherwise see the IP of NPM, which is on the
+   LAN itself.
 
-Wil je dat VaultX op `vaultx.example.com` vanuit huis (split DNS) als thuisnetwerk telt (geen
-verplichte tweede stap, geen ntfy-melding), zet dan
-`VAULTX_TRUSTED_PROXIES=<IP van NPM>`. De standaard nginx-config van VaultX
-(`deploy/debian/nginx-vaultx.conf` met `nginx-realip.conf`) haalt het echte client-IP al uit
-`X-Forwarded-For` van NPM en geeft enkel dat door; beperk `set_real_ip_from` in
-`/etc/vaultx/nginx-realip.conf` dan best tot het IP van NPM. Zonder die instelling telt een login
-op de domeinnaam altijd als "van buitenaf".
+If you want VaultX on `vaultx.example.com` from home (split DNS) to count as the home network (no
+required second step, no ntfy notification), set `VAULTX_TRUSTED_PROXIES=<IP of NPM>`. VaultX's default
+nginx config (`deploy/debian/nginx-vaultx.conf` with `nginx-realip.conf`) already takes the real client
+IP from NPM's `X-Forwarded-For` and only passes that on; then best limit `set_real_ip_from` in
+`/etc/vaultx/nginx-realip.conf` to the IP of NPM. Without that setting a login on the domain name
+always counts as "from outside".
 
-### Cloudflare vóór NPM
+### Cloudflare in front of NPM
 
-Staat Cloudflare (proxy, oranje wolk) vóór NPM, dan komt elk verzoek bij NPM binnen van een adres van
-Cloudflare. VaultX neemt dan het adres dat Cloudflare zelf in `CF-Connecting-IP` zet, voor de auditlog,
-de sessies, de rate limits op logins en de meldingen (webcheck 13/12). Enkel als het verzoek echt van
-een adres van Cloudflare komt (de lijst van https://www.cloudflare.com/ips/ zit in VaultX): wie
-rechtstreeks verbindt, kan die header niet gebruiken om een ander adres op te geven. Je hoeft daarvoor
-niets in te stellen. Wil je dat ook NPM zelf het echte adres ziet (logs, access lists), zet dan in NPM
-`set_real_ip_from` voor de adressen van Cloudflare met `real_ip_header CF-Connecting-IP`.
+If Cloudflare (proxy, orange cloud) is in front of NPM, every request reaches NPM from a Cloudflare
+address. VaultX then takes the address Cloudflare itself puts in `CF-Connecting-IP`, for the audit log,
+the sessions, the rate limits on logins and the notifications (web check 13/12). Only if the request
+really comes from a Cloudflare address (the list from https://www.cloudflare.com/ips/ is built into
+VaultX): whoever connects directly cannot use that header to claim another address. You don't need to
+set anything for that. If you want NPM itself to see the real address too (logs, access lists), set
+`set_real_ip_from` for the Cloudflare addresses with `real_ip_header CF-Connecting-IP` in NPM.
 
-`X-Forwarded-Proto` (http of https) gelooft de nginx van VaultX enkel als het verzoek via een
-adres uit `set_real_ip_from` kwam. Wie rechtstreeks op de node verbindt en zelf
-`X-Forwarded-Proto: https` meestuurt, krijgt het echte schema. Een test in CI (job *docker*)
-controleert dat. Of het via NPM klopt, zegt `doctor` (controle `proxy`): staat er *VaultX ziet
-verzoeken als http*, dan staat het IP van NPM niet in `set_real_ip_from`.
-
-
+VaultX's nginx only believes `X-Forwarded-Proto` (http or https) if the request came through an address
+from `set_real_ip_from`. Whoever connects directly to the node and sends `X-Forwarded-Proto: https`
+themselves gets the real scheme. A test in CI (job *docker*) checks that. Whether it is right through
+NPM, `doctor` tells (check `proxy`): if it says *VaultX sees requests as http*, the IP of NPM is not in
+`set_real_ip_from`.

@@ -1,69 +1,67 @@
-# VaultX Invuller in de Chrome Web Store en Edge Add-ons
+# VaultX Invuller in the Chrome Web Store and Edge Add-ons
 
-Chrome en Edge werken een extensie enkel zelf bij als ze uit een winkel komt. Een uitgepakte
-extensie (Ontwikkelaarsmodus) blijft op haar versie staan; een eigen updatekanaal (`update.xml`)
-gebruiken ze enkel via een beheerbeleid, en op Windows en macOS alleen op toestellen in een domein
-of onder MDM. Daarom is de Invuller voor Chromium **store-klaar**: laad hem één keer op in de
-Chrome Web Store en in Edge Add-ons, daarna werkt elke browser die hem daar installeerde zichzelf
-bij. Firefox heeft een eigen updatekanaal in VaultX ([invuller.md](invuller.md#bijwerken-updatekanaal-en-melding-097)).
+Chrome and Edge only update an extension by themselves when it comes from a store. An unpacked
+extension (Developer mode) stays on its version; they only use a custom update channel
+(`update.xml`) through a management policy, and on Windows and macOS only on devices in a domain
+or under MDM. That is why the Invuller for Chromium is **store-ready**: upload it once to the
+Chrome Web Store and to Edge Add-ons, and every browser that installed it from there updates
+itself. Firefox has its own update channel in VaultX ([invuller.md](invuller.md#bijwerken-updatekanaal-en-melding-097)).
 
-Tot de extensie in een winkel staat, meldt ze zelf dat er een nieuwere versie is: een **↑** op
-haar pictogram en een balk bovenaan in haar venster.
+Until the extension is in a store, it reports a newer version itself: an **↑** on its icon and a
+bar at the top of its window.
 
-## Het pakket
+## The package
 
-Menu **Browserextensies** (beheerder), kaart *Chrome Web Store en Edge Add-ons*:
-`vaultx-invuller-<versie>-store.zip`, met zijn SHA-256. Het zijn dezelfde bestanden als de
-Chromium-zip, maar met `manifest.json` bovenaan in de zip (zoals de winkels het willen). Zelf
-maken: `node extension/build.mjs uit/` maakt het mee.
+Menu **Browser extensions** (admin), card *Chrome Web Store and Edge Add-ons*:
+`vaultx-invuller-<version>-store.zip`, with its SHA-256. These are the same files as the Chromium
+zip, but with `manifest.json` at the top of the zip (as the stores want it). To build it yourself:
+`node extension/build.mjs out/` builds it along with the rest.
 
-Elke nieuwe versie (`version` in `extension/manifest.json`) laad je opnieuw op; de winkel keurt
-ze na en zet ze dan klaar voor elke browser.
+Upload every new version (`version` in `extension/manifest.json`) again; the store reviews it and
+then makes it available to every browser.
 
 ## Chrome Web Store
 
-1. Maak een ontwikkelaarsaccount in het
-   [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (eenmalige
-   registratiekost; gebruik een e-mailadres dat je enkel hiervoor gebruikt, het is achteraf niet
-   te wijzigen).
-2. **New item** en laad de store-zip op.
-3. **Store listing**: de teksten hieronder, het pictogram van 128 × 128 (zit in het pakket), minstens
-   één schermafbeelding van 1280 × 800 en een kleine promotegel van 440 × 280.
-4. **Privacy**: het enige doel, de reden per toestemming, *Remote code*: **No**, de gegevens
-   hieronder en de URL van je privacybeleid (de pagina *Privacy* van je documentatiesite, sectie
-   *Browser extension*).
-5. **Distribution**: zichtbaarheid **Unlisted** (geen plaats in de winkel, wie de link heeft, kan
-   installeren) of **Private** (enkel testers of een Google-groep die je opgeeft). Voor een eigen
-   VaultX is Unlisted het eenvoudigst.
-6. **Submit for review**. Daarna installeer je de Invuller via de link van de winkel en verwijder je
-   de uitgepakte versie (je meldt je één keer opnieuw aan).
+1. Create a developer account in the
+   [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (one-time
+   registration fee; use an e-mail address you only use for this, it cannot be changed later).
+2. **New item** and upload the store zip.
+3. **Store listing**: the texts below, the 128 × 128 icon (included in the package), at least one
+   1280 × 800 screenshot and a small 440 × 280 promo tile.
+4. **Privacy**: the single purpose, the justification per permission, *Remote code*: **No**, the
+   data below and the URL of your privacy policy (the *Privacy* page of your documentation site,
+   section *Browser extension*).
+5. **Distribution**: visibility **Unlisted** (no place in the store, anyone with the link can
+   install) or **Private** (only testers or a Google group you specify). For your own VaultX,
+   Unlisted is the simplest.
+6. **Submit for review**. Then install the Invuller through the store link and remove the unpacked
+   version (you sign in once more).
 
 ## Edge Add-ons
 
-1. Registreer je als ontwikkelaar in [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview)
-   (gratis, als persoon of bedrijf).
-2. **Create new extension** en laad dezelfde store-zip op.
-3. **Availability**: **Hidden** (niet te vinden in de winkel, enkel via de link van de pagina) of
-   Public.
-4. **Properties**, **Privacy** (URL van je privacybeleid) en **Store listings**: dezelfde teksten.
-5. **Publish**. De keuring duurt tot zeven werkdagen.
+1. Register as a developer in [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge/overview)
+   (free, as an individual or a company).
+2. **Create new extension** and upload the same store zip.
+3. **Availability**: **Hidden** (not findable in the store, only through the page link) or Public.
+4. **Properties**, **Privacy** (URL of your privacy policy) and **Store listings**: the same texts.
+5. **Publish**. Review takes up to seven business days.
 
-Edge installeert ook extensies uit de Chrome Web Store (*Extensies uit andere winkels toestaan*);
-dan werkt Edge ze bij vanuit die winkel en heb je Edge Add-ons niet nodig.
+Edge also installs extensions from the Chrome Web Store (*Allow extensions from other stores*);
+Edge then updates them from that store and you do not need Edge Add-ons.
 
-## Teksten voor de winkelpagina
+## Texts for the store page
 
-**Naam**: VaultX Invuller · **Categorie**: Productivity (Edge: Productivity)
+**Name**: VaultX Invuller · **Category**: Productivity (Edge: Productivity)
 
-**Korte beschrijving** (EN, max. 132 tekens):
+**Short description** (EN, max. 132 characters):
 
 > Fills logins, cards and identities from your own self-hosted VaultX vault. Unlock with Authentik.
 
-**Korte beschrijving** (NL):
+**Short description** (NL):
 
 > Vult logins, kaarten en identiteiten in uit je eigen VaultX-kluis. Ontgrendelen met Authentik.
 
-**Beschrijving** (EN):
+**Description** (EN):
 
 > VaultX Invuller is the browser extension for VaultX, a self-hosted, Bitwarden-compatible password
 > vault. It only works with a VaultX server you run yourself and talks to no other service.
@@ -77,7 +75,7 @@ dan werkt Edge ze bij vanuit die winkel en heb je Edge Add-ons niet nodig.
 >
 > Your vault stays end-to-end encrypted: the server never sees your master password or your items.
 
-**Beschrijving** (NL):
+**Description** (NL):
 
 > VaultX Invuller is de browserextensie van VaultX, een zelf-gehoste kluis die werkt zoals
 > Bitwarden. Ze werkt enkel met een VaultX-server die je zelf draait en praat met geen andere dienst.
@@ -91,16 +89,16 @@ dan werkt Edge ze bij vanuit die winkel en heb je Edge Add-ons niet nodig.
 >
 > Je kluis blijft end-to-end versleuteld: de server ziet nooit je master password of je items.
 
-## Privacy-formulier
+## Privacy form
 
 **Single purpose** (EN):
 
 > Fill and save the user's logins, cards and identities from their own self-hosted VaultX password
 > vault.
 
-**Reden per toestemming** (EN, zo in te vullen):
+**Justification per permission** (EN, enter as is):
 
-| Toestemming | Justification |
+| Permission | Justification |
 |-------------|---------------|
 | `storage` | Stores the server address, settings and the encrypted vault cache; the vault key is kept in session storage only. |
 | `unlimitedStorage` | The encrypted vault cache (with attachments metadata and passkeys) and the VaultX profile history can exceed the default quota. |
@@ -114,19 +112,19 @@ dan werkt Edge ze bij vanuit die winkel en heb je Edge Add-ons niet nodig.
 | `offscreen` | Writes and clears the clipboard from the service worker (Chromium has no clipboard API there). |
 | Host `<all_urls>` | Detects and fills login forms on any site the user signs in to, and connects to the user's own VaultX server, whose address the user enters. |
 
-**Gegevens** (Data usage, wat de extensie verwerkt, enkel voor de gebruiker zelf en enkel naar zijn
-eigen server):
+**Data** (Data usage: what the extension processes, only for the user and only towards their own
+server):
 
-- Authentication information: logins, passkeys en verificatiecodes uit de kluis.
-- Personally identifiable information en Financial and payment information: identiteiten en
-  kaarten uit de kluis, om in te vullen.
-- Web history: de host waar de Invuller een login invulde (op *Mijn kluis*) en, met het
-  VaultX-profiel aan, de bladwijzers.
+- Authentication information: logins, passkeys and verification codes from the vault.
+- Personally identifiable information and Financial and payment information: identities and cards
+  from the vault, to fill in.
+- Web history: the host where the Invuller filled a login (on *My vault*) and, with the VaultX
+  profile on, the bookmarks.
 
-Vink de drie verklaringen aan: niet verkocht, niet gebruikt voor iets anders dan dit doel, niet
-gebruikt voor kredietwaardigheid.
+Tick the three certifications: not sold, not used for anything other than this purpose, not used
+for creditworthiness.
 
-## Zie ook
+## See also
 
-- [invuller.md](invuller.md): installeren, bijwerken, wat de extensie doet en toestemmingen.
-- [wat-ziet-de-server.md](wat-ziet-de-server.md): wat de server van je kluis ziet.
+- [invuller.md](invuller.md): installing, updating, what the extension does and permissions.
+- [wat-ziet-de-server.md](wat-ziet-de-server.md): what the server sees of your vault.

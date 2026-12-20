@@ -1,118 +1,117 @@
-# Runbook: LDAP-login lukt niet meer
+# Runbook: LDAP login no longer works
 
-Voor als je niet meer binnen raakt in een app die via de LDAP-outpost van Authentik aanmeldt
-(OPNsense, TrueNAS, ...), of in VaultX via de tab **Authentik (LDAP)**. Volg de stappen in
-volgorde; stap 1 brengt je altijd binnen, de rest zoekt de oorzaak.
+For when you can no longer get into an app that signs in through Authentik's LDAP outpost (OPNsense,
+TrueNAS, ...), or into VaultX through the tab **Authentik (LDAP)**. Follow the steps in order; step 1
+always gets you in, the rest looks for the cause.
 
-Ligt Authentik zelf plat (de webinterface antwoordt niet)? Dan eerst
+Is Authentik itself down (the web interface does not answer)? Then first
 [runbook-authentik-plat.md](runbook-authentik-plat.md).
 
-## 1. Toch binnen raken
+## 1. Getting in anyway
 
-- **In de app:** open in je kluis het item **"Break-glass: &lt;app&gt;"** en log in met dat lokale
-  account. Dat staat los van LDAP en Authentik. OPNsense: ook `root` met zijn eigen wachtwoord.
-- **In VaultX:** op het LAN `https://<VIP of node-IP>/login?lokaal=1`, tab **VaultX-account**, of
-  van buitenaf via *Inloggen met Authentik* (OIDC, gebruikt de outpost niet).
+- **In the app:** open the item **"Break-glass: &lt;app&gt;"** in your vault and log in with that local
+  account. It is separate from LDAP and Authentik. OPNsense: also `root` with its own password.
+- **In VaultX:** on the LAN `https://<VIP or node IP>/login?lokaal=1`, tab **VaultX account**, or from
+  outside through *Log in with Authentik* (OIDC, does not use the outpost).
 
-## 2. Eén persoon of iedereen?
+## 2. One person or everyone?
 
-| Wat je ziet | Waarschijnlijke oorzaak | Ga naar |
+| What you see | Likely cause | Go to |
 |---|---|---|
-| Iedereen, ook het bind-account (bewaking op de SSO-migratiepagina: "antwoordt niet") | Outpost draait niet, bereikt Authentik niet of heeft een ander token | 3 |
-| Iedereen, sinds MFA verplicht is | Flow te streng, of de apps sturen geen `wachtwoord;code` | 4 |
-| Eén persoon | Geen authenticator, verkeerde code, niet in de groep, wachtwoord net gewijzigd | 5 |
-| Enkel over 636 (LDAPS), 389 werkt | Certificaat van de outpost verlopen of niet vertrouwd door de app | 6 |
+| Everyone, the bind account too (monitoring on the SSO migration page: "does not answer") | Outpost not running, does not reach Authentik or has another token | 3 |
+| Everyone, since MFA is required | Flow too strict, or the apps don't send `password;code` | 4 |
+| One person | No authenticator, wrong code, not in the group, password just changed | 5 |
+| Only over 636 (LDAPS), 389 works | The outpost's certificate expired or not trusted by the app | 6 |
 
-*Bind testen* op de SSO-migratiepagina (kaart LDAP-outpost) test het bind-account en, als je die
-invult, een gewone gebruiker. De auditlog heeft `ldap.health` bij elke wissel van werkt naar plat.
-*Systeemstatus* (of `python -m app.cli doctor --only ldap` op een node) zegt in één keer of de
-outpost antwoordt, of het bind-account bindt en gebruikers ziet, en of Authentik de outpost ziet
-draaien, met hostnaam, versie en wanneer hij zich laatst meldde.
+*Test bind* on the SSO migration page (card LDAP outpost) tests the bind account and, if you fill one
+in, a regular user. The audit log has `ldap.health` at every switch from working to down. *System
+status* (or `python -m app.cli doctor --only ldap` on a node) tells in one go whether the outpost
+answers, whether the bind account binds and sees users, and whether Authentik sees the outpost
+running, with host name, version and when it last reported.
 
-## 3. De outpost zelf
+## 3. The outpost itself
 
-Op de host waar de container draait (het `docker compose`-fragment uit *Uitrollen en status*):
+On the host where the container runs (the `docker compose` fragment from *Roll out and status*):
 
 ```bash
 docker compose ps authentik-ldap
 docker compose logs --tail 100 authentik-ldap
 ```
 
-- **`token invalid` / `403`**: het token in `AUTHENTIK_TOKEN` hoort niet (meer) bij de outpost,
-  bv. na *Weghalen* en opnieuw opzetten. Kopieer het fragment opnieuw uit *Uitrollen en status* en
-  `docker compose up -d`.
-- **`connection refused` / `no such host` naar Authentik**: de container bereikt
-  `AUTHENTIK_HOST` niet (DNS, netwerkwissel, firewall). Test vanaf de host:
+- **`token invalid` / `403`**: the token in `AUTHENTIK_TOKEN` does not belong (anymore) to the
+  outpost, e.g. after *Remove* and setting it up again. Copy the fragment again from *Roll out and
+  status* and `docker compose up -d`.
+- **`connection refused` / `no such host` to Authentik**: the container does not reach
+  `AUTHENTIK_HOST` (DNS, network change, firewall). Test from the host:
   `curl -sI https://authentik.example.com/-/health/live/`.
-- **Versie**: het image hoort dezelfde versie te hebben als Authentik. Na een Authentik-update:
-  `image: ghcr.io/goauthentik/ldap:<nieuwe versie>` en `docker compose up -d`.
-- In Authentik: *Applications > Outposts*, de outpost "VaultX LDAP-outpost" moet een recente
-  *Last seen* hebben.
+- **Version**: the image should have the same version as Authentik. After an Authentik update:
+  `image: ghcr.io/goauthentik/ldap:<new version>` and `docker compose up -d`.
+- In Authentik: *Applications > Outposts*, the outpost "VaultX LDAP-outpost" must have a recent *Last
+  seen*.
 
-Een bind met de hand (vervang de base DN; het bindwachtwoord toont VaultX onder *Bindwachtwoord
-tonen*, dat komt in de auditlog):
+A bind by hand (replace the base DN; VaultX shows the bind password under *Show bind password*, which
+goes into the audit log):
 
 ```bash
 ldapsearch -x -H ldap://<outpost-host>:389 \
-  -D "cn=vaultx-ldap-bind-<organisatie>,ou=users,<base DN>" -W \
-  -b "<base DN>" "(cn=<gebruikersnaam>)" cn memberOf
+  -D "cn=vaultx-ldap-bind-<organization>,ou=users,<base DN>" -W \
+  -b "<base DN>" "(cn=<user name>)" cn memberOf
 ```
 
-`Invalid credentials (49)` voor het bind-account: kijk in Authentik of de gebruiker
-`vaultx-ldap-bind-<organisatie>` nog bestaat en actief is, en of zijn app-wachtwoord niet
-verlopen is. Sinds wanneer? Zet de outpost dan opnieuw op vanuit VaultX.
+`Invalid credentials (49)` for the bind account: check in Authentik whether the user
+`vaultx-ldap-bind-<organization>` still exists and is active, and whether its app password has not
+expired. Since when? Then set up the outpost again from VaultX.
 
-## 4. MFA terugzetten
+## 4. Rolling back MFA
 
-Sinds *MFA verplicht maken…* bindt iedereen met `wachtwoord;123456` (code uit de authenticator-app),
-of keurt een Duo-push goed. Lukt dat voor niemand, of wil je meteen terug:
+Since *Require MFA…* everyone binds with `password;123456` (code from the authenticator app), or
+approves a Duo push. If that works for nobody, or you want to go back at once:
 
-**Met VaultX:** SSO-migratiepagina > LDAP-outpost > *Tweede factor bij LDAP-login* > *Vorige flow
-terugzetten*. VaultX zet de vorige bindflow terug en verwijdert zijn eigen flow, stappen en beleid.
+**With VaultX:** SSO migration page > LDAP outpost > *Second factor at LDAP login* > *Restore previous
+flow*. VaultX restores the previous bind flow and removes its own flow, stages and policy.
 
-**Zonder VaultX** (VaultX plat, of je raakt er niet in):
+**Without VaultX** (VaultX down, or you can't get in):
 
-1. Authentik-beheer > *Applications > Providers* > **VaultX LDAP** (of met een nummer) > *Edit*.
-2. Zet **Bind flow** terug op `default-authentication-flow` (of de flow uit
-   `VAULTX_AUTHENTIK_LDAP_BIND_FLOW` als je die veranderde) en klik *Update*.
-3. Wacht een minuut (de outpost haalt zijn config op) of `docker compose restart authentik-ldap`.
-4. Later, als VaultX weer werkt: de kaart zegt dan dat de provider niet meer op de flow van VaultX
-   staat. Klik **Flow van VaultX opruimen**: dat verwijdert de flow `vaultx-ldap-mfa-<organisatie>`,
-   zijn stappen en het beleid `vaultx-ldap-mfa-<organisatie>-geen-serviceaccounts`, en laat de
-   bindflow die jij koos staan. Daarna kan *MFA verplicht maken…* weer.
+1. Authentik admin > *Applications > Providers* > **VaultX LDAP** (or with a number) > *Edit*.
+2. Set **Bind flow** back to `default-authentication-flow` (or the flow from
+   `VAULTX_AUTHENTIK_LDAP_BIND_FLOW` if you changed that) and click *Update*.
+3. Wait a minute (the outpost fetches its config) or `docker compose restart authentik-ldap`.
+4. Later, when VaultX works again: the card then says the provider is no longer on VaultX's flow. Click
+   **Clean up VaultX's flow**: that removes the flow `vaultx-ldap-mfa-<organization>`, its stages and
+   the policy `vaultx-ldap-mfa-<organization>-geen-serviceaccounts`, and leaves the bind flow you chose.
+   After that *Require MFA…* works again.
 
-## 5. Eén persoon
+## 5. One person
 
-- **Geen authenticator** in Authentik terwijl MFA verplicht is: geweigerd. Laat de persoon een
-  authenticator toevoegen (*Instellingen > MFA-apparaten*) via de webinterface van Authentik.
-- **Code geweigerd**: de klok van de telefoon of van de outpost-host loopt achter. Een code geldt
-  30 seconden; `timedatectl` op de host. Een herstelcode van Authentik werkt ook achter de `;`.
-- **Niet in de groep**: enkel leden van `vaultx:<organisatie>` (of de gekozen groepen) kunnen binden.
-  Controleer in Authentik de bindingen van de applicatie `vaultx-ldap-<organisatie>`.
-- **Wachtwoord net gewijzigd, of net in de groep gezet**: de outpost werkt *cached* en kent de
-  wijziging pas na zijn volgende vernieuwing (enkele minuten). Sneller:
-  `docker compose restart authentik-ldap`.
-- **Account vergrendeld of uitgeschakeld** in Authentik: *Directory > Users*, kijk naar *Active* en
-  de *Events* van die gebruiker (*Events > Logs*, filter op `login_failed`).
-- **VaultX zelf (tab Authentik (LDAP))**: na 5 foute pogingen 15 minuten wachten
+- **No authenticator** in Authentik while MFA is required: refused. Have the person add an
+  authenticator (*Settings > MFA devices*) through Authentik's web interface.
+- **Code refused**: the clock of the phone or of the outpost host is behind. A code is valid for 30
+  seconds; `timedatectl` on the host. An Authentik recovery code also works after the `;`.
+- **Not in the group**: only members of `vaultx:<organization>` (or the chosen groups) can bind. Check
+  the bindings of the application `vaultx-ldap-<organization>` in Authentik.
+- **Password just changed, or just added to the group**: the outpost works *cached* and only knows the
+  change after its next refresh (a few minutes). Faster: `docker compose restart authentik-ldap`.
+- **Account locked or disabled** in Authentik: *Directory > Users*, look at *Active* and that user's
+  *Events* (*Events > Logs*, filter on `login_failed`).
+- **VaultX itself (tab Authentik (LDAP))**: after 5 wrong attempts wait 15 minutes
   (`VAULTX_LDAP_LOGIN_MAX_FAILED`, `VAULTX_LDAP_LOGIN_LOCKOUT_MINUTES`).
 
-## 6. Certificaat (LDAPS op 636)
+## 6. Certificate (LDAPS on 636)
 
-De outpost gebruikt het certificaat dat bij de provider in Authentik staat (*Certificate* op de
-LDAP-provider). Verlopen of een andere naam dan de app gebruikt: de app weigert de verbinding.
+The outpost uses the certificate set on the provider in Authentik (*Certificate* on the LDAP
+provider). Expired, or a different name than the app uses: the app refuses the connection.
 
 ```bash
-openssl s_client -connect <outpost-host>:636 -servername <naam in de app> </dev/null 2>/dev/null \
+openssl s_client -connect <outpost-host>:636 -servername <name in the app> </dev/null 2>/dev/null \
   | openssl x509 -noout -subject -enddate
 ```
 
-Kies in Authentik een geldig certificaat voor de provider, of zet de app tijdelijk op 389 (enkel op
-een vertrouwd LAN). OPNsense: *System > Access > Servers*, het CA-certificaat van de outpost moet
-onder *System > Trust > Authorities* staan.
+Choose a valid certificate for the provider in Authentik, or temporarily set the app to 389 (only on a
+trusted LAN). OPNsense: *System > Access > Servers*, the outpost's CA certificate must be under
+*System > Trust > Authorities*.
 
-## Zie ook
+## See also
 
-- Opzetten, bewaking en MFA: [ldap-outpost.md](ldap-outpost.md)
-- Authentik plat: [runbook-authentik-plat.md](runbook-authentik-plat.md)
-- SSO per app terugdraaien: [sso-migratie.md](sso-migratie.md)
+- Setup, monitoring and MFA: [ldap-outpost.md](ldap-outpost.md)
+- Authentik down: [runbook-authentik-plat.md](runbook-authentik-plat.md)
+- Rolling back SSO per app: [sso-migratie.md](sso-migratie.md)

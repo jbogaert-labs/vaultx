@@ -1,105 +1,105 @@
-# VaultX-profiel: bladwijzers en instellingen syncen (plugin `vaultx-profiel`)
+# VaultX profile: syncing bookmarks and settings (plugin `vaultx-profiel`)
 
-Met het VaultX-profiel houdt VaultX Invuller (vanaf 0.5.0) je **bladwijzers** en de
-**instellingen van de extensie** gelijk tussen al je browsers: Chrome, Edge, Chromium en
-Firefox (ook LibreWolf en Zen). VaultX is de bron; je wachtwoorden zaten er al in.
+With the VaultX profile, VaultX Invuller (from 0.5.0) keeps your **bookmarks** and the **extension's
+settings** equal across all your browsers: Chrome, Edge, Chromium and Firefox (also LibreWolf and
+Zen). VaultX is the source; your passwords were already in it.
 
-Geen eigen Chromium-versie nodig: het is gewoon de extensie.
+No custom Chromium build needed: it is just the extension.
 
-## Aanzetten
+## Turn it on
 
-1. In VaultX: **Instellingen > Plugins > VaultX-profiel** staat standaard aan.
-2. Per browser: klik op het VaultX-icoon → **VaultX-profiel** → vink
-   **Bladwijzers en instellingen syncen met VaultX** aan.
+1. In VaultX: **Settings > Plugins > VaultX profile** is on by default.
+2. Per browser: click the VaultX icon → **VaultX profile** → tick **Sync bookmarks and settings with
+   VaultX**.
 
-De eerste keer voegt de extensie samen wat er al in VaultX staat en wat in deze browser staat
-(niets gaat verloren, dubbele bladwijzers komen er maar één keer in). Daarna synct ze om de vijf
-minuten en een halve minuut na elke wijziging aan je bladwijzers.
+The first time the extension merges what is already in VaultX and what is in this browser (nothing
+gets lost, duplicate bookmarks go in only once). After that it syncs every five minutes and half a
+minute after every change to your bookmarks.
 
-## Wat er meegaat
+## What goes along
 
-| Wat | Hoe |
+| What | How |
 |-----|-----|
-| Bladwijzerbalk, andere bladwijzers, mobiele bladwijzers, met alle mappen en de volgorde | Drieweg samengevoegd (zie hieronder) |
-| Bladwijzermenu van Firefox | Gaat mee tussen Firefox-browsers; Chrome heeft geen menu en laat het ongemoeid |
-| Scheidingslijnen en slimme mappen (`place:`) van Firefox | Chrome kan ze niet tonen; ze blijven in VaultX staan voor je Firefox-browsers |
-| Instellingen van de extensie (automatisch invullen, Enter, meldingen) | Per instelling wint de laatste wijziging |
-| Je keuze per site (welk item de extensie invult als er meerdere passen) | Idem |
+| Bookmarks bar, other bookmarks, mobile bookmarks, with all folders and the order | Three-way merged (see below) |
+| Firefox's bookmarks menu | Goes along between Firefox browsers; Chrome has no menu and leaves it alone |
+| Firefox's separators and smart folders (`place:`) | Chrome cannot show them; they stay in VaultX for your Firefox browsers |
+| Extension settings (auto-fill, Enter, notices) | Per setting the last change wins |
+| Your choice per site (which item the extension fills when several fit) | Same |
 
-Niet: geschiedenis, open tabbladen, andere extensies, wachtwoorden die de browser zelf bewaart
-of instellingen van de browser zelf (startpagina, zoekmachine). Extensies mogen die niet lezen
-of schrijven; voor een vooraf ingerichte browser doe je dat met policies (zie onderaan).
+Not: history, open tabs, other extensions, passwords the browser keeps itself or settings of the
+browser itself (start page, search engine). Extensions may not read or write those; for a
+pre-configured browser you do that with policies (see at the bottom).
 
-Chrome kan sinds 2025 twee bladwijzerbalken hebben: in je Google-account en enkel op dit toestel.
-De extensie synct de map waar Chrome nieuwe bladwijzers in zet (die van je account als je
-aangemeld bent) en laat de andere staan.
+Since 2025 Chrome can have two bookmarks bars: in your Google account and only on this device. The
+extension syncs the folder where Chrome puts new bookmarks (your account's if you are signed in) and
+leaves the other one.
 
-Wil je de bladwijzerbalk ook in **Links** zien en bewerken, zet dan per browser *Bladwijzerbalk in Links*
-aan (plugin `links-bladwijzerbalk`, zie [links.md](links.md#bladwijzerbalk-in-links-plugin-links-bladwijzerbalk-experimenteel)).
-Het profiel synct de balk dan niet meer; de rest blijft versleuteld in het profiel.
+If you also want to see and edit the bookmarks bar in **Links**, turn on *Bookmarks bar in Links* per
+browser (plugin `links-bladwijzerbalk`, see
+[links.md](links.md#bladwijzerbalk-in-links-plugin-links-bladwijzerbalk-experimenteel)). The profile
+then no longer syncs the bar; the rest stays encrypted in the profile.
 
-## Versleuteling
+## Encryption
 
-De extensie maakt van je bladwijzers JSON, comprimeert die (gzip) en versleutelt het met de
-**user key van je kluis**, net als een kluisitem (AES-256-CBC + HMAC-SHA256, EncString type 2).
-VaultX bewaart enkel die blob, het versienummer, de grootte en welk apparaat ze schreef. Wie de
-database of een back-up heeft, ziet je bladwijzers niet.
+The extension turns your bookmarks into JSON, compresses it (gzip) and encrypts it with your **vault's
+user key**, just like a vault item (AES-256-CBC + HMAC-SHA256, EncString type 2). VaultX only keeps
+that blob, the version number, the size and which device wrote it. Whoever has the database or a
+backup does not see your bookmarks.
 
-## Samenvoegen
+## Merging
 
-Elke browser onthoudt wat hij de vorige keer met VaultX afsprak (de basis). Per map:
+Every browser remembers what it agreed with VaultX last time (the base). Per folder:
 
-- een bladwijzer of map blijft als beide kanten hem hebben, of als één kant hem toevoegde;
-- wat één kant weghaalde en de andere niet aanraakte, verdwijnt overal;
-- de volgorde komt van VaultX, behalve als VaultX in die map niets veranderde: dan wint de
-  volgorde van deze browser. Een nieuwe bladwijzer komt na zijn buur.
+- a bookmark or folder stays if both sides have it, or if one side added it;
+- what one side removed and the other did not touch disappears everywhere;
+- the order comes from VaultX, except when VaultX changed nothing in that folder: then this browser's
+  order wins. A new bookmark goes after its neighbour.
 
-Een hernoemde bladwijzer of een bladwijzer naar een andere map is "weg + nieuw". Schrijven twee
-browsers tegelijk, dan weigert VaultX de tweede (409) en voegt die opnieuw samen met de nieuwste
-versie: er gaat geen wijziging verloren.
+A renamed bookmark or a bookmark moved to another folder is "gone + new". If two browsers write at the
+same time, VaultX refuses the second (409) and it merges again with the newest version: no change is
+lost.
 
-**Grote verwijderingen** wachten op jou: zou deze browser minstens 20 bladwijzers en meer dan de
-helft weghalen in VaultX (bv. een leeg of nieuw profiel), dan vraagt het popupvenster eerst
-**Toch doorvoeren** of **Terughalen uit VaultX**.
+**Large deletions** wait for you: if this browser would remove at least 20 bookmarks and more than half
+in VaultX (e.g. an empty or new profile), the popup first asks **Apply anyway** or **Restore from
+VaultX**.
 
-## Vorige versies
+## Previous versions
 
-VaultX bewaart de laatste 20 versies (`VAULTX_PROFILE_KEEP`). In het popupvenster →
-**Vorige versies** → **Terugzetten** maakt van een oude versie de nieuwste, in deze browser
-meteen en in je andere browsers bij hun volgende ronde.
+VaultX keeps the last 20 versions (`VAULTX_PROFILE_KEEP`). In the popup → **Previous versions** →
+**Restore** makes an old version the newest, in this browser at once and in your other browsers at
+their next round.
 
-## Instellingen in VaultX
+## Settings in VaultX
 
-| Env | Standaard | Wat |
+| Env | Default | What |
 |-----|-----------|-----|
-| `VAULTX_PROFILE_KEEP` | 20 | Zoveel versies per onderdeel blijven bewaard |
-| `VAULTX_PROFILE_MAX_KB` | 900 | Maximale grootte van één versleutelde versie; hou ze onder `client_max_body_size` van nginx (1 MB). Gecomprimeerd past daar ruim 10.000 bladwijzers in |
+| `VAULTX_PROFILE_KEEP` | 20 | This many versions per part are kept |
+| `VAULTX_PROFILE_MAX_KB` | 900 | Maximum size of one encrypted version; keep it under nginx's `client_max_body_size` (1 MB). Compressed, well over 10,000 bookmarks fit in it |
 
-API (met het kluistoken van de extensie, zoals de Bitwarden-API): `GET /api/vaultx/profile`,
-`PUT /api/vaultx/profile/{bladwijzers|instellingen}` met `{ data, base_revision }`,
-`GET /api/vaultx/profile/{onderdeel}/versions[/{revisie}]`. Met de plugin uit: 404, en de
-extensie toont dat in het popupvenster.
+API (with the extension's vault token, like the Bitwarden API): `GET /api/vaultx/profile`,
+`PUT /api/vaultx/profile/{bladwijzers|instellingen}` with `{ data, base_revision }`,
+`GET /api/vaultx/profile/{part}/versions[/{revision}]`. With the plugin off: 404, and the extension
+shows that in the popup.
 
-## Een vooraf ingerichte browser (policies)
+## A pre-configured browser (policies)
 
-Voor een browser die je zelf uitrolt (zoals de latere media-plugin **Browser**, een Chromium in
-een container) kan een beheerder de extensie vooraf instellen. De sleutels staan in
-`extension/managed_schema.json`: `server`, `email`, `autofill`, `autoEnter`, `notices`,
-`profileSync`, en vanaf 0.6.0 `language`, `theme`, `lockAfter`, `lockAction`, `clearClipboard`,
-`showIcons`, `showCardsOnTab`, `showIdentitiesOnTab`, vanaf 0.7.0 `askAdd`, `askUpdate`,
-`badgeCount`, `contextMenu`, vanaf 0.8.0 `passkeys` en vanaf 0.9.0 `askInPage`. Wat een policy zet, ligt vast in het
-popupvenster.
+For a browser you roll out yourself (like the later media plugin **Browser**, a Chromium in a
+container) an administrator can set up the extension in advance. The keys are in
+`extension/managed_schema.json`: `server`, `email`, `autofill`, `autoEnter`, `notices`, `profileSync`,
+and from 0.6.0 `language`, `theme`, `lockAfter`, `lockAction`, `clearClipboard`, `showIcons`,
+`showCardsOnTab`, `showIdentitiesOnTab`, from 0.7.0 `askAdd`, `askUpdate`, `badgeCount`, `contextMenu`,
+from 0.8.0 `passkeys` and from 0.9.0 `askInPage`. What a policy sets is locked in the popup.
 
-Chromium/Chrome/Edge op Linux, bv. `/etc/chromium/policies/managed/vaultx.json`
-(Chrome: `/etc/opt/chrome/policies/managed/`, Edge: `/etc/opt/edge/policies/managed/`):
+Chromium/Chrome/Edge on Linux, e.g. `/etc/chromium/policies/managed/vaultx.json` (Chrome:
+`/etc/opt/chrome/policies/managed/`, Edge: `/etc/opt/edge/policies/managed/`):
 
 ```json
 {
   "3rdparty": {
     "extensions": {
-      "<id van de extensie>": {
-        "server": "https://vaultx.example.be",
-        "email": "jij@example.be",
+      "<extension id>": {
+        "server": "https://vaultx.example.com",
+        "email": "you@example.com",
         "profileSync": true
       }
     }
@@ -107,11 +107,11 @@ Chromium/Chrome/Edge op Linux, bv. `/etc/chromium/policies/managed/vaultx.json`
 }
 ```
 
-Het id staat op `chrome://extensions` (Ontwikkelaarsmodus). Een uitgepakte extensie houdt
-hetzelfde id zolang ze uit dezelfde map laadt; in een container is dat een vaste map
+The id is on `chrome://extensions` (Developer mode). An unpacked extension keeps the same id as long as
+it loads from the same folder; in a container that is a fixed folder
 (`chromium --load-extension=/opt/vaultx-invuller`).
 
-Firefox, LibreWolf en Zen: `policies.json` (bv. `/etc/firefox/policies/policies.json`):
+Firefox, LibreWolf and Zen: `policies.json` (e.g. `/etc/firefox/policies/policies.json`):
 
 ```json
 {
@@ -119,7 +119,7 @@ Firefox, LibreWolf en Zen: `policies.json` (bv. `/etc/firefox/policies/policies.
     "3rdparty": {
       "Extensions": {
         "vaultx-invuller@vaultx.local": {
-          "server": "https://vaultx.example.be",
+          "server": "https://vaultx.example.com",
           "profileSync": true
         }
       }
@@ -128,7 +128,6 @@ Firefox, LibreWolf en Zen: `policies.json` (bv. `/etc/firefox/policies/policies.
 }
 ```
 
-Aanmelden blijft een mens: de eerste keer met je master password, daarna ontgrendelt de
-extensie met Authentik (zie [invuller.md](invuller.md)). Er staat nergens een master password
-of sleutel in een policy. Hou het profiel van de browser in de container op een volume, dan
-blijft de aanmelding staan.
+Signing in stays a human step: the first time with your master password, after that the extension
+unlocks with Authentik (see [invuller.md](invuller.md)). No master password or key is ever in a policy.
+Keep the browser profile in the container on a volume, then the sign-in stays.

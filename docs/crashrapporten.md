@@ -1,47 +1,46 @@
-# Crashrapporten (plugin `crashrapporten`)
+# Crash reports (plugin `crashrapporten`)
 
-Beheer > **Over & updates** > **Crashrapporten** bewaart fouten die VaultX niet opving, om ze te
-bekijken, te exporteren of als bug op GitHub te melden. De plugin staat **standaard uit**: zet hem aan
-met *Crashrapporten aanzetten* op die pagina (of bij *Instellingen > Plugins*). Uit = er wordt niets
-bijgehouden.
+Admin > **About & updates** > **Crash reports** keeps errors VaultX did not catch, so you can view
+them, export them or report them as a bug on GitHub. The plugin is **off by default**: turn it on with
+*Turn on crash reports* on that page (or at *Settings > Plugins*). Off = nothing is kept.
 
-## Wat er in komt
+## What goes in
 
-- **Server**: een exception die geen enkele handler opving, dus een 500 van de API. Met het pad (id's
-  worden `:id`), de methode, het request-ID (staat ook in het backendlog), de node en de traceback
-  (bestanden, regels en code, geen lokale variabelen).
-- **Browser**: een fout in de webinterface die niemand opving (`error`, `unhandledrejection`, of een
-  fout bij het tekenen van een pagina). Met de pagina, de stack en de browser. Elke fout één keer per
-  geladen pagina, hoogstens 10, en hoogstens 30 per gebruiker per uur. Fouten van browserextensies
-  telt VaultX niet.
+- **Server**: an exception that no handler caught, so a 500 from the API. With the path (ids become
+  `:id`), the method, the request ID (also in the backend log), the node and the traceback (files,
+  lines and code, no local variables).
+- **Browser**: an error in the web interface that nobody caught (`error`, `unhandledrejection`, or an
+  error while drawing a page). With the page, the stack and the browser. Each error once per loaded
+  page, at most 10, and at most 30 per user per hour. VaultX does not count errors from browser
+  extensions.
 
-Gelijke fouten (zelfde bron, soort, plaats en bovenste regels van de stack) tellen samen: je ziet hoe
-vaak en wanneer het laatst. Hoogstens 500 rapporten; de oudste gaan eerst weg.
+Equal errors (same source, kind, place and top lines of the stack) count together: you see how often
+and when last. At most 500 reports; the oldest go first.
 
-## Wat er niet in komt
+## What does not go in
 
-Geen request-bodies, cookies, headers (behalve de user-agent) of querystrings. Tekst die op een
-e-mailadres, wachtwoord, token, JWT, sleutel, EncString of lange hash lijkt, vervangt VaultX door
-`[weg]` voor hij bewaard wordt; ook in het bericht en de stack. Niets verlaat VaultX vanzelf: een
-rapport gaat enkel naar buiten als jij het exporteert of meldt.
+No request bodies, cookies, headers (except the user agent) or query strings. Text that looks like an
+email address, password, token, JWT, key, EncString or long hash is replaced by `[weg]` before it is
+stored; in the message and the stack too. Nothing leaves VaultX by itself: a report only goes out when
+you export or report it.
 
-## Exporteren en melden
+## Export and report
 
-- **Exporteren (JSON)**: alle rapporten met de versie, commit en node, als
-  `vaultx-crashrapporten-<datum>.json`.
-- **🐞 Bug melden op GitHub** opent het bugformulier van de repo met de versie al ingevuld; **Dit melden
-  op GitHub** bij een rapport vult ook de titel, wat er gebeurde en de stack in (ingekort tot de link
-  past, het einde van de stack blijft staan). Je ziet alles op GitHub voor je indient: kijk na of er
-  niets in staat wat niet openbaar mag (zoals een hostnaam).
-- **Wissen** haalt alles weg (in de audit als `system.crash_reports.clear`).
+- **Export (JSON)**: all reports with the version, commit and node, as
+  `vaultx-crashrapporten-<date>.json`.
+- **🐞 Report a bug on GitHub** opens the repository's bug form with the version filled in; **Report
+  this on GitHub** on a report also fills in the title, what happened and the stack (shortened until
+  the link fits, the end of the stack stays). You see everything on GitHub before you submit: check
+  that nothing in it may not be public (such as a host name).
+- **Delete** removes everything (in the audit as `system.crash_reports.clear`).
 
 ## API
 
-| Methode | Pad | |
+| Method | Path | |
 |---|---|---|
-| GET | `/api/v1/crash-reports` | rapporten, nieuwste eerst (instantiebeheerders) |
-| DELETE | `/api/v1/crash-reports` | alles wissen |
-| DELETE | `/api/v1/crash-reports/{id}` | één rapport wissen |
-| POST | `/api/v1/crash-reports/client` | een browserfout (elke aangemelde gebruiker) |
+| GET | `/api/v1/crash-reports` | reports, newest first (instance administrators) |
+| DELETE | `/api/v1/crash-reports` | delete everything |
+| DELETE | `/api/v1/crash-reports/{id}` | delete one report |
+| POST | `/api/v1/crash-reports/client` | a browser error (any signed-in user) |
 
-De tabel `crash_reports` komt met migratie 0084.
+The table `crash_reports` comes with migration 0084.
