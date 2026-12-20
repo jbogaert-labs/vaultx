@@ -72,7 +72,7 @@ domains for which the apps request an **icon** (`/icons/<domain>/icon.png`, see
   key; collection names are encrypted too. Readable: the organisation's name, the members
   and teams, who sees which collection and which item is in which collection. When confirming a
   member your browser encrypts for a public key from the server: compare the
-  [fingerprint phrase](bitwarden.md#gedeelde-kluizen-organisaties-en-collecties).
+  [fingerprint phrase](bitwarden.md#shared-vaults-organisations-and-collections).
 - **Sends**: name, note, text, file name and file are encrypted. The key is only
   in the `#` part of the link, and a browser never sends that to a server (not to NPM either).
   Of a password VaultX only stores an HMAC of the proof the app derives from it. Readable:
@@ -102,7 +102,7 @@ domains for which the apps request an **icon** (`/icons/<domain>/icon.png`, see
   only lives in the extension. Without that key the row in the database is worthless.
 - **Unlock with a passkey** (plugin `kluis-passkey`, off by default): the user key, encrypted with
   a key only the passkey can make (PRF). VaultX never sees that key, not even when
-  unlocking. See [bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey).
+  unlocking. See [bitwarden.md](bitwarden.md#unlocking-with-a-passkey-plugin-kluis-passkey).
 - **Key rotation**: for 7 days the old encrypted values, to undo
   ([sleutelrotatie.md](sleutelrotatie.md)). Those are end-to-end encrypted too.
 

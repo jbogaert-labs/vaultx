@@ -669,7 +669,7 @@ the number of browsers that unlock with Authentik and the fills of the last
   a second URI in the item). An IP address in a group only counts exactly, a name also for what is
   below it. Two hosts under the same domain of a group remain different sites:
   `vault.example.com` therefore never fills in on `evil.example.com`. See
-  [bitwarden.md](bitwarden.md#equivalente-domeinen).
+  [bitwarden.md](bitwarden.md#equivalent-domains).
 - Never in an iframe of another domain, and never on a page that is itself in
   a foreign iframe. The extension's background checks that with the addresses
   the browser itself gives, not with what the page says.

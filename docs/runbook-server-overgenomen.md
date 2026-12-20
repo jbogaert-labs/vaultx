@@ -155,7 +155,7 @@ again, and whoever has that key and an old copy of the database reads everything
 
 1. Change the **passwords in your vault itself**, starting with what opens the most: Authentik,
    Proxmox, OPNsense, NPM, your e-mail, the bank. For NPM, Proxmox and OPNsense VaultX can do that
-   itself ([rotating passwords](bitwarden.md#wachtwoorden-roteren-npm-proxmox-opnsense)). Also create
+   itself ([rotating passwords](bitwarden.md#rotating-passwords-npm-proxmox-opnsense)). Also create
    new SSH keys and remove the old ones from `authorized_keys`, and replace the secrets in your
    Configs vault.
 2. **Replace the key of your vault**, only once the server is clean again (step 7): *My vault* >
@@ -169,7 +169,7 @@ again, and whoever has that key and an old copy of the database reads everything
    you also want a new key pair, that is only possible with a new vault: export in a Bitwarden app
    (JSON with a password), empty the vault (*My vault* > *Apps, devices and security* > **Empty
    vault**), activate it again with a new master password and import in the extension or the desktop
-   app (*Import*, see [bitwarden.md](bitwarden.md#importeren)). Export notes and the Configs vault
+   app (*Import*, see [bitwarden.md](bitwarden.md#importing)). Export notes and the Configs vault
    separately beforehand (emptying the vault wipes them), and set up emergency access again.
 
 If you only used the Bitwarden apps from the stores during that period, steps 6 and 7 are enough.

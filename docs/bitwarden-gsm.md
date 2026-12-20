@@ -14,7 +14,7 @@ What you read below applies to both. Where Android and iPhone differ, it says so
   Manager as server URL, e.g. `https://vaultx.example.com` (it is also on *My vault* > *Connect a
   Bitwarden app*). On the IP address VaultX has a self-signed certificate, which your phone does not
   trust as is. A security key or passkey as second step does not work there either
-  (see [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn)).
+  (see [bitwarden.md](bitwarden.md#yubikey-other-fido2-keys-and-passkeys-webauthn)).
 - **Reachable from outside**: at home and on the road it is the same address. The stricter rules for
   signing in from outside in the web interface (second step required, or Authentik only) do not apply
   to the Bitwarden apps. There your master password, your vault's second step and the
@@ -31,7 +31,7 @@ What you read below applies to both. Where Android and iPhone differ, it says so
 4. If you set up a second step on *My vault*, the app then asks for the code from your
    authenticator app. With *Remember me* your phone skips that for 30 days. A recovery code also works
    as a code, but then turns the second step off (see
-   [bitwarden.md](bitwarden.md#tweestapsverificatie)).
+   [bitwarden.md](bitwarden.md#two-step-verification)).
 5. Then turn on unlocking with a PIN or your fingerprint or face in the app. That stays on
    your phone; VaultX does not see it.
 
@@ -48,7 +48,7 @@ Buttons you see in the app that VaultX does not know:
   fingerprint phrase; the phone fetches the answer itself. Without the plugin the app does not show the button.
   The other way round, the phone app approves requests from your other devices: with the *Push notifications on
   phone* plugin you get a notification for them, otherwise you see them when you open the app. See
-  [bitwarden.md](bitwarden.md#inloggen-met-apparaat-plugin-inloggen-met-apparaat).
+  [bitwarden.md](bitwarden.md#login-with-device-plugin-inloggen-met-apparaat).
 - *Create account*: the server refers to VaultX.
 
 ## Second step on the phone
@@ -87,7 +87,7 @@ Which login belongs to which site or app follows from the item's URIs, as in the
 ## Syncing without push
 
 The extension, the desktop app and the web vault hear about a change at once, through a WebSocket to
-VaultX (see [bitwarden.md](bitwarden.md#live-synchronisatie)). The app on your phone does not: with Bitwarden, live
+VaultX (see [bitwarden.md](bitwarden.md#live-sync)). The app on your phone does not: with Bitwarden, live
 notifications go through Google's and Apple's push notifications, over the Bitwarden relay. VaultX
 only uses that relay with the *Push notifications on phone* plugin, which is off by default (see
 [Push notifications](#push-notifications-plugin-push)). Without that plugin:
@@ -174,7 +174,7 @@ also sign in through Authentik:
    PIN, fingerprint or face work as always.
 
 This only works with an Authentik account linked to your VaultX account, and with a vault. If it
-fails, the app says why. More explanation and the security: [bitwarden.md](bitwarden.md#inloggen-via-authentik-plugin-bitwarden-sso).
+fails, the app says why. More explanation and the security: [bitwarden.md](bitwarden.md#signing-in-via-authentik-plugin-bitwarden-sso).
 
 ### Why the regular login stays the default
 
@@ -194,7 +194,7 @@ deliberate:
   [authentik.md](authentik.md#never-forward-auth-for-vaultx-itself)). VaultX refuses that itself too.
 - **Authentik does stay in charge of your account.** On every request from the app VaultX checks whether your
   account is still active. If it is deactivated, the app on your phone stops at once (see
-  [bitwarden.md](bitwarden.md#authentik-blijft-de-baas)).
+  [bitwarden.md](bitwarden.md#authentik-stays-in-charge)).
 
 ## Phone lost or replaced
 
@@ -205,7 +205,7 @@ deliberate:
 - If you fear someone knows your master password, change it on *My vault*. That signs out all
   devices; with push notifications the app on your phone hears about it at once.
 - **The authenticator app was on that phone**: sign in with the recovery code as the code, or have an administrator
-  turn off the second step (see [bitwarden.md](bitwarden.md#tweestapsverificatie)).
+  turn off the second step (see [bitwarden.md](bitwarden.md#two-step-verification)).
 - **New phone**: simply sign in again as above. Sign out the old one.
 
 ## Not working?
@@ -217,4 +217,4 @@ deliberate:
 | Login refused | Check the audit log (`vault.login`). Is your vault activated and your account active? After 10 wrong attempts the vault is closed for 15 minutes. |
 | The app asks for a code every time | *Remember me* expires when the second step changes or when your phone was signed out. |
 | A change from your PC is not there yet | Normal without push notifications, see [Syncing without push](#syncing-without-push): *Sync now*. With the plugin: see [Push notifications](#push-notifications-plugin-push). |
-| The app misbehaves after an update | If *My vault* shows it as **older than tested**, update it. If it is newer than what VaultX tests, look at [bitwarden.md](bitwarden.md#compatibiliteit-bijhouden). |
+| The app misbehaves after an update | If *My vault* shows it as **older than tested**, update it. If it is newer than what VaultX tests, look at [bitwarden.md](bitwarden.md#keeping-up-with-compatibility). |

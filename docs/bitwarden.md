@@ -1,647 +1,647 @@
-# Kluis voor Bitwarden®-clients
+# Vault for Bitwarden® clients
 
-VaultX heeft een persoonlijke wachtwoordkluis die werkt met de officiële
-Bitwarden-apps, -browserextensies en -CLI. VaultX is niet verbonden met
-Bitwarden, Inc.; het spreekt alleen hetzelfde protocol.
+VaultX has a personal password vault that works with the official
+Bitwarden apps, browser extensions and CLI. VaultX is not affiliated with
+Bitwarden, Inc.; it only speaks the same protocol.
 
-Wat werkt: inloggen, synchroniseren, items en mappen, importeren, bijlagen,
-websitepictogrammen, tweestapsverificatie met een authenticator-app en het master
-password (of de sleutelafleiding) wijzigen. Organisaties, delen, Sends, live sync
-en noodtoegang komen later (zie onderaan).
+What works: signing in, syncing, items and folders, importing, attachments,
+website icons, two-step verification with an authenticator app and changing the
+master password (or the key derivation). Organisations, sharing, Sends, live sync
+and emergency access come later (see the bottom).
 
-## Hoe het werkt
+## How it works
 
-1. Je logt in op VaultX via Authentik en opent **Mijn kluis**.
-2. Je kiest daar een master password. Je **browser** leidt daar de sleutels uit
-   af (PBKDF2-SHA256, 600.000 iteraties, salt = je e-mailadres) en stuurt alleen
-   versleutelde sleutels en een afgeleide hash naar VaultX. Het master password
-   zelf verlaat je browser nooit.
-3. In een Bitwarden-app kies je *Self-hosted*, vult de VaultX-URL in en logt in
-   met je e-mailadres en master password, of via Authentik (zie
-   [Inloggen via Authentik](#inloggen-via-authentik-plugin-bitwarden-sso)).
+1. You sign in to VaultX via Authentik and open **My vault**.
+2. There you choose a master password. Your **browser** derives the keys from it
+   (PBKDF2-SHA256, 600,000 iterations, salt = your e-mail address) and only sends
+   encrypted keys and a derived hash to VaultX. The master password itself never
+   leaves your browser.
+3. In a Bitwarden app you choose *Self-hosted*, enter the VaultX URL and sign in
+   with your e-mail address and master password, or via Authentik (see
+   [Signing in via Authentik](#signing-in-via-authentik-plugin-bitwarden-sso)).
 
-Een kluis hoort altijd bij een VaultX-gebruiker, en dus bij een Authentik-
-identiteit. Een kluis aanmaken vanuit de Bitwarden-apps ("Account aanmaken")
-kan niet; de server verwijst dan naar VaultX.
+A vault always belongs to a VaultX user, and therefore to an Authentik
+identity. Creating a vault from the Bitwarden apps ("Create account") is not
+possible; the server then points to VaultX.
 
-De kluis hangt aan je e-mailadres. Daarom moet Authentik dat adres als
-geverifieerd melden (`email_verified` in het ID-token), of moet je account door
-een beheerder aangemaakt zijn (`create-user`), of ben je instantiebeheerder.
-Anders zou wie in Authentik zijn eigen adres mag wijzigen, het adres van een
-ander kunnen bezetten. Bestaande kluizen merken hier niets van. Uitzetten:
+The vault is tied to your e-mail address. That is why Authentik must report that
+address as verified (`email_verified` in the ID token), or your account must have
+been created by an admin (`create-user`), or you are an instance admin.
+Otherwise anyone allowed to change their own address in Authentik could take over
+someone else's address. Existing vaults do not notice this. To turn it off:
 `VAULTX_VAULT_REQUIRE_VERIFIED_EMAIL=false`.
 
-### Authentik blijft de baas
+### Authentik stays in charge
 
-Bij elk access token en elke verversing controleert VaultX of de gebruiker nog
-actief is. Wordt iemand in VaultX gedeactiveerd, dan werken zijn apps meteen
-niet meer: sync faalt, verversen faalt en opnieuw inloggen wordt geweigerd. Dat
-staat ook in de auditlog (`vault.login` met uitkomst `denied`).
+On every access token and every refresh VaultX checks whether the user is still
+active. If someone is deactivated in VaultX, their apps stop working immediately:
+sync fails, refresh fails and signing in again is refused. That is also in the
+audit log (`vault.login` with outcome `denied`).
 
-## Webkluis in VaultX
+## Web vault in VaultX
 
-Op **Mijn kluis → Items** bekijk en bewerk je je kluis in de browser, zoals in de
-webkluis van Vaultwarden: zoeken, favorieten, soorten en mappen, items aanmaken
-(login, notitie, kaart, identiteit), bewerken met wachtwoordgenerator, live
-TOTP-codes, eigen velden, bijlagen, wachtwoordgeschiedenis en de prullenbak.
-SSH-sleutels uit de apps kan je bekijken en bewerken; met de plugin *SSH-kluis* maak je er ook nieuwe
-(zie [ssh-kluis.md](ssh-kluis.md)). Met **Selecteren** boven de lijst vink je
-meerdere items aan en zet je ze in één keer in een map, in de prullenbak of in een gedeelde kluis;
-in de prullenbak zet je ze samen terug of verwijder je ze definitief. **Apps controleren…** toont
-welke apps uit ClusterForge en de catalogus nog geen item hebben, en maakt er een aan (zie
-[clusterforge.md](clusterforge.md#apps-from-clusterforge-in-your-vault)). De apps en apparaten,
-tweestapsverificatie en het master password staan op het tabblad
-**Apps, apparaten en beveiliging**.
-**Klonen** bij een item opent een nieuw item met dezelfde inhoud en de naam *… - kopie*, zoals in
-Bitwarden. Passkeys, bijlagen en de wachtwoordgeschiedenis gaan niet mee: die horen bij het
-origineel, en de editor zegt wat achterbleef. Een kopie van een item in een gedeelde kluis blijft in
-die kluis (in de verzamelingen waar je mag bewerken); mag je daar niets bewerken, dan komt ze in je
-eigen kluis. Verbergt de beheerder het wachtwoord van het item, dan kan je het niet klonen.
-**Generatorgeschiedenis…** onderaan links toont de laatste 100 wachtwoorden en wachtzinnen die je hier met de
-generator maakte (ook bij *Roteren…*), nieuwste eerst, om te kopiëren, zoals in Bitwarden. Ze staan versleuteld
-met de sleutel van je kluis en enkel in deze browser: niet op de server en niet in de apps. *Wissen* haalt ze
-weg. In de editor zet ⚙ > *Geschiedenis…* > *Gebruiken* een vorig wachtwoord terug in het veld, handig als je
-het al op de site zette maar het item niet bewaard werd. Na een wijziging van de instellingen van de generator
-telt enkel het wachtwoord dat een seconde bleef staan.
-**Gebruikersnaam genereren** (plugin `gebruikersnamen`, standaard aan): naast *Gebruikersnaam* in de editor maakt
-*Genereren* een gebruikersnaam zoals de gebruikersnaamgenerator van Bitwarden en VaultX Invuller. Met ⚙ kies je de
-soort: een *willekeurig woord* uit de EFF-lijst (met *Cijfers toevoegen* vier cijfers erachter), een *e-mail met
-plus-adres* (`jij+k3x9q2ma@example.com`: de mail komt gewoon in je inbox, als je maildienst plus-adressen kent) of
-een *catch-all e-mail* (`k3x9q2ma@jouwdomein.example`, voor een eigen domein dat alle mail naar jou stuurt). In een
-adres komen 8 willekeurige tekens of de website van het item (`jij+github.com@example.com`), zodat je later ziet
-welke site je adres doorgaf. Een leeg e-mailadres is dat van je kluis. Alles gebeurt in de browser: VaultX stuurt
-niets naar buiten, en enkel je keuze blijft in deze browser bewaard, nooit een gegenereerde naam.
-De apparatenlijst toont per app de versie die ze meldt (`Bitwarden-Client-Version`). Een app die
-ouder is dan de Bitwarden-versie die VaultX bij elke wijziging test (de vaste `@bitwarden/cli` in
-CI, nu 2026.11.1), krijgt de melding **ouder dan getest**: werk ze bij als er iets niet werkt.
+On **My vault → Items** you view and edit your vault in the browser, as in
+Vaultwarden's web vault: search, favourites, types and folders, creating items
+(login, note, card, identity), editing with a password generator, live TOTP
+codes, custom fields, attachments, password history and the trash.
+SSH keys from the apps can be viewed and edited; with the plugin *SSH vault* you can also create new ones
+(see [ssh-kluis.md](ssh-kluis.md)). With **Select** above the list you tick
+several items and move them in one go to a folder, the trash or a shared vault;
+in the trash you restore them together or delete them permanently. **Check apps…** shows
+which apps from ClusterForge and the catalogue do not have an item yet, and creates one (see
+[clusterforge.md](clusterforge.md#apps-from-clusterforge-in-your-vault)). Apps and devices,
+two-step verification and the master password are on the tab
+**Apps, devices and security**.
+**Clone** on an item opens a new item with the same content and the name *… - copy*, as in
+Bitwarden. Passkeys, attachments and the password history do not come along: they belong to the
+original, and the editor says what was left behind. A copy of an item in a shared vault stays in
+that vault (in the collections you may edit); if you may not edit anything there, it goes to your
+own vault. If the admin hides the item's password, you cannot clone it.
+**Generator history…** at the bottom left shows the last 100 passwords and passphrases you generated here with the
+generator (also with *Rotate…*), newest first, to copy, as in Bitwarden. They are stored encrypted
+with your vault key and only in this browser: not on the server and not in the apps. *Clear* removes
+them. In the editor ⚙ > *History…* > *Use* puts a previous password back in the field, handy if you
+already set it on the site but the item was not saved. After a change to the generator settings
+only the password that stayed for a second counts.
+**Generate username** (plugin `gebruikersnamen`, on by default): next to *Username* in the editor
+*Generate* creates a username like the username generator of Bitwarden and VaultX Invuller. With ⚙ you choose the
+type: a *random word* from the EFF list (with *Add numbers* four digits after it), a *plus-addressed
+e-mail* (`you+k3x9q2ma@example.com`: the mail simply arrives in your inbox, if your mail service knows plus addresses) or
+a *catch-all e-mail* (`k3x9q2ma@yourdomain.example`, for your own domain that sends all mail to you). An
+address gets 8 random characters or the item's website (`you+github.com@example.com`), so you later see
+which site passed on your address. An empty e-mail address means your vault's. Everything happens in the browser: VaultX sends
+nothing out, and only your choice is kept in this browser, never a generated name.
+The device list shows per app the version it reports (`Bitwarden-Client-Version`). An app that is
+older than the Bitwarden version VaultX tests on every change (the pinned `@bitwarden/cli` in
+CI, now 2026.11.1) gets the notice **older than tested**: update it if something does not work.
 
-De webkluis logt in zoals een Bitwarden-client (`/identity/connect/token`, client
-`web`): je browser leidt de login-hash af uit je master password, krijgt de
-versleutelde user key en ont- en versleutelt alle items zelf, in hetzelfde formaat
-als de apps (ook items met een eigen itemsleutel; velden die de webkluis niet toont blijven bij
-opslaan staan). Daardoor gelden ook hier:
+The web vault signs in like a Bitwarden client (`/identity/connect/token`, client
+`web`): your browser derives the login hash from your master password, gets the
+encrypted user key and decrypts and encrypts all items itself, in the same format
+as the apps (also items with their own item key; fields the web vault does not show stay when
+saving). That is why the following also apply here:
 
-- de grens op foute master passwords en de tweestapsverificatie van de kluis
-  (met "Deze browser 30 dagen onthouden");
-- de apparatenlijst: de browser staat erin als *VaultX-webkluis (Chrome)* en kan
-  je daar afmelden;
-- live sync naar de apps, en de auditlog.
+- the limit on wrong master passwords and the vault's two-step verification
+  (with "Remember this browser for 30 days");
+- the device list: the browser is listed as *VaultX web vault (Chrome)* and you can
+  sign it out there;
+- live sync to the apps, and the audit log.
 
-Tokens en sleutels blijven enkel in het geheugen van het tabblad. Herladen,
-**Vergrendelen** of een tijd niets doen vergrendelt de kluis. De webkluis heeft
-HTTPS nodig (WebCrypto), net als de notities.
+Tokens and keys only stay in the tab's memory. Reloading,
+**Lock** or a period of inactivity locks the vault. The web vault needs
+HTTPS (WebCrypto), as do the notes.
 
-**Vergrendelen na inactiviteit.** Standaard na 15 minuten zonder activiteit (toetsen, klikken,
-scrollen). Kies het per browser op *Mijn kluis* > *Apps, apparaten en beveiliging* > kaart
-**Vergrendelen na inactiviteit**: 1, 5, 15 of 30 minuten, 1 uur of 4 uur. Het geldt meteen, voor de
-webkluis, Notities en de Configs-kluis, ook in andere tabbladen van die browser. Zoals de time-out
-van de kluis bij Bitwarden, maar zonder *Nooit*: een andere waarde in de browseropslag valt terug op
-15 minuten. Kies een korte tijd op een gedeelde computer.
+**Lock after inactivity.** By default after 15 minutes without activity (keys, clicks,
+scrolling). Choose it per browser on *My vault* > *Apps, devices and security* > card
+**Lock after inactivity**: 1, 5, 15 or 30 minutes, 1 hour or 4 hours. It applies immediately, for the
+web vault, Notes and the Configs vault, also in other tabs of that browser. Like Bitwarden's vault
+timeout, but without *Never*: another value in the browser storage falls back to
+15 minutes. Choose a short time on a shared computer.
 
 ### Passkeys (plugin `passkeys`)
 
-Passkeys die de Bitwarden-apps of -extensie bij een login bewaren, staan bij het item onder
-**Passkeys**: welk account op welk domein en wanneer aangemaakt (nooit de sleutel zelf). Bij
-**Bewerken** kan je er een **verwijderen**; na *Opslaan* is ze weg uit de kluis (de site kent ze nog:
-verwijder ze daar ook bij je beveiligingsinstellingen). Bij opslaan, delen met een gedeelde kluis en
-in de noodkit gaan passkeys mee: de webkluis versleutelt ze opnieuw met de sleutel van het item,
-zoals de Bitwarden-apps (vroeger bleven ze bij delen met de oude sleutel staan en gingen ze in de
-gedeelde kluis niet meer open). Aanmelden met een passkey uit de kluis kan met de Bitwarden-apps en
-met VaultX Invuller (zie [invuller.md](invuller.md#signing-in-with-a-passkey-from-the-vault-080-plugin-passkeys)).
-Met de plugin uit toont de webkluis ze niet, maar ze blijven bij opslaan gewoon staan.
+Passkeys the Bitwarden apps or extension store with a login are shown with the item under
+**Passkeys**: which account on which domain and when created (never the key itself). In
+**Edit** you can **delete** one; after *Save* it is gone from the vault (the site still knows it:
+delete it there too in your security settings). When saving, sharing with a shared vault and
+in the emergency kit, passkeys come along: the web vault re-encrypts them with the item's key,
+as the Bitwarden apps do (previously they kept the old key when shared and no longer opened in the
+shared vault). Signing in with a passkey from the vault works with the Bitwarden apps and
+with VaultX Invuller (see [invuller.md](invuller.md#signing-in-with-a-passkey-from-the-vault-080-plugin-passkeys)).
+With the plugin off the web vault does not show them, but they simply stay when saving.
 
-### Sneltoetsen en kopiëren vanuit de lijst
+### Shortcuts and copying from the list
 
-Naast elk login-item in de lijst staan knoppen: 👤 kopieert de gebruikersnaam, 🔑 het wachtwoord en
-⏱️ de verificatiecode (TOTP) van nu, zonder het item te openen. ⏱️ staat er enkel bij een item met
-een leesbare TOTP-sleutel. Het klembord wordt na 30 seconden leeggemaakt. Bij een item met *Master
-password opnieuw vragen* is er geen 🔑 en geen ⏱️: die kopieer je vanuit het item zelf.
+Next to each login item in the list are buttons: 👤 copies the username, 🔑 the password and
+⏱️ the current verification code (TOTP), without opening the item. ⏱️ is only shown for an item with
+a readable TOTP key. The clipboard is cleared after 30 seconds. An item with *Master
+password re-prompt* has no 🔑 and no ⏱️: copy those from the item itself.
 
-| Toets | Doet |
+| Key | Does |
 |---|---|
-| `/` | zoeken |
-| `Ctrl+O` (`⌘O` op Mac) | item openen op naam, gebruikersnaam of website (snelkiezer, ook vanuit het zoekveld) |
-| `n` | nieuw login-item |
-| `j` of ↓, `k` of ↑ | volgende of vorige item in de lijst |
-| `e` | geselecteerd item bewerken |
-| `u` / `p` / `t` | gebruikersnaam / wachtwoord / verificatiecode (TOTP) van het geselecteerde item kopiëren |
-| `Esc` | zoekveld verlaten of selectie sluiten |
+| `/` | search |
+| `Ctrl+O` (`⌘O` on Mac) | open an item by name, username or website (quick switcher, also from the search field) |
+| `n` | new login item |
+| `j` or ↓, `k` or ↑ | next or previous item in the list |
+| `e` | edit the selected item |
+| `u` / `p` / `t` | copy username / password / verification code (TOTP) of the selected item |
+| `Esc` | leave the search field or close the selection |
 
-Terwijl je in een veld typt of een item bewerkt, doen de letters niets; ook Ctrl- en
-Cmd-combinaties van de browser blijven werken (behalve Ctrl+O buiten de editor).
+While you type in a field or edit an item, the letters do nothing; the browser's Ctrl and
+Cmd combinations also keep working (except Ctrl+O outside the editor).
 
-Met `j`/`k` gaat ook de focus naar het gekozen item, zodat `Enter`, `u`, `p` en `t` erop werken.
+With `j`/`k` the focus also moves to the chosen item, so `Enter`, `u`, `p` and `t` work on it.
 
-**Grote kluis.** Vanaf 150 items in de lijst rendert de webkluis enkel de rijen in beeld (plus wat
-marge); de scrollbalk, `j`/`k`, de snelkiezer en de selectie werken zoals altijd, en een schermlezer
-hoort de plaats in de hele lijst ("item 2500 van 5000"). Een ander filter of een nieuwe zoekterm
-begint bovenaan. Zoeken in de pagina met `Ctrl+F` vindt dan enkel wat in beeld staat: gebruik het
-zoekveld (`/`). Met 5000 items (CI meet het, `e2e/web_vault_perf_e2e.py`) staat de lijst er ruim een
-seconde na het ontgrendelen en reageren zoeken, een andere map en scrollen in minder dan 0,1 s.
+**Large vault.** From 150 items in the list the web vault only renders the rows in view (plus some
+margin); the scroll bar, `j`/`k`, the quick switcher and the selection work as always, and a screen reader
+hears the position in the whole list ("item 2500 of 5000"). Another filter or a new search term
+starts at the top. Searching the page with `Ctrl+F` then only finds what is in view: use the
+search field (`/`). With 5000 items (CI measures it, `e2e/web_vault_perf_e2e.py`) the list is there just over a
+second after unlocking, and searching, switching folders and scrolling respond in under 0.1 s.
 
-Ook de server blijft vlot met een grote kluis: `/api/sync` (wat elke Bitwarden-app vraagt bij het
-openen en na elke push) en `/api/ciphers` met 5000 items in 200 mappen antwoorden in een vast
-aantal query's, lokaal in 0,3 tot 0,5 s, met ongeveer 450 bytes per item bovenop de versleutelde
-inhoud, en gecomprimeerd (gzip) in minder dan de helft. De test `tests/test_sync_large_vault.py`
-bewaakt dat in CI (hoogstens 4 s, 20 query's en 600 bytes per item).
+The server also stays fast with a large vault: `/api/sync` (what every Bitwarden app requests when
+opening and after every push) and `/api/ciphers` with 5000 items in 200 folders answer in a fixed
+number of queries, locally in 0.3 to 0.5 s, with about 450 bytes per item on top of the encrypted
+content, and compressed (gzip) in less than half. The test `tests/test_sync_large_vault.py`
+guards that in CI (at most 4 s, 20 queries and 600 bytes per item).
 
-**Snelkiezer (Ctrl+O)**, zoals in Notities en de Configs-kluis: typ een stuk van de naam (letters in
-volgorde volstaan), de gebruikersnaam of de website en druk Enter. Zonder zoekterm staan de recent
-geopende items bovenaan (per toestel, nieuwste eerst, het open item niet), dan je favorieten, dan de
-rest op naam. Een item telt als recent geopend als het een seconde open blijft, zodat `j`/`k` door de
-lijst niet elk item meetelt. De browser bewaart enkel de id's van de laatste 30, nooit namen,
-gebruikersnamen of adressen. Staat het item niet in de lijst die je bekijkt (andere map, zoekterm,
-archief), dan toont de lijst *Alle items* (of het *Archief*) zonder zoekterm. De focus staat daarna op
-het item: `u`, `p` en `t` kopiëren meteen. De prullenbak doet niet mee.
+**Quick switcher (Ctrl+O)**, as in Notes and the Configs vault: type part of the name (letters in
+order are enough), the username or the website and press Enter. Without a search term the recently
+opened items are at the top (per device, newest first, not the open item), then your favourites, then the
+rest by name. An item counts as recently opened if it stays open for a second, so that `j`/`k` through the
+list does not count every item. The browser only keeps the ids of the last 30, never names,
+usernames or addresses. If the item is not in the list you are looking at (another folder, search term,
+archive), the list shows *All items* (or the *Archive*) without a search term. The focus is then on
+the item: `u`, `p` and `t` copy right away. The trash does not take part.
 
-### Verificatiecodes (plugin `verificatiecodes`)
+### Verification codes (plugin `verificatiecodes`)
 
-Links bij *Alle items* en *Favorieten* staat **Verificatiecodes** zodra een item een leesbare
-TOTP-sleutel heeft, zoals het tabblad in de Bitwarden-app op gsm. De lijst toont dan per item de code
-van nu en de seconden die nog resten (de laatste 5 in een andere kleur); een klik op de code kopieert
-ze, net als `t` op het geselecteerde item. Zoeken werkt zoals altijd. Een item met *Master password
-opnieuw vragen* toont geen code in de lijst: open het item. Staat de plugin uit, dan verdwijnt enkel
-dit overzicht; de code staat nog gewoon bij elk item.
+On the left under *All items* and *Favourites* **Verification codes** appears as soon as an item has a readable
+TOTP key, like the tab in the Bitwarden app on a phone. The list then shows per item the current code
+and the seconds left (the last 5 in a different colour); a click on the code copies
+it, just like `t` on the selected item. Search works as always. An item with *Master password
+re-prompt* shows no code in the list: open the item. If the plugin is off, only
+this overview disappears; the code is still shown with every item.
 
-### Wachtwoord of wachtzin genereren
+### Generating a password or passphrase
 
-Bij een wachtwoord klik je *Genereren*; met ⚙ kies je de soort. Een **wachtwoord** (standaard 20
-tekens, met hoofdletters, kleine letters, cijfers en tekens) of een **wachtzin**: woorden uit de
-EFF-lijst (7776 woorden, zoals Bitwarden), met scheidingsteken, hoofdletter en een cijfer. Vijf
-woorden geven ongeveer 69 bits, zes ongeveer 82. Alles gebeurt in de browser; je laatste keuze
-blijft bewaard in die browser (enkel de instellingen, nooit een wachtwoord).
+For a password you click *Generate*; with ⚙ you choose the type. A **password** (20
+characters by default, with upper case, lower case, digits and symbols) or a **passphrase**: words from the
+EFF list (7776 words, like Bitwarden), with separator, capital and a digit. Five
+words give about 69 bits, six about 82. Everything happens in the browser; your last choice
+is kept in that browser (only the settings, never a password).
 
-## Equivalente domeinen
+## Equivalent domains
 
-Met de plugin `domeinen` (standaard aan) stel je op *Mijn kluis* > **Equivalente domeinen** groepen
-in van domeinen of IP-adressen die bij het invullen als één site gelden, zoals de domeinregels van
-Bitwarden. Met de groep `example.com, 192.168.1.10` stellen de Bitwarden-apps een login van
-`https://vault.example.com` ook voor op `https://192.168.1.10`, en omgekeerd.
+With the plugin `domeinen` (on by default) you set up groups on *My vault* > **Equivalent domains**
+of domains or IP addresses that count as one site when filling in, like Bitwarden's domain rules.
+With the group `example.com, 192.168.1.10` the Bitwarden apps also suggest a login for
+`https://vault.example.com` on `https://192.168.1.10`, and vice versa.
 
-- De **Bitwarden-apps** vergelijken het hoofddomein (`example.com`, niet `vault.example.com`) of het
-  IP-adres, en enkel bij items met het standaardtype *Domein*. De poort telt daar niet mee. Een
-  volledige hostnaam in een groep doet in de apps dus niets.
-- **VaultX Invuller** (0.9.3) blijft strenger: dezelfde poort, nooit een https-login op een
-  http-pagina, en twee hosts onder hetzelfde domein van een groep blijven verschillende sites. Daar
-  mag een groep ook een volledige hostnaam hebben (`vault.example.com`) voor een nauwere koppeling.
-  Zie de [veiligheidsregels van de Invuller](invuller.md#security-rules).
-- De groepen gaan mee met de sync (`domains` in `/api/sync`, niet met `excludeDomains=true`). Een
-  wijziging stuurt *SyncSettings* naar je apparaten; de apps halen ze op bij hun volgende sync. Een
-  app die domeinregels zelf kan wijzigen, doet dat via `PUT /api/settings/domains`.
-- Bitwarden heeft ook een vaste lijst van grote sites (google.com = youtube.com, ...). Die levert
-  VaultX niet mee: `globalEquivalentDomains` is altijd leeg, en wat een app daarover terugstuurt,
-  wordt genegeerd.
-- Minstens twee domeinen per groep, hoogstens 50 per groep en 100 groepen. VaultX schoont op: kleine
-  letters, zonder `https://`, pad of poort, internationale namen als punycode. Een onvolledig
-  IP-adres (`192.168.1`) weigert hij met een duidelijke fout.
-- Staat de plugin uit, dan blijven je groepen bewaard, maar de sync stuurt een lege lijst en wijzigen
-  kan niet (404).
+- The **Bitwarden apps** compare the base domain (`example.com`, not `vault.example.com`) or the
+  IP address, and only for items with the default type *Domain*. The port does not count there. A
+  full host name in a group therefore does nothing in the apps.
+- **VaultX Invuller** (0.9.3) stays stricter: the same port, never an https login on an
+  http page, and two hosts under the same domain of a group remain different sites. There
+  a group may also contain a full host name (`vault.example.com`) for a narrower link.
+  See the [Invuller's security rules](invuller.md#security-rules).
+- The groups come along with the sync (`domains` in `/api/sync`, not with `excludeDomains=true`). A
+  change sends *SyncSettings* to your devices; the apps fetch them on their next sync. An
+  app that can change domain rules itself does so via `PUT /api/settings/domains`.
+- Bitwarden also has a fixed list of big sites (google.com = youtube.com, ...). VaultX does not
+  ship it: `globalEquivalentDomains` is always empty, and whatever an app sends back about it is
+  ignored.
+- At least two domains per group, at most 50 per group and 100 groups. VaultX cleans up: lower
+  case, without `https://`, path or port, international names as punycode. An incomplete
+  IP address (`192.168.1`) is refused with a clear error.
+- If the plugin is off, your groups are kept, but the sync sends an empty list and changing
+  is not possible (404).
 
-## Beveiligingsmeldingen
+## Security notices
 
-Bovenaan *Mijn kluis* toont VaultX wat je moet weten, in plaats van een e-mail zoals Bitwarden:
+At the top of *My vault* VaultX shows what you need to know, instead of an e-mail as Bitwarden does:
 
-- **Nieuw apparaat aangemeld**: een app, extensie, CLI of browser die voor het eerst inlogt (met
-  type, naam en IP). Het allereerste apparaat van je kluis telt niet.
-- **Mislukte aanmeldingen**: vanaf 3 mislukte pogingen met je master password, met de IP-adressen.
-- **Noodtoegang**: je vertrouwde persoon vroeg toegang aan, bekeek je kluis of nam hem over.
-- **Passkey om te ontgrendelen gekoppeld** (plugin `kluis-passkey`): met naam en IP. Die passkey opent
-  je kluis zonder master password, dus de melding verschijnt ook als de plugin intussen uit staat. Is
-  hij al weer weg, dan zegt de melding dat.
+- **New device signed in**: an app, extension, CLI or browser signing in for the first time (with
+  type, name and IP). The very first device of your vault does not count.
+- **Failed sign-ins**: from 3 failed attempts with your master password, with the IP addresses.
+- **Emergency access**: your trusted contact requested access, viewed your vault or took it over.
+- **Passkey for unlocking linked** (plugin `kluis-passkey`): with name and IP. That passkey opens
+  your vault without a master password, so the notice also appears if the plugin has been turned off
+  in the meantime. If it is already gone again, the notice says so.
 
-Meldingen van de laatste 30 dagen blijven staan tot je op **Gezien** klikt; daarna verschijnt enkel
-wat nieuw is. Alles komt uit de auditlog en de lijst met apparaten, er wordt niets extra bewaard
-behalve het moment van *Gezien*. API: `GET /api/v1/me/vault/notices`,
+Notices from the last 30 days stay until you click **Seen**; after that only
+what is new appears. Everything comes from the audit log and the device list, nothing extra is stored
+except the moment of *Seen*. API: `GET /api/v1/me/vault/notices`,
 `POST /api/v1/me/vault/notices/dismiss`.
 
-## Wachtwoordgezondheid
+## Password health
 
-In de webkluis staat links onder **Gezondheid**:
+In the web vault, on the left under **Health**:
 
-- **Zwakke wachtwoorden**: kort, voorspelbaar (`qwerty`, `1234`, een jaartal) of een bekend
-  woord. Een ruwe schatting in de browser; VaultX weigert nooit een wachtwoord bij het opslaan.
-- **Dubbele wachtwoorden**: hetzelfde wachtwoord bij meer dan één item.
-- **Gelekte wachtwoorden**: de browser berekent de SHA-1 van elk wachtwoord en stuurt enkel de
-  eerste 5 tekens naar VaultX (`GET /api/v1/password-health/pwned/<5 tekens>`). VaultX haalt bij
-  Have I Been Pwned alle hashes met dat begin op (met opvulling) en de browser zoekt zelf of de
-  rest erin staat (k-anonimiteit). VaultX en HIBP zien dus nooit het wachtwoord of de volledige
-  hash. VaultX onthoudt antwoorden een uur.
-- **Onveilige websites** (backlog 238), zoals *Unsecured websites* van Bitwarden: logins met een
-  adres op `http://`, waar het wachtwoord leesbaar over het netwerk gaat. De lijst toont het adres
-  (met *(LAN)* voor je eigen netwerk: privé-IP's, `localhost`, namen zonder punt of op `.lan`,
-  `.local`, `.home.arpa`, `.internal`); het item zelf een link om het adres met `https://` te proberen.
-  Werkt dat, pas dan het adres aan (*Bewerken > Website*). Op het LAN geeft NPM https met een eigen
-  certificaat. Alles in de browser, de server ziet niets.
+- **Weak passwords**: short, predictable (`qwerty`, `1234`, a year) or a known
+  word. A rough estimate in the browser; VaultX never refuses a password when saving.
+- **Reused passwords**: the same password on more than one item.
+- **Exposed passwords**: the browser computes the SHA-1 of every password and only sends the
+  first 5 characters to VaultX (`GET /api/v1/password-health/pwned/<5 characters>`). VaultX fetches
+  all hashes with that prefix from Have I Been Pwned (with padding) and the browser checks itself whether the
+  rest is among them (k-anonymity). So VaultX and HIBP never see the password or the full
+  hash. VaultX remembers answers for an hour.
+- **Unsecured websites** (backlog 238), like Bitwarden's *Unsecured websites*: logins with an
+  `http://` address, where the password travels readable over the network. The list shows the address
+  (with *(LAN)* for your own network: private IPs, `localhost`, names without a dot or on `.lan`,
+  `.local`, `.home.arpa`, `.internal`); the item itself a link to try the address with `https://`.
+  If that works, change the address (*Edit > Website*). On the LAN NPM provides https with its own
+  certificate. Everything in the browser, the server sees nothing.
 
-Bij elk item in die lijsten staat 🔁 **Wachtwoord wijzigen**: dat opent
-`/.well-known/change-password` van de site, die de meeste grote sites doorsturen naar hun
-wijzigpagina. De Invuller toont dezelfde knop in een melding na het invullen (zie
+Every item in those lists has 🔁 **Change password**: it opens the site's
+`/.well-known/change-password`, which most big sites redirect to their
+change page. The Invuller shows the same button in a notice after filling in (see
 [invuller.md](invuller.md#what-0916-adds)).
 
-### Dubbele items samenvoegen
+### Merging duplicate items
 
-Onder **Gezondheid > Dubbele items** zoekt de webkluis logins die over hetzelfde gaan: dezelfde
-gebruikersnaam op dezelfde site (of, zonder adres, dezelfde naam en hetzelfde wachtwoord), per
-kluis. **Samenvoegen** houdt het item met bijlagen, anders het jongste, en neemt van de andere de
-adressen, extra velden, notities, passkeys, TOTP en wachtwoordgeschiedenis over; de andere gaan naar
-de prullenbak (terug te zetten). Items met bijlagen gaan nooit naar de prullenbak. Alles in de
-browser: de server ziet enkel gewone wijzigingen.
+Under **Health > Duplicate items** the web vault looks for logins that are about the same thing: the same
+username on the same site (or, without an address, the same name and the same password), per
+vault. **Merge** keeps the item with attachments, otherwise the newest, and takes over from the others the
+addresses, extra fields, notes, passkeys, TOTP and password history; the others go to
+the trash (can be restored). Items with attachments never go to the trash. Everything in the
+browser: the server only sees ordinary changes.
 
-### Vanzelf controleren, onthouden en melden
+### Checking, remembering and notifying by itself
 
-- De webkluis controleert **vanzelf hoogstens één keer per dag**, op de achtergrond nadat je de
-  kluis ontgrendelt (de server zegt of de laatste controle ouder is dan 24 uur).
-  *Opnieuw controleren* kan altijd.
-- Na een volledige controle krijgt de server enkel **welke items** gelekt zijn (ids) en hoeveel
-  wachtwoorden gecontroleerd werden: geen wachtwoord, geen hash en geen aantal keer gelekt
-  (`PUT /api/v1/password-health/leaks`, tabellen `vault_leak_marks` en `vault_leak_checks`).
-  Zo blijft *Gelekte wachtwoorden* gevuld na herladen (zonder aantal: *gelekt*), en weet
-  SSO > Overzicht het ook als de kluis dicht is.
-- Een item waarvan je het wachtwoord na de controle wijzigt of dat in de prullenbak staat, telt
-  meteen niet meer mee; de volgende controle ruimt het ook bij de server op.
-- **Melding**: vindt een controle een item dat de vorige keer nog niet gelekt was, dan stuurt
-  VaultX *Gelekt wachtwoord in je kluis* via ntfy (prioriteit 3, enkel het aantal, geen namen),
-  en *Opgelost* als er geen gelekte wachtwoorden meer zijn. Enkel voor de kluis van een
-  instantiebeheerder, zoals de andere meldingen over je eigen kluis
+- The web vault checks **by itself at most once a day**, in the background after you unlock the
+  vault (the server says whether the last check is older than 24 hours).
+  *Check again* is always possible.
+- After a full check the server only gets **which items** are exposed (ids) and how many
+  passwords were checked: no password, no hash and no exposure count
+  (`PUT /api/v1/password-health/leaks`, tables `vault_leak_marks` and `vault_leak_checks`).
+  That way *Exposed passwords* stays filled after reloading (without a count: *exposed*), and
+  SSO > Overview knows it too when the vault is locked.
+- An item whose password you change after the check, or that is in the trash, stops counting
+  immediately; the next check also cleans it up on the server.
+- **Notification**: if a check finds an item that was not exposed the previous time,
+  VaultX sends *Gelekt wachtwoord in je kluis* (exposed password in your vault) via ntfy (priority 3, only the count, no names),
+  and *Opgelost* (resolved) when there are no exposed passwords left. Only for the vault of an
+  instance admin, like the other notifications about your own vault
   ([ntfy.md](ntfy.md)).
-- **Per app**: *Apps controleren…* zet apps met een zwak, hergebruikt of gelekt wachtwoord
-  bovenaan, met een badge per probleem. SSO > Overzicht toont dezelfde badges bij het
-  autofill-account en de noodlogin van elke app (gelekt ook met de kluis dicht; zwak en
-  hergebruikt enkel met een ontgrendelde kluis).
+- **Per app**: *Check apps…* puts apps with a weak, reused or exposed password
+  at the top, with a badge per problem. SSO > Overview shows the same badges for the
+  autofill account and the emergency login of every app (exposed also with the vault locked; weak and
+  reused only with an unlocked vault).
 
-Uitzetten: `VAULTX_HIBP_ENABLED=false` of Integraties > *Have I Been Pwned* (de knop geeft dan
-een melding en de webkluis controleert niet meer vanzelf). De server moet
-`api.pwnedpasswords.com` over https kunnen bereiken. Lukt dat niet (node zonder internet,
-firewall), dan toont *Gelekte wachtwoorden* **Lekcheck niet bereikbaar** met de reden (bv.
-`ConnectError`) in plaats van een fout; de API geeft dan 503 met `error: leakcheck_unreachable`.
-VaultX onthoudt dat twee minuten: zolang faalt elke vraag meteen en controleert de webkluis niet
-vanzelf; daarna probeert ze het opnieuw. Wat gelekt was, blijft gemarkeerd. De e2e-tests zetten het
-uit (`e2e/run.sh`) of praten met een nep-HIBP in de browser.
+To turn it off: `VAULTX_HIBP_ENABLED=false` or Integrations > *Have I Been Pwned* (the button then gives
+a notice and the web vault no longer checks by itself). The server must be able to reach
+`api.pwnedpasswords.com` over https. If that fails (node without internet,
+firewall), *Exposed passwords* shows **Leak check unreachable** with the reason (e.g.
+`ConnectError`) instead of an error; the API then returns 503 with `error: leakcheck_unreachable`.
+VaultX remembers that for two minutes: during that time every request fails immediately and the web vault does not check
+by itself; after that it tries again. What was exposed stays marked. The e2e tests turn it
+off (`e2e/run.sh`) or talk to a fake HIBP in the browser.
 
-### Waar kan tweestapsverificatie aan? (plugin `tweestap-mogelijk`)
+### Where can two-step verification be turned on? (plugin `tweestap-mogelijk`)
 
-Zoals het rapport *Inactive two-step login* van Bitwarden. Standaard uit: zet het aan bij
-*Instellingen > Plugins*. Dan staat onder **Gezondheid** ook **Tweestap mogelijk**: logins zonder
-TOTP-sleutel waarvan een adres bij een site hoort die tweestapsverificatie met een authenticator-app
-aanbiedt (ook een subdomein: `login.example.com` hoort bij `example.com`). Het item toont dan
-*Tweestapsverificatie* met een link naar de handleiding van die site. Zet het aan op de site en bewaar
-de sleutel in het item (*Bewerken > TOTP-sleutel*): dan vult VaultX ook de code in.
+Like Bitwarden's *Inactive two-step login* report. Off by default: turn it on in
+*Settings > Plugins*. Then **Health** also shows **Two-step possible**: logins without a
+TOTP key with an address that belongs to a site offering two-step verification with an authenticator app
+(also a subdomain: `login.example.com` belongs to `example.com`). The item then shows
+*Two-step verification* with a link to that site's guide. Turn it on at the site and store
+the key in the item (*Edit > TOTP key*): then VaultX also fills in the code.
 
-- De lijst komt van [2FA Directory](https://2fa.directory) (MIT-licentie), enkel de sites met TOTP
-  (`https://api.2fa.directory/v4/totp.json`). VaultX haalt ze **hoogstens eens per week** op, en enkel als
-  iemand *Tweestap mogelijk* opent; een beheerder kan ook *Lijst nu ophalen*. De lijst staat in de
-  database (`twofa_directory`): alle nodes tonen dezelfde, en lukt het ophalen niet, dan blijft de vorige
-  staan en zegt de webkluis waarom. Een mislukte poging wordt een uur onthouden.
-- **Je browser vergelijkt**: de webkluis haalt de hele lijst bij VaultX
-  (`GET /api/v1/tweestap/sites`, met ETag) en vergelijkt ze met de adressen in je ontgrendelde kluis.
-  VaultX ziet dus niet welke sites in je kluis staan; 2FA Directory ziet enkel het IP-adres van VaultX.
-- Adressen op je thuisnetwerk (IP-adressen, namen zonder punt) staan nooit in de lijst. Enkel
-  handleidingen met `https://` worden een link.
-- Lijst nu ophalen (beheerders): `POST /api/v1/tweestap/vernieuwen`, met een regel in de auditlog.
-  De server moet `api.2fa.directory` over https kunnen bereiken.
+- The list comes from [2FA Directory](https://2fa.directory) (MIT licence), only the sites with TOTP
+  (`https://api.2fa.directory/v4/totp.json`). VaultX fetches it **at most once a week**, and only when
+  someone opens *Two-step possible*; an admin can also click *Fetch list now*. The list is stored in the
+  database (`twofa_directory`): all nodes show the same one, and if fetching fails, the previous one
+  stays and the web vault says why. A failed attempt is remembered for an hour.
+- **Your browser compares**: the web vault fetches the whole list from VaultX
+  (`GET /api/v1/tweestap/sites`, with ETag) and compares it with the addresses in your unlocked vault.
+  So VaultX does not see which sites are in your vault; 2FA Directory only sees VaultX's IP address.
+- Addresses on your home network (IP addresses, names without a dot) are never in the list. Only
+  guides with `https://` become a link.
+- Fetch list now (admins): `POST /api/v1/tweestap/vernieuwen`, with a line in the audit log.
+  The server must be able to reach `api.2fa.directory` over https.
 
-## Noodkit
+## Emergency kit
 
-*Noodkit…* onderaan links in de webkluis maakt na je master password twee bestanden:
+*Emergency kit…* at the bottom left of the web vault creates two files after your master password:
 
-- `vaultx-noodkit-<datum>.json`: je hele kluis (zonder prullenbak en bijlagen, met passkeys) in het formaat
-  van Bitwarden *JSON, met wachtwoord beveiligd*, versleuteld met een apart exportwachtwoord
-  (AES-256, PBKDF2-SHA256 600.000 iteraties). De browser opent het bestand meteen nog eens
-  ter controle. Zet het op een USB-stick.
-  Met *Ook mijn notities* (standaard aan als de plugin *Notities* aan staat) gaan ook je
-  notities mee: elke notitie als beveiligde notitie `map/titel.md` in de map *Notities (VaultX)*,
-  lange notities in delen van maximaal 5.000 tekens (`… (deel 1/3)`), zodat Bitwarden ze
-  aanvaardt. Zo lees je ze ook zonder VaultX.
-- `vaultx-noodkit-blad-<datum>.html`: een blad om af te drukken met de stappen om terug te
-  zetten, de SHA-256 van het bestand en lege regels voor het exportwachtwoord (met de hand).
-  Er staan geen geheimen op.
+- `vaultx-noodkit-<date>.json`: your whole vault (without trash and attachments, with passkeys) in
+  Bitwarden's *JSON, password protected* format, encrypted with a separate export password
+  (AES-256, PBKDF2-SHA256 600,000 iterations). The browser opens the file once more right away
+  as a check. Put it on a USB stick.
+  With *Also my notes* (on by default if the plugin *Notes* is on) your
+  notes come along too: every note as a secure note `folder/title.md` in the folder *Notities (VaultX)*,
+  long notes in parts of at most 5,000 characters (`… (deel 1/3)`), so that Bitwarden
+  accepts them. That way you can read them without VaultX too.
+- `vaultx-noodkit-blad-<date>.html`: a sheet to print with the steps to
+  restore, the SHA-256 of the file and empty lines for the export password (by hand).
+  It contains no secrets.
 
-Terugzetten kan in VaultX (Bitwarden-extensie of -desktopapp: *Importeren*, of
-`bw import bitwardenjson <bestand> --passwordenv VAR`) en ook zonder VaultX in Bitwarden of
-Vaultwarden. De e2e-test importeert zo'n bestand met de echte Bitwarden-CLI. VaultX zelf ziet
-de export niet: alles gebeurt in de browser. Wel komt er een regel `vault.export` in de auditlog
-met enkel het aantal items en notities (zie [Auditlog](audit.md#exports-and-imports-of-your-data)).
+Restoring works in VaultX (Bitwarden extension or desktop app: *Import*, or
+`bw import bitwardenjson <file> --passwordenv VAR`) and also without VaultX in Bitwarden or
+Vaultwarden. The e2e test imports such a file with the real Bitwarden CLI. VaultX itself does not see
+the export: everything happens in the browser. There is a line `vault.export` in the audit log
+with only the number of items and notes (see [Audit log](audit.md#exports-and-imports-of-your-data)).
 
-## Exporteren en importeren met bijlagen
+## Exporting and importing with attachments
 
-Plugin `kluis-export` (standaard aan). Onderaan links in de webkluis:
+Plugin `kluis-export` (on by default). At the bottom left of the web vault:
 
-- **Exporteren…** maakt na je master password een export van je persoonlijke items (zonder
-  prullenbak en gedeelde kluizen, met passkeys) in het formaat van Bitwarden:
-  - `.zip` met bijlagen, zoals de zip-export van Bitwarden: `data.json` en
-    `attachments/<naam van het item>/<bestand>`, plus `LEESMIJ.txt`. Bij elk item staat in
-    `data.json` welke bestanden erbij horen (`vaultxAttachments`; Bitwarden negeert dat veld),
-    zodat een import niets hoeft te raden.
-  - `.json`: enkel de items, zoals de noodkit.
+- **Export…** creates, after your master password, an export of your personal items (without
+  trash and shared vaults, with passkeys) in Bitwarden's format:
+  - `.zip` with attachments, like Bitwarden's zip export: `data.json` and
+    `attachments/<item name>/<file>`, plus `LEESMIJ.txt` (`README.txt` in English). For every item
+    `data.json` says which files belong to it (`vaultxAttachments`; Bitwarden ignores that field),
+    so an import does not need to guess.
+  - `.json`: only the items, like the emergency kit.
 
-  **Met een wachtwoord** (standaard) is `data.json` de export *JSON, met wachtwoord beveiligd*
-  (PBKDF2-SHA256, 600.000 iteraties) en is elke bijlage versleuteld met een eigen sleutel die enkel
-  in die versleutelde `data.json` staat, onder een neutrale naam (`attachments/1/1.bin`): wie de
-  zip zonder wachtwoord opent, ziet geen namen van items of bestanden. Bitwarden en Vaultwarden
-  importeren `data.json` met hetzelfde wachtwoord; de bijlagen opent enkel VaultX. **Zonder
-  wachtwoord** staat alles leesbaar in het bestand, en de webkluis waarschuwt daarvoor. Een bijlage
-  die niet lukt, houdt de export niet tegen: ze staat in het overzicht na afloop.
-- **Importeren…** leest een export van VaultX of Bitwarden: `.json` (met of zonder wachtwoord, ook
-  met Argon2id) of `.zip` met bijlagen. De items komen erbij in je persoonlijke kluis; bestaande
-  items blijven staan (dezelfde export twee keer importeren geeft alles twee keer). Een map die er
-  al is, wordt hergebruikt (dezelfde map uit dezelfde kluis, anders dezelfde naam). Items zonder
-  bijlagen gaan in grote stukken naar de server, zoals bij `bw import`; items met bijlagen één voor
-  één, met elke bijlage opnieuw versleuteld met een eigen sleutel. Bij een zip van Bitwarden zoekt
-  VaultX de bijlagen op de naam van het item, want Bitwarden zet daar niets over in `data.json`;
-  hebben twee items dezelfde naam, dan zegt de webkluis welke je moet nakijken. Bijlagen die bij
-  geen item horen, komen samen in de notitie *Bijlagen zonder item (import `<datum>`)*. Een export
-  die enkel met het eigen account opengaat (*account beperkt* in Bitwarden) importeer je met een
-  Bitwarden-app.
-- **Importeren…** leest ook een **CSV** met wachtwoorden (backlog 256), zoals Bitwarden. VaultX herkent
-  het programma aan de kolommen:
+  **With a password** (default) `data.json` is the *JSON, password protected* export
+  (PBKDF2-SHA256, 600,000 iterations) and every attachment is encrypted with its own key that is only
+  in that encrypted `data.json`, under a neutral name (`attachments/1/1.bin`): whoever opens the
+  zip without the password sees no item or file names. Bitwarden and Vaultwarden
+  import `data.json` with the same password; only VaultX opens the attachments. **Without a
+  password** everything is readable in the file, and the web vault warns about that. An attachment
+  that fails does not stop the export: it is listed in the summary afterwards.
+- **Import…** reads an export from VaultX or Bitwarden: `.json` (with or without a password, also
+  with Argon2id) or `.zip` with attachments. The items are added to your personal vault; existing
+  items stay (importing the same export twice gives everything twice). A folder that already
+  exists is reused (the same folder from the same vault, otherwise the same name). Items without
+  attachments go to the server in large batches, as with `bw import`; items with attachments one by
+  one, with every attachment re-encrypted with its own key. With a Bitwarden zip
+  VaultX finds the attachments by the item's name, because Bitwarden puts nothing about it in `data.json`;
+  if two items have the same name, the web vault says which ones to check. Attachments that belong to
+  no item are collected in the note *Bijlagen zonder item (import `<date>`)* (attachments without an item). An export
+  that only opens with your own account (*account restricted* in Bitwarden) is imported with a
+  Bitwarden app.
+- **Import…** also reads a **CSV** with passwords (backlog 256), like Bitwarden. VaultX recognises
+  the program by its columns:
 
-  | Uit | Waar je de CSV maakt | Wat meekomt |
+  | From | Where you create the CSV | What comes along |
   |-----|----------------------|-------------|
-  | Edge, Chrome (en andere Chromium-browsers) | Edge: menu ... > *Wachtwoorden* > ... > *Wachtwoorden exporteren* (niet op een gsm); Chrome: Google Wachtwoordmanager > Instellingen > *Wachtwoorden exporteren* | naam, adres, gebruikersnaam, wachtwoord, notitie; `android://`-adressen worden `androidapp://` |
-  | Firefox | `about:logins` > ... > *Wachtwoorden exporteren* | adres (de naam wordt de host), gebruikersnaam, wachtwoord |
-  | Safari, Wachtwoorden (Apple) | Bestand > *Wachtwoorden exporteren* | naam, adres, gebruikersnaam, wachtwoord, notitie, verificatiecode |
-  | Bitwarden (CSV) | *Exporteren* > `.csv` | map, favoriet, logins en notities, eigen velden, meerdere adressen, verificatiecode |
-  | KeePassXC, KeePass 1 | Database > *Exporteren* > CSV | groep als map (zonder `Root/`), verificatiecode (KeePassXC) |
-  | 1Password | *Exporteren* > CSV | favoriet, gearchiveerd, verificatiecode, notitie |
-  | LastPass | *Geavanceerd* > *Exporteren* | groep als map, favoriet, beveiligde notities als notitie |
-  | Proton Pass | Instellingen > *Exporteren* > CSV | kluis als map, logins en notities (geen aliassen of kaarten) |
+  | Edge, Chrome (and other Chromium browsers) | Edge: menu ... > *Passwords* > ... > *Export passwords* (not on a phone); Chrome: Google Password Manager > Settings > *Export passwords* | name, address, username, password, note; `android://` addresses become `androidapp://` |
+  | Firefox | `about:logins` > ... > *Export Passwords* | address (the name becomes the host), username, password |
+  | Safari, Passwords (Apple) | File > *Export Passwords* | name, address, username, password, note, verification code |
+  | Bitwarden (CSV) | *Export* > `.csv` | folder, favourite, logins and notes, custom fields, multiple addresses, verification code |
+  | KeePassXC, KeePass 1 | Database > *Export* > CSV | group as folder (without `Root/`), verification code (KeePassXC) |
+  | 1Password | *Export* > CSV | favourite, archived, verification code, note |
+  | LastPass | *Advanced* > *Export* | group as folder, favourite, secure notes as notes |
+  | Proton Pass | Settings > *Export* > CSV | vault as folder, logins and notes (no aliases or cards) |
 
-  Een CSV van een browser heeft geen mappen: standaard komt alles in een eigen map (bv. *Uit Edge of
-  Chrome*), om na te kijken. Wat al in je kluis staat (zelfde site, gebruikersnaam en wachtwoord) of
-  twee keer in het bestand, slaat VaultX standaard over; het venster zegt hoeveel. Een CSV in UTF-8
-  (zoals de browsers hem maken) of uit Excel (Windows-1252, puntkomma) gaat allebei. **Verwijder de
-  CSV na de import**: alle wachtwoorden staan er leesbaar in. Haal ze daarna ook uit je browser weg en
-  zet het opslaan van wachtwoorden daar uit, zodat [VaultX Invuller](invuller.md) of de
-  Bitwarden-extensie invult.
+  A browser CSV has no folders: by default everything goes into its own folder (e.g. *Uit Edge of
+  Chrome*, "From Edge or Chrome"), to review. What is already in your vault (same site, username and password) or
+  appears twice in the file is skipped by default; the window says how many. A CSV in UTF-8
+  (as the browsers create it) or from Excel (Windows-1252, semicolon) both work. **Delete the
+  CSV after the import**: all passwords are readable in it. Then also remove them from your browser and
+  turn off password saving there, so that [VaultX Invuller](invuller.md) or the
+  Bitwarden extension fills in.
 
-Alles gebeurt in de browser; de server ziet niets onversleuteld. In de auditlog staat
-`vault.export` met het formaat, de aantallen en of het versleuteld was; een import zet er
-`vault.import` en `vault.item.create` in. Een export geeft ook de ntfy-melding *Kluis geëxporteerd*,
-met *ONVERSLEUTELD* erbij als er geen wachtwoord op stond (zie [ntfy.md](ntfy.md)).
+Everything happens in the browser; the server sees nothing unencrypted. The audit log has
+`vault.export` with the format, the counts and whether it was encrypted; an import adds
+`vault.import` and `vault.item.create`. An export also gives the ntfy notification *Kluis geëxporteerd* (vault exported),
+with *ONVERSLEUTELD* (unencrypted) added if it had no password (see [ntfy.md](ntfy.md)).
 
-## Wachtwoorden roteren (NPM, Proxmox, OPNsense)
+## Rotating passwords (NPM, Proxmox, OPNsense)
 
-Bij een login-item staat *Roteren…* (enkel voor beheerders). VaultX:
+A login item has *Rotate…* (admins only). VaultX:
 
-1. meldt zich aan in de app met het huidige wachtwoord (lukt dat niet, dan stopt het hier);
-2. maakt in de browser een nieuw wachtwoord van 24 tekens en bewaart het in het item; het oude
-   gaat naar de wachtwoordgeschiedenis;
-3. zet het nieuwe wachtwoord via de API in de app en meldt zich ermee aan ter controle;
-4. weigert de app, dan gaat het kluisitem terug naar het oude wachtwoord. Bij NPM zet VaultX ook
-   de app terug als aanmelden met het nieuwe niet lukt.
+1. signs in to the app with the current password (if that fails, it stops here);
+2. creates a new 24-character password in the browser and stores it in the item; the old one
+   goes to the password history;
+3. sets the new password in the app via the API and signs in with it as a check;
+4. if the app refuses, the vault item goes back to the old password. With NPM VaultX also restores
+   the app if signing in with the new one fails.
 
-| App | Hoe | Voorwaarden |
+| App | How | Requirements |
 |---|---|---|
-| NPM | `POST /api/tokens`, `PUT /api/users/<id>/auth` | het eigen account van het item |
-| Proxmox VE/PBS | ticket, `PUT /access/password` | realm `pve` of `pbs`; `root@pam` (break-glass) nooit |
-| OPNsense | `GET /api/auth/user/search`, `POST /api/auth/user/set/<uuid>` | velden `vx:opnsense-key` en `vx:opnsense-secret` (API-sleutel van een beheerder); `root` nooit; aanmelden test je zelf |
+| NPM | `POST /api/tokens`, `PUT /api/users/<id>/auth` | the item's own account |
+| Proxmox VE/PBS | ticket, `PUT /access/password` | realm `pve` or `pbs`; never `root@pam` (break-glass) |
+| OPNsense | `GET /api/auth/user/search`, `POST /api/auth/user/set/<uuid>` | fields `vx:opnsense-key` and `vx:opnsense-secret` (an admin's API key); never `root`; test signing in yourself |
 
-Gebruikt een NPM-koppeling van VaultX hetzelfde NPM-account (zelfde adres en gebruiker), dan krijgt
-ze het nieuwe wachtwoord mee.
+If a VaultX NPM connection uses the same NPM account (same address and user), it gets
+the new password too.
 
-Velden in het item: `vx:rotate` (npm, proxmox of opnsense; VaultX zet het na de eerste keer),
-`vx:tls = skip` voor een zelfondertekend certificaat. Het adres komt uit de websites van het item.
+Fields in the item: `vx:rotate` (npm, proxmox or opnsense; VaultX sets it after the first time),
+`vx:tls = skip` for a self-signed certificate. The address comes from the item's websites.
 
-De browser mag de apps niet rechtstreeks aanspreken (CSP, en ze staan op het LAN), dus het oude
-en nieuwe wachtwoord gaan één keer door het geheugen van de VaultX-server. Ze worden niet bewaard
-en niet gelogd; de audit (`vault.rotate`) bevat enkel app, gebruiker en resultaat.
+The browser may not talk to the apps directly (CSP, and they are on the LAN), so the old
+and new password pass once through the VaultX server's memory. They are not stored
+and not logged; the audit (`vault.rotate`) only contains app, user and result.
 
-## Gedeelde kluizen (organisaties en collecties)
+## Shared vaults (organisations and collections)
 
-Een gedeelde kluis hoort bij een organisatie in VaultX en is voor de Bitwarden-apps een gewone
-Bitwarden-organisatie: de extensie, de desktop-app, de CLI en de mobiele apps tonen de gedeelde
-items naast je persoonlijke kluis.
+A shared vault belongs to an organisation in VaultX and is an ordinary Bitwarden organisation
+for the Bitwarden apps: the extension, the desktop app, the CLI and the mobile apps show the shared
+items next to your personal vault.
 
-**Wie erin mag, komt uit Authentik.** Lid van de organisatie ben je via de groep `vaultx:<org>`,
-beheerder via `vaultx:<org>:admin` of `:owner`, lid van een team via `vaultx:<org>/<team>`.
-Haal je iemand uit een groep, dan verdwijnt zijn toegang bij de volgende login. Zijn bewaarde
-organisatiesleutel blijft dan staan: komt hij terug in de groep, dan heeft hij meteen weer
-toegang, zodat een hapering bij het inloggen niemand opnieuw laat bevestigen.
+**Who gets in comes from Authentik.** You are a member of the organisation via the group `vaultx:<org>`,
+admin via `vaultx:<org>:admin` or `:owner`, member of a team via `vaultx:<org>/<team>`.
+If you remove someone from a group, their access disappears at their next login. Their stored
+organisation key stays: if they come back into the group, they have access again right away,
+so a hiccup at login does not force anyone to be confirmed again.
 
-**Iemand uit de organisatie halen.** Haalt een beheerder een (handmatig toegevoegd) lid uit de
-organisatie in VaultX zelf, dan verdwijnen ook zijn bewaarde organisatiesleutel en de toegang tot
-collecties die hij persoonlijk kreeg, en synchroniseren zijn apps meteen. Komt hij later terug,
-dan moet een beheerder hem opnieuw bevestigen, zoals bij Bitwarden (backlog 156). De activiteit
-van de gedeelde kluis toont wie de sleutel introk.
+**Removing someone from the organisation.** If an admin removes a (manually added) member from the
+organisation in VaultX itself, their stored organisation key and the access to
+collections they got personally disappear too, and their apps sync immediately. If they come back later,
+an admin has to confirm them again, as with Bitwarden (backlog 156). The shared vault's activity
+shows who revoked the key.
 
-**Aanzetten (beheerder, eenmalig).** Mijn kluis > Items > ontgrendel de webkluis > in de zijbalk
-bij *Gedeelde kluizen* op **beheren** > *Gedeelde kluis aanzetten*. Je browser maakt de
-organisatiesleutel; VaultX krijgt hem enkel versleuteld met de publieke sleutel van elk lid.
+**Turning it on (admin, once).** My vault > Items > unlock the web vault > in the sidebar
+next to *Shared vaults* click **manage** > *Turn on shared vault*. Your browser creates the
+organisation key; VaultX only gets it encrypted with each member's public key.
 
-**Leden bevestigen.** Een nieuw lid ziet niets tot een beheerder hem bevestigt (knop
-*Bevestigen…* in hetzelfde venster). Dat kan pas als het lid zijn kluis heeft geactiveerd. Bij
-bevestigen versleutelt jouw browser de organisatiesleutel voor dat lid. Wachten er leden, dan
-meldt de webkluis dat bovenaan na het ontgrendelen, met één knop om ze allemaal te bevestigen
-(*Synchroniseren* kijkt opnieuw).
+**Confirming members.** A new member sees nothing until an admin confirms them (button
+*Confirm…* in the same window). That is only possible once the member has activated their vault. When
+confirming, your browser encrypts the organisation key for that member. If members are waiting, the
+web vault says so at the top after unlocking, with one button to confirm them all
+(*Sync* checks again).
 
-**Vingerafdrukzin.** Voor het bevestigen toont de webkluis per lid vijf woorden, zoals Bitwarden.
-Het lid ziet dezelfde woorden in de eigen Bitwarden-app (*Accountbeveiliging* > *Vingerafdrukzin*)
-of in de webkluis bij *Gedeelde kluizen* zolang het op bevestiging wacht. Vergelijk ze samen,
-bijvoorbeeld aan de telefoon, en bevestig enkel als ze overeenkomen. Zo weet je dat de publieke
-sleutel die VaultX gaf echt van dat lid is: wie de server in handen heeft, kan er anders een eigen
-sleutel tussen schuiven en meelezen (backlog 187). Je browser rekent de zin zelf uit, uit de
-sleutel waarvoor hij zo meteen versleutelt; je eigen zin komt uit je eigen private key.
+**Fingerprint phrase.** Before confirming, the web vault shows five words per member, as Bitwarden does.
+The member sees the same words in their own Bitwarden app (*Account security* > *Fingerprint phrase*)
+or in the web vault under *Shared vaults* while waiting for confirmation. Compare them together,
+for example on the phone, and only confirm if they match. That way you know the public
+key VaultX gave really belongs to that member: whoever controls the server could otherwise slip in their own
+key and read along (backlog 187). Your browser computes the phrase itself, from the
+key it is about to encrypt for; your own phrase comes from your own private key.
 
-**Collecties en rechten.** Per collectie kies je per team of per persoon: alleen lezen, lezen
-met verborgen wachtwoorden, bewerken of beheren. Beheerders van de organisatie zien altijd
-alles. Heeft iemand via meerdere teams toegang, dan geldt het ruimste recht.
+**Collections and permissions.** Per collection you choose per team or per person: read only, read
+with hidden passwords, edit or manage. Admins of the organisation always see
+everything. If someone has access through several teams, the broadest permission applies.
 
-**Items.** Bij een nieuw item kies je *Bewaren in* een gedeelde kluis en de collecties. Een
-persoonlijk item verplaats je met *Delen…*; de vorige (persoonlijke) versie blijft bewaard.
-Bijlagen gaan mee: je browser (of de Bitwarden-app) versleutelt hun naam en sleutel opnieuw met
-de organisatiesleutel, de inhoud blijft dezelfde versleutelde blob. Wie een gedeeld item mag
-bewerken, mag er bijlagen aan toevoegen of verwijderen; alleen lezen = enkel downloaden. Het
-quotum voor bijlagen (`VAULTX_VAULT_ATTACHMENT_STORAGE_MB`) geldt per gedeelde kluis. In de apps
-werkt dit zoals bij Bitwarden (`bw move`, `bw create item --organizationid`,
+**Items.** For a new item you choose *Save in* a shared vault and the collections. A
+personal item is moved with *Share…*; the previous (personal) version is kept.
+Attachments come along: your browser (or the Bitwarden app) re-encrypts their name and key with
+the organisation key, the content stays the same encrypted blob. Whoever may edit a shared item
+may add or delete attachments; read only = download only. The
+attachment quota (`VAULTX_VAULT_ATTACHMENT_STORAGE_MB`) applies per shared vault. In the apps
+this works as with Bitwarden (`bw move`, `bw create item --organizationid`,
 `bw create attachment`).
 
-**Exporteren.** Eigenaars en beheerders exporteren de hele gedeelde kluis vanuit de Bitwarden-apps
-(*Exporteren*, kies de organisatie) of met `bw export --organizationid <id>`. Een gewoon lid kan
-dat niet, zoals bij Bitwarden. De export staat in de activiteit.
+**Exporting.** Owners and admins export the whole shared vault from the Bitwarden apps
+(*Export*, choose the organisation) or with `bw export --organizationid <id>`. An ordinary member cannot,
+as with Bitwarden. The export appears in the activity.
 
-**Activiteit.** Beheerders zien onderaan in *beheren* wie wat deed in de gedeelde kluis: items
-maken, wijzigen, delen, in de prullenbak zetten of verwijderen, bijlagen, collecties en
-bevestigde leden. Het auditlog van VaultX bewaart enkel ids; je browser zet er de ontsleutelde
-namen bij. Dezelfde regels staan ook op de pagina *Audit* (keten van de organisatie).
+**Activity.** Admins see at the bottom of *manage* who did what in the shared vault: creating,
+changing, sharing, trashing or deleting items, attachments, collections and
+confirmed members. VaultX's audit log only stores ids; your browser adds the decrypted
+names. The same lines are also on the *Audit* page (the organisation's chain).
 
-## Een app verbinden
+## Connecting an app
 
-HTTPS is verplicht: de Bitwarden-clients weigeren een `http://`-server. Achter
-Nginx Proxy Manager is dat al zo.
+HTTPS is required: the Bitwarden clients refuse an `http://` server. Behind
+Nginx Proxy Manager that is already the case.
 
-| Client | Instelling |
+| Client | Setting |
 |---|---|
-| Browserextensie, desktop, mobiel | Bij inloggen: *Ingelogd op* → **Self-hosted** → server-URL `https://vaultx.jouwdomein.be` (op je gsm: zie [bitwarden-gsm.md](bitwarden-gsm.md)) |
-| CLI | `bw config server https://vaultx.jouwdomein.be` en `bw login jij@jouwdomein.be` |
+| Browser extension, desktop, mobile | When signing in: *Logged in on* → **Self-hosted** → server URL `https://vaultx.example.com` (on your phone: see [bitwarden-gsm.md](bitwarden-gsm.md)) |
+| CLI | `bw config server https://vaultx.example.com` and `bw login you@example.com` |
 
-Naast `/api` moet ook `/identity` naar de backend gaan. De meegeleverde
-nginx-configuraties (`docker/nginx/default.conf.template` en
-`deploy/debian/nginx-vaultx.conf`) doen dat. Wie al een eigen nginx-site heeft,
-moet de regel `location ~ ^/(api|auth|health|identity)(/|$)` overnemen.
+Besides `/api`, `/identity` must also go to the backend. The bundled
+nginx configurations (`docker/nginx/default.conf.template` and
+`deploy/debian/nginx-vaultx.conf`) do that. Whoever already has their own nginx site
+must copy the line `location ~ ^/(api|auth|health|identity)(/|$)`.
 
-Getest met: **Bitwarden CLI 2026.11.1** (volledige flow in `e2e/bitwarden_e2e.py`,
-draait ook in CI). De browserextensies en apps gebruiken dezelfde clientcode
-en hetzelfde protocol, maar zijn nog niet automatisch getest.
+Tested with: **Bitwarden CLI 2026.11.1** (full flow in `e2e/bitwarden_e2e.py`,
+also runs in CI). The browser extensions and apps use the same client code
+and the same protocol, but are not tested automatically yet.
 
-## Inloggen via Authentik (plugin `bitwarden-sso`)
+## Signing in via Authentik (plugin `bitwarden-sso`)
 
-Met de plugin **Bitwarden-apps via Authentik** (*Instellingen > Plugins*, standaard uit) werkt de knop
-*Eenmalige aanmelding gebruiken* (*Use single sign-on*, op de gsm *Eenmalige aanmelding voor
-bedrijven*) in de Bitwarden-apps, zoals bij Bitwarden en Vaultwarden. Inloggen met je e-mailadres en
-master password blijft daarnaast altijd werken.
+With the plugin **Bitwarden apps via Authentik** (*Settings > Plugins*, off by default) the button
+*Use single sign-on* (on a phone *Enterprise single sign-on*) works in the Bitwarden apps, as with
+Bitwarden and Vaultwarden. Signing in with your e-mail address and master password always keeps
+working alongside it.
 
-**Vooraf**
+**Beforehand**
 
-- Je VaultX-account hangt aan je Authentik-account: wie zich in VaultX via Authentik aanmeldt, is dat
-  al. Anders koppel je het via het gebruikersmenu > *Authentik-accounts*. Een onbekend
-  Authentik-account krijgt nooit een nieuw account of een kluis.
-- Je hebt een kluis op *Mijn kluis*.
-- De app gebruikt als server-URL het adres van VaultX met de domeinnaam (`VAULTX_PUBLIC_URL`, of een
-  adres uit `VAULTX_EXTRA_ORIGINS`), niet het IP-adres: Authentik werkt enkel daar.
-- In Authentik verandert niets: VaultX gebruikt dezelfde callback als de webinterface
-  (`<adres>/auth/callback`).
+- Your VaultX account is linked to your Authentik account: whoever signs in to VaultX via Authentik
+  already is. Otherwise link it via the user menu > *Authentik accounts*. An unknown
+  Authentik account never gets a new account or a vault.
+- You have a vault on *My vault*.
+- The app uses VaultX's address with the domain name as server URL (`VAULTX_PUBLIC_URL`, or an
+  address from `VAULTX_EXTRA_ORIGINS`), not the IP address: Authentik only works there.
+- Nothing changes in Authentik: VaultX uses the same callback as the web interface
+  (`<address>/auth/callback`).
 
-**Zo meld je aan**
+**How to sign in**
 
-| App | Stappen |
+| App | Steps |
 |---|---|
-| Browserextensie, desktop-app | E-mailadres invullen, *Eenmalige aanmelding gebruiken*. Je browser opent VaultX en meteen Authentik (ben je daar al aangemeld, dan zie je niets). Daarna gaat de aanmelding terug naar de app; de extensie sluit het tabblad zelf. |
-| Gsm (Android, iPhone) | *Eenmalige aanmelding voor bedrijven*. De SSO-identificatie vult de app zelf in (`vaultx`); vraagt ze erom, typ dan `vaultx`. Zie ook [bitwarden-gsm.md](bitwarden-gsm.md#signing-in-through-authentik-plugin-bitwarden-sso). |
-| CLI | `bw login --sso`: de CLI opent je browser en wacht op `http://localhost:8065` (tot 8070). Op een server zonder browser: `bw login` of `bw login --apikey`. |
+| Browser extension, desktop app | Enter your e-mail address, *Use single sign-on*. Your browser opens VaultX and then Authentik (if you are already signed in there, you see nothing). Then the sign-in goes back to the app; the extension closes the tab itself. |
+| Phone (Android, iPhone) | *Enterprise single sign-on*. The app fills in the SSO identifier itself (`vaultx`); if it asks, type `vaultx`. See also [bitwarden-gsm.md](bitwarden-gsm.md#signing-in-through-authentik-plugin-bitwarden-sso). |
+| CLI | `bw login --sso`: the CLI opens your browser and waits on `http://localhost:8065` (up to 8070). On a server without a browser: `bw login` or `bw login --apikey`. |
 
-Daarna vraagt de app je **master password** om te ontgrendelen: dat maakt je items open op je
-toestel, en Authentik kent het niet. Heb je op *Mijn kluis* een tweede stap ingesteld, dan vraagt de
-app die ook, zoals bij gewoon inloggen. *Mijn kluis* > *Apparaten* toont bij zo'n app **via
-Authentik**, en de auditlog `vault.login` met `via: authentik`.
+Then the app asks for your **master password** to unlock: that opens your items on your
+device, and Authentik does not know it. If you set up a second step on *My vault*, the
+app asks for that too, as with a normal sign-in. *My vault* > *Devices* shows **via
+Authentik** for such an app, and the audit log `vault.login` with `via: authentik`.
 
-**Lukt het niet?** De app toont waarom: de plugin staat uit, je Authentik-account hangt aan geen
-VaultX-account, je hebt nog geen kluis, je account is gedeactiveerd, of Authentik weigerde (bv. geen
-toegang tot de applicatie). `python -m app.cli doctor --only bitwarden-sso` telt de accounts die het
-kunnen (zie [bewaking.md](bewaking.md)).
+**Does it fail?** The app shows why: the plugin is off, your Authentik account is linked to no
+VaultX account, you have no vault yet, your account is deactivated, or Authentik refused (e.g. no
+access to the application). `python -m app.cli doctor --only bitwarden-sso` counts the accounts that
+can (see [bewaking.md](bewaking.md)).
 
-**Veiligheid**
+**Security**
 
-- Elke soort app keert enkel terug naar zijn vaste adres: de extensie naar `/sso-connector.html` op
-  VaultX zelf, de desktop-app naar `bitwarden://sso-callback` of `http://localhost:8065-8070`, de gsm
-  naar `bitwarden://sso-callback`, de CLI naar `http://localhost:8065-8070`.
-- De code die de app terugkrijgt, werkt één keer, 10 minuten lang, en enkel met de PKCE-sleutel van
-  de app die de aanmelding startte. VaultX bewaart enkel de hash.
-- Een app die zelf een aanmelding start, krijgt na jouw Authentik-login enkel versleutelde data:
-  zonder je master password opent ze niets, de tweede stap van je kluis blijft gelden, en *Mijn
-  kluis* toont **Nieuw apparaat aangemeld** (en ntfy meldt het, als dat aan staat).
-- Wat VaultX bewust niet doet: geen *Key Connector* en geen *vertrouwde apparaten* (dan zou de server
-  je sleutel kennen of bewaren), en geen nieuwe accounts via deze weg.
+- Each kind of app only returns to its fixed address: the extension to `/sso-connector.html` on
+  VaultX itself, the desktop app to `bitwarden://sso-callback` or `http://localhost:8065-8070`, the phone
+  to `bitwarden://sso-callback`, the CLI to `http://localhost:8065-8070`.
+- The code the app gets back works once, for 10 minutes, and only with the PKCE key of
+  the app that started the sign-in. VaultX only stores the hash.
+- An app that starts a sign-in itself only gets encrypted data after your Authentik login:
+  without your master password it opens nothing, your vault's second step still applies, and *My
+  vault* shows **New device signed in** (and ntfy reports it, if that is on).
+- What VaultX deliberately does not do: no *Key Connector* and no *trusted devices* (then the server
+  would know or store your key), and no new accounts this way.
 
-## Inloggen met apparaat (plugin `inloggen-met-apparaat`)
+## Login with device (plugin `inloggen-met-apparaat`)
 
-Met de plugin **Inloggen met apparaat** (*Instellingen > Plugins*, standaard uit) meld je je op een
-toestel aan zonder je master password te typen: een ander toestel waar je al aangemeld bent, keurt
-goed. Zoals bij Bitwarden en Vaultwarden.
+With the plugin **Login with device** (*Settings > Plugins*, off by default) you sign in on a
+device without typing your master password: another device where you are already signed in
+approves. As with Bitwarden and Vaultwarden.
 
-**Zo werkt het**
+**How it works**
 
-1. Op het toestel dat wil aanmelden (de browserextensie, de desktop-app, de webkluis van Bitwarden of
-   de gsm-app) vul je je e-mailadres in en kies je **Inloggen met apparaat**. De app toont een
-   **vingerafdrukzin** van vijf woorden.
-2. Je andere toestellen krijgen de vraag: de desktop-app en de extensie meteen (live sync), de gsm met
-   een pushmelding (plugin *Pushmeldingen op gsm*) of bij het openen, de webkluis van VaultX bovenaan
-   *Mijn kluis* > *Items* (binnen 10 seconden). Ze tonen het soort toestel, het IP-adres, het tijdstip
-   en dezelfde vingerafdrukzin.
-3. Klopt de zin met die op het nieuwe toestel, dan keur je goed. Het goedkeurende toestel versleutelt
-   je user key met de publieke sleutel van het nieuwe toestel; VaultX ziet hem nooit. Weigeren kan ook.
-4. Het nieuwe toestel opent je kluis meteen, zonder master password. Heb je op *Mijn kluis* een tweede
-   stap ingesteld, dan vraagt het die nog (zoals Vaultwarden). *Mijn kluis* > *Apparaten* toont bij
-   die app **via ander toestel**, de auditlog `vault.login` met `via: ander toestel`.
+1. On the device that wants to sign in (the browser extension, the desktop app, Bitwarden's web vault or
+   the phone app) you enter your e-mail address and choose **Log in with device**. The app shows a
+   **fingerprint phrase** of five words.
+2. Your other devices get the request: the desktop app and the extension immediately (live sync), the phone with
+   a push notification (plugin *Push notifications on phone*) or when opening, VaultX's web vault at the top of
+   *My vault* > *Items* (within 10 seconds). They show the kind of device, the IP address, the time
+   and the same fingerprint phrase.
+3. If the phrase matches the one on the new device, you approve. The approving device encrypts
+   your user key with the new device's public key; VaultX never sees it. Denying is possible too.
+4. The new device opens your vault right away, without a master password. If you set up a second
+   step on *My vault*, it still asks for that (like Vaultwarden). *My vault* > *Devices* shows
+   **via other device** for that app, the audit log `vault.login` with `via: ander toestel`.
 
-**Goedkeuren in de webkluis van VaultX.** Is je kluis open in VaultX, dan staat een aanvraag als gele
-balk bovenaan *Items*: welk toestel, van welk IP-adres, wanneer, hoe lang ze nog geldt en de
-vingerafdrukzin. **Weigeren** werkt meteen. **Bevestigen** opent een venster dat nog eens de zin toont
-en je master password vraagt: de webkluis bewaart je user key enkel in een vorm die ze niet kan
-uitlezen, en leidt hem daarom opnieuw af (zoals bij noodtoegang). Je wachtwoord verlaat de browser
-niet; enkel de user key, versleuteld voor het nieuwe toestel, gaat naar VaultX. Het IP-adres is het
-adres dat VaultX van de aanvraag zag, hetzelfde als in de auditlog.
+**Approving in VaultX's web vault.** If your vault is open in VaultX, a request appears as a yellow
+bar at the top of *Items*: which device, from which IP address, when, how long it is still valid and the
+fingerprint phrase. **Deny** works immediately. **Confirm** opens a window that shows the phrase once more
+and asks for your master password: the web vault only keeps your user key in a form it cannot
+read out, and therefore derives it again (as with emergency access). Your password does not leave the browser;
+only the user key, encrypted for the new device, goes to VaultX. The IP address is the
+address VaultX saw for the request, the same as in the audit log.
 
-**Regels**
+**Rules**
 
-- Enkel op een **toestel dat al eens aanmeldde** bij jouw kluis en niet ingetrokken is: zoals Bitwarden
-  (*known devices only*). Op een nieuw toestel meld je dus één keer aan met je master password; daarna
-  toont de app de knop. Een ingetrokken toestel (*Mijn kluis* > *Apparaten*) kan het niet meer.
-- Een aanvraag geldt **15 minuten**, werkt **één keer** en enkel voor het toestel dat ze deed. Opnieuw
-  versturen in de app vervangt de vorige aanvraag. Hoogstens 5 aanvragen tegelijk per kluis, en 10 per
-  kwartier per IP-adres.
-- Een fout op dit pad zegt niet of een account bestaat. Een foute toegangscode telt mee voor de grens
-  op mislukte aanmeldingen per IP-adres en voor de tijdelijke vergrendeling van de kluis.
-- Goedkeuren op de oude manier (met de master key, apps van voor 2024) weigert VaultX: werk de app bij.
-- **Vergelijk altijd de vingerafdrukzin.** Een aanvraag die je niet zelf deed, weiger je: wie ze deed,
-  heeft je e-mailadres en een toestel-id van jou, maar zonder jouw goedkeuring niets.
-- Geen goedkeuring door een beheerder (*Trusted Device Encryption*): `/api/auth-requests/admin-request`
-  bestaat niet.
+- Only on a **device that has signed in before** to your vault and is not revoked: like Bitwarden
+  (*known devices only*). On a new device you sign in once with your master password; after that
+  the app shows the button. A revoked device (*My vault* > *Devices*) can no longer do it.
+- A request is valid for **15 minutes**, works **once** and only for the device that made it. Resending
+  in the app replaces the previous request. At most 5 requests at a time per vault, and 10 per
+  quarter hour per IP address.
+- An error on this path does not reveal whether an account exists. A wrong access code counts towards the limit
+  on failed sign-ins per IP address and towards the vault's temporary lockout.
+- VaultX refuses approving the old way (with the master key, apps from before 2024): update the app.
+- **Always compare the fingerprint phrase.** Deny a request you did not make yourself: whoever made it
+  has your e-mail address and one of your device ids, but nothing without your approval.
+- No approval by an admin (*Trusted Device Encryption*): `/api/auth-requests/admin-request`
+  does not exist.
 
-**De WebSocket van het nieuwe toestel.** De extensie, de desktop-app en de webkluis van Bitwarden
-wachten op het antwoord via `/notifications/anonymous-hub` (WebSocket, zonder token). Staat in NPM
-*Websockets Support* aan, dan werkt dat vanzelf. Met een eigen `location` voor `/notifications/hub` in
-Advanced moet ook `/notifications/anonymous-hub` de upgrade krijgen: *Systeemstatus* meldt het (controle
-`live-sync`) en **Herstellen** zet het blok `vaultx:websockets` met beide paden. De gsm-apps vragen het
-antwoord zelf op en hebben dat niet nodig.
+**The new device's WebSocket.** The extension, the desktop app and Bitwarden's web vault
+wait for the answer via `/notifications/anonymous-hub` (WebSocket, without a token). If NPM has
+*Websockets Support* on, that works by itself. With your own `location` for `/notifications/hub` in
+Advanced, `/notifications/anonymous-hub` must also get the upgrade: *System status* reports it (check
+`live-sync`) and **Repair** sets the block `vaultx:websockets` with both paths. The phone apps poll for the
+answer themselves and do not need it.
 
-## Ontgrendelen met een passkey (plugin `kluis-passkey`)
+## Unlocking with a passkey (plugin `kluis-passkey`)
 
-Met de plugin **Kluis ontgrendelen met een passkey** (*Instellingen > Plugins*, standaard uit) opent een
-passkey de webkluis, *Notities* en de *Configs-kluis* zonder dat je je master password typt. Zoals
-*Log in with passkey* van Bitwarden. Je master password blijft altijd werken. Alle soorten passkeys
-naast elkaar: [passkeys.md](passkeys.md).
+With the plugin **Unlock vault with a passkey** (*Settings > Plugins*, off by default) a
+passkey opens the web vault, *Notes* and the *Configs vault* without typing your master password. Like
+Bitwarden's *Log in with passkey*. Your master password always keeps working. All kinds of passkeys
+side by side: [passkeys.md](passkeys.md).
 
-**Welke passkey.** Een passkey met de WebAuthn-uitbreiding **PRF**: een YubiKey 5 (firmware 5.2 of
-nieuwer), Google Wachtwoordmanager op Android, de iCloud-sleutelhanger (iOS en macOS 18 of nieuwer),
-Windows Hello op Windows 11, of een wachtwoordmanager die PRF doorgeeft. Kan de passkey het niet, dan
-zegt VaultX dat bij het koppelen en bewaart het niets. Net als bij de tweede stap werkt een passkey
-enkel op de domeinnaam van VaultX, niet via een IP-adres.
+**Which passkey.** A passkey with the WebAuthn extension **PRF**: a YubiKey 5 (firmware 5.2 or
+newer), Google Password Manager on Android, the iCloud Keychain (iOS and macOS 18 or newer),
+Windows Hello on Windows 11, or a password manager that passes PRF through. If the passkey cannot do it,
+VaultX says so when linking and stores nothing. As with the second step, a passkey only works
+on VaultX's domain name, not via an IP address.
 
-**Koppelen.** *Mijn kluis* > *Apps, apparaten en beveiliging* > kaart **Ontgrendelen met een passkey** >
-**Passkey koppelen**: een naam, je master password en, als tweestapsverificatie aan staat, een code uit de
-app of je herstelcode (leeg laten = bevestigen met een gekoppelde beveiligingssleutel). Daarna vraagt je
-browser om de passkey, soms twee keer: één keer om hem te maken en één keer om zijn sleutel te lezen.
+**Linking.** *My vault* > *Apps, devices and security* > card **Unlock with a passkey** >
+**Link passkey**: a name, your master password and, if two-step verification is on, a code from the
+app or your recovery code (leave empty = confirm with a linked security key). Then your
+browser asks for the passkey, sometimes twice: once to create it and once to read its key.
 
-**Ontgrendelen.** Op *Items*, *Notities* of de *Configs-kluis* staat naast **Ontgrendelen** de knop
-**Ontgrendelen met een passkey**. De passkey vraagt zijn pincode, vingerafdruk of gezicht; de tweede stap
-van de kluis komt er niet bij (de passkey en je VaultX-sessie zijn er al twee, zoals bij Bitwarden).
-*Apparaten* toont bij die webkluis **via passkey**; de auditlog schrijft `vault.login` of `vault.unlock`
-met `via: passkey` en de naam van de passkey.
+**Unlocking.** On *Items*, *Notes* or the *Configs vault* there is a button
+**Unlock with a passkey** next to **Unlock**. The passkey asks for its PIN, fingerprint or face; the vault's second step
+does not come on top (the passkey and your VaultX session are already two, as with Bitwarden).
+*Devices* shows **via passkey** for that web vault; the audit log writes `vault.login` or `vault.unlock`
+with `via: passkey` and the passkey's name.
 
-**Hoe het werkt.** Een passkey met PRF geeft voor dezelfde invoer altijd dezelfde 32 geheime bytes. Je
-browser rekt die uit (HKDF-Expand, zoals een master key) en pakt er je user key mee in (EncString type
-2). VaultX bewaart enkel dat ingepakte resultaat bij de passkey en ziet de 32 bytes nooit: de browser
-stuurt geen uitbreidingsresultaten mee, en de server gooit ze weg als een client het toch doet.
+**How it works.** A passkey with PRF always gives the same 32 secret bytes for the same input. Your
+browser stretches them (HKDF-Expand, like a master key) and wraps your user key with them (EncString type
+2). VaultX only stores that wrapped result with the passkey and never sees the 32 bytes: the browser
+sends no extension results along, and the server throws them away if a client does anyway.
 
-| Wie heeft | Kan |
+| Who has | Can |
 |---|---|
-| een dump van de database | niets: de ingepakte sleutel vraagt de passkey |
-| je VaultX-sessie | niets: de passkey met pincode of biometrie ontbreekt |
-| je VaultX-sessie en je master password | geen passkey koppelen zonder ook je tweede stap |
-| je passkey, zonder VaultX-sessie | niets: enkel een sessie krijgt een challenge |
+| a database dump | nothing: the wrapped key needs the passkey |
+| your VaultX session | nothing: the passkey with PIN or biometrics is missing |
+| your VaultX session and your master password | not link a passkey without also your second step |
+| your passkey, without a VaultX session | nothing: only a session gets a challenge |
 
-**Regels**
+**Rules**
 
-- Koppelen vraagt het master password (de browser heeft je user key nodig) en, als die aan staat, de
-  tweede stap: anders zou een nieuwe passkey die omzeilen. Een fout telt mee voor de tijdelijke
-  vergrendeling van de kluis, net als een passkey die niet aanvaard wordt.
-- Gebruikersverificatie (pincode of biometrie) is verplicht, bij koppelen en ontgrendelen. Hoogstens 10
-  passkeys per kluis.
-- **Master password wijzigen**, de sleutel van de kluis vervangen, noodtoegang overnemen of de kluis
-  leegmaken haalt alle passkeys om te ontgrendelen weg: koppel ze daarna opnieuw.
-- Een passkey weghalen kan altijd, zonder master password: dat sluit enkel een weg naar binnen.
-- Elke nieuwe passkey verschijnt bij de **Beveiligingsmeldingen** bovenaan *Mijn kluis* (met naam en IP)
-  en, als ntfy aan staat, als melding **Passkey om een kluis te ontgrendelen gekoppeld** (prioriteit 3,
-  zonder naam van de passkey of van wie). Was jij het niet: haal hem weg en wijzig je master password.
-- Enkel voor de webinterface van VaultX. De Bitwarden-apps kennen dit niet (`grant_type=webauthn` met
-  een andere `client_id` dan `web` weigert VaultX).
+- Linking requires the master password (the browser needs your user key) and, if it is on, the
+  second step: otherwise a new passkey would bypass it. An error counts towards the vault's temporary
+  lockout, as does a passkey that is not accepted.
+- User verification (PIN or biometrics) is required, when linking and unlocking. At most 10
+  passkeys per vault.
+- **Changing the master password**, replacing the vault key, taking over emergency access or emptying the
+  vault removes all unlock passkeys: link them again afterwards.
+- Removing a passkey is always possible, without a master password: that only closes a way in.
+- Every new passkey appears in the **Security notices** at the top of *My vault* (with name and IP)
+  and, if ntfy is on, as the notification **Passkey om een kluis te ontgrendelen gekoppeld** (passkey for unlocking a vault linked; priority 3,
+  without the name of the passkey or of whom). Was it not you: remove it and change your master password.
+- Only for VaultX's web interface. The Bitwarden apps do not know this (VaultX refuses `grant_type=webauthn` with
+  a `client_id` other than `web`).
 
-## API-sleutel voor de CLI (`bw login --apikey`)
+## API key for the CLI (`bw login --apikey`)
 
-Voor scripts op een server, zonder master password in de shellgeschiedenis bij het inloggen.
-*Mijn kluis > Apps, apparaten en beveiliging* > kaart **API-sleutel voor de Bitwarden-CLI**: geef
-je master password en kies *Sleutel tonen* (de eerste keer wordt hij aangemaakt) of *Nieuwe
-sleutel* (de oude werkt meteen niet meer). Ook de Bitwarden-apps kunnen hem tonen.
+For scripts on a server, without a master password in the shell history when signing in.
+*My vault > Apps, devices and security* > card **API key for the Bitwarden CLI**: enter
+your master password and choose *Show key* (the first time it is created) or *New
+key* (the old one stops working immediately). The Bitwarden apps can show it too.
 
 ```bash
 export BW_CLIENTID=user.…  BW_CLIENTSECRET=…
@@ -650,354 +650,354 @@ bw login --apikey
 export BW_SESSION=$(bw unlock --passwordenv BW_PASSWORD --raw)
 ```
 
-Zoals bij Bitwarden vraagt inloggen met de sleutel geen tweede stap; de kluis blijft versleuteld
-tot `bw unlock` met het master password. Foute pogingen tellen mee voor de tijdelijke blokkering,
-en elke login staat in het auditlog (`vault.login`, methode `api_key`). VaultX bewaart de sleutel
-versleuteld met de serversleutel.
+As with Bitwarden, signing in with the key asks for no second step; the vault stays encrypted
+until `bw unlock` with the master password. Wrong attempts count towards the temporary lockout,
+and every login is in the audit log (`vault.login`, method `api_key`). VaultX stores the key
+encrypted with the server key.
 
-## Send: tekst of bestand delen via een link
+## Send: share text or a file via a link
 
-Een wachtwoord of wifi-code doorgeven aan iemand zonder VaultX-account: maak een **Send** in de
-Bitwarden-extensie, de desktop- of mobiele app, of met de CLI. De ontvanger opent de link in de
-browser (een publieke pagina van VaultX, zonder in te loggen) of met `bw send receive`.
+Passing a password or wifi code to someone without a VaultX account: create a **Send** in the
+Bitwarden extension, the desktop or mobile app, or with the CLI. The recipient opens the link in the
+browser (a public VaultX page, without signing in) or with `bw send receive`.
 
-Ook zonder app: in de webkluis (**Mijn kluis > Items**, knop **Sends…** onderaan links) maak je een
-tekst- of bestand-Send, kopieer je de link en verwijder je Sends. Het bestand wordt in je browser
-versleuteld voor het vertrekt.
+Also without an app: in the web vault (**My vault > Items**, button **Sends…** at the bottom left) you create a
+text or file Send, copy the link and delete Sends. The file is encrypted in your browser
+before it leaves.
 
-### Eenmalige link en een kluisitem delen
+### One-time link and sharing a vault item
 
-- **Eenmalig** (vinkje bij een nieuwe Send): de link werkt één keer. Zodra de tekst opgehaald is,
-  wist VaultX de versleutelde inhoud van de server; een bestand na de download (of een paar minuten
-  na het opvragen, als de download nooit kwam). Daarna weigert de link, ook met de juiste sleutel.
-  Via ntfy (plugin *Meldingen (ntfy)*) krijg je *Eenmalige link geopend*, zonder naam of inhoud.
-- **Kluisitem delen**: bij een item **Delen via link…**. Je kiest welke velden meegaan
-  (standaard gebruikersnaam, wachtwoord en website; TOTP-geheim, eigen velden en notities enkel
-  als je ze aanvinkt; `vx:`-velden nooit), hoe lang de link geldig is (1 uur tot 30 dagen),
-  eenmalig (standaard aan), een wachtwoord en of de inhoud pas na een klik zichtbaar is. De
-  ontvanger ziet elk veld met een eigen kopieerknop. Wat de beheerder van een gedeelde kluis
-  verbergt (wachtwoord, verborgen velden), kan je niet delen.
-- **Eerst een klik**: een link die maar een beperkt aantal keer werkt, opent op de publieke
-  pagina pas na **Openen**. Zo gebruikt een linkvoorbeeld in een chat-app of een virusscanner in
-  je mail hem niet op.
-- **Overzicht van links** (in **Sends…**): *Open links* met wanneer gemaakt, tot wanneer ze
-  werken en wanneer laatst geopend, met **Intrekken** (de link werkt meteen niet meer en de inhoud
-  is weg); *Niet meer open* met wat geopend, opgebruikt, verlopen of uitgezet is, en **Alles
-  opruimen**.
-- Een Bitwarden-app ziet een eenmalige Send als een Send met maximum 1; na het openen is de tekst
-  leeg en kan je hem niet meer wijzigen. Zet je in een app een ander maximum, dan is hij niet meer
-  eenmalig.
+- **One-time** (tick box on a new Send): the link works once. As soon as the text has been fetched,
+  VaultX wipes the encrypted content from the server; a file after the download (or a few minutes
+  after the request, if the download never came). After that the link refuses, even with the right key.
+  Via ntfy (plugin *Notifications (ntfy)*) you get *Eenmalige link geopend* (one-time link opened), without name or content.
+- **Sharing a vault item**: on an item **Share via link…**. You choose which fields come along
+  (by default username, password and website; TOTP secret, custom fields and notes only
+  if you tick them; `vx:` fields never), how long the link is valid (1 hour to 30 days),
+  one-time (on by default), a password and whether the content only shows after a click. The
+  recipient sees every field with its own copy button. What the admin of a shared vault
+  hides (password, hidden fields) you cannot share.
+- **A click first**: a link that only works a limited number of times only opens on the public
+  page after **Open**. That way a link preview in a chat app or a virus scanner in
+  your mail does not use it up.
+- **Overview of links** (in **Sends…**): *Open links* with when created, until when they
+  work and when last opened, with **Revoke** (the link stops working immediately and the content
+  is gone); *No longer open* with what was opened, used up, expired or disabled, and **Clean up
+  all**.
+- A Bitwarden app sees a one-time Send as a Send with a maximum of 1; after opening, the text is
+  empty and you can no longer change it. If you set another maximum in an app, it is no longer
+  one-time.
 
 ```bash
-bw send -n "Wifi gasten" --maxAccessCount 3 --deleteInDays 2 --password zomer "wifi-geheim-2026"
-bw send receive 'https://vaultx.example.com/#/send/<id>/<sleutel>' --password zomer
-bw send -n "Offerte" --deleteInDays 7 -f offerte.pdf          # bestand delen
-bw send receive '<link>' --output ./offerte.pdf
+bw send -n "Guest wifi" --maxAccessCount 3 --deleteInDays 2 --password summer "wifi-secret-2026"
+bw send receive 'https://vaultx.example.com/#/send/<id>/<key>' --password summer
+bw send -n "Quote" --deleteInDays 7 -f quote.pdf          # share a file
+bw send receive '<link>' --output ./quote.pdf
 ```
 
-- **Versleuteld**: de tekst is versleuteld met een sleutel die enkel in het #-deel van de link
-  staat. Browsers sturen dat deel nooit mee, dus VaultX (en NPM) ziet de sleutel nooit.
-- **Grenzen**: verwijderdatum verplicht (hoogstens 31 dagen, daarna weg), optioneel een
-  vervaldatum, een maximum aantal keer openen, *verbergen* (tekst pas na *Tonen*) en
-  *e-mailadres verbergen*.
-- **Wachtwoord**: de server krijgt enkel een PBKDF2-bewijs, nooit het wachtwoord. Na 10 foute
-  pogingen is de Send een kwartier dicht. Een nieuw wachtwoord maakt uitgegeven toegang meteen
-  ongeldig.
-- **Audit**: `vault.send.create`, `update`, `remove_password`, `delete` en elke opening
-  (`vault.send.access`, met IP-adres van de ontvanger). Wanneer een Send laatst geopend werd,
-  staat ook in het overzicht van links.
-- **Bestanden**: zelfde opslag en grenzen als bijlagen (`VAULTX_VAULT_ATTACHMENT_MAX_MB` per
-  bestand; samen met je bijlagen binnen `VAULTX_VAULT_ATTACHMENT_STORAGE_MB`). De server bewaart
-  enkel versleutelde bytes en een versleutelde bestandsnaam. Een Send waarvan het uploaden niet
-  binnen het uur afgerond is, ruimt VaultX op. Elke download telt als een keer openen
-  (`vault.send.access`); de downloadlink zelf is een paar minuten geldig.
-- **Uploadgrootte in nginx**: de meegeleverde nginx-config laat voor `/api/sends/<id>/file/`
-  dezelfde 110 MB toe als voor bijlagen. Draait VaultX via ClusterForge met een eigen
-  nginx-template, zet daar dezelfde regel (zie [clusterforge.md](clusterforge.md)), anders krijg
-  je bij grote bestanden *413*.
-- **Niet (nog)**: e-mailverificatie van de ontvanger (VaultX verstuurt geen mail).
-- Wil je Sends van buitenaf laten openen terwijl VaultX achter Authentik forward auth staat, laat
-  dan `/send`, `/assets/`, `/identity/connect/token`, `/api/sends/access` en
-  `/api/sends/<id>/<bestand>/download` zonder forward auth door.
+- **Encrypted**: the text is encrypted with a key that is only in the #-part of the link.
+  Browsers never send that part, so VaultX (and NPM) never sees the key.
+- **Limits**: deletion date required (at most 31 days, then gone), optionally an
+  expiry date, a maximum number of opens, *hide* (text only after *Show*) and
+  *hide e-mail address*.
+- **Password**: the server only gets a PBKDF2 proof, never the password. After 10 wrong
+  attempts the Send is closed for a quarter of an hour. A new password invalidates issued access
+  immediately.
+- **Audit**: `vault.send.create`, `update`, `remove_password`, `delete` and every opening
+  (`vault.send.access`, with the recipient's IP address). When a Send was last opened
+  is also in the overview of links.
+- **Files**: same storage and limits as attachments (`VAULTX_VAULT_ATTACHMENT_MAX_MB` per
+  file; together with your attachments within `VAULTX_VAULT_ATTACHMENT_STORAGE_MB`). The server only stores
+  encrypted bytes and an encrypted file name. A Send whose upload is not completed
+  within the hour is cleaned up by VaultX. Every download counts as one open
+  (`vault.send.access`); the download link itself is valid for a few minutes.
+- **Upload size in nginx**: the bundled nginx config allows the same 110 MB for
+  `/api/sends/<id>/file/` as for attachments. If VaultX runs via ClusterForge with its own
+  nginx template, set the same line there (see [clusterforge.md](clusterforge.md)), otherwise you get
+  *413* for large files.
+- **Not (yet)**: e-mail verification of the recipient (VaultX sends no mail).
+- If you want Sends to open from outside while VaultX is behind Authentik forward auth, let
+  `/send`, `/assets/`, `/identity/connect/token`, `/api/sends/access` and
+  `/api/sends/<id>/<file>/download` through without forward auth.
 
-## Noodtoegang
+## Emergency access
 
-Voor als jou iets overkomt: een vertrouwd persoon (iemand met een eigen VaultX-kluis) kan na een
-wachttijd je kluis **bekijken**, of als je dat toestaat **overnemen**. Alles in de webkluis,
-*Mijn kluis > Items > Noodtoegang…*:
+For when something happens to you: a trusted person (someone with their own VaultX vault) can after a
+waiting period **view** your vault, or if you allow it **take it over**. Everything in the web vault,
+*My vault > Items > Emergency access…*:
 
-1. **Toegang geven**: e-mailadres van die persoon, wachttijd (1 tot 30 dagen), wat die persoon
-   mag (*bekijken* of *overnemen*) en je master password. Je browser versleutelt je user key met de publieke sleutel van die persoon.
-   Vergelijk eerst samen de **vingerafdrukzin**: vijf woorden die die persoon ook ziet in de eigen
-   Bitwarden-app (*Accountbeveiliging* > *Vingerafdrukzin*) of hier bij *Noodtoegang* onder *Bij wie
-   mag ik*. Geef enkel toegang als ze overeenkomen (zie *Vingerafdrukzin* bij [Gedeelde kluizen](#gedeelde-kluizen-organisaties-en-collecties)).
-2. **Aanvragen**: de vertrouwde persoon kiest *Toegang aanvragen*. Bovenaan jouw kluis verschijnt
-   een melding met *Weigeren* en *Nu goedkeuren*. Doe je niets, dan gaat de aanvraag na de
-   wachttijd vanzelf door.
-3. **Bekijken**: daarna ziet die persoon je items (naam, gebruikersnaam, wachtwoord, website),
-   ontsleuteld in de eigen browser. Wijzigen kan niet.
-4. **Overnemen** (enkel als je dat koos): de vertrouwde persoon kiest *Kluis overnemen…* en een
-   nieuw master password. Die browser pakt je user key opnieuw in met dat wachtwoord (zelfde
-   sleutelafleiding en e-mailadres als jij); VaultX ziet het wachtwoord niet. Daarna werkt je oude
-   master password niet meer, worden al je apparaten afgemeld (ook *ontgrendelen via Authentik*)
-   en gaat de tweestapsverificatie van je kluis uit, zoals bij Bitwarden. De vertrouwde persoon
-   logt dan in een Bitwarden-app in met jouw kluis-e-mailadres en het nieuwe wachtwoord. Je
-   VaultX-login via Authentik blijft wat hij is: daar komt die persoon niet mee binnen.
+1. **Grant access**: that person's e-mail address, waiting period (1 to 30 days), what that person
+   may do (*view* or *take over*) and your master password. Your browser encrypts your user key with that person's public key.
+   First compare the **fingerprint phrase** together: five words that person also sees in their own
+   Bitwarden app (*Account security* > *Fingerprint phrase*) or here under *Emergency access* in *Whose
+   vault can I access*. Only grant access if they match (see *Fingerprint phrase* under [Shared vaults](#shared-vaults-organisations-and-collections)).
+2. **Request**: the trusted person chooses *Request access*. A notice appears at the top of your vault
+   with *Reject* and *Approve now*. If you do nothing, the request goes through by itself after the
+   waiting period.
+3. **View**: after that the person sees your items (name, username, password, website),
+   decrypted in their own browser. Changing is not possible.
+4. **Take over** (only if you chose it): the trusted person chooses *Take over vault…* and a
+   new master password. That browser re-wraps your user key with that password (same
+   key derivation and e-mail address as you); VaultX does not see the password. After that your old
+   master password no longer works, all your devices are signed out (also *unlock via Authentik*)
+   and your vault's two-step verification is turned off, as with Bitwarden. The trusted person
+   then signs in to a Bitwarden app with your vault e-mail address and the new password. Your
+   VaultX login via Authentik stays as it is: the person does not get in with that.
 
-Van *bekijken* naar *overnemen* (of terug) kies je met *Wijzigen*; een lopende aanvraag vervalt
-dan en moet opnieuw.
+You switch from *view* to *take over* (or back) with *Change*; a pending request then lapses
+and must be made again.
 
-Je kan de toegang altijd **dichtzetten** (ook na goedkeuring) of **intrekken**. Elke stap staat in
-de audit (`vault.emergency.grant`, `update`, `request`, `approve`, `reject`, `view`, `takeover`,
-`revoke`). Reset de
-vertrouwde persoon de eigen kluis (nieuw sleutelpaar), dan zie je *opnieuw bevestigen*.
+You can always **close** the access (also after approval) or **revoke** it. Every step is in
+the audit (`vault.emergency.grant`, `update`, `request`, `approve`, `reject`, `view`, `takeover`,
+`revoke`). If the
+trusted person resets their own vault (new key pair), you see *confirm again*.
 
-Anders dan bij Bitwarden: geen e-mails maar meldingen in de webkluis en, met de plugin
-[Meldingen (ntfy)](ntfy.md), op je gsm: bij de aanvraag, en met de plugin
-[Verloopoverzicht](verloopoverzicht.md) ook 1 dag voor de toegang opengaat en als ze open is
-(dringend bij *overnemen*), met *Opgelost* als je de aanvraag afhandelt. Die herinneringen gaan
-enkel over de kluis van een instantiebeheerder (het ntfy-topic hoort bij de instantie). De
-Bitwarden-apps tonen noodtoegang niet. Overnemen haalt je niet uit gedeelde kluizen: je user key blijft dezelfde,
-dus die blijven gewoon werken.
+Unlike Bitwarden: no e-mails but notices in the web vault and, with the plugin
+[Notifications (ntfy)](ntfy.md), on your phone: on the request, and with the plugin
+[Expiry overview](verloopoverzicht.md) also 1 day before the access opens and when it is open
+(urgent with *take over*), with *Opgelost* (resolved) when you handle the request. Those reminders are
+only about the vault of an instance admin (the ntfy topic belongs to the instance). The
+Bitwarden apps do not show emergency access. Taking over does not remove you from shared vaults: your user key stays the same,
+so they simply keep working.
 
-## Kluisoverzicht voor beheerders
+## Vault overview for admins
 
-Instantiebeheerders zien onder **Kluizen** (zijbalk) per gebruiker: kluis actief en sinds wanneer,
-de sleutelafleiding (met een waarschuwing **zwak** onder 600.000 PBKDF2-iteraties of 64 MiB Argon2id),
-tweestapsverificatie (authenticator-app, beveiligingssleutels), aantal apparaten, laatste sync, aantal
-items (en in de prullenbak), Sends, gedeelde kluizen, noodcontacten en of er een API-sleutel voor de CLI
-is. Bij de kluis staat ook hoeveel **passkeys om te ontgrendelen** hij heeft (plugin *kluis-passkey*):
-die openen de kluis zonder master password. Staat de plugin uit, dan zegt het overzicht erbij dat ze nu
-niet werken. Bovenaan staat hoeveel kluizen nog geen tweestapsverificatie hebben, en hoeveel er een
-passkey om te ontgrendelen hebben.
+Instance admins see under **Vaults** (sidebar) per user: vault active and since when,
+the key derivation (with a **weak** warning below 600,000 PBKDF2 iterations or 64 MiB Argon2id),
+two-step verification (authenticator app, security keys), number of devices, last sync, number of
+items (and in the trash), Sends, shared vaults, emergency contacts and whether there is an API key for the CLI.
+The vault also shows how many **unlock passkeys** it has (plugin *kluis-passkey*):
+those open the vault without a master password. If the plugin is off, the overview adds that they do not
+work now. At the top is how many vaults do not have two-step verification yet, and how many have an
+unlock passkey.
 
-Nooit inhoud: geen itemnamen, sleutels of hashes, en geen namen van beveiligingssleutels of passkeys.
-Dezelfde gegevens via de API:
-`GET /api/v1/admin/vaults?q=&only_vault=true` (enkel beheerders). Tweestapsverificatie van iemands kluis
-uitzetten doe je op de pagina van die gebruiker.
+Never content: no item names, keys or hashes, and no names of security keys or passkeys.
+The same data via the API:
+`GET /api/v1/admin/vaults?q=&only_vault=true` (admins only). Turning off two-step verification of someone's vault
+is done on that user's page.
 
-## Wat de server ziet en bewaart
+## What the server sees and stores
 
-| Gegeven | Hoe opgeslagen |
+| Data | How stored |
 |---|---|
-| Master password | Nooit ontvangen |
-| Login-hash van de client | Nog eens gehasht: PBKDF2-SHA256, 600.000 iteraties, eigen salt |
-| User key, private key | Versleuteld door de client (EncString type 2), onleesbaar voor VaultX |
-| Items en mappen | Versleuteld door de client; VaultX bewaart ze ongewijzigd |
-| Itemtype, map, favoriet, prullenbak, datums | Leesbaar (nodig om te synchroniseren) |
+| Master password | Never received |
+| The client's login hash | Hashed again: PBKDF2-SHA256, 600,000 iterations, own salt |
+| User key, private key | Encrypted by the client (EncString type 2), unreadable for VaultX |
+| Items and folders | Encrypted by the client; VaultX stores them unchanged |
+| Item type, folder, favourite, trash, dates | Readable (needed to sync) |
 
-Verder:
+Furthermore:
 
-- Access tokens zijn JWT's (HS256, sleutel afgeleid van `VAULTX_SECRET_KEY`),
-  standaard 60 minuten geldig. Refresh tokens staan alleen als SHA-256 in de
-  database, per apparaat. Een apparaat dat 30 dagen niets van zich liet horen,
-  moet opnieuw inloggen.
-- Na 10 foute master passwords op rij wordt de kluis 15 minuten vergrendeld.
-- Een onbekend e-mailadres is bij prelogin niet te onderscheiden van een bekend adres, ook niet
-  aan de rekentijd. Het krijgt vaste KDF-instellingen die uit het adres zelf volgen (een HMAC met
-  een sleutel afgeleid van `VAULTX_SECRET_KEY`, zoals Bitwarden): meestal PBKDF2 met 600.000
-  iteraties, soms Argon2id met 3 iteraties, 64 MiB en 4 threads. Dat zijn de twee instellingen die
-  de webkluis maakt, dus een account met Argon2id valt niet op, en hetzelfde adres krijgt altijd
-  hetzelfde antwoord (backlog 157). Wie via de API andere waarden koos, valt wel op.
-- Elke login (ook mislukte) en elke wijziging aan items en mappen komt in de
-  auditlog, zonder inhoud.
-- Geen enkel antwoord van de API komt in een cache: elk antwoord krijgt
-  `Cache-Control: no-store` en `X-Content-Type-Options: nosniff`, zoals bij Vaultwarden
-  (enkel pictogrammen en bestanden die nooit wijzigen, mogen in de cache).
+- Access tokens are JWTs (HS256, key derived from `VAULTX_SECRET_KEY`),
+  valid for 60 minutes by default. Refresh tokens are only stored as SHA-256 in the
+  database, per device. A device that has not been heard from for 30 days
+  must sign in again.
+- After 10 wrong master passwords in a row the vault is locked for 15 minutes.
+- An unknown e-mail address cannot be told apart from a known address at prelogin, not even
+  by computation time. It gets fixed KDF settings that follow from the address itself (an HMAC with
+  a key derived from `VAULTX_SECRET_KEY`, like Bitwarden): usually PBKDF2 with 600,000
+  iterations, sometimes Argon2id with 3 iterations, 64 MiB and 4 threads. Those are the two settings
+  the web vault creates, so an account with Argon2id does not stand out, and the same address always gets
+  the same answer (backlog 157). Whoever chose other values via the API does stand out.
+- Every login (also failed ones) and every change to items and folders goes into the
+  audit log, without content.
+- No API response is cached: every response gets
+  `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`, as with Vaultwarden
+  (only icons and files that never change may be cached).
 
-Instellingen (omgevingsvariabelen):
+Settings (environment variables):
 
-| Variabele | Standaard | |
+| Variable | Default | |
 |---|---|---|
-| `VAULTX_VAULT_ENABLED` | `true` | `false` zet `/identity` en de Bitwarden-`/api` uit |
-| `VAULTX_VAULT_ACCESS_TOKEN_MINUTES` | `60` | Levensduur access token |
-| `VAULTX_VAULT_DEVICE_IDLE_DAYS` | `30` | Daarna opnieuw inloggen |
-| `VAULTX_VAULT_MAX_FAILED_LOGINS` | `10` | Foute pogingen voor vergrendeling |
-| `VAULTX_VAULT_LOCKOUT_MINUTES` | `15` | Duur van de vergrendeling |
+| `VAULTX_VAULT_ENABLED` | `true` | `false` turns off `/identity` and the Bitwarden `/api` |
+| `VAULTX_VAULT_ACCESS_TOKEN_MINUTES` | `60` | Access token lifetime |
+| `VAULTX_VAULT_DEVICE_IDLE_DAYS` | `30` | After that, sign in again |
+| `VAULTX_VAULT_MAX_FAILED_LOGINS` | `10` | Wrong attempts before lockout |
+| `VAULTX_VAULT_LOCKOUT_MINUTES` | `15` | Lockout duration |
 
-Daarnaast remt het token-endpoint per IP-adres: na 30 mislukte pogingen (fout wachtwoord, fout
-API-geheim, onbekende of verkeerd beveiligde Send) binnen een kwartier weigert VaultX dat adres een
-kwartier lang, met `Retry-After`. Een tweede stap vragen of een verlopen refresh token telt niet
-mee. De teller zit in het geheugen van de node; achter het VIP van ClusterForge is dat de actieve
-node. Het IP komt van NPM via `set_real_ip_from` (zie #84).
+In addition the token endpoint throttles per IP address: after 30 failed attempts (wrong password, wrong
+API secret, unknown or wrongly protected Send) within a quarter of an hour VaultX refuses that address
+for a quarter of an hour, with `Retry-After`. Asking for a second step or an expired refresh token does not
+count. The counter lives in the node's memory; behind the ClusterForge VIP that is the active
+node. The IP comes from NPM via `set_real_ip_from` (see #84).
 
-De *prelogin* (`/identity/accounts/prelogin`, de KDF-instellingen van een e-mailadres, zonder login te
-bevragen) heeft een snelheidsgrens: 60 aanvragen per minuut per IP-adres, daarboven `429` met
-`Retry-After: 60` (backlog 148, zoals Vaultwarden 1.37.3). Een app vraagt het één keer per
-aanmelding. De tellers vergeten een adres zonder pogingen in het laatste uur, zodat het geheugen niet
-groeit met elk nieuw IP-adres.
+The *prelogin* (`/identity/accounts/prelogin`, the KDF settings of an e-mail address, queried without signing
+in) has a rate limit: 60 requests per minute per IP address, above that `429` with
+`Retry-After: 60` (backlog 148, like Vaultwarden 1.37.3). An app asks once per
+sign-in. The counters forget an address without attempts in the last hour, so memory does not
+grow with every new IP address.
 
-## Importeren
+## Importing
 
-Importeren werkt vanuit de apps zoals bij Bitwarden: in de browserextensie of
-desktopapp via *Importeren*, of met de CLI:
+Importing works from the apps as with Bitwarden: in the browser extension or
+desktop app via *Import*, or with the CLI:
 
 ```bash
-bw import bitwardenjson export.json      # bv. een export uit Vaultwarden
-bw import lastpasscsv lastpass.csv       # elk formaat dat de Bitwarden-apps kennen
+bw import bitwardenjson export.json      # e.g. an export from Vaultwarden
+bw import lastpasscsv lastpass.csv       # any format the Bitwarden apps know
 ```
 
-De app versleutelt alles vóór het verzenden; VaultX bewaart de items en mappen in
-één keer (alles of niets). Een import van een paar duizend items gaat in één verzoek;
-nginx laat daarvoor tot 110 MB door op `/api/ciphers/import`.
+The app encrypts everything before sending; VaultX stores the items and folders in
+one go (all or nothing). An import of a few thousand items goes in one request;
+nginx lets up to 110 MB through on `/api/ciphers/import` for that.
 
-## Websitepictogrammen
+## Website icons
 
-De apps tonen naast elk item het pictogram van de website. VaultX haalt het zelf
-op (`/icons/<domein>/icon.png`), dus geen externe dienst ziet welke sites in je
-kluis staan. Ter bescherming van je netwerk:
+The apps show the website's icon next to each item. VaultX fetches it itself
+(`/icons/<domain>/icon.png`), so no external service sees which sites are in your
+vault. To protect your network:
 
-- privé-adressen (192.168.x.x, 10.x, ...) enkel voor domeinen die VaultX kent uit
-  je NPM-koppelingen of de catalogus, zodat je eigen apps toch een pictogram krijgen;
-- het adres wordt gecontroleerd vlak voor de verbinding, ook na een redirect;
-- geen SVG, maximaal 256 kB, 5 seconden; resultaten worden een week bewaard (een gemist
-  pictogram een uur).
+- private addresses (192.168.x.x, 10.x, ...) only for domains VaultX knows from
+  your NPM connections or the catalogue, so your own apps still get an icon;
+- the address is checked right before connecting, also after a redirect;
+- no SVG, at most 256 kB, 5 seconds; results are kept for a week (a missing
+  icon for an hour).
 
-**Eigen apps achter Authentik.** Staat er forward-auth voor een app, dan stuurt de domeinnaam
-door naar de loginpagina van Authentik. Daarom probeert VaultX voor apps uit NPM eerst het
-interne adres waar NPM naartoe doorstuurt (forward host en poort), en voor catalogus-apps met een
-eigen poort (bv. Proxmox op `:8006`) die URL. Op die interne adressen controleert VaultX het
-certificaat niet (vaak zelfondertekend); het haalt er enkel afbeeldingen op. Een eigen app die
-naar een andere host doorstuurt, krijgt nooit het pictogram van die andere host.
+**Your own apps behind Authentik.** If an app has forward auth, its domain name redirects
+to Authentik's login page. That is why for apps from NPM VaultX first tries the
+internal address NPM forwards to (forward host and port), and for catalogue apps with their
+own port (e.g. Proxmox on `:8006`) that URL. On those internal addresses VaultX does not check the
+certificate (often self-signed); it only fetches images there. Your own app that
+redirects to another host never gets that other host's icon.
 
-**Geen pictogram** (of een IP-adres): VaultX geeft een neutraal grijs bolletje in plaats van een
+**No icon** (or an IP address): VaultX returns a neutral grey dot instead of a
 404.
 
-De foutmelding `insertBefore ... NotFoundError` in `bootstrap-autofill-overlay.js` komt uit het
-invulmenu van de Bitwarden-extensie zelf (een pagina die haar DOM vervangt terwijl het menu
-verschijnt); VaultX kan daar niets aan doen en het invullen werkt verder gewoon.
+The error `insertBefore ... NotFoundError` in `bootstrap-autofill-overlay.js` comes from the
+Bitwarden extension's own autofill menu (a page that replaces its DOM while the menu
+appears); VaultX can do nothing about it and filling in simply keeps working.
 
-`VAULTX_VAULT_ICONS=false` zet dit uit (de apps tonen dan een standaardicoon en
-VaultX maakt geen uitgaande verbindingen). De backend heeft wel uitgaande toegang
-op poort 80/443 nodig.
+`VAULTX_VAULT_ICONS=false` turns this off (the apps then show a default icon and
+VaultX makes no outgoing connections). The backend does need outgoing access
+on port 80/443.
 
-## Bijlagen
+## Attachments
 
-Bijlagen toevoegen, openen en verwijderen werkt in alle apps en in de CLI
-(`bw create attachment --file ... --itemid ...`). De app versleutelt het bestand
-en de naam; VaultX bewaart de versleutelde blob in PostgreSQL (dus mee in de
-nachtelijke back-up). Downloaden gebeurt via een link met een kort geldig,
-ondertekend token, omdat de apps daar geen login meesturen.
+Adding, opening and deleting attachments works in all apps and in the CLI
+(`bw create attachment --file ... --itemid ...`). The app encrypts the file
+and the name; VaultX stores the encrypted blob in PostgreSQL (so it is included in the
+nightly backup). Downloading happens via a link with a short-lived,
+signed token, because the apps send no login there.
 
-| Variabele | Standaard | |
+| Variable | Default | |
 |---|---|---|
-| `VAULTX_VAULT_ATTACHMENT_MAX_MB` | `100` | Maximum per bestand (Bitwarden: 500) |
-| `VAULTX_VAULT_ATTACHMENT_STORAGE_MB` | `2048` | Totaal per gebruiker, en per gedeelde kluis |
+| `VAULTX_VAULT_ATTACHMENT_MAX_MB` | `100` | Maximum per file (Bitwarden: 500) |
+| `VAULTX_VAULT_ATTACHMENT_STORAGE_MB` | `2048` | Total per user, and per shared vault |
 
-Wie een eigen nginx-site gebruikt, moet de location voor
-`^/api/ciphers/(import$|[^/]+/attachment)` met `client_max_body_size 110m`
-overnemen uit `deploy/debian/nginx-vaultx.conf` (`update.sh` doet dat zelf).
+Whoever uses their own nginx site must copy the location for
+`^/api/ciphers/(import$|[^/]+/attachment)` with `client_max_body_size 110m`
+from `deploy/debian/nginx-vaultx.conf` (`update.sh` does that itself).
 
-## Tweestapsverificatie
+## Two-step verification
 
-Op **Mijn kluis → Tweestapsverificatie**: master password invullen, de QR-code
-scannen met een authenticator-app (Aegis, 2FAS, Google Authenticator, Bitwarden
-Authenticator, ...) en een eerste code invullen. Je krijgt dan eenmalig een
-**herstelcode**: bewaar die buiten de kluis.
+On **My vault → Two-step verification**: enter your master password, scan the QR code
+with an authenticator app (Aegis, 2FAS, Google Authenticator, Bitwarden
+Authenticator, ...) and enter a first code. You then get a one-time
+**recovery code**: keep it outside the vault.
 
-Daarna vragen de Bitwarden-apps na het master password een code. Met *Onthoud mij*
-slaat een apparaat dat 30 dagen over. De CLI: `bw login <e-mail> --method 0 --code 123456`.
+After that the Bitwarden apps ask for a code after the master password. With *Remember me*
+a device skips that for 30 days. The CLI: `bw login <e-mail> --method 0 --code 123456`.
 
-*Onthoud mij* vervalt op elk apparaat zodra je de tweede stap wijzigt: een authenticator-app of
-beveiligingssleutel erbij of weg, tweestapsverificatie uit, of een login met de herstelcode
-(backlog 147, zoals Vaultwarden). Ook een nieuw master password, *Overal afmelden* en een
-afgemeld apparaat laten het vervallen. Vervang je een authenticator omdat de oude gelekt kan zijn,
-dan vraagt dus elk apparaat opnieuw een code. De auditregel telt hoeveel apparaten het vergaten.
+*Remember me* lapses on every device as soon as you change the second step: an authenticator app or
+security key added or removed, two-step verification off, or a login with the recovery code
+(backlog 147, like Vaultwarden). A new master password, *Sign out everywhere* and a
+signed-out device also make it lapse. So if you replace an authenticator because the old one may have leaked,
+every device asks for a code again. The audit line counts how many devices forgot it.
 
-- Een code werkt maar één keer; foute codes tellen mee voor de vergrendeling
-  (10 fouten = 15 minuten dicht, samen met foute master passwords).
-- Het geheim staat versleuteld met `VAULTX_SECRET_KEY` in de database.
-- Telefoon kwijt: log in een app in met de herstelcode als code (dat zet
-  tweestapsverificatie uit), of zet ze uit op Mijn kluis met master password en
-  herstelcode.
-- Telefoon én herstelcode kwijt: een beheerder zet het uit met
-  `DELETE /api/v1/users/{id}/vault-2fa`, of op de CT als root:
-  `set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend` en
-  `/opt/vaultx/venv/bin/python -m app.cli reset-vault-2fa jij@jouwdomein.be`.
-  Het master password blijft altijd nodig.
+- A code works only once; wrong codes count towards the lockout
+  (10 errors = locked for 15 minutes, together with wrong master passwords).
+- The secret is stored encrypted with `VAULTX_SECRET_KEY` in the database.
+- Lost your phone: sign in to an app with the recovery code as the code (that turns
+  two-step verification off), or turn it off on My vault with master password and
+  recovery code.
+- Lost both phone and recovery code: an admin turns it off with
+  `DELETE /api/v1/users/{id}/vault-2fa`, or on the CT as root:
+  `set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend` and
+  `/opt/vaultx/venv/bin/python -m app.cli reset-vault-2fa you@example.com`.
+  The master password is always still needed.
 
-Dit geldt voor de Bitwarden-apps, extensies, CLI en de webkluis op Mijn kluis. Voor
-de VaultX-webinterface zelf beschermt Authentik je login (en voor gewone accounts
-het VaultX-wachtwoord, eventueel met een beveiligingssleutel: zie docs/accounts.md).
+This applies to the Bitwarden apps, extensions, CLI and the web vault on My vault. For
+the VaultX web interface itself Authentik protects your login (and for ordinary accounts
+the VaultX password, optionally with a security key: see docs/accounts.md).
 
-### YubiKey, andere FIDO2-sleutels en passkeys (WebAuthn)
+### YubiKey, other FIDO2 keys and passkeys (WebAuthn)
 
-Naast (of in plaats van) de authenticator-app: op **Mijn kluis → Tweestapsverificatie →
-Sleutel of passkey toevoegen**, een naam en je master password invullen en de sleutel
-aanraken. Dat kan een YubiKey zijn (USB of NFC), een andere FIDO2-sleutel, of een passkey
-(Windows Hello, je telefoon, een passkey-manager). Je kan er meerdere koppelen; koppel bij
-voorkeur een tweede sleutel als reserve. De eerste tweede stap (sleutel of app) geeft de
-herstelcode; er komt geen nieuwe als je er later iets bij zet. Hoe dit verschilt van de andere
+Next to (or instead of) the authenticator app: on **My vault → Two-step verification →
+Add key or passkey**, enter a name and your master password and touch the
+key. That can be a YubiKey (USB or NFC), another FIDO2 key, or a passkey
+(Windows Hello, your phone, a passkey manager). You can link several; preferably link
+a second key as a spare. The first second step (key or app) gives the
+recovery code; no new one comes when you add something later. How this differs from the other
 passkeys in VaultX: [passkeys.md](passkeys.md).
 
-- **Bitwarden-extensie** (Edge, Chrome, Firefox): na het master password kiest de extensie
-  zelf "Beveiligingssleutel" en opent een tabblad op VaultX
-  (`/webauthn-fallback-connector.html`). Klik daar op *Beveiligingssleutel gebruiken*, raak
-  je YubiKey aan, en de extensie gaat verder. *Dit apparaat 30 dagen onthouden* werkt zoals
-  bij de code. Via *Andere methode gebruiken* kan je ook de code uit de app of de
-  herstelcode geven.
-- **Webkluis** op Mijn kluis: na het master password vraagt de browser om de sleutel.
-- **Mobiele apps** gebruiken `/webauthn-mobile-connector.html` (in de browser van je
-  telefoon, NFC-YubiKey of passkey). Nog niet getest met de echte apps; de authenticator-app
-  blijft daar de zekere keuze.
-- **CLI** (`bw`): kent geen beveiligingssleutels; gebruik daar de authenticator-app of
-  log in met de herstelcode.
+- **Bitwarden extension** (Edge, Chrome, Firefox): after the master password the extension
+  chooses "Security key" itself and opens a tab on VaultX
+  (`/webauthn-fallback-connector.html`). Click *Use security key* there, touch
+  your YubiKey, and the extension continues. *Remember this device for 30 days* works as
+  with the code. Via *Use another method* you can also give the code from the app or the
+  recovery code.
+- **Web vault** on My vault: after the master password the browser asks for the key.
+- **Mobile apps** use `/webauthn-mobile-connector.html` (in your phone's browser,
+  NFC YubiKey or passkey). Not tested with the real apps yet; the authenticator app
+  remains the safe choice there.
+- **CLI** (`bw`): does not know security keys; use the authenticator app there or
+  sign in with the recovery code.
 
-**Enkel op de domeinnaam.** Een sleutel hoort bij een domein: standaard de host van
-`VAULTX_PUBLIC_URL` (bv. `vaultx.example.com`), of `VAULTX_WEBAUTHN_RP_ID` als je die zet
-(bv. `example.com` voor alle subdomeinen; doe dat vóór je sleutels koppelt, anders werken
-ze niet meer). Open je VaultX via het IP-adres van de CT, dan kan de browser de sleutel
-niet gebruiken; gebruik daar de code uit de app of de herstelcode. Zet de Bitwarden-apps
-daarom op `https://vaultx.example.com` als server-URL.
+**Only on the domain name.** A key belongs to a domain: by default the host of
+`VAULTX_PUBLIC_URL` (e.g. `vaultx.example.com`), or `VAULTX_WEBAUTHN_RP_ID` if you set it
+(e.g. `example.com` for all subdomains; do that before you link keys, otherwise they
+stop working). If you open VaultX via the CT's IP address, the browser cannot use the key;
+use the code from the app or the recovery code there. Therefore set the Bitwarden apps
+to `https://vaultx.example.com` as server URL.
 
-Weghalen kan per sleutel, met je master password plus een bewijs dat je je tweede stap
-nog hebt: een gekoppelde sleutel, de code uit de app of de herstelcode. Haal je de
-laatste weg, dan staat tweestapsverificatie uit. Herstelcode gebruiken, de beheerder
-(`DELETE /api/v1/users/{id}/vault-2fa`) of `app.cli reset-vault-2fa` halen ook alle
-sleutels weg. Foute antwoorden van een sleutel tellen mee voor de vergrendeling.
+Removing works per key, with your master password plus proof that you still have your second step:
+a linked key, the code from the app or the recovery code. If you remove the
+last one, two-step verification is off. Using the recovery code, the admin
+(`DELETE /api/v1/users/{id}/vault-2fa`) or `app.cli reset-vault-2fa` also remove all
+keys. Wrong answers from a key count towards the lockout.
 
-VaultX bewaart per sleutel enkel de publieke sleutel en de teller. Elke challenge is
-ondertekend met `VAULTX_SECRET_KEY`, geldt 5 minuten en werkt maar één keer.
+VaultX only stores the public key and the counter per key. Every challenge is
+signed with `VAULTX_SECRET_KEY`, is valid for 5 minutes and works only once.
 
-## Master password wijzigen
+## Changing the master password
 
-Op **Mijn kluis → Master password wijzigen**. Je browser pakt je sleutel opnieuw in
-met het nieuwe wachtwoord; je items, mappen, bijlagen en notities blijven gewoon
-leesbaar. Passkeys om te ontgrendelen (plugin *kluis-passkey*) gaan weg; koppel ze opnieuw. Je kan er ook overstappen van PBKDF2 naar **Argon2id** (3 iteraties,
-64 MiB, 4 threads, zoals de Bitwarden-standaard), wat kraken van een gelekte hash
-veel duurder maakt. Na de wijziging worden alle apparaten afgemeld; log daar
-opnieuw in met het nieuwe wachtwoord.
+On **My vault → Change master password**. Your browser re-wraps your key
+with the new password; your items, folders, attachments and notes simply stay
+readable. Unlock passkeys (plugin *kluis-passkey*) are removed; link them again. You can also switch from PBKDF2 to **Argon2id** there (3 iterations,
+64 MiB, 4 threads, like the Bitwarden default), which makes cracking a leaked hash
+much more expensive. After the change all devices are signed out; sign in there
+again with the new password.
 
-Argon2id draait in de browser als WebAssembly; daarom staat `'wasm-unsafe-eval'`
-in de Content-Security-Policy (dat laat geen JavaScript-`eval` toe).
+Argon2id runs in the browser as WebAssembly; that is why `'wasm-unsafe-eval'` is
+in the Content-Security-Policy (it does not allow JavaScript `eval`).
 
-### Zwakke sleutelafleiding
+### Weak key derivation
 
-Zit je kluis onder de standaard van Bitwarden, dan staat bovenaan *Mijn kluis* > *Apps, apparaten en
-beveiliging* de kaart **Je kluis is zwakker beveiligd dan nodig**: PBKDF2 met minder dan 600.000
-iteraties (bv. een kluis die uit Vaultwarden of een oude Bitwarden-account meekwam) of Argon2id met
-minder dan 64 MiB geheugen (dat kan een Bitwarden-app instellen). Met je huidige master password en
-**Overschakelen naar Argon2id** gaat je kluis naar Argon2id met 3 iteraties, 64 MiB en 4 threads. Je
-master password blijft hetzelfde en je items blijven leesbaar; zoals bij elke wijziging van het master
-password worden je apparaten afgemeld en gaan passkeys om te ontgrendelen weg. Dezelfde grens geeft
-**zwak** in het [kluisoverzicht voor beheerders](#kluisoverzicht-voor-beheerders).
+If your vault is below Bitwarden's default, the top of *My vault* > *Apps, devices and
+security* shows the card **Your vault is protected more weakly than needed**: PBKDF2 with fewer than 600,000
+iterations (e.g. a vault that came along from Vaultwarden or an old Bitwarden account) or Argon2id with
+less than 64 MiB of memory (a Bitwarden app can set that). With your current master password and
+**Switch to Argon2id** your vault moves to Argon2id with 3 iterations, 64 MiB and 4 threads. Your
+master password stays the same and your items stay readable; as with every change of the master
+password your devices are signed out and unlock passkeys are removed. The same limit gives
+**weak** in the [vault overview for admins](#vault-overview-for-admins).
 
-## Live synchronisatie
+## Live sync
 
-Wijzig je een item in de ene app, dan staat het meteen in de andere. De
-desktop-app, de browserextensie en de webkluis houden daarvoor een WebSocket open
-naar `/notifications/hub` (SignalR, zoals bij Bitwarden). VaultX stuurt daarover
-enkel *wat* er veranderde (welk item of welke map), nooit inhoud; de app haalt het
-item daarna zelf op. Een apparaat afmelden op Mijn kluis, het master password
-wijzigen, de kluis wissen of de gebruiker deactiveren meldt de apps meteen af.
+If you change an item in one app, it shows up in the other right away. The
+desktop app, the browser extension and the web vault keep a WebSocket open
+to `/notifications/hub` for that (SignalR, as with Bitwarden). VaultX only sends
+*what* changed (which item or which folder), never content; the app then fetches the
+item itself. Signing out a device on My vault, changing the master password,
+wiping the vault or deactivating the user signs the apps out immediately.
 
-Wat je moet doen:
+What you need to do:
 
-- **NPM**: zet op de proxy host van VaultX **Websockets Support** aan. Staat er in
-  *Advanced* een eigen `location /` die zelf `proxy_set_header` zet (bv. voor een CSS-thema met
-  `sub_filter`, of met `include conf.d/include/proxy.conf`), dan erft die de websocket-regels
-  van NPM niet: nginx neemt `proxy_set_header` van hoger enkel over als een location er zelf
-  geen heeft. Zet dan in Advanced een aparte location voor de hub:
+- **NPM**: turn on **Websockets Support** on VaultX's proxy host. If *Advanced* has its own
+  `location /` that sets `proxy_set_header` itself (e.g. for a CSS theme with
+  `sub_filter`, or with `include conf.d/include/proxy.conf`), it does not inherit NPM's websocket rules:
+  nginx only takes over `proxy_set_header` from a higher level if a location has
+  none of its own. Then add a separate location for the hub in Advanced:
 
   ```nginx
   location /notifications/hub {
@@ -1007,230 +1007,230 @@ Wat je moet doen:
       include conf.d/include/proxy.conf;
   }
   ```
-- **Eigen nginx-site** (en de nginx op de nodes bij ClusterForge): neem de location
-  `/notifications/` over uit `deploy/debian/nginx-vaultx.conf` (`update.sh` doet dat zelf).
+- **Your own nginx site** (and the nginx on the nodes with ClusterForge): copy the location
+  `/notifications/` from `deploy/debian/nginx-vaultx.conf` (`update.sh` does that itself).
 
-**Met één klik**: staat bij de melding **npm … websockets** op *Systeemstatus* de knop
-**Herstellen…**, dan doet VaultX het voor je via NPM beheren (voorbeeld, controle en terugzetten; zie
+**With one click**: if the notice **npm … websockets** on *System status* has the button
+**Repair…**, VaultX does it for you via NPM management (preview, check and rollback; see
 [bewaking.md](bewaking.md)).
 
-**Nakijken**: `python -m app.cli doctor` en *Systeemstatus* doen een WebSocket-handshake via
-`VAULTX_PUBLIC_URL` (controle `live-sync`, zie [bewaking.md](bewaking.md)) en lezen de proxy host
-van VaultX in NPM (`npm … websockets`). Zie je in de log van VaultX `GET /notifications/hub` met
-404, dan liet een proxy de upgrade vallen; de controle zegt welke. Zonder geldig token weigert de
-hub met 401 en de header `X-VaultX-Hub`, net als Bitwarden met 401.
+**Checking**: `python -m app.cli doctor` and *System status* do a WebSocket handshake via
+`VAULTX_PUBLIC_URL` (check `live-sync`, see [bewaking.md](bewaking.md)) and read VaultX's proxy host
+in NPM (`npm … websockets`). If VaultX's log shows `GET /notifications/hub` with
+404, a proxy dropped the upgrade; the check says which one. Without a valid token the
+hub refuses with 401 and the header `X-VaultX-Hub`, just as Bitwarden does with 401.
 
-Zonder WebSocket blijft alles werken zoals voorheen: de apps synchroniseren bij het
-openen, na ontgrendelen en periodiek.
+Without a WebSocket everything keeps working as before: the apps sync when
+opening, after unlocking and periodically.
 
-- De meldingen gaan via PostgreSQL (`NOTIFY` in dezelfde transactie): enkel na een
-  geslaagde wijziging, en ook met meerdere VaultX-instanties.
-- De apps zetten hun access token in de URL; nginx logt die location niet en
-  VaultX vervangt het token in zijn eigen logs door `***`.
-- **iPhone en Android** horen het via pushmeldingen van Apple en Google over de relay van
-  Bitwarden: enkel met de plugin *Pushmeldingen op gsm* (standaard uit) en een gratis
-  installatie-id en -sleutel van bitwarden.com/host (zie
-  [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push)). Zonder die plugin synchroniseren
-  de mobiele apps bij inloggen, geregeld zolang ze ontgrendeld zijn, en met *Nu synchroniseren* (zie
+- The notifications go via PostgreSQL (`NOTIFY` in the same transaction): only after a
+  successful change, and also with several VaultX instances.
+- The apps put their access token in the URL; nginx does not log that location and
+  VaultX replaces the token with `***` in its own logs.
+- **iPhone and Android** hear it via push notifications from Apple and Google over Bitwarden's
+  relay: only with the plugin *Push notifications on phone* (off by default) and a free
+  installation id and key from bitwarden.com/host (see
+  [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push)). Without that plugin the
+  mobile apps sync when signing in, regularly while they are unlocked, and with *Sync now* (see
   [bitwarden-gsm.md](bitwarden-gsm.md#syncing-without-push)).
 
-## Master password vergeten
+## Forgotten master password
 
-Niemand kan het herstellen, ook een beheerder niet. Maak daarom op tijd een **herstelsleutel**:
-*Mijn kluis > Apps, apparaten en beveiliging > Herstelsleutel*. Met je master password maakt de
-browser een sleutel van 52 tekens (32 willekeurige bytes in base32) die je één keer ziet en
-afdrukt. Uit die sleutel leidt de browser twee dingen af (HKDF-SHA256): een sleutel die je user key
-inpakt, en een bewijs. VaultX bewaart enkel de ingepakte user key en een SHA-256 van het bewijs
-(tabel `vault_recovery_keys`, migratie 0083); zonder het blad kan VaultX niets.
+Nobody can recover it, not even an admin. So create a **recovery key** in time:
+*My vault > Apps, devices and security > Recovery key*. With your master password the
+browser creates a key of 52 characters (32 random bytes in base32) that you see once and
+print. From that key the browser derives two things (HKDF-SHA256): a key that wraps your user key,
+and a proof. VaultX only stores the wrapped user key and a SHA-256 of the proof
+(table `vault_recovery_keys`, migration 0083); without the sheet VaultX can do nothing.
 
-Vergeten? Meld je aan bij VaultX, ga naar dezelfde kaart (of klik *Master password vergeten?* op
-het ontgrendelscherm) en typ de herstelsleutel en een nieuw master password. Dat kan enkel binnen
-10 minuten na het aanmelden; na 5 foute sleutels een kwartier wachten. Daarna zijn alle apparaten
-afgemeld, stuurt VaultX een ntfy-waarschuwing, en blijft de herstelsleutel geldig. Na een
-sleutelrotatie werkt een oude herstelsleutel niet meer: maak dan een nieuwe. Wie je herstelsleutel
-heeft én in je VaultX-account kan, kan je master password vervangen: bewaar hem dus apart van je
+Forgotten? Sign in to VaultX, go to the same card (or click *Forgot master password?* on
+the unlock screen) and type the recovery key and a new master password. That only works within
+10 minutes after signing in; after 5 wrong keys wait a quarter of an hour. After that all devices are
+signed out, VaultX sends an ntfy warning, and the recovery key stays valid. After a
+key rotation an old recovery key no longer works: create a new one then. Whoever has your recovery key
+and can get into your VaultX account can replace your master password: so keep it apart from your
 computer.
 
-Zonder herstelsleutel kan je op **Mijn kluis** de kluis verwijderen en opnieuw activeren; alle
-items gaan dan verloren en alle apparaten worden afgemeld. Had je [noodtoegang](#noodtoegang) met
-*overnemen* ingesteld, dan kan je vertrouwde persoon een nieuw master password zetten en blijven je
-items behouden.
+Without a recovery key you can delete the vault on **My vault** and activate it again; all
+items are then lost and all devices are signed out. If you had set up [emergency access](#emergency-access) with
+*take over*, your trusted person can set a new master password and your
+items are kept.
 
-## Bekende beperkingen van deze versie
+## Known limitations of this version
 
-Bewust nog niet gebouwd, in deze volgorde voorgesteld:
+Deliberately not built yet, proposed in this order:
 
-1. Tweestapsverificatie via e-mail, Duo of Yubico OTP (die laatste vraagt de cloud-API van
-   Yubico; een YubiKey werkt wel als FIDO2-sleutel, zie hierboven).
-2. Bitwarden-**v2-accounts** (XAES-256-GCM, COSE, signing keys, security state). Sinds
-   Bitwarden 2026.11 krijgen *nieuwe* accounts op bitwarden.com die versleuteling; bestaande
-   accounts worden later automatisch omgezet, met een protocol dat Bitwarden nog niet uitbracht.
-   VaultX maakt kluizen zelf (v1) en zet geen feature flags aan (`featureStates` is leeg), dus de
-   apps registreren of upgraden hier niet naar v2. Staan er toch v2-sleutels in
-   `vault_accounts.account_keys_v2`, dan geeft VaultX ze volledig door in `accountKeys`
-   (`signatureKeyPair`, `signedPublicKey`, `securityState`), zoals Bitwarden. Een echte upgrade
-   vraagt ook XAES-256-GCM in de webkluis en de Invuller van VaultX; dat volgt zodra Bitwarden het
-   upgradeprotocol uitbrengt.
+1. Two-step verification via e-mail, Duo or Yubico OTP (the latter needs Yubico's cloud API;
+   a YubiKey does work as a FIDO2 key, see above).
+2. Bitwarden **v2 accounts** (XAES-256-GCM, COSE, signing keys, security state). Since
+   Bitwarden 2026.11 *new* accounts on bitwarden.com get that encryption; existing
+   accounts are converted automatically later, with a protocol Bitwarden has not released yet.
+   VaultX creates vaults itself (v1) and turns on no feature flags (`featureStates` is empty), so the
+   apps do not register or upgrade to v2 here. If v2 keys are in
+   `vault_accounts.account_keys_v2` anyway, VaultX passes them on in full in `accountKeys`
+   (`signatureKeyPair`, `signedPublicKey`, `securityState`), as Bitwarden does. A real upgrade
+   also needs XAES-256-GCM in VaultX's web vault and Invuller; that follows as soon as Bitwarden releases the
+   upgrade protocol.
 
-De **sleutel van je kluis vervangen** (sleutelrotatie) kan sinds #329/#330 in de webkluis van
-VaultX, niet vanuit een Bitwarden-app: zie [sleutelrotatie.md](sleutelrotatie.md). Daarna zijn alle
-apps afgemeld; meld opnieuw aan.
+**Replacing your vault's key** (key rotation) is possible since #329/#330 in VaultX's
+web vault, not from a Bitwarden app: see [sleutelrotatie.md](sleutelrotatie.md). After that all
+apps are signed out; sign in again.
 
-Inloggen in de Bitwarden-apps via Authentik kan sinds #300-#302 (zie
-[Inloggen via Authentik](#inloggen-via-authentik-plugin-bitwarden-sso)).
+Signing in to the Bitwarden apps via Authentik is possible since #300-#302 (see
+[Signing in via Authentik](#signing-in-via-authentik-plugin-bitwarden-sso)).
 
-## Compatibiliteit bijhouden
+## Keeping up with compatibility
 
-De Bitwarden-clients veranderen maandelijks. VaultX meldt in `/api/config`
-serverversie `2026.6.0`; de clients zetten op basis daarvan functies aan.
-De vaste versie waarmee CI elke PR test, staat in `.github/bitwarden-cli-version`. Ze is gelijk
-aan `BITWARDEN_TESTED` in `backend/app/services/vault_auth.py`; daarmee toont *Mijn kluis* >
-apparaten *ouder dan getest* bij oudere Bitwarden-apps. Een test houdt de twee gelijk, en
-`python .github/scripts/bitwarden_tested.py <versie>` hoogt ze samen op, met de geteste versie in
-deze pagina, de README en `e2e/README.md`.
-Werkt een nieuwe client niet: `e2e/bitwarden_e2e.py` draaien met `E2E_SERVER_LOG=info` en in de
-serverlog kijken naar 404's op endpoints die de nieuwe client verwacht.
-Zo is bijvoorbeeld `POST /api/accounts/key-management/user-key-id` ontdekt: CLI
-2026.9.1 weigert in te loggen zonder dat endpoint.
+The Bitwarden clients change monthly. VaultX reports server version `2026.6.0` in `/api/config`;
+the clients turn features on based on that.
+The pinned version CI tests every PR with is in `.github/bitwarden-cli-version`. It equals
+`BITWARDEN_TESTED` in `backend/app/services/vault_auth.py`; with it *My vault* >
+devices shows *older than tested* for older Bitwarden apps. A test keeps the two equal, and
+`python .github/scripts/bitwarden_tested.py <version>` raises them together, with the tested version in
+this page, the README and `e2e/README.md`.
+If a new client does not work: run `e2e/bitwarden_e2e.py` with `E2E_SERVER_LOG=info` and look in the
+server log for 404s on endpoints the new client expects.
+That is how, for example, `POST /api/accounts/key-management/user-key-id` was discovered: CLI
+2026.9.1 refuses to sign in without that endpoint.
 
-Elke maandag draait de workflow **Nieuwste Bitwarden-CLI**
-(`.github/workflows/bitwarden-latest.yml`) dezelfde test met `@bitwarden/cli@latest`. Faalt hij,
-dan mailt GitHub je; de samenvatting van de run toont de versie en welke endpoints 404 of 405
-gaven, en de serverlog staat als artefact bij de run. Met *Run workflow* start je hem ook zelf,
-bv. voor je de Bitwarden-apps bijwerkt.
+Every Monday the workflow **Latest Bitwarden CLI**
+(`.github/workflows/bitwarden-latest.yml`) runs the same test with `@bitwarden/cli@latest`. If it fails,
+GitHub mails you; the run summary shows the version and which endpoints gave 404 or 405,
+and the server log is attached to the run as an artifact. With *Run workflow* you can also start it yourself,
+e.g. before updating the Bitwarden apps.
 
-Slaagt een versie die nieuwer is dan de vaste, dan opent de job *ophogen* een PR
-*Bitwarden-CLI &lt;versie> als geteste versie* (branch `bitwarden-cli/<versie>`). Die PR hoogt beide
-samen op, en de job start er CI voor met *Run workflow*: een PR die de workflow zelf opent, start
-geen CI. Alleen die job mag schrijven, en hij installeert niets van npm. Hij pusht ook geen
-workflowbestand: dat mag het token van de workflow niet.
+If a version newer than the pinned one passes, the job *bump* opens a PR
+*Bitwarden CLI &lt;version> as the tested version* (branch `bitwarden-cli/<version>`). That PR raises both
+together, and the job starts CI for it with *Run workflow*: a PR the workflow opens itself does not start
+CI. Only that job may write, and it installs nothing from npm. It also pushes no
+workflow file: the workflow's token may not.
 
-Om de PR te kunnen openen, moet in de repo *Settings > Actions > General > Allow GitHub Actions to
-create and approve pull requests* aan staan. Staat dat uit, dan staat de branch toch klaar, en geeft
-de samenvatting van de run een link om de PR zelf te openen.
+To be able to open the PR, *Settings > Actions > General > Allow GitHub Actions to
+create and approve pull requests* must be on in the repo. If it is off, the branch is still ready, and
+the run summary gives a link to open the PR yourself.
 
 ## Endpoints
 
-`/identity/accounts/prelogin/password` (en het oude `/prelogin`),
-`/identity/connect/token` (`password`, ook met `authRequest` voor *Inloggen met apparaat*, `refresh_token`,
-`client_credentials`, `send_access`, met de plugin *Bitwarden-apps via Authentik*
-`authorization_code` en, voor de webkluis van VaultX met de plugin *Kluis ontgrendelen met een passkey*,
+`/identity/accounts/prelogin/password` (and the old `/prelogin`),
+`/identity/connect/token` (`password`, also with `authRequest` for *Login with device*, `refresh_token`,
+`client_credentials`, `send_access`, with the plugin *Bitwarden apps via Authentik*
+`authorization_code` and, for VaultX's web vault with the plugin *Unlock vault with a passkey*,
 `webauthn`), `/identity/sso/prevalidate`,
-`/identity/connect/authorize` en `/api/organizations/domain/sso/verified` (zelfde plugin),
-`/api/config`, `/api/sync`, `/api/settings/domains` (equivalente domeinen), `/api/accounts/profile`, `/api/accounts/revision-date`,
-`/api/accounts/key-management/user-key-id`, `/api/accounts/verify-password` (oudere apps, bv. bij
-exporteren), `/api/accounts/password-hint` (antwoordt dat VaultX geen hint bewaart, voor elk adres
-hetzelfde), `/api/devices`, `/api/devices/knowndevice` (zonder de plugin *Inloggen met apparaat* altijd "nee"),
-`/api/auth-requests` (`POST` zonder token, `GET`, `GET .../pending`, `GET` en `PUT .../{id}`,
-`GET .../{id}/response?code=` zonder token; plugin *Inloggen met apparaat*),
-`/api/devices/identifier/{id}/token` en `.../clear-token` (pushtoken van de mobiele apps: bewaard en
-bij de relay van Bitwarden aangemeld met de plugin *Pushmeldingen op gsm*, anders aanvaard en niet
-bewaard), `/api/notifications` (meldingencentrum van de apps: altijd leeg, VaultX meldt via
-zijn eigen meldingen en ntfy), `/api/organizations/{id}/export` (hele gedeelde kluis, eigenaars en
-beheerders),
-`/api/ciphers` (aanmaken, lezen, wijzigen, gedeeltelijk wijzigen, prullenbak,
-terugzetten, verwijderen, verplaatsen, archiveren en uit het archief halen, ook in bulk),
+`/identity/connect/authorize` and `/api/organizations/domain/sso/verified` (same plugin),
+`/api/config`, `/api/sync`, `/api/settings/domains` (equivalent domains), `/api/accounts/profile`, `/api/accounts/revision-date`,
+`/api/accounts/key-management/user-key-id`, `/api/accounts/verify-password` (older apps, e.g. when
+exporting), `/api/accounts/password-hint` (answers that VaultX stores no hint, the same for every
+address), `/api/devices`, `/api/devices/knowndevice` (without the plugin *Login with device* always "no"),
+`/api/auth-requests` (`POST` without a token, `GET`, `GET .../pending`, `GET` and `PUT .../{id}`,
+`GET .../{id}/response?code=` without a token; plugin *Login with device*),
+`/api/devices/identifier/{id}/token` and `.../clear-token` (push token of the mobile apps: stored and
+registered with Bitwarden's relay with the plugin *Push notifications on phone*, otherwise accepted and not
+stored), `/api/notifications` (the apps' notification centre: always empty, VaultX notifies via
+its own notices and ntfy), `/api/organizations/{id}/export` (whole shared vault, owners and
+admins),
+`/api/ciphers` (create, read, update, partial update, trash,
+restore, delete, move, archive and unarchive, also in bulk),
 `/api/ciphers/import`,
-`/api/ciphers/{id}/attachment/...` (v2, upload, download, renew, verwijderen),
-`/api/folders`, `/api/sends` (lijst, maken, wijzigen, `remove-password`, verwijderen),
-`/api/sends/access` (openen met een token uit `grant_type=send_access`, en het oude
-`/api/sends/access/{id}`), bestand-Sends (`/api/sends/file/v2`, uploaden en vernieuwen op
-`/api/sends/{id}/file/{fileId}`, ophalen via `/api/sends/access/file/{fileId}`), `/icons/{domein}/icon.png` en de WebSocket `/notifications/hub`
-(SignalR, MessagePack of JSON; `POST /notifications/hub/negotiate`), met de plugin *Inloggen met
-apparaat* ook `/notifications/anonymous-hub`.
+`/api/ciphers/{id}/attachment/...` (v2, upload, download, renew, delete),
+`/api/folders`, `/api/sends` (list, create, update, `remove-password`, delete),
+`/api/sends/access` (open with a token from `grant_type=send_access`, and the old
+`/api/sends/access/{id}`), file Sends (`/api/sends/file/v2`, upload and renew on
+`/api/sends/{id}/file/{fileId}`, fetch via `/api/sends/access/file/{fileId}`), `/icons/{domain}/icon.png` and the WebSocket `/notifications/hub`
+(SignalR, MessagePack or JSON; `POST /notifications/hub/negotiate`), with the plugin *Login with
+device* also `/notifications/anonymous-hub`.
 
-### Wat de apps vragen en VaultX bewust niet kent
+### What the apps request and VaultX deliberately does not know
 
-De officiële CLI en de apps van 2026 kennen veel meer paden (backlog 164: naast de routes van
-VaultX gelegd, met de CLI-test op 2026.11.1 zonder enige 404). Wat een app voor een persoonlijke
-of gedeelde kluis nodig heeft, staat hierboven. De rest bestaat bewust niet:
+The official CLI and the 2026 apps know many more paths (backlog 164: laid next to VaultX's
+routes, with the CLI test on 2026.11.1 without a single 404). What an app needs for a personal
+or shared vault is listed above. The rest deliberately does not exist:
 
-| Pad | Waarom niet |
+| Path | Why not |
 |---|---|
-| `/api/auth-requests/admin-request` | Goedkeuring door een beheerder hoort bij *Trusted Device Encryption*: dan zou de server je sleutel bewaren. *Inloggen met apparaat* tussen je eigen toestellen bestaat wel (plugin, zie hierboven). |
-| `/api/two-factor/...` | De tweede stap stel je in op *Mijn kluis* in VaultX. E-mail, Duo en Yubico OTP bestaan niet (zie *Bekende beperkingen*). |
-| `/api/emergency-access/...` | Noodtoegang zit in VaultX zelf (zie *Noodtoegang*). |
-| `/api/organizations/...` (leden, uitnodigen, beleid, *verlaten*) | Wie lid is, komt uit Authentik of uit de organisatiepagina van VaultX. Enkel `.../export` bestaat, en `domain/sso/verified` voor de SSO-identificatie (plugin *Bitwarden-apps via Authentik*). |
-| `/api/ciphers/import-organization` | Importeren rechtstreeks in een gedeelde kluis kan niet: importeer in je eigen kluis en deel daarna (*Delen…* of `bw move`). |
-| `/api/accounts/password`, `.../kdf`, `.../set-password`, `.../key-management/rotate-user-account-keys` | Master password, sleutelafleiding en de sleutel van je kluis (sleutelrotatie, [sleutelrotatie.md](sleutelrotatie.md)) wijzig je op *Mijn kluis* in VaultX. |
-| `/api/accounts/avatar`, `PUT .../profile`, `.../security-stamp`, `.../verify-email`, `.../delete-recover`, premium en facturen | Horen bij de webkluis van Bitwarden of bitwarden.com. Je naam komt uit Authentik; alle apparaten afmelden kan op *Mijn kluis*. |
-| `/api/hibp/breach` | Rapport van de Bitwarden-webkluis. VaultX heeft *Wachtwoordgezondheid*. |
-| `/api/tasks`, `/events/collect`, web push | De apps vragen ze enkel als de server ze aanzet (*Access Intelligence* van een organisatie, `useEvents`, `pushTechnology`). VaultX zet ze niet aan. |
+| `/api/auth-requests/admin-request` | Approval by an admin belongs to *Trusted Device Encryption*: then the server would store your key. *Login with device* between your own devices does exist (plugin, see above). |
+| `/api/two-factor/...` | You set up the second step on *My vault* in VaultX. E-mail, Duo and Yubico OTP do not exist (see *Known limitations*). |
+| `/api/emergency-access/...` | Emergency access is in VaultX itself (see *Emergency access*). |
+| `/api/organizations/...` (members, inviting, policies, *leave*) | Who is a member comes from Authentik or from VaultX's organisation page. Only `.../export` exists, and `domain/sso/verified` for the SSO identifier (plugin *Bitwarden apps via Authentik*). |
+| `/api/ciphers/import-organization` | Importing directly into a shared vault is not possible: import into your own vault and share afterwards (*Share…* or `bw move`). |
+| `/api/accounts/password`, `.../kdf`, `.../set-password`, `.../key-management/rotate-user-account-keys` | Master password, key derivation and your vault's key (key rotation, [sleutelrotatie.md](sleutelrotatie.md)) are changed on *My vault* in VaultX. |
+| `/api/accounts/avatar`, `PUT .../profile`, `.../security-stamp`, `.../verify-email`, `.../delete-recover`, premium and invoices | Belong to Bitwarden's web vault or bitwarden.com. Your name comes from Authentik; signing out all devices is possible on *My vault*. |
+| `/api/hibp/breach` | Report of the Bitwarden web vault. VaultX has *Password health*. |
+| `/api/tasks`, `/events/collect`, web push | The apps only request them if the server turns them on (*Access Intelligence* of an organisation, `useEvents`, `pushTechnology`). VaultX does not turn them on. |
 
-VaultX-eigen API voor de webinterface: `GET/POST /api/v1/me/vault`,
-`POST /api/v1/me/vault/reset` (kluis verwijderen: master password, of zonder als je
-binnen 10 minuten opnieuw bent ingelogd), `POST /api/v1/me/vault/unlock`, `POST /api/v1/me/vault/password`,
-`POST /api/v1/me/vault/2fa/{setup,enable,disable}`, `GET/PUT /api/v1/me/vault/domains` (equivalente domeinen),
-`GET/POST /api/v1/me/vault/unlock-passkeys`, `POST .../options`, `POST .../challenge`, `POST .../unlock` en
-`DELETE .../{id}` (plugin *Kluis ontgrendelen met een passkey*, enkel met een VaultX-sessie),
-`POST /api/v1/me/vault/devices/{id}/revoke` en (beheerder)
+VaultX's own API for the web interface: `GET/POST /api/v1/me/vault`,
+`POST /api/v1/me/vault/reset` (delete vault: master password, or without it if you
+signed in again within 10 minutes), `POST /api/v1/me/vault/unlock`, `POST /api/v1/me/vault/password`,
+`POST /api/v1/me/vault/2fa/{setup,enable,disable}`, `GET/PUT /api/v1/me/vault/domains` (equivalent domains),
+`GET/POST /api/v1/me/vault/unlock-passkeys`, `POST .../options`, `POST .../challenge`, `POST .../unlock` and
+`DELETE .../{id}` (plugin *Unlock vault with a passkey*, only with a VaultX session),
+`POST /api/v1/me/vault/devices/{id}/revoke` and (admin)
 `DELETE /api/v1/users/{id}/vault-2fa`.
 
-## Archiveren
+## Archiving
 
-De Bitwarden-apps (sinds eind 2025) en `bw archive item <id>` archiveren een item: het verdwijnt
-uit de lijst en uit het invullen, maar blijft in je kluis en in een export. Terughalen kan in de
-app, met `bw restore item <id>` of in de webkluis: *Archief* in de zijbalk (verschijnt zodra er iets
-in staat), dan **Uit het archief halen**. De webkluis archiveert ook zelf (**Archiveren** bij een
-item), en de Invuller vult gearchiveerde items niet in (0.9.1, filter *Archief* op het tabblad
-*Kluis*). Gezondheid en verloop tellen ze wel mee: het wachtwoord bestaat nog.
+The Bitwarden apps (since late 2025) and `bw archive item <id>` archive an item: it disappears
+from the list and from filling in, but stays in your vault and in an export. You can bring it back in the
+app, with `bw restore item <id>` or in the web vault: *Archive* in the sidebar (appears as soon as something
+is in it), then **Unarchive**. The web vault also archives itself (**Archive** on an
+item), and the Invuller does not fill in archived items (0.9.1, filter *Archive* on the tab
+*Vault*). Health and expiry do count them: the password still exists.
 
-Niet voor items in de prullenbak (backlog 165). Een item van een gedeelde kluis archiveer je, zoals
-in Bitwarden, enkel voor jezelf (backlog 168): het verdwijnt uit jouw lijst, de anderen van de gedeelde
-kluis zien het gewoon, en het item zelf verandert niet (geen nieuwe versie, geen melding bij de
-anderen). Dat kan ook met enkel leesrecht. Wie zo'n item bewerkt, haalt niemand uit het archief. Een
-gearchiveerd eigen item delen, of een item gearchiveerd aanmaken in een gedeelde kluis, houdt het in
-het archief van wie dat deed. Wordt het item definitief verwijderd, dan verdwijnt het ook uit ieders
-archief. De audit noteert `vault.item.archive` en `vault.item.unarchive` (bij een gedeeld item met
-`enkel_voor_jou`). Bij de update naar migratie 0058 komen items van een gedeelde kluis die vroeger
-toch een archiefdatum kregen (via de Bitwarden-apps, vóór backlog 165) weer gewoon in de lijst.
+Not for items in the trash (backlog 165). An item of a shared vault is archived, as
+in Bitwarden, only for yourself (backlog 168): it disappears from your list, the others in the shared
+vault simply see it, and the item itself does not change (no new version, no notification to the
+others). That also works with read-only access. Whoever edits such an item takes nobody out of the archive. Sharing an
+archived item of your own, or creating an item archived in a shared vault, keeps it in
+the archive of whoever did that. If the item is permanently deleted, it also disappears from everyone's
+archive. The audit records `vault.item.archive` and `vault.item.unarchive` (for a shared item with
+`enkel_voor_jou`, only for you). With the update to migration 0058, items of a shared vault that previously
+got an archive date anyway (via the Bitwarden apps, before backlog 165) are back in the list.
 
-## Prullenbak automatisch legen
+## Emptying the trash automatically
 
-Standaard blijft alles in de prullenbak tot jij het definitief verwijdert. Wil je het gedrag van
-Bitwarden (na 30 dagen weg), zet dan in de env-file:
+By default everything stays in the trash until you delete it permanently. If you want
+Bitwarden's behaviour (gone after 30 days), set in the env file:
 
     VAULTX_VAULT_TRASH_DAYS=30
 
-Elke zes uur verwijdert VaultX dan persoonlijke en gedeelde items die langer in de prullenbak
-liggen, met hun bijlagen. Net als bij zelf verwijderen blijft er een versleutelde versie bewaard
-(zie hieronder, `item-history` toont ze met reden `trash_purge`), elke verwijdering staat in de
-audit (`vault.item.purge`) en de apps krijgen meteen een melding. Eerst kijken wat er weg zou gaan:
+Every six hours VaultX then deletes personal and shared items that have been in the trash longer,
+with their attachments. As with deleting yourself, an encrypted version is kept
+(see below, `item-history` shows them with reason `trash_purge`), every deletion is in the
+audit (`vault.item.purge`) and the apps get a notification right away. First see what would go:
 
     /opt/vaultx/venv/bin/python -m app.cli purge-trash --days 30 --dry-run
 
-Zonder `--dry-run` ruimt hetzelfde commando meteen op, ook als de instelling uit staat.
+Without `--dry-run` the same command cleans up right away, even if the setting is off.
 
-## Vorige versies van items (niets gaat stil verloren)
+## Previous versions of items (nothing is silently lost)
 
-Sinds migratie `0016_itemversies` bewaart VaultX vóór elke wijziging en vóór elk
-definitief verwijderen de vorige stand van een item in `vault_cipher_versions`
-(versleuteld, zoals het item zelf; de server kan ze niet lezen). Per item blijven de
-50 jongste versies bewaard. Een kluis verwijderen wist ook de versies.
+Since migration `0016_itemversies` VaultX stores, before every change and before every
+permanent deletion, the previous state of an item in `vault_cipher_versions`
+(encrypted, like the item itself; the server cannot read them). Per item the
+50 newest versions are kept. Deleting a vault also wipes the versions.
 
-Bekijken en terugzetten, op de server als root:
+Viewing and restoring, on the server as root:
 
     set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
-    /opt/vaultx/venv/bin/python -m app.cli item-history jonas@example.com
-    /opt/vaultx/venv/bin/python -m app.cli item-history jonas@example.com --item <item-id>
-    /opt/vaultx/venv/bin/python -m app.cli item-restore jonas@example.com <versie>
+    /opt/vaultx/venv/bin/python -m app.cli item-history alex@example.com
+    /opt/vaultx/venv/bin/python -m app.cli item-history alex@example.com --item <item-id>
+    /opt/vaultx/venv/bin/python -m app.cli item-restore alex@example.com <version>
 
-`item-history` toont per versie wanneer en door welk apparaat ze vervangen werd en welke
-velden ingevuld waren (bv. `totp`), nooit de inhoud. `item-restore` zet de versie terug als
-**extra** item naast het huidige; er wordt niets overschreven. Synchroniseer daarna je
-apps, kijk welke versie klopt en verwijder de andere.
+`item-history` shows per version when and by which device it was replaced and which
+fields were filled in (e.g. `totp`), never the content. `item-restore` restores the version as
+an **extra** item next to the current one; nothing is overwritten. Then sync your
+apps, see which version is right and delete the other.
 
-Verder:
+Furthermore:
 
-- Een opslag vanaf een verouderde kopie wordt geweigerd (de client vraagt dan om te
-  synchroniseren). De controle gebeurt onder de lock op de kluis en op de milliseconde,
-  dus twee gelijktijdige opslagen van dezelfde kopie kunnen niet allebei winnen.
-  Nieuwere Bitwarden-clients die via de Bitwarden-SDK opslaan (bv. de CLI vanaf 2026.11)
-  sturen de revisie afgekapt op hele seconden; dan geldt de controle op de seconde. Een
-  gewijzigd item krijgt daarom altijd een revisie in een latere seconde dan zijn vorige
-  (bij snel na elkaar opslaan hoogstens een seconde in de toekomst), zodat ook voor die
-  clients twee opslagen van dezelfde kopie niet allebei winnen.
-- Het auditlog (`vault.item.update`) noteert het apparaat, het versienummer, of de client
-  geen revisiedatum meestuurde (`revisiecontrole: ontbrak`) en welke ingevulde velden een
-  opslag leegmaakte (`verwijderde_velden`, bv. `login.totp`). Geweigerde opslagen staan er
-  met `outcome = denied`.
+- A save from an outdated copy is refused (the client is then asked to
+  sync). The check happens under the lock on the vault and to the millisecond,
+  so two simultaneous saves of the same copy cannot both win.
+  Newer Bitwarden clients that save via the Bitwarden SDK (e.g. the CLI from 2026.11)
+  send the revision truncated to whole seconds; then the check applies to the second. A
+  changed item therefore always gets a revision in a later second than its previous one
+  (when saving quickly in a row at most a second in the future), so that for those
+  clients too two saves of the same copy cannot both win.
+- The audit log (`vault.item.update`) records the device, the version number, whether the client
+  sent no revision date (`revisiecontrole: ontbrak`, revision check: missing) and which filled-in fields a
+  save emptied (`verwijderde_velden`, e.g. `login.totp`). Refused saves are listed
+  with `outcome = denied`.
