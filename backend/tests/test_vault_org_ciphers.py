@@ -171,3 +171,19 @@ async def test_share_personal_item(admin, make_client):
         headers=eve_bw,
     )
     assert r.status_code == 404
+
+
+async def test_collections_of_a_personal_or_unknown_item_is_404(admin, make_client):
+    """Found by an IDOR sweep: setting collections on an item that is not an organization item (your
+    own personal item, someone else's, or an unknown id) raised an AssertionError, so a 500."""
+    org, key, cols, (olga, olga_bw), (bob, bob_acc, bob_bw) = await _setup(admin, make_client)
+    personal = {"type": 1, "name": bob_acc.enc("mine"), "login": {}}
+    pid = (await bob.post("/api/ciphers", json=personal, headers=bob_bw)).json()["id"]
+    body = {"collectionIds": [cols["Servers"]]}
+    for who, headers in ((bob, bob_bw), (olga, olga_bw)):
+        for path in ("collections", "collections_v2"):
+            for cid in (pid, "00000000-0000-0000-0000-000000000001"):
+                r = await who.put(f"/api/ciphers/{cid}/{path}", json=body, headers=headers)
+                assert r.status_code == 404, (path, r.text)
+    got = (await bob.get(f"/api/ciphers/{pid}", headers=bob_bw)).json()
+    assert got["organizationId"] is None
