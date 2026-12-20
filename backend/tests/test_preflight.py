@@ -110,9 +110,7 @@ def test_changelog_rows_follow_each_table_header():
     prs = [r["pr"] for r in rows]
     assert len(prs) == len(set(prs)) and prs[0] == max(prs), "nieuwste eerst, elke PR één keer"
     by_pr = {r["pr"]: r for r in rows}
-    assert (
-        by_pr[244]["migration"] == "0056" and by_pr[244]["title"] == "SSO plugins: changed on the device"
-    )
+    assert by_pr[244]["migration"] == "0056" and by_pr[244]["title"] == "SSO plugins: changed on the device"
     assert by_pr[246]["on_update"] == "nothing" and not pf.needs_action(by_pr[246]["on_update"])
     assert pf.needs_action(by_pr[244]["on_update"]), "nothing. The … says more than nothing"
     # Backlog 149: uitleg achter "niets" is goed om te weten, geen opdracht.
