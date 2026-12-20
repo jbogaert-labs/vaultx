@@ -126,6 +126,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #502 | **GitHub Actions pinned to commit SHAs**. Every third-party and GitHub-owned action in the workflows is now referenced by its full commit SHA, with the version as a comment, so a moved or compromised tag cannot change what runs in CI or in the release build. Dependabot keeps the pins up to date | - | nothing |
 | #501 | **Only WebSocket upgrades reach the backend**. The bundled nginx configs (Docker image and Debian site) now pass an `Upgrade` header to the backend only when it asks for `websocket`; any other protocol, such as `h2c`, which can be used to smuggle requests past a proxy, is dropped. Live sync for the Bitwarden apps works as before | - | nothing; an install with its own nginx config (for example a ClusterForge template) can copy the two `map` blocks from `deploy/debian/nginx-vaultx.conf` |
 | #500 | **Security updates in the web image**. The `vaultx-web` image now applies Alpine security updates at build time, because the upstream nginx image is only rebuilt on nginx releases and lagged behind fixes for OpenSSL, musl, busybox, curl and libxml2 (found with Trivy). The image also states its non-root user explicitly and has a container health check | - | nothing |
 | #499 | **Backlog in English**. `BACKLOG.md`, the list of planned and finished work items, is now in English like the rest of the public repository; item numbers, status and PR references are unchanged | - | nothing |
