@@ -116,6 +116,8 @@
     "putAtTheTopOf": "  put at the top of ~/.ssh/config: Include {configPath}",
     "notInTheSshConfig": "  Not in the ssh_config (strange characters): {s}",
     "locksAfterDurationWithoutA": "Locks after {duration} without a signature. Stop: Ctrl+C.",
+    "sshConfigOneHost": "SSH config: {path} (1 host)",
+    "sshConfigHosts": "SSH config: {path} ({hosts} hosts)",
     "stopCtrlC": "Stop: Ctrl+C.",
     "clockTheSshVaultPlugin": "{clock} The SSH vault plugin is off in VaultX: the agent stops and wipes the keys.",
     "clockUpdatedFromVaultxKeycount": "{clock} Updated from VaultX: {keyCount}{change}",

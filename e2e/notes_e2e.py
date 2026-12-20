@@ -128,7 +128,8 @@ def nl_day(d: date) -> str:
 
 def open_note(page: Page, title: str) -> None:
     page.keyboard.press("Control+o")
-    page.get_by_placeholder("Typ een titel").fill(title)
+    # Ook in het Engels (demo_media maakt screenshots in beide talen).
+    page.get_by_placeholder(re.compile(r"Typ een titel|Type a title")).fill(title)
     page.keyboard.press("Enter")
     expect(page.locator(".note-title")).to_have_value(title)
 

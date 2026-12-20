@@ -532,6 +532,8 @@ def agent_steps(page, ctx, client: PyClient, ui: str, shots: Path | None) -> Non
     cfg, sock = work / "cfg", work / "agent.sock"
     env = {
         **os.environ,
+        # vaultx-ssh-agent is tweetalig (LC_ALL/LANG); de stappen hieronder lezen de Nederlandse tekst.
+        "LC_ALL": "nl_BE.UTF-8",
         "VAULTX_SSH_CONFIG": str(cfg),
         "VX_PW": PASSWORD,
         "FOUT": "fout-wachtwoord",
@@ -685,7 +687,7 @@ def agent_steps(page, ctx, client: PyClient, ui: str, shots: Path | None) -> Non
         step("Het toestel staat in Mijn kluis > Apparaten, zonder 'ouder dan getest'")
         devices = ctx.request.get(f"{ui}/api/v1/me/vault").json()["devices"]
         mine = [d for d in devices if d.get("client_name") == "vaultx-ssh-agent"]
-        assert mine and mine[0]["client_version"] == "0.2.0", devices
+        assert mine and mine[0]["client_version"] == release["version"], devices
         assert not mine[0]["outdated"], mine
 
         step("Plugin uit: de agent stopt en wist de sleutels")
