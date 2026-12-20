@@ -108,7 +108,7 @@ that website, not to VaultX.
   or app signs with it.
 
 More: [bitwarden.md](bitwarden.md#passkeys-plugin-passkeys),
-[invuller.md](invuller.md#aanmelden-met-een-passkey-uit-de-kluis-080-plugin-passkeys) and
+[invuller.md](invuller.md#signing-in-with-a-passkey-from-the-vault-080-plugin-passkeys) and
 [bitwarden-gsm.md](bitwarden-gsm.md#passkeys-for-websites).
 
 ## And Authentik?

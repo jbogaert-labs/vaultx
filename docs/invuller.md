@@ -1,720 +1,719 @@
-# VaultX Invuller (browserextensie)
+# VaultX Invuller (browser extension)
 
-VaultX Invuller vult je logins uit je VaultX-kluis automatisch in, zoals een
-mens: gebruikersnaam, wachtwoord en eventueel de tweestapscode (TOTP), en dan
-Enter. Niet via SAML of OAuth in de apps: in de apps en in Nginx Proxy Manager
-verandert niets.
+VaultX Invuller fills in your logins from your VaultX vault automatically, like a
+person: username, password and optionally the two-step code (TOTP), and then
+Enter. Not through SAML or OAuth in the apps: nothing changes in the apps and in Nginx Proxy Manager.
 
-Werkt in Chrome, Edge en Firefox (Manifest V3). De code staat in `extension/`.
+Works in Chrome, Edge and Firefox (Manifest V3). The code is in `extension/`. ("Invuller" is Dutch for "filler".)
 
-Vanaf 0.6.0 is het popupvenster ook een volledige kluis, zoals de Bitwarden-extensie: zoeken,
-alle itemtypes bekijken, aanmaken en bewerken, mappen, bijlagen, prullenbak, generator en
-instellingen, in het Nederlands of het Engels (zie [De kluis in het popupvenster](#de-kluis-in-het-popupvenster-060)).
+Since 0.6.0 the popup is also a full vault, like the Bitwarden extension: search,
+view, create and edit all item types, folders, attachments, trash, generator and
+settings, in Dutch or English (see [The vault in the popup](#the-vault-in-the-popup-060)).
 
-## Installeren
+## Installing
 
-Een Web Store is niet nodig. Het makkelijkst: in VaultX, menu **Browserextensies**. Die pagina
-ziet welke browser je gebruikt, biedt de juiste download aan, toont welke versie in deze browser
-staat en welke van je browsers een update nodig hebben.
+No Web Store is needed. The easiest way: in VaultX, menu **Browser extensions**. That page
+sees which browser you use, offers the right download, shows which version is in this browser
+and which of your browsers need an update.
 
-Eén bron (`extension/`), twee pakketten met elk hun eigen manifest (`extension/build.mjs`, mee
-gebouwd met de webinterface naar `/extensies/`):
+One source (`extension/`), two packages each with their own manifest (`extension/build.mjs`, built
+along with the web interface into `/extensies/`):
 
-| Pakket | Voor | Verschil in het manifest |
+| Package | For | Difference in the manifest |
 |--------|------|--------------------------|
-| `vaultx-invuller-<versie>-chromium.zip` | Chrome, Edge, Chromium, Brave, Opera, Vivaldi | `background.service_worker`, beheerde instellingen (`managed_schema.json`) |
-| `vaultx-invuller-<versie>-firefox.xpi` | Firefox, LibreWolf, Zen (140 of nieuwer; Firefox voor Android 142 of nieuwer) | `background.scripts`, gecko-id `vaultx-invuller@vaultx.local`, `data_collection_permissions` |
-| `vaultx-invuller-<versie>-store.zip` | Chrome Web Store en Edge Add-ons (beheerder, [invuller-store.md](invuller-store.md)) | zoals de Chromium-zip, met `manifest.json` bovenaan in de zip |
+| `vaultx-invuller-<version>-chromium.zip` | Chrome, Edge, Chromium, Brave, Opera, Vivaldi | `background.service_worker`, managed settings (`managed_schema.json`) |
+| `vaultx-invuller-<version>-firefox.xpi` | Firefox, LibreWolf, Zen (140 or newer; Firefox for Android 142 or newer) | `background.scripts`, gecko id `vaultx-invuller@vaultx.local`, `data_collection_permissions` |
+| `vaultx-invuller-<version>-store.zip` | Chrome Web Store and Edge Add-ons (administrator, [invuller-store.md](invuller-store.md)) | like the Chromium zip, with `manifest.json` at the top of the zip |
 
-**Chrome, Edge en Chromium**
+**Chrome, Edge and Chromium**
 
-1. Download de zip (Browserextensies) en pak hem uit naar een vaste map.
-2. Open `chrome://extensions` (Edge: `edge://extensions`) en zet **Ontwikkelaarsmodus** aan.
-3. **Uitgepakte extensie laden** en kies de map `vaultx-invuller`.
-4. Maak de extensie vast in de werkbalk (puzzelstukje → punaise).
+1. Download the zip (Browser extensions) and unpack it to a fixed folder.
+2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
+3. **Load unpacked** and choose the `vaultx-invuller` folder.
+4. Pin the extension to the toolbar (puzzle piece → pin).
 
-Bijwerken: de nieuwe zip uitpakken over dezelfde map en op ↻ klikken; je blijft aangemeld. Sinds
-0.9.17 heeft de uitgepakte extensie een vast ID (`cknibemnkmmjdcnbknddiffjahcfapea`, uit `key` in de
-manifest): laad je een nieuwe versie uit een andere map, dan vervangt Chrome de oude in plaats van er
-een tweede naast te zetten. Eén keer, bij de overstap naar 0.9.17, krijg je nog een nieuwe extensie:
-verwijder de oude en meld opnieuw aan. De
-extensie meldt zelf wanneer er een nieuwere is ([updatekanaal en melding](#bijwerken-updatekanaal-en-melding-097));
-uit de Chrome Web Store of Edge Add-ons werkt ze zichzelf bij ([invuller-store.md](invuller-store.md)).
+Updating: unpack the new zip over the same folder and click ↻; you stay signed in. Since
+0.9.17 the unpacked extension has a fixed ID (`cknibemnkmmjdcnbknddiffjahcfapea`, from `key` in the
+manifest): if you load a new version from another folder, Chrome replaces the old one instead of putting
+a second one next to it. Once, at the switch to 0.9.17, you still get a new extension:
+remove the old one and sign in again. The
+extension itself reports when there is a newer one ([update channel and notice](#updating-update-channel-and-notice-097));
+from the Chrome Web Store or Edge Add-ons it updates itself ([invuller-store.md](invuller-store.md)).
 
-**Firefox, LibreWolf en Zen**
+**Firefox, LibreWolf and Zen**
 
-- Met een door Mozilla ondertekende versie in VaultX: één klik op **Installeren** op
-  Browserextensies (Firefox vraagt eerst of de site extensies mag installeren).
-- Even testen, elke Firefox: `about:debugging#/runtime/this-firefox` → **Tijdelijke add-on
-  laden** → kies het .xpi. Weg na een herstart.
-- Blijvend zonder handtekening: enkel LibreWolf, Firefox Developer Edition, Nightly en ESR, met
-  `xpinstall.signatures.required = false` in `about:config`. Gewone Firefox en Zen weigeren dat.
+- With a version signed by Mozilla in VaultX: one click on **Install** on
+  Browser extensions (Firefox first asks whether the site may install extensions).
+- Quick test, any Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on**
+  → choose the .xpi. Gone after a restart.
+- Permanently without a signature: only LibreWolf, Firefox Developer Edition, Nightly and ESR, with
+  `xpinstall.signatures.required = false` in `about:config`. Regular Firefox and Zen refuse that.
 
-**Ondertekenen voor Firefox** (eenmalig per versie, gratis en niet openbaar): maak een API-sleutel
-op addons.mozilla.org (Tools → Manage API Keys) en zet hem als repository-secrets
-`AMO_JWT_ISSUER` en `AMO_JWT_SECRET`; start dan de workflow **Sign Invuller for Firefox**
-(of draai `npx web-ext sign --channel=unlisted` in de uitgepakte Firefox-map). Laad het
-ondertekende .xpi op in VaultX (Browserextensies → Ondertekende Firefox-versie, beheerder). VaultX
-controleert dat het VaultX Invuller is en dat Mozilla tekende, en levert het openbaar uit op
-`/api/v1/browser-extensions/firefox.xpi` (ook voor een Firefox-policy `ExtensionSettings`). Geef de
-workflow het adres van het updatekanaal mee, dan werkt Firefox de Invuller daarna zelf bij
-([updatekanaal en melding](#bijwerken-updatekanaal-en-melding-097)).
+**Signing for Firefox** (once per version, free and not public): create an API key
+on addons.mozilla.org (Tools → Manage API Keys) and set it as repository secrets
+`AMO_JWT_ISSUER` and `AMO_JWT_SECRET`; then start the workflow **Sign Invuller for Firefox**
+(or run `npx web-ext sign --channel=unlisted` in the unpacked Firefox folder). Upload the
+signed .xpi in VaultX (Browser extensions → Signed Firefox version, administrator). VaultX
+checks that it is VaultX Invuller and that Mozilla signed it, and serves it publicly at
+`/api/v1/browser-extensions/firefox.xpi` (also for a Firefox `ExtensionSettings` policy). Give the
+workflow the address of the update channel, and Firefox then updates the Invuller itself
+([update channel and notice](#updating-update-channel-and-notice-097)).
 
-## Instellen
+## Setting up
 
-Klik op het VaultX-icoon en vul in:
+Click the VaultX icon and fill in:
 
-- **Adres van VaultX**, bv. `https://vaultx.example.com` (of het LAN-adres, ook met https). Sinds 0.9.9
-  weigert de extensie een adres met `http://`, behalve `localhost` en `127.0.0.1`: over http gaan je
-  login en je token onversleuteld over het netwerk. Stond er nog een http-adres, dan synchroniseert
-  ze niet meer tot je afmeldt en opnieuw aanmeldt met https (ontgrendelen lukt intussen wel);
-- je **e-mail** en **master password** van de kluis (dezelfde als in de
-  Bitwarden-apps);
-- staat tweestapsverificatie aan op je kluis, dan vraagt de extensie de code
-  uit je authenticator-app (of je herstelcode). Een beveiligingssleutel kan in
-  de extensie niet: gebruik dan de herstelcode of zet ook een
-  authenticator-app aan.
+- **VaultX address**, e.g. `https://vaultx.example.com` (or the LAN address, also with https). Since 0.9.9
+  the extension refuses an address with `http://`, except `localhost` and `127.0.0.1`: over http your
+  login and your token travel unencrypted over the network. If an http address was still set, it no longer
+  syncs until you sign out and sign in again with https (unlocking still works in the meantime);
+- your vault **e-mail** and **master password** (the same as in the
+  Bitwarden apps);
+- if two-step verification is on for your vault, the extension asks for the code
+  from your authenticator app (or your recovery code). A security key cannot be used in
+  the extension: use the recovery code then, or also turn on an
+  authenticator app.
 
-De extensie verschijnt in VaultX bij **Mijn kluis → Apps, apparaten en beveiliging** als
-"VaultX Invuller (Chrome)" en kan daar afgemeld worden.
+The extension appears in VaultX under **My vault → Apps, devices and security** as
+"VaultX Invuller (Chrome)" and can be signed out there.
 
-**Afgemeld door VaultX** (0.9.4): na een nieuw master password, een nieuwe sleutel voor je kluis
-([sleutelrotatie](sleutelrotatie.md)), *Overal afmelden* of als je het apparaat afmeldt, kent VaultX
-de extensie niet meer. Ze meldt dan zelf netjes af: de lokale kopie van je kluis (versleuteld met de
-vorige sleutel) en het token zijn weg, en het aanmeldscherm zegt waarom. Meld opnieuw aan met je
-master password. Vroeger bleef ze een fout tonen tot je zelf afmeldde, en ontgrendelde ze na een
-sleutelrotatie nog met de vorige sleutel.
+**Signed out by VaultX** (0.9.4): after a new master password, a new key for your vault
+([key rotation](sleutelrotatie.md)), *Sign out everywhere* or when you sign out the device, VaultX
+no longer knows the extension. It then signs out cleanly by itself: the local copy of your vault (encrypted with the
+previous key) and the token are gone, and the sign-in screen says why. Sign in again with your
+master password. It used to keep showing an error until you signed out yourself, and after a
+key rotation it still unlocked with the previous key.
 
-## Wat er gebeurt
+## What happens
 
-- **Synchroniseren** bij het aanmelden, bij het openen van de browser, elke 5
-  minuten en meteen bij een wijziging (live, zoals de Bitwarden-apps). De
-  kluis blijft versleuteld opgeslagen in de extensie.
-- **Ontgrendeld** blijft de kluis tot je de browser sluit, op
-  **Vergrendelen** klikt, of na de tijd in *Instellingen > Beveiliging > Vergrendelen na*
-  zonder activiteit (standaard 1 uur, tot 0.9.7 was dat 12 uur; ook "als de computer vergrendelt" of
-  "als de browser sluit"). Daarna vraagt de extensie je master password (of meldt ze je af, als je dat koos).
-  Ontgrendelen kan ook als VaultX onbereikbaar is: de versleutelde kluis staat lokaal.
-- **Ontgrendelen met Authentik**: ben je via Authentik (met MFA) bij VaultX
-  aangemeld, dan gaat de kluis vanzelf open, zonder master password. Na de
-  eerste keer ontgrendelen met je master password registreert de extensie
-  zich daarvoor; in het popupvenster staat dan "Ontgrendelen met Authentik
-  staat aan op deze browser". Is je VaultX-sessie verlopen, dan meldt de
-  extensie zich stil opnieuw aan via Authentik in een tabblad op de
-  achtergrond, dat meteen weer sluit; het aanmeldscherm van Authentik
-  verschijnt daar nooit. Meld je je af bij Authentik, of wordt het apparaat
-  ingetrokken, dan vergrendelt de extensie. Zelf op **Vergrendelen** klikken
-  houdt de kluis dicht tot je **Ontgrendelen met Authentik** of je master
-  password gebruikt. Zie [Authentik](authentik.md#opening-the-vault-with-authentik-vaultx-invuller)
-  voor de regels (MFA, 12 uur, intrekken). Sinds 0.9.12 staat de sleutelhelft van de browser
-  enkel in het geheugen, nooit op schijf: na het opnieuw starten van de browser opent Authentik de
-  kluis pas weer na één keer je master password of pincode (zie *Ontgrendelen met pincode*: een
-  pincode van 6 cijfers kan een herstart overleven).
-- **Invullen** op een pagina met een loginformulier:
-  - gebruikersnaam en wachtwoord, dan Enter;
-  - een login in twee stappen (eerst gebruikersnaam, dan wachtwoord): elke
-    stap apart, telkens met Enter;
-  - een stap met een eenmalige code: de TOTP-code uit het item, dan Enter;
-  - **pas na een klik** (standaard op een nieuwe site, sinds 0.9.10): rechts in het veld staat een
-    klein blauw VaultX-icoon. Een klik erop (of pijl omlaag in het veld) opent het keuzemenu met de
-    passende logins; pas als je er een kiest, vult de extensie in. Tot dan staat er niets in de pagina
-    dat een script op die site kan lezen (Invuller ronde 2, 14/12). Vink in het menu *Voortaan
-    automatisch invullen op deze site* aan, of zet het op *Tab* (*Automatisch invullen op deze site*),
-    en die site vult voortaan vanzelf in;
-  - **automatisch** (een site waarvoor je dat koos, of alle nieuwe sites met *Instellingen > Invullen >
-    Op nieuwe sites automatisch invullen*): één passend item vult zichzelf in. Meerdere: een klein
-    keuzemenu onder het veld (ook met het toetsenbord: pijl omlaag, Enter). Het item dat je kiest
-    (in het menu of het popupvenster) wordt de **standaard voor die site**:
-    de volgende keer vult de extensie het zelf in en drukt op Enter, zoals bij
-    single sign-on. Het popupvenster toont "standaard op deze site" en
-    **Keuze voor deze site vergeten**;
-  - in het popupvenster staat bij elke passende login een knop **Invullen**, en de sneltoets
-    *Login invullen* werkt ook op een site die pas na een klik invult.
-- Wat je zelf al typte, wordt niet overschreven (je ziet dan enkel het icoon).
-- *Instellingen > Invullen > Keuze per site* toont de sites waar je zelf koos; weghalen zet een
-  site terug op de instelling voor nieuwe sites. Die keuzes gaan mee met het VaultX-profiel.
+- **Syncing** when signing in, when opening the browser, every 5
+  minutes and right away on a change (live, like the Bitwarden apps). The
+  vault stays stored encrypted in the extension.
+- The vault stays **unlocked** until you close the browser, click
+  **Lock**, or after the time in *Settings > Security > Lock after*
+  without activity (1 hour by default; until 0.9.7 it was 12 hours; also "when the computer locks" or
+  "when the browser closes"). Then the extension asks for your master password (or signs you out, if you chose that).
+  Unlocking also works when VaultX is unreachable: the encrypted vault is stored locally.
+- **Unlock with Authentik**: if you are signed in to VaultX through Authentik (with MFA),
+  the vault opens by itself, without the master password. After the
+  first unlock with your master password the extension registers
+  itself for this; the popup then says "Unlock with Authentik
+  is on in this browser". If your VaultX session expired, the
+  extension silently signs in again through Authentik in a tab in the
+  background, which closes again at once; the Authentik sign-in screen
+  never appears there. If you sign out of Authentik, or the device is
+  revoked, the extension locks. Clicking **Lock** yourself
+  keeps the vault closed until you use **Unlock with Authentik** or your master
+  password. See [Authentik](authentik.md#opening-the-vault-with-authentik-vaultx-invuller)
+  for the rules (MFA, 12 hours, revoking). Since 0.9.12 the browser's half of the key
+  only lives in memory, never on disk: after restarting the browser Authentik only opens the
+  vault again after one use of your master password or PIN (see *Unlock with PIN*: a
+  6-digit PIN can survive a restart).
+- **Filling in** on a page with a login form:
+  - username and password, then Enter;
+  - a two-step login (first username, then password): each
+    step separately, each time with Enter;
+  - a step with a one-time code: the TOTP code from the item, then Enter;
+  - **only after a click** (the default on a new site, since 0.9.10): a small blue VaultX icon sits
+    at the right of the field. A click on it (or arrow down in the field) opens the choice menu with the
+    matching logins; only when you choose one does the extension fill in. Until then nothing is in the page
+    that a script on that site can read (Invuller round 2, 14/12). Tick *Fill in automatically on this site
+    from now on* in the menu, or set it on *Tab* (*Fill in automatically on this site*),
+    and that site fills in by itself from then on;
+  - **automatically** (a site for which you chose that, or all new sites with *Settings > Filling in >
+    Fill in automatically on new sites*): one matching item fills itself in. Several: a small
+    choice menu below the field (also with the keyboard: arrow down, Enter). The item you choose
+    (in the menu or the popup) becomes the **default for that site**:
+    next time the extension fills it in itself and presses Enter, as with
+    single sign-on. The popup shows "default on this site" and
+    **Forget the choice for this site**;
+  - in the popup every matching login has a **Fill in** button, and the shortcut
+    *Fill in login* also works on a site that only fills in after a click.
+- What you already typed yourself is not overwritten (you then only see the icon).
+- *Settings > Filling in > Choice per site* shows the sites where you chose yourself; removing one puts a
+  site back on the setting for new sites. Those choices go along with the VaultX profile.
 
-### Instellingen in het popupvenster
+### Settings in the popup
 
-| Instelling | Standaard | Uit |
+| Setting | Default | Off |
 |---|---|---|
-| Op nieuwe sites automatisch invullen | **uit** (sinds 0.9.10) | pas na een klik op het VaultX-icoon in het veld (of **Invullen** in het popupvenster); per site te kiezen |
-| Daarna zelf op Enter drukken | aan | wel invullen, niet versturen (behalve items met `vx:enter = ja`) |
-| Meldingen in de pagina tonen (bv. *inloggen lukte niet*) | **uit** (sinds 0.4.1) | geen melding in de pagina; een mislukte login staat wel op *Mijn kluis* > *VaultX Invuller* |
-| Die vragen ook in de pagina zelf tonen (*Opslaan in VaultX?*, 0.9.0) | aan | enkel het **+** op het icoon en de kaart op *Tab* |
+| Fill in automatically on new sites | **off** (since 0.9.10) | only after a click on the VaultX icon in the field (or **Fill in** in the popup); choosable per site |
+| Then press Enter yourself | on | fill in, but do not submit (except items with `vx:enter = ja`) |
+| Show notices in the page (e.g. *sign-in failed*) | **off** (since 0.4.1) | no notice in the page; a failed login is shown on *My vault* > *VaultX Invuller* |
+| Also show those questions in the page itself (*Save in VaultX?*, 0.9.0) | on | only the **+** on the icon and the card on *Tab* |
 
-De meldingen staan standaard uit: meldingen gaan straks via ntfy. VaultX zelf gebruikt geen
-browsermeldingen of web push (ook de Bitwarden-apps krijgen `pushTechnology 0`: enkel de live
-synchronisatie via `/notifications/hub`).
+The notices are off by default: notices will go through ntfy. VaultX itself uses no
+browser notifications or web push (the Bitwarden apps also get `pushTechnology 0`: only the live
+sync through `/notifications/hub`).
 
-Een veld `vx:enter` in het item wint altijd van de tweede instelling.
+A `vx:enter` field in the item always wins over the second setting.
 
 ### Per item
 
-Voeg in het item (webkluis of Bitwarden-app) een eigen veld toe:
+Add a custom field to the item (web vault or Bitwarden app) (the values are Dutch: `nee` = no, `ja` = yes):
 
-| Veld | Waarde | Effect |
+| Field | Value | Effect |
 |---|---|---|
-| `vx:enter` | `nee` | wel invullen, niet zelf op Enter drukken |
-| `vx:invullen` | `nee` | nooit automatisch; enkel via het keuzemenu of het popupvenster |
+| `vx:enter` | `nee` | fill in, but do not press Enter |
+| `vx:invullen` | `nee` | never automatically; only through the choice menu or the popup |
 
-Items met **Master password opnieuw vragen** vult de extensie nooit vanzelf in. In het popupvenster
-kan het wel: na je master password (dat item blijft dan 5 minuten open, tot de kluis vergrendelt).
+Items with **Master password re-prompt** are never filled in automatically. In the popup
+it does work: after your master password (that item then stays open for 5 minutes, until the vault locks).
 
-## De kluis in het popupvenster (0.6.0)
+## The vault in the popup (0.6.0)
 
-Het popupvenster heeft onderaan vier tabbladen, zoals de Bitwarden-extensie:
+The popup has four tabs at the bottom, like the Bitwarden extension:
 
-| Tabblad | Wat |
+| Tab | What |
 |---|---|
-| **Tab** | De logins voor de pagina die open staat: **Invullen**, gebruikersnaam, wachtwoord of verificatiecode kopiëren, **Alles kopiëren** (0.9.6, [na elkaar plakken](#alles-kopiëren-na-elkaar-plakken-096)), *Login toevoegen voor deze site* (naam en adres staan al klaar). Ook je kaarten en identiteiten (uit te zetten in Instellingen). |
-| **Kluis** | Alle items met **zoeken** (naam, gebruikersnaam, website); in de lijst kopieer je de gebruikersnaam, het wachtwoord en (0.9.6) de verificatiecode van een login, of **Alles kopiëren**. Verder filters op type, map, gedeelde kluis en collectie, favorieten, het **archief** (0.9.1: wat je in een Bitwarden-app of de webkluis archiveerde; dat vult de Invuller nooit in) en de **prullenbak**. Een item openen toont alles: wachtwoord tonen of kopiëren, de live verificatiecode, websites openen, kaart, identiteit, SSH-sleutel, notities, eigen velden, bijlagen downloaden en de wachtwoordgeschiedenis. **+** maakt een nieuw item (login, kaart, identiteit, notitie, SSH-sleutel). |
-| **Generator** | Wachtwoord (lengte, tekensoorten, minima, zonder tekens die op elkaar lijken), wachtzin (EFF-woordenlijst) of gebruikersnaam (woord, plus-adres, catch-all), met een geschiedenis die versleuteld in de browser blijft. |
-| **Instellingen** | Account (synchroniseren, vergrendelen, afmelden), beveiliging, invullen, weergave, mappen, VaultX-profiel. |
+| **Tab** | The logins for the open page: **Fill in**, copy username, password or verification code, **Copy all** (0.9.6, [paste one after another](#copy-all-paste-one-after-another-096)), *Add login for this site* (name and address are ready). Also your cards and identities (can be turned off in Settings). |
+| **Vault** | All items with **search** (name, username, website); in the list you copy a login's username, password and (0.9.6) verification code, or **Copy all**. Further filters by type, folder, shared vault and collection, favourites, the **archive** (0.9.1: what you archived in a Bitwarden app or the web vault; the Invuller never fills that in) and the **trash**. Opening an item shows everything: show or copy the password, the live verification code, open websites, card, identity, SSH key, notes, custom fields, download attachments and the password history. **+** creates a new item (login, card, identity, note, SSH key). |
+| **Generator** | Password (length, character types, minimums, without look-alike characters), passphrase (EFF word list) or username (word, plus address, catch-all), with a history that stays encrypted in the browser. |
+| **Settings** | Account (sync, lock, sign out), security, filling in, appearance, folders, VaultX profile. |
 
-Bewerken kan alles wat de webkluis kan: alle velden, websites met hoe ze herkend worden, eigen
-velden, map, favoriet, *master password opnieuw vragen*, klonen, naar een gedeelde kluis
-verplaatsen (met de bijlagen), naar de prullenbak, terugzetten of definitief verwijderen, en
-bijlagen toevoegen of verwijderen (tot 100 MB, versleuteld in de extensie). Een gewijzigd wachtwoord
-gaat naar de wachtwoordgeschiedenis van het item (hoogstens 5, zoals Bitwarden). Alles wordt
-versleuteld in het Bitwarden-formaat: de Bitwarden-apps en de webkluis lezen het zoals altijd.
-Het popupvenster ziet enkel namen en gebruikersnamen tot je een item opent; geheimen komen pas dan
-uit de achtergrond, en enkel van dat item.
+You can edit everything the web vault can: all fields, websites with how they are matched, custom
+fields, folder, favourite, *master password re-prompt*, clone, move to a shared vault
+(with the attachments), to the trash, restore or delete permanently, and
+add or delete attachments (up to 100 MB, encrypted in the extension). A changed password
+goes into the item's password history (at most 5, like Bitwarden). Everything is
+encrypted in the Bitwarden format: the Bitwarden apps and the web vault read it as always.
+The popup only sees names and usernames until you open an item; secrets only come
+from the background then, and only of that item.
 
-Met het icoon rechtsboven opent het venster in een eigen venster; *Tab* volgt dan het tabblad dat
-je in de browser kiest.
+With the icon at the top right the popup opens in its own window; *Tab* then follows the tab
+you choose in the browser.
 
-### Talen
+### Languages
 
-Nederlands of Engels: standaard de taal van de browser (Nederlands als de browser Nederlands is,
-anders Engels), of zelf te kiezen in *Instellingen > Weergave > Taal*. Dat geldt voor het
-popupvenster, het keuzemenu en de meldingen in de pagina. Meldingen die van de VaultX-server
-komen, blijven in het Nederlands.
+Dutch or English: by default the browser's language (Dutch if the browser is Dutch,
+otherwise English), or choose it yourself in *Settings > Appearance > Language*. That applies to the
+popup, the choice menu and the notices in the page. Messages that come from the VaultX server
+stay in Dutch.
 
-### Instellingen (0.6.0)
+### Settings (0.6.0)
 
-| Instelling | Standaard | |
+| Setting | Default | |
 |---|---|---|
-| Vergrendelen na | 1 uur | 1, 5, 15 of 30 minuten, 1, 4 of 12 uur zonder activiteit, als de computer vergrendelt, of als de browser sluit |
-| Na de time-out | Vergrendelen | of *Afmelden* (dan opnieuw aanmelden met je master password) |
-| Klembord leegmaken | na 30 seconden | nooit, of na 10 s tot 5 minuten, voor wat je met de extensie kopieerde |
-| Taal | Automatisch | Nederlands, English |
-| Thema | Systeem | Licht, Donker |
-| Website-iconen tonen | aan | iconen komen van je eigen VaultX (`/icons/<host>/icon.png`), nooit van een externe dienst |
-| Kaarten en identiteiten op *Tab* | aan | |
+| Lock after | 1 hour | 1, 5, 15 or 30 minutes, 1, 4 or 12 hours without activity, when the computer locks, or when the browser closes |
+| After the timeout | Lock | or *Sign out* (then sign in again with your master password) |
+| Clear clipboard | after 30 seconds | never, or after 10 s to 5 minutes, for what you copied with the extension |
+| Language | Automatic | Nederlands, English |
+| Theme | System | Light, Dark |
+| Show website icons | on | icons come from your own VaultX (`/icons/<host>/icon.png`), never from an external service |
+| Cards and identities on *Tab* | on | |
 
-Ook deze instellingen kunnen via een policy vastgezet worden (`managed_schema.json`).
+These settings can also be fixed through a policy (`managed_schema.json`).
 
-Sinds 0.9.8 (Invuller ronde 2, 14/12) vergrendelt de extensie standaard na 1 uur zonder activiteit
-(was 12 uur) en maakt ze het klembord na 30 seconden leeg (was nooit). Wie die instelling al zelf
-koos, houdt zijn keuze; enkel de standaard veranderde.
+Since 0.9.8 (Invuller round 2, 14/12) the extension locks after 1 hour without activity by default
+(was 12 hours) and clears the clipboard after 30 seconds (was never). Whoever already chose that setting
+themselves keeps their choice; only the default changed.
 
-### Toestemmingen
+### Permissions
 
-Nieuw in 0.6.0: `idle` (vergrendelen als de computer vergrendelt), `clipboardWrite` en in Chrome
-`offscreen` (het klembord leegmaken vanuit de achtergrond) en `unlimitedStorage` (grote kluizen).
-Firefox vraagt bij het bijwerken om die toestemmingen te bevestigen.
+New in 0.6.0: `idle` (lock when the computer locks), `clipboardWrite` and in Chrome
+`offscreen` (clear the clipboard from the background) and `unlimitedStorage` (large vaults).
+Firefox asks to confirm those permissions when updating.
 
-## Wat 0.7.0 toevoegt: Send, opslaan, contextmenu, sneltoetsen, pincode, exporteren
+## What 0.7.0 adds: Send, saving, context menu, shortcuts, PIN, export
 
 ### Send
 
-Tabblad **Send** (naast *Kluis*): tekst of een bestand (tot 100 MB) veilig delen via een link, zoals
-in Bitwarden. Kies hoe lang de Send bestaat (1 uur tot 30 dagen; VaultX laat hoogstens 31 dagen toe),
-eventueel een vervaldatum, een maximum aantal keer openen, een wachtwoord, je e-mailadres verbergen
-of de Send tijdelijk uitzetten. Na het opslaan staat de link op het klembord (vinkje *Link kopiëren na opslaan*). De inhoud wordt in de
-extensie versleuteld; de sleutel zit enkel in het deel van de link na `#` en komt nooit op de
-server. Bewerken, wachtwoord weghalen, link opnieuw kopiëren en verwijderen kan ook. Staat de
-plugin `sends` uit, dan zegt het tabblad dat.
+**Send** tab (next to *Vault*): share text or a file (up to 100 MB) safely through a link, as
+in Bitwarden. Choose how long the Send exists (1 hour to 30 days; VaultX allows at most 31 days),
+optionally an expiry date, a maximum number of opens, a password, hiding your e-mail address
+or temporarily disabling the Send. After saving, the link is on the clipboard (checkbox *Copy link after saving*). The content is
+encrypted in the extension; the key is only in the part of the link after `#` and never reaches the
+server. Editing, removing the password, copying the link again and deleting work too. If the
+`sends` plugin is off, the tab says so.
 
-### Login opslaan of wachtwoord bijwerken
+### Save login or update password
 
-Typ je zelf een login op een site waar de kluis er nog geen heeft, of een ander wachtwoord dan in
-het item, dan krijgt het icoon van de extensie een oranje **+**. In het popupvenster staat bovenaan
-**Login opslaan?** of **Wachtwoord bijwerken?** met *Opslaan/Bijwerken*, *Bewerken* (eerst
-aanpassen), *Niet nu* en *Nooit voor deze site*. Vanaf 0.9.0 vraagt de pagina het ook zelf, na een
-geslaagde login (zie [Opslaan in VaultX? in de pagina](#opslaan-in-vaultx-in-de-pagina-090)).
-Regels:
+If you type a login yourself on a site where the vault does not have one yet, or a different password than in
+the item, the extension icon gets an orange **+**. At the top of the popup it says
+**Save login?** or **Update password?** with *Save/Update*, *Edit* (adjust
+first), *Not now* and *Never for this site*. Since 0.9.0 the page also asks itself, after a
+successful login (see [Save in VaultX? in the page](#save-in-vaultx-in-the-page-090)).
+Rules:
 
-- enkel als de kluis ontgrendeld is en je zelf op de knop klikte of Enter drukte;
-- het voorstel blijft 10 minuten, enkel in het geheugen van de browser;
-- passen meerdere items, dan gokt de extensie niet: geen voorstel om bij te werken;
-- niet op VaultX zelf, niet voor LDAP-apps (ESSO), niet voor items die je niet mag bewerken;
-- *Instellingen > Invullen*: beide vragen apart uit te zetten, en de lijst *Nooit vragen om op te
-  slaan* (een site geldt ook voor zijn subdomeinen).
+- only if the vault is unlocked and you clicked the button or pressed Enter yourself;
+- the suggestion stays for 10 minutes, only in the browser's memory;
+- if several items match, the extension does not guess: no suggestion to update;
+- not on VaultX itself, not for LDAP apps (ESSO), not for items you may not edit;
+- *Settings > Filling in*: both questions can be turned off separately, and the list *Never ask to
+  save* (a site also covers its subdomains).
 
-Zonder voorstel toont het icoon (blauw) hoeveel logins op de pagina passen (uit te zetten in
-*Instellingen > Weergave*).
+Without a suggestion the icon (blue) shows how many logins match the page (can be turned off in
+*Settings > Appearance*).
 
-### Kaarten en identiteiten invullen
+### Filling in cards and identities
 
-Op *Tab* heeft elke kaart en identiteit een knop **Invullen**: de extensie herkent de velden van
-een betaal- of adresformulier (via `autocomplete`, het label, de naam of de placeholder): naam op
-de kaart, nummer, vervaldatum (één veld MM/JJ of maand en jaar apart, ook keuzelijsten),
-beveiligingscode, merk, en voor identiteiten aanspreking, voornaam, tweede voornaam, achternaam of
-volledige naam, e-mail, telefoon, bedrijf, adres (tot 3 regels), postcode, stad, provincie, land,
-gebruikersnaam, rijksregister-, paspoort- en rijbewijsnummer. Enkel in de pagina en iframes van hetzelfde domein: een betaalveld in
-een iframe van een ander domein vult ze bewust nooit in. Items met *master password opnieuw
-vragen* vragen eerst je master password.
+On *Tab* every card and identity has a **Fill in** button: the extension recognises the fields of a
+payment or address form (via `autocomplete`, the label, the name or the placeholder): name on the
+card, number, expiry date (one MM/YY field or month and year separately, also drop-downs),
+security code, brand, and for identities title, first name, middle name, last name or full name,
+e-mail, phone, company, address (up to 3 lines), postal code, city, state/province, country,
+username, national register, passport and driving licence number. Only in the page and iframes of the same domain: a payment field in
+an iframe of another domain is deliberately never filled in. Items with *master password
+re-prompt* ask for your master password first.
 
-### Contextmenu (rechtermuisknop)
+### Context menu (right mouse button)
 
-Rechtsklik op een pagina > **VaultX**: *Automatisch invullen*, *Gebruikersnaam kopiëren* en
-*Wachtwoord kopiëren* (telkens de logins voor deze pagina), *Verificatiecode kopiëren* (als een
-login er een heeft), *Wachtwoord genereren (gekopieerd)* (in het veld zetten en kopiëren),
-*Kaart invullen* en *Identiteit invullen*. Is de kluis vergrendeld, dan staat er enkel *Kluis
-ontgrendelen…*. Uit te zetten in *Instellingen > Invullen*. Vanaf 0.9.5 ook *Pagina bewaren in
-Links…* en (op een link) *Link bewaren in Links…*, zie [Bewaren in Links](#bewaren-in-links-095-plugin-links).
+Right-click on a page > **VaultX**: *Autofill*, *Copy username* and *Copy password* (each with the
+logins for this page), *Copy verification code* (if a login has one), *Generate password (copied)*
+(put it in the field and copy it), *Fill in card* and *Fill in identity*. If the vault is locked,
+only *Unlock vault…* is shown. Can be turned off in *Settings > Filling in*. From 0.9.5 also *Save
+page in Links…* and (on a link) *Save link in Links…*, see [Saving in Links](#saving-in-links-095-plugin-links).
 
-### Sneltoetsen
+### Keyboard shortcuts
 
-| Sneltoets | Wat |
+| Shortcut | What |
 |---|---|
-| Alt+Shift+V | popupvenster openen |
-| Alt+Shift+L | login invullen op deze pagina (het standaarditem of het enige dat past; anders het keuzemenu) |
-| Alt+Shift+G | wachtwoord genereren, in het veld zetten en kopiëren |
-| (geen) | kluis vergrendelen: zelf een toets kiezen |
+| Alt+Shift+V | open the popup |
+| Alt+Shift+L | fill in the login on this page (the default item or the only one that matches; otherwise the selection menu) |
+| Alt+Shift+G | generate a password, put it in the field and copy it |
+| (none) | lock the vault: pick a key yourself |
 
-Gekozen zodat ze niet botsen met de Bitwarden-extensie (Ctrl+Shift+L/Y/9). Aanpassen: in Chrome en
-Edge via *Instellingen > Sneltoetsen > Sneltoetsen wijzigen* in het popupvenster (`chrome://extensions/shortcuts`,
-`edge://extensions/shortcuts`), in Firefox via `about:addons` > tandwiel > *Sneltoetsen voor
-extensies beheren*.
+Chosen so they do not clash with the Bitwarden extension (Ctrl+Shift+L/Y/9). To change them: in
+Chrome and Edge via *Settings > Keyboard shortcuts > Change shortcuts* in the popup (`chrome://extensions/shortcuts`,
+`edge://extensions/shortcuts`), in Firefox via `about:addons` > gear > *Manage Extension
+Shortcuts*.
 
-### Ontgrendelen met pincode
+### Unlock with a PIN
 
-*Instellingen > Beveiliging > Ontgrendelen met pincode instellen*. Zoals in Bitwarden wordt de
-pincode een sleutel die je versleutelde kluissleutel lokaal ontsluit; de pincode gaat nooit naar de
-server. Sinds 0.9.11 met een eigen sleutelafleiding: **Argon2id** (3 iteraties, 64 MiB,
-parallelisme 4) met een eigen willekeurige salt, ook als je account PBKDF2 gebruikt.
+*Settings > Security > Set up unlock with PIN*. As in Bitwarden, the PIN becomes a key that unlocks
+your encrypted vault key locally; the PIN never goes to the server. Since 0.9.11 with its own key
+derivation: **Argon2id** (3 iterations, 64 MiB, parallelism 4) with its own random salt, also when
+your account uses PBKDF2.
 
-- Standaard vraagt de extensie je master password na het opnieuw starten van de browser: de
-  pincode-sleutel staat dan enkel in het geheugen, en de pincode mag alles zijn behalve leeg.
-- Zonder dat vinkje **overleeft de pincode een herstart**. De versleutelde kluissleutel staat dan
-  op schijf, en wie je browserprofiel kopieert, kan daar pincodes op proberen zonder de teller.
-  Zo'n pincode heeft daarom **minstens 6 cijfers** (enkel cijfers).
-- Na **5 foute pincodes** is de pincode weg en is je master password nodig. Elke poging telt meteen,
-  ook als je het venster halverwege sluit.
-- Ontgrendelen met Authentik blijft werken; een nieuwe kluissleutel (bv. na het wijzigen van je
-  master password) maakt de pincode ongeldig.
+- By default the extension asks for your master password after the browser restarts: the PIN key
+  then only lives in memory, and the PIN may be anything except empty.
+- Without that tick **the PIN survives a restart**. The encrypted vault key is then on disk, and
+  whoever copies your browser profile can try PINs on it without the counter. Such a PIN therefore
+  has **at least 6 digits** (digits only).
+- After **5 wrong PINs** the PIN is gone and your master password is needed. Every attempt counts
+  immediately, even if you close the popup halfway.
+- Unlocking with Authentik keeps working; a new vault key (e.g. after changing your master
+  password) invalidates the PIN.
 
-Een pincode van vóór 0.9.11 gaat bij de volgende ontgrendeling vanzelf over naar Argon2id. Overleefde
-hij een herstart maar heeft hij geen 6 cijfers, dan werkt hij daarna enkel nog tot de herstart;
-*Instellingen > Beveiliging* zegt dat en biedt *Nieuwe pincode instellen*.
+A PIN from before 0.9.11 moves to Argon2id by itself at the next unlock. If it survived a restart
+but does not have 6 digits, it only works until the next restart from then on; *Settings >
+Security* says so and offers *Set a new PIN*.
 
-### Kluis exporteren
+### Exporting the vault
 
-*Instellingen > Kluis > Kluis exporteren*, met je master password:
+*Settings > Vault > Export vault*, with your master password:
 
-| Formaat | Wat |
+| Format | What |
 |---|---|
-| **.json (versleuteld)** (standaard) | Bitwarden-formaat *beveiligd met wachtwoord*: versleuteld met een eigen bestandswachtwoord (PBKDF2-SHA256, 600.000 rondes). Bitwarden en VaultX lezen het in met dat wachtwoord |
-| .json | Bitwarden-JSON, **onversleuteld** |
-| .csv | Bitwarden-CSV, **onversleuteld**; enkel logins en notities (de rest telt de extensie als overgeslagen) |
-
-Enkel je eigen items (geen gedeelde kluizen) zonder de prullenbak en zonder bijlagen, zoals de
-Bitwarden-extensie. Passkeys gaan mee sinds 0.8.0 (zie hieronder).
-
-### Toestemmingen (0.7.0)
-
-Nieuw: `contextMenus` (het contextmenu). Firefox vraagt bij het bijwerken om die te bevestigen.
-
-### Bewust niet
-
-SSH-sleutels maken (118), e-mailaliassen via een externe dienst en wisselen tussen meerdere
-accounts. Passkeys kwamen in 0.8.0, passkeys aanmaken en ontgrendelen met je vingerafdruk in 0.9.16.
-
-## Aanmelden met een passkey uit de kluis (0.8.0, plugin `passkeys`)
-
-De Bitwarden-apps bewaren passkeys (FIDO2) bij een login in je kluis (`login.fido2Credentials`,
-elk veld versleuteld met de sleutel van het item). Vraagt een site om een passkey
-(`navigator.credentials.get`) en heeft je kluis er een voor die site, dan opent de Invuller een
-klein venster **Aanmelden met een passkey**: welke site vraagt het, voor welk domein, en met welk
-account. Na **Aanmelden** ondertekent de extensie de aanmelding met de sleutel uit de kluis, zoals
-een beveiligingssleutel dat doet. De site ziet een gewone passkey-aanmelding.
-
-- **Andere sleutel of dit apparaat** geeft de vraag terug aan de browser (YubiKey, telefoon,
-  Windows Hello). **Annuleren** of het venster sluiten = de site krijgt "niet toegestaan", zoals
-  wanneer je de vraag van de browser wegklikt.
-- Heeft de kluis geen passkey voor de site, is ze vergrendeld (en lukt ontgrendelen met Authentik
-  niet), staat de instelling uit of de plugin `passkeys` in VaultX: dan antwoordt de browser zelf,
-  zonder venster. Ook de keuze van passkeys in het invulveld van de browser ("conditional") blijft
-  van de browser.
-- Een item met **master password opnieuw vragen** vraagt in het venster eerst je master password.
-- Passkeys die je uit een andere passwordmanager importeerde, hebben soms een teller: die stijgt bij
-  elk gebruik en wordt in het item bewaard. Passkeys van Bitwarden hebben er geen (0).
-- Enkel het hoofdframe van een tabblad, op https (of `http://localhost`). Het domein van de passkey
-  moet de host zijn of een domein erboven (`login.github.com` mag een passkey voor `github.com`
-  gebruiken, niet omgekeerd), net zoals de browser dat eist. De origin komt van de browser, niet van
-  de pagina.
-- De private sleutel verlaat de achtergrond van de extensie niet: het venster ziet enkel namen, de
-  pagina enkel de handtekening. VaultX ziet niets nieuws; op **Mijn kluis > VaultX Invuller** telt
-  een aanmelding met een passkey apart (id van het item en host, geen sleutel).
-
-Nieuwe passkeys aanmaken kan sinds 0.9.16 (zie [hieronder](#passkeys-aanmaken)); ook de
-Bitwarden-extensie en -apps bewaren ze in dezelfde kluis. In de webkluis zie je ze bij het item (**Passkeys**) en kan je er een
-verwijderen; bij delen met een gedeelde kluis en in de noodkit gaan ze mee.
-
-**Samen met de Bitwarden-extensie** in dezelfde browser: beide zien dezelfde passkeys (het is
-dezelfde kluis) en beide vangen de vraag van de site op. Zet het dan in één van beide uit: in de
-Invuller *Instellingen > Invullen > Aanmelden met een passkey uit de kluis*, in Bitwarden
-*Instellingen > Meldingen > Vragen om passkeys op te slaan en te gebruiken*.
-
-Technisch: `passkey/page.js` draait in de pagina zelf (MAIN world, vóór de scripts van de site) en
-vervangt enkel `navigator.credentials.get`; `passkey/bridge.js` geeft de vraag door aan de
-achtergrond (`bg/passkey.js`), die alles nakijkt en met `lib/passkey.js` ondertekent (ECDSA P-256,
-WebCrypto). De instelling heet `passkeys` (ook als beheerdersbeleid).
-
-### Toestemmingen (0.8.0)
-
-Geen nieuwe. De twee scripts voor passkeys draaien op dezelfde sites als het invullen.
-
-## Opslaan in VaultX? in de pagina (0.9.0)
-
-Zoals de Bitwarden-extensie: log je in met iets dat nog niet in de kluis staat, dan vraagt de
-pagina na de login rechtsboven **Opslaan in VaultX?** met de gebruikersnaam en de site, en de
-knoppen **Opslaan**, **Niet nu** en **Nooit voor deze site**. Gebruikte je een ander wachtwoord dan
-in het item: **Wachtwoord bijwerken in VaultX?** met **Bijwerken** en **Niet nu**. Chrome, Edge en
-Firefox. Het voorstel zelf is hetzelfde als het oranje **+** op het icoon (hierboven): antwoord je in
-het popupvenster, dan verdwijnt de vraag uit de pagina, en omgekeerd.
-
-- **Opslaan** maakt een login met de site als naam (`newsite.example.com`), de gebruikersnaam, het
-  wachtwoord en het adres; **Bijwerken** zet het nieuwe wachtwoord in het item (het oude gaat naar
-  de wachtwoordgeschiedenis). Daarna *Opgeslagen in VaultX* of *Bijgewerkt in VaultX*.
-- **Niet nu** (of ×, of Escape) laat het voorstel vallen, ook op het icoon. **Nooit voor deze site**
-  zet de site op de lijst *Nooit vragen om op te slaan* (*Instellingen > Invullen*).
-- Een item met *master password opnieuw vragen* werk je bij via het icoon: de pagina zegt dat.
-- **Enkel na een geslaagde login.** Komt het loginformulier van dezelfde site terug (fout
-  wachtwoord), dan vraagt de pagina niets; log je daarna juist in, dan wel. Eerst een tweestapscode?
-  Dan pas op de pagina daarna. In een app zonder nieuwe pagina (React en co.) komt de vraag zodra
-  het loginformulier verdwenen is, zonder nieuw formulier of codeveld.
-- Tot 2 minuten na de login, op elke pagina die dan laadt (tot je antwoordt). Daarna enkel nog het
-  **+** op het icoon (10 minuten).
-- **Nooit het wachtwoord** in de pagina. Op een andere site dan die van de login (bv. terug in de
-  app na Authentik) enkel de host, zonder gebruikersnaam of itemnaam.
-- In een gesloten shadow root, enkel in het hoofdframe; neemt de focus niet over. Enkel een echte
-  klik telt: een script van de pagina kan niet op *Opslaan* drukken. Sinds 0.9.2 ook niet als de
-  pagina de vraag verbergt of bedekt (zie [Veiligheidsregels](#veiligheidsregels)).
-- Uit te zetten in *Instellingen > Invullen* > *Die vragen ook in de pagina zelf tonen* (instelling
-  `askInPage`, ook als beheerdersbeleid). Staat de vraag om op te slaan of bij te werken zelf uit,
-  dan komt ze ook niet in de pagina. Los van *Meldingen in de pagina tonen* (standaard uit).
-- Zet de wachtwoordmanager van de browser zelf uit, anders vragen ze allebei:
-  - **Edge**: *Instellingen en meer* (⋯) > *Wachtwoorden* > **Vragen om wachtwoorden en passkeys op
-    te slaan** uit (Engels: *Ask to save passwords and passkeys*).
-  - **Chrome**: `chrome://password-manager/settings` (*Google Wachtwoordmanager* > *Instellingen*) >
-    aanbieden om wachtwoorden op te slaan uit.
-  - **Firefox**: `about:preferences#privacy` (*Privacy en beveiliging*) > het vinkje om wachtwoorden
-    op te slaan uit.
-
-Hoe het werkt: de content script meldt een verstuurde login aan de achtergrond (zoals sinds 0.7.0).
-Na het laden van de volgende pagina vraagt het hoofdframe of er iets te vragen is, en zegt erbij of
-er een loginformulier of codeveld staat; de achtergrond beslist (`VXSave.promptState` in
-`lib/save.js`) en geeft enkel host, gebruikersnaam en itemnaam. In een app zonder nieuwe pagina
-kijkt de content script tot 15 seconden (met een codeveld tot 3 minuten) of het loginformulier
-verdwijnt. Opslaan doet de achtergrond, met dezelfde code als de kaart in het popupvenster.
-
-### Toestemmingen (0.9.0)
-
-Geen nieuwe.
-
-## Bewaren in Links (0.9.5, plugin `links`)
-
-Zoals de browserextensie van Linkwarden: een pagina of link bewaren in [Links](links.md), met
-collectie, tags en een beschrijving. Enkel als de plugin `links` aan staat in VaultX (de Invuller
-kent de plugins na elke synchronisatie).
-
-- **Contextmenu** (rechtsklik) > **VaultX** > *Pagina bewaren in Links…*: de pagina met haar titel;
-  had je tekst geselecteerd, dan wordt die de beschrijving. Op een link: *Link bewaren in Links…*
-  (het adres van de link; Firefox geeft ook de tekst van de link als titel). Er opent een venster;
-  is de kluis vergrendeld, dan eerst ontgrendelen.
-- **Popupvenster** > *Tab* > **Bewaren in Links** (naast *Login toevoegen voor deze site*).
-- Het formulier: adres, titel, **collectie** (met het pad, bv. *Homelab › Proxmox*; de vorige keuze
-  staat klaar), **tags** (gescheiden door komma's; de meest gebruikte tags staan eronder om aan te
-  klikken) en beschrijving. **Bewaren in Links** maakt de link; daarna *Openen in VaultX*.
-- **Staat al in Links**: het venster zegt het meteen (ook als enkel een `/` op het einde of het
-  `#`-deel verschilt) en vult het formulier met die link. **Bijwerken** past die link aan (collectie,
-  tags, titel, beschrijving, en het adres van de pagina); *Als nieuwe link bewaren* maakt toch een
-  tweede.
-- Met het token van de Invuller (`/api/vaultx/links`), niet met de sessie van de browser: het werkt
-  dus ook met enkel de lokale login, zonder Authentik, en opent geen tabblad om aan te melden.
-- **Privacy**: de Invuller stuurt het adres van een pagina pas naar VaultX als je zelf *Bewaren in
-  Links* kiest (niet bij het openen van het popupvenster of een ander tabblad), en dan in een POST,
-  zodat het niet in de logs van de webserver of NPM staat. Wat het contextmenu onthoudt (adres,
-  titel, selectie) staat enkel in het geheugen van de browser, hoogstens 10 minuten. De auditlog
-  zegt *Link toevoegen* met `via: invuller`.
-- Plugin `links` uit: geen knop en geen menu, en het venster zegt *Links staat uit in VaultX*.
-
-### Toestemmingen (0.9.5)
-
-Geen nieuwe (`contextMenus` en `tabs` waren er al).
-
-## Alles kopiëren: na elkaar plakken (0.9.6)
-
-Voor een site of app waar de Invuller niet invult (een formulier dat hij niet herkent, een veld in
-een iframe van een ander domein, een venster van een app): **Alles kopiëren** (knop met lijntjes in
-de lijst van *Kluis* en *Tab*, en onder de login als je een item opent) zet de gebruikersnaam, het
-wachtwoord en de verificatiecode na elkaar klaar. Je plakt gewoon drie keer:
-
-1. de **gebruikersnaam** staat meteen op het klembord;
-2. plak in het eerste veld: de Invuller zet het **wachtwoord** klaar (rechtsonder in de pagina:
-   *wachtwoord klaar om te plakken (2/3)*);
-3. plak in het tweede veld: de **verificatiecode**, pas nu gemaakt (en opnieuw als ze verloopt
-   terwijl ze klaarstaat);
-4. plak in het derde veld: het klembord is weer leeg (*alles geplakt, klembord leeggemaakt*).
-
-- Enkel wat het item heeft, in die volgorde, en minstens twee ervan. Ook los: de knop
-  **Verificatiecode kopiëren** staat nu ook in de lijst van *Kluis* (in *Tab* stond ze er al).
-- Na **een minuut** zonder plakken stopt de rij en maakt de Invuller het klembord leeg. De gewone tijd
-  van *Instellingen > Klembord leegmaken* geldt hier niet.
-- Een plak telt enkel in een veld van een webpagina en als ze precies zo lang is als wat klaarstond:
-  plak je intussen iets anders, dan schuift de rij niet door. Kopieer of knip je iets anders in een
-  pagina, of gebruik je een andere kopieerknop van de Invuller, dan stopt de rij en blijft wat je
-  kopieerde staan. Vergrendelen of afmelden stopt de rij en maakt het klembord leeg.
-- **Wat een extensie niet kan**: een plak buiten een webpagina zien (in een andere app, de
-  adresbalk, een pagina van de browser zelf zoals `chrome://` of `about:`). Daar schuift de rij niet
-  door; plak daar met de knoppen per veld.
-- De Invuller leest nooit wat je plakt, enkel hoeveel tekens. De rij staat enkel in het geheugen van
-  de browser (`storage.session`, zoals de sleutel van de kluis), nooit op schijf, en de melding in de
-  pagina noemt enkel wat er klaarstaat (*wachtwoord*), nooit iets van het item.
-- Een item uit een gedeelde kluis waarvan je het wachtwoord niet mag zien: *Alles kopiëren* kan
-  niet (het venster zegt het).
-
-### Toestemmingen (0.9.6)
-
-Geen nieuwe (`clipboardWrite` en `offscreen` waren er al).
-
-## Bijwerken: updatekanaal en melding (0.9.7)
-
-**De extensie meldt een nieuwere versie.** Na elke sync en elke 6 uur (ook als je niet aangemeld
-bent) vraagt de Invuller VaultX welke versie het aanbiedt (`/extensies/versie.json`). Is die
-nieuwer, dan:
-
-- staat er een oranje **↑** op het pictogram, tenzij er al iets anders staat (zoals het aantal
-  logins voor de site);
-- staat bovenaan in het venster *Nieuwe versie X beschikbaar (je hebt Y)*, met een link naar
-  **Browserextensies** in VaultX.
-
-**Firefox werkt zichzelf bij.** Staat er in de ondertekende XPI een updatekanaal, dan vraagt Firefox
-elke dag `https://<je-vaultx>/api/v1/browser-extensions/updates.json` en installeert hij zelf de
-nieuwste ondertekende versie die in VaultX opgeladen is:
-
-1. **Browserextensies** (beheerder) toont het adres van het updatekanaal.
-2. Start de workflow **Sign Invuller for Firefox** met dat adres als `update_url`, of zet
-   het één keer als repository-variabele `INVULLER_UPDATE_URL`. `extension/build.mjs --update-url`
-   zet het in `browser_specific_settings.gecko.update_url` van de Firefox-manifest (enkel https;
-   het adres staat niet in de repo).
-3. Laad het ondertekende .xpi op in VaultX. De kaart toont *Werkt zichzelf bij: ja*.
-4. Installeer die versie één keer met de knop op Browserextensies. Daarna werkt Firefox ze zelf bij
-   (meteen nakijken: `about:addons` → tandwiel → *Controleren op updates*).
-
-Een versie die zonder updatekanaal ondertekend is, werkt zichzelf niet bij (de kaart zegt het):
-installeer de volgende dan één keer met de hand. `updates.json` is openbaar, zoals de XPI zelf, en
-bevat enkel de versie, de link naar de XPI en zijn sha256. Elke versie kan Mozilla maar één keer
-ondertekenen: verhoog `version` in `extension/manifest.json` voor de volgende.
-
-**Chrome en Edge: via de winkel.** Een uitgepakte extensie werkt zichzelf nooit bij, en een eigen
-updatekanaal (`update.xml`) gebruiken Chrome en Edge enkel via een beheerbeleid op toestellen in een
-domein of onder MDM. Daarom is de Invuller store-klaar: [invuller-store.md](invuller-store.md). Tot
-hij in een winkel staat: de melding hierboven, dan de nieuwe zip uitpakken over dezelfde map en ↻.
-
-### Toestemmingen (0.9.7)
-
-Geen nieuwe (`alarms` was er al).
-
-### Toestemmingen (0.9.13)
-
-`bookmarks` is een **optionele** toestemming geworden: de extensie vraagt ze pas als je het
-VaultX-profiel aanzet (of op *Bladwijzers ook syncen* klikt). Zonder die toestemming synct het
-profiel enkel de instellingen van de extensie. Wie het profiel al gebruikte, houdt de toestemming
-in Chrome en Edge; Firefox kan ze na de update één keer opnieuw vragen. Firefox voor Android:
-vanaf versie 142 (`gecko_android.strict_min_version`), de eerste die de ingebouwde toestemming
-voor gegevensverzameling kent (desktop: 140).
-
-Afmelden wist ook "Dit apparaat 30 dagen onthouden" van de tweestapsverificatie: na opnieuw
-aanmelden typ je de code weer.
-
-### Toestemmingen (0.9.14)
-
-Geen nieuwe. Het keuzemenu, het VaultX-icoon en de vraag *Opslaan in VaultX?* staan in de top
-layer van de browser (zie [Veiligheidsregels](#veiligheidsregels)).
-
-## Wat 0.9.16 toevoegt
-
-### Generator volgt de regels van de site
-
-Een wachtwoord maken in een veld (sneltoets of contextmenu) houdt rekening met `maxlength`,
-`minlength`, `pattern` en `passwordrules` (zoals Safari: `required: upper; required: digit;
-allowed: lower, upper, digit; max-consecutive: 2`). Past een wachtwoordzin niet, dan wordt het een
-wachtwoord dat wel past. Een wachtwoordveld krijgt nooit een gebruikersnaam, ook als je die laatst
-in de generator koos.
-
-### Melding over een zwak, hergebruikt of gelekt wachtwoord
-
-Na het invullen toont de Invuller rechtsonder in de pagina een melding als het wachtwoord zwak is,
-ook bij een andere login hoort, of (plugin `wachtwoordgezondheid`) in een bekend datalek staat. Met
-**Wachtwoord wijzigen** opent de wijzigpagina van de site (`/.well-known/change-password`, die de
-meeste grote sites doorsturen naar de juiste pagina) in een tabblad ernaast. Eén keer per item per
-dag; na het aanmelden komt ze op de volgende pagina nog eens terug. In het popupvenster staat
-dezelfde waarschuwing bij het item. Uit te zetten: *Instellingen > Invullen* (`healthWarnings`).
-Welke items gelekt zijn, haalt de extensie bij elke sync op (`GET /api/vaultx/password-health/leaks`,
-enkel ids); de rest rekent ze zelf uit.
-
-### Waarschuwing bij een kluiswachtwoord op een andere site (phishing)
-
-Typ je zelf een wachtwoord dat in je kluis bij een **andere** site hoort, dan waarschuwt de Invuller
-meteen (*Let op: ander adres*), voor je verstuurt. **Wachtwoord wijzigen** opent de site van het
-item; **Dit is de juiste site** onthoudt de combinatie op deze browser. Het wachtwoord gaat nergens
-heen: de achtergrond vergelijkt het met de ontgrendelde kluis. Niet op het adres van VaultX zelf.
-Uit te zetten: *Instellingen > Invullen* (`phishWarnings`).
-
-### Passkeys aanmaken
-
-Vraagt een site een nieuwe passkey (`navigator.credentials.create`), dan opent het venster
-**Passkey bewaren**: bij een bestaande login (dezelfde gebruikersnaam eerst) of als nieuwe login. De
-sleutel (ES256) wordt in de achtergrond gemaakt en meteen in het item bewaard, zoals de
-Bitwarden-apps dat doen; de site krijgt een gewone registratie (attestation `none`). Heeft de kluis
-al een passkey die de site uitsluit (`excludeCredentials`), dan krijgt de site `InvalidStateError`.
-**Andere sleutel of dit apparaat** geeft de vraag terug aan de browser.
-
-### Ontgrendelen met je vingerafdruk, Windows Hello of Touch ID
-
-*Instellingen > Beveiliging > Ontgrendelen met vingerafdruk instellen* maakt een passkey op dit
-toestel met de uitbreiding PRF. Met de geheime uitvoer daarvan pakt de extensie je user key in en
-bewaart ze lokaal; VaultX ziet niets. Op het vergrendelde venster staat daarna **Vingerafdruk of
-Windows Hello**. Werkt ook na het opnieuw starten van de browser. Verander je je master password
-niet, maar wel de sleutel van je kluis (sleutelrotatie), dan staat het uit tot je het opnieuw
-instelt. Vraagt Chrome 122+ of Firefox 150+ (PRF in een extensie); met een IP-adres als
-VaultX-adres enkel Chromium.
-
-### Toestemmingen (0.9.16)
-
-Geen nieuwe.
-
-## LDAP-apps: één login voor allemaal (ESSO)
-
-Apps die via de LDAP-outpost van Authentik aanmelden (OPNsense, TrueNAS, Jellyfin, … zie
-[sso-migratie.md](sso-migratie.md)) tonen hun eigen loginformulier, maar het account is je
-Authentik-account. In plaats van per app een kluisitem bij te houden, werkt de Invuller zoals een
-enterprise-SSO-agent:
-
-1. Op **SSO-migratie** staat de kaart *Automatisch inloggen op LDAP-apps* zodra een app via LDAP
-   aanmeldt. Vul je Authentik-gebruikersnaam en -wachtwoord in en kies de tweede factor. VaultX
-   bewaart het als kluisitem **Authentik (LDAP-apps)** met de velden `vx:ldap = ja` en
-   `vx:ldap-mfa = code|push|nee` (je kan zo'n item ook zelf maken).
-2. Bij elke synchronisatie vraagt de extensie aan VaultX op welke hosts LDAP-apps staan
-   (`GET /api/vaultx/ldap-hosts`: enkel hostnamen, enkel apps die echt via LDAP aanmelden en in een
-   organisatie waar je lid van bent).
-3. Op zo'n host, en enkel als geen ander item met een passende URI bestaat, vult de extensie dat
-   item in. Met `vx:ldap-mfa = code` en een TOTP-sleutel in het item wordt het wachtwoord
-   `wachtwoord;123456`, zoals de outpost met MFA verwacht. Met `push` vult ze enkel het wachtwoord
-   in en keur je de melding van Authentik goed op je telefoon.
-
-De gewone veiligheidsregels gelden: exact dezelfde host (en poort als die in de lijst staat), geen
-vreemde iframes, `vx:invullen = nee` en "opnieuw vragen" worden gerespecteerd.
-
-## Account per app uit SSO-beheer (0.4.0)
-
-Op **SSO-beheer** kies je per app welk kluisitem de Invuller invult (zie [sso-beheer.md](sso-beheer.md)).
-De extensie haalt die lijst (enkel hosts en item-ids) op bij elke synchronisatie. Op de hosts van die
-app wint het gekozen item van een eerdere keuze in de extensie, en het wordt ook ingevuld als geen
-enkel item op adres past. Zonder de plugin `sso-beheer` is de lijst leeg.
-
-## VaultX-profiel: bladwijzers en instellingen (0.5.0)
-
-Vanaf 0.5.0 synct de extensie ook je bladwijzers (balk, mappen, Firefox-menu) en haar eigen
-instellingen tussen je browsers, versleuteld met je kluissleutel. Per browser aan te zetten in
-het popupvenster (**VaultX-profiel**), met vorige versies om terug te zetten. Sinds 0.9.13 vraagt
-de extensie de toestemming voor je bladwijzers pas bij het aanzetten; zonder synct ze enkel de
-instellingen. Zie
-[vaultx-profiel.md](vaultx-profiel.md), ook voor beheerde instellingen via policies
+| **.json (encrypted)** (default) | Bitwarden format *password protected*: encrypted with a separate file password (PBKDF2-SHA256, 600,000 rounds). Bitwarden and VaultX import it with that password |
+| .json | Bitwarden JSON, **unencrypted** |
+| .csv | Bitwarden CSV, **unencrypted**; only logins and notes (the extension counts the rest as skipped) |
+
+Only your own items (no shared vaults), without the trash and without attachments, like the
+Bitwarden extension. Passkeys are included since 0.8.0 (see below).
+
+### Permissions (0.7.0)
+
+New: `contextMenus` (the context menu). Firefox asks you to confirm it when updating.
+
+### Deliberately not
+
+Creating SSH keys (BACKLOG 118), e-mail aliases via an external service and switching between
+several accounts. Passkeys came in 0.8.0, creating passkeys and unlocking with your fingerprint in 0.9.16.
+
+## Signing in with a passkey from the vault (0.8.0, plugin `passkeys`)
+
+The Bitwarden apps store passkeys (FIDO2) with a login in your vault (`login.fido2Credentials`,
+every field encrypted with the item's key). When a site asks for a passkey
+(`navigator.credentials.get`) and your vault has one for that site, the Invuller opens a small
+window **Sign in with a passkey**: which site asks, for which domain, and with which account.
+After **Sign in** the extension signs the login with the key from the vault, as a security key
+does. The site sees an ordinary passkey sign-in.
+
+- **Other key or this device** hands the request back to the browser (YubiKey, phone, Windows
+  Hello). **Cancel** or closing the window = the site gets "not allowed", as when you dismiss the
+  browser's prompt.
+- If the vault has no passkey for the site, is locked (and unlocking with Authentik fails), the
+  setting is off or the plugin `passkeys` is off in VaultX: the browser answers itself, without a
+  window. Picking passkeys in the browser's autofill field ("conditional") also stays with the
+  browser.
+- An item with **master password re-prompt** first asks for your master password in the window.
+- Passkeys you imported from another password manager sometimes have a counter: it goes up with
+  every use and is stored in the item. Bitwarden passkeys have none (0).
+- Only the main frame of a tab, on https (or `http://localhost`). The passkey's domain must be the
+  host or a domain above it (`login.github.com` may use a passkey for `github.com`, not the other
+  way round), just as the browser requires. The origin comes from the browser, not from the page.
+- The private key never leaves the extension's background: the window only sees names, the page
+  only the signature. VaultX sees nothing new; on **My vault > VaultX Invuller** a passkey sign-in
+  is counted separately (item id and host, no key).
+
+Creating new passkeys is possible since 0.9.16 (see [below](#creating-passkeys)); the Bitwarden
+extension and apps also store them in the same vault. In the web vault you see them with the item
+(**Passkeys**) and can delete one; they are included when sharing with a shared vault and in the
+emergency kit.
+
+**Together with the Bitwarden extension** in the same browser: both see the same passkeys (it is
+the same vault) and both catch the site's request. Turn it off in one of them: in the Invuller
+*Settings > Filling in > Sign in with a passkey from the vault*, in Bitwarden *Settings >
+Notifications > Ask to save and use passkeys*.
+
+Technically: `passkey/page.js` runs in the page itself (MAIN world, before the site's scripts) and
+only replaces `navigator.credentials.get`; `passkey/bridge.js` passes the request to the
+background (`bg/passkey.js`), which checks everything and signs with `lib/passkey.js` (ECDSA P-256,
+WebCrypto). The setting is called `passkeys` (also as an admin policy).
+
+### Permissions (0.8.0)
+
+None new. The two passkey scripts run on the same sites as filling in.
+
+## Save in VaultX? in the page (0.9.0)
+
+Like the Bitwarden extension: when you sign in with something that is not in the vault yet, the
+page asks at the top right after the login **Save in VaultX?** with the username and the site,
+and the buttons **Save**, **Not now** and **Never for this site**. Used a different password than
+the one in the item: **Update password in VaultX?** with **Update** and **Not now**. Chrome, Edge
+and Firefox. The suggestion itself is the same as the orange **+** on the icon (above): if you
+answer in the popup, the question disappears from the page, and vice versa.
+
+- **Save** creates a login with the site as its name (`newsite.example.com`), the username, the
+  password and the address; **Update** puts the new password in the item (the old one goes to the
+  password history). Then *Saved in VaultX* or *Updated in VaultX*.
+- **Not now** (or ×, or Escape) drops the suggestion, also on the icon. **Never for this site**
+  puts the site on the list *Never ask to save* (*Settings > Filling in*).
+- An item with *master password re-prompt* is updated via the icon: the page says so.
+- **Only after a successful login.** If the login form of the same site comes back (wrong
+  password), the page asks nothing; if you then sign in correctly, it does. A two-step code first?
+  Then only on the page after that. In an app without a new page (React and co.) the question
+  comes as soon as the login form has disappeared, without a new form or code field.
+- Up to 2 minutes after the login, on every page that loads in that time (until you answer).
+  After that only the **+** on the icon (10 minutes).
+- **Never the password** in the page. On a different site than the one of the login (e.g. back in
+  the app after Authentik) only the host, without username or item name.
+- In a closed shadow root, only in the main frame; does not take the focus. Only a real click
+  counts: a script on the page cannot press *Save*. Since 0.9.2 also not when the page hides or
+  covers the question (see [Security rules](#security-rules)).
+- Can be turned off in *Settings > Filling in* > *Also show those questions in the page itself*
+  (setting `askInPage`, also as an admin policy). If the question to save or update is itself
+  off, it does not appear in the page either. Separate from *Show notifications in the page* (off
+  by default).
+- Turn off the browser's own password manager, otherwise both ask:
+  - **Edge**: *Settings and more* (⋯) > *Passwords* > **Ask to save passwords and passkeys** off.
+  - **Chrome**: `chrome://password-manager/settings` (*Google Password Manager* > *Settings*) >
+    offer to save passwords off.
+  - **Firefox**: `about:preferences#privacy` (*Privacy & Security*) > the tick to save passwords
+    off.
+
+How it works: the content script reports a submitted login to the background (as since 0.7.0).
+After the next page loads, the main frame asks whether there is something to ask, and says
+whether a login form or code field is present; the background decides (`VXSave.promptState` in
+`lib/save.js`) and only gives host, username and item name. In an app without a new page the
+content script watches for up to 15 seconds (with a code field up to 3 minutes) whether the login
+form disappears. Saving is done by the background, with the same code as the card in the popup.
+
+### Permissions (0.9.0)
+
+None new.
+
+## Saving in Links (0.9.5, plugin `links`)
+
+Like Linkwarden's browser extension: save a page or link in [Links](links.md), with collection,
+tags and a description. Only when the plugin `links` is on in VaultX (the Invuller knows the
+plugins after every sync).
+
+- **Context menu** (right-click) > **VaultX** > *Save page in Links…*: the page with its title; if
+  you had text selected, it becomes the description. On a link: *Save link in Links…* (the link's
+  address; Firefox also gives the link text as title). A window opens; if the vault is locked,
+  unlock it first.
+- **Popup** > *Tab* > **Save in Links** (next to *Add login for this site*).
+- The form: address, title, **collection** (with the path, e.g. *Homelab › Proxmox*; the previous
+  choice is preselected), **tags** (separated by commas; the most used tags are below to click)
+  and description. **Save in Links** creates the link; then *Open in VaultX*.
+- **Already in Links**: the window says so immediately (also when only a trailing `/` or the
+  `#` part differs) and fills the form with that link. **Update** changes that link (collection,
+  tags, title, description, and the page's address); *Save as new link* creates a second one
+  anyway.
+- With the Invuller's token (`/api/vaultx/links`), not with the browser session: so it also works
+  with only the local login, without Authentik, and does not open a tab to sign in.
+- **Privacy**: the Invuller only sends a page's address to VaultX when you choose *Save in Links*
+  yourself (not when opening the popup or another tab), and then in a POST, so it is not in the
+  logs of the web server or NPM. What the context menu remembers (address, title, selection) only
+  lives in the browser's memory, at most 10 minutes. The audit log says *Link toevoegen* (add link)
+  with `via: invuller`.
+- Plugin `links` off: no button and no menu, and the window says *Links is off in VaultX*.
+
+### Permissions (0.9.5)
+
+None new (`contextMenus` and `tabs` were already there).
+
+## Copy all: paste one after another (0.9.6)
+
+For a site or app where the Invuller does not fill in (a form it does not recognise, a field in
+an iframe of another domain, an app window): **Copy all** (button with lines in the list of
+*Vault* and *Tab*, and under the login when you open an item) queues the username, the password
+and the verification code one after another. You simply paste three times:
+
+1. the **username** is on the clipboard right away;
+2. paste in the first field: the Invuller queues the **password** (bottom right in the page:
+   *password ready to paste (2/3)*);
+3. paste in the second field: the **verification code**, only generated now (and again if it
+   expires while it is queued);
+4. paste in the third field: the clipboard is empty again (*everything pasted, clipboard cleared*).
+
+- Only what the item has, in that order, and at least two of them. Also separately: the button
+  **Copy verification code** is now also in the list of *Vault* (it was already in *Tab*).
+- After **one minute** without pasting the queue stops and the Invuller clears the clipboard. The
+  normal time of *Settings > Clear clipboard* does not apply here.
+- A paste only counts in a field of a web page and if it is exactly as long as what was queued:
+  if you paste something else in between, the queue does not advance. If you copy or cut
+  something else in a page, or use another copy button of the Invuller, the queue stops and what
+  you copied stays. Locking or signing out stops the queue and clears the clipboard.
+- **What an extension cannot do**: see a paste outside a web page (in another app, the address
+  bar, a page of the browser itself such as `chrome://` or `about:`). There the queue does not
+  advance; paste there with the per-field buttons.
+- The Invuller never reads what you paste, only how many characters. The queue only lives in the
+  browser's memory (`storage.session`, like the vault key), never on disk, and the notice in the
+  page only names what is queued (*password*), never anything of the item.
+- An item from a shared vault whose password you may not see: *Copy all* is not possible (the
+  window says so).
+
+### Permissions (0.9.6)
+
+None new (`clipboardWrite` and `offscreen` were already there).
+
+## Updating: update channel and notice (0.9.7)
+
+**The extension reports a newer version.** After every sync and every 6 hours (also when you are
+not signed in) the Invuller asks VaultX which version it offers (`/extensies/versie.json`). If it
+is newer:
+
+- an orange **↑** appears on the icon, unless something else is already shown there (such as the
+  number of logins for the site);
+- the top of the popup says *New version X available (you have Y)*, with a link to **Browser
+  extensions** in VaultX.
+
+**Firefox updates itself.** If the signed XPI contains an update channel, Firefox requests
+`https://<your-vaultx>/api/v1/browser-extensions/updates.json` every day and installs the newest
+signed version uploaded to VaultX by itself:
+
+1. **Browser extensions** (admin) shows the address of the update channel.
+2. Start the workflow **Sign Invuller for Firefox** with that address as `update_url`, or set it
+   once as the repository variable `INVULLER_UPDATE_URL`. `extension/build.mjs --update-url` puts
+   it in `browser_specific_settings.gecko.update_url` of the Firefox manifest (https only; the
+   address is not in the repo).
+3. Upload the signed .xpi in VaultX. The card shows *Updates itself: yes*.
+4. Install that version once with the button on Browser extensions. After that Firefox updates it
+   by itself (check right away: `about:addons` → gear → *Check for Updates*).
+
+A version signed without an update channel does not update itself (the card says so): install the
+next one by hand once. `updates.json` is public, like the XPI itself, and only contains the
+version, the link to the XPI and its sha256. Mozilla can sign each version only once: raise
+`version` in `extension/manifest.json` for the next one.
+
+**Chrome and Edge: via the store.** An unpacked extension never updates itself, and Chrome and
+Edge only use a custom update channel (`update.xml`) through a management policy on devices in a
+domain or under MDM. That is why the Invuller is store-ready: [invuller-store.md](invuller-store.md).
+Until it is in a store: the notice above, then unpack the new zip over the same folder and ↻.
+
+### Permissions (0.9.7)
+
+None new (`alarms` was already there).
+
+### Permissions (0.9.13)
+
+`bookmarks` has become an **optional** permission: the extension only asks for it when you turn on
+the VaultX profile (or click *Also sync bookmarks*). Without that permission the profile only
+syncs the extension's settings. Whoever already used the profile keeps the permission in Chrome
+and Edge; Firefox may ask for it once more after the update. Firefox for Android: from version 142
+(`gecko_android.strict_min_version`), the first that knows the built-in data collection
+permission (desktop: 140).
+
+Signing out also clears "Remember this device for 30 days" of two-step verification: after
+signing in again you type the code again.
+
+### Permissions (0.9.14)
+
+None new. The selection menu, the VaultX icon and the question *Save in VaultX?* are in the
+browser's top layer (see [Security rules](#security-rules)).
+
+## What 0.9.16 adds
+
+### The generator follows the site's rules
+
+Generating a password in a field (shortcut or context menu) takes `maxlength`, `minlength`,
+`pattern` and `passwordrules` into account (like Safari: `required: upper; required: digit;
+allowed: lower, upper, digit; max-consecutive: 2`). If a passphrase does not fit, it becomes a
+password that does. A password field never gets a username, even if you last chose that in the
+generator.
+
+### Notice about a weak, reused or leaked password
+
+After filling in, the Invuller shows a notice at the bottom right of the page if the password is
+weak, also belongs to another login, or (plugin `wachtwoordgezondheid`, password health) is in a
+known data breach. **Change password** opens the site's change page (`/.well-known/change-password`,
+which most big sites redirect to the right page) in a tab next to it. Once per item per day; after
+signing in it comes back once more on the next page. The popup shows the same warning with the
+item. Can be turned off: *Settings > Filling in* (`healthWarnings`). Which items are leaked, the
+extension fetches on every sync (`GET /api/vaultx/password-health/leaks`, ids only); it works out
+the rest itself.
+
+### Warning for a vault password on another site (phishing)
+
+If you type a password yourself that belongs to a **different** site in your vault, the Invuller
+warns immediately (*Careful: different address*), before you submit. **Change password** opens
+the item's site; **This is the right site** remembers the combination in this browser. The
+password goes nowhere: the background compares it with the unlocked vault. Not on the address of
+VaultX itself. Can be turned off: *Settings > Filling in* (`phishWarnings`).
+
+### Creating passkeys
+
+When a site asks for a new passkey (`navigator.credentials.create`), the window **Save passkey**
+opens: with an existing login (same username first) or as a new login. The key (ES256) is created
+in the background and stored in the item right away, as the Bitwarden apps do; the site gets an
+ordinary registration (attestation `none`). If the vault already has a passkey the site excludes
+(`excludeCredentials`), the site gets `InvalidStateError`. **Other key or this device** hands the
+request back to the browser.
+
+### Unlock with your fingerprint, Windows Hello or Touch ID
+
+*Settings > Security > Set up unlock with fingerprint* creates a passkey on this device with the
+PRF extension. With its secret output the extension wraps your user key and stores it locally;
+VaultX sees nothing. The locked popup then shows **Fingerprint or Windows Hello**. Also works
+after restarting the browser. If you do not change your master password but do change your vault
+key (key rotation), it is off until you set it up again. Needs Chrome 122+ or Firefox 150+ (PRF
+in an extension); with an IP address as the VaultX address, Chromium only.
+
+### Permissions (0.9.16)
+
+None new.
+
+## LDAP apps: one login for all (ESSO)
+
+Apps that sign in via Authentik's LDAP outpost (OPNsense, TrueNAS, Jellyfin, … see
+[sso-migratie.md](sso-migratie.md)) show their own login form, but the account is your Authentik
+account. Instead of keeping a vault item per app, the Invuller works like an enterprise SSO
+agent:
+
+1. On **SSO migration** the card *Automatic sign-in to LDAP apps* appears as soon as an app
+   signs in via LDAP. Enter your Authentik username and password and choose the second factor.
+   VaultX stores it as the vault item **Authentik (LDAP-apps)** with the fields `vx:ldap = ja`
+   and `vx:ldap-mfa = code|push|nee` (you can also create such an item yourself; `ja`/`nee` are
+   the literal yes/no values).
+2. On every sync the extension asks VaultX on which hosts LDAP apps run
+   (`GET /api/vaultx/ldap-hosts`: only host names, only apps that really sign in via LDAP and in
+   an organisation you are a member of).
+3. On such a host, and only if no other item with a matching URI exists, the extension fills in
+   that item. With `vx:ldap-mfa = code` and a TOTP key in the item the password becomes
+   `password;123456`, as the outpost with MFA expects. With `push` it only fills in the password
+   and you approve Authentik's notification on your phone.
+
+The normal security rules apply: exactly the same host (and port if it is in the list), no
+foreign iframes, `vx:invullen = nee` and "re-prompt" are respected.
+
+## Account per app from SSO management (0.4.0)
+
+On **SSO management** you choose per app which vault item the Invuller fills in (see
+[sso-beheer.md](sso-beheer.md)). The extension fetches that list (only hosts and item ids) on
+every sync. On that app's hosts the chosen item wins over an earlier choice in the extension, and
+it is also filled in when no item matches on address. Without the plugin `sso-beheer` the list is
+empty.
+
+## VaultX profile: bookmarks and settings (0.5.0)
+
+From 0.5.0 the extension also syncs your bookmarks (bar, folders, Firefox menu) and its own
+settings between your browsers, encrypted with your vault key. Can be turned on per browser in
+the popup (**VaultX profile**), with previous versions to restore. Since 0.9.13 the extension
+only asks permission for your bookmarks when you turn it on; without it only the settings are
+synced. See
+[vaultx-profiel.md](vaultx-profiel.md), also for managed settings via policies
 (`managed_schema.json`).
 
-De extensie meldt bij het aanmelden haar naam en versie (`Bitwarden-Client-Name:
-vaultx-invuller`, `Bitwarden-Client-Version`); Mijn kluis toont ze per apparaat. Biedt VaultX
-een nieuwere versie aan (`/extensies/versie.json`), dan zegt het popupvenster dat
-([updatekanaal en melding](#bijwerken-updatekanaal-en-melding-097)). Bij elke
-download op *Browserextensies* staat de **SHA-256** (ook van de ondertekende Firefox-versie), om na
-te kijken met `sha256sum` (macOS `shasum -a 256`, Windows `Get-FileHash`).
+On sign-in the extension reports its name and version (`Bitwarden-Client-Name:
+vaultx-invuller`, `Bitwarden-Client-Version`); My vault shows them per device. If VaultX offers
+a newer version (`/extensies/versie.json`), the popup says so
+([update channel and notice](#updating-update-channel-and-notice-097)). Every
+download on *Browser extensions* shows the **SHA-256** (also of the signed Firefox version), to
+check with `sha256sum` (macOS `shasum -a 256`, Windows `Get-FileHash`).
 
-## Overzicht op Mijn kluis
+## Overview on My vault
 
-Bij **Mijn kluis → Apps, apparaten en beveiliging** staat de kaart
+Under **My vault → Apps, devices and security** is the card
 **VaultX Invuller**:
 
-- welke items de extensie de laatste 30 dagen invulde, per host, en hoe vaak;
-- logins die mislukten na invullen ("wachtwoord klopt niet meer?");
-- login-items die de extensie niet kan invullen omdat ze geen adres hebben, en
-  items met enkel een `http://`-adres (het wachtwoord gaat dan onversleuteld
-  over het netwerk).
+- which items the extension filled in over the last 30 days, per host, and how often;
+- logins that failed after filling in ("password no longer correct?");
+- login items the extension cannot fill in because they have no address, and
+  items with only an `http://` address (the password then travels unencrypted
+  over the network).
 
-De extensie meldt enkel het id van het item en de host van de pagina (bv.
-`grafana.example.com`), nooit een naam, gebruikersnaam, wachtwoord of
-volledige URL. Namen en de items zonder adres ziet de kaart pas als de
-webkluis open is: die ontsleutelt alles in je browser. Ouder dan 30 dagen
-ruimt VaultX op. Ligt VaultX plat, dan stuurt de extensie het later.
+The extension only reports the item id and the page's host (e.g.
+`grafana.example.com`), never a name, username, password or
+full URL. The card only shows names and the items without an address when the
+web vault is open: it decrypts everything in your browser. VaultX cleans up
+anything older than 30 days. If VaultX is down, the extension sends it later.
 
-In de [lees-API voor je dashboard](dashboard-api.md) staan onder `invuller`
-het aantal browsers dat met Authentik ontgrendelt en de invullingen van de
-laatste 24 uur.
+In the [read API for your dashboard](dashboard-api.md), under `invuller`, are
+the number of browsers that unlock with Authentik and the fills of the last
+24 hours.
 
-## Veiligheidsregels
+## Security rules
 
-- Enkel op **exact dezelfde host en poort** als een adres (URI) van het item.
-  `grafana.example.com` vult niet in op `evil.example.com`, `example.com` of
-  `grafana.example.com.evil.test`. Een adres zonder `https://` of `http://`
-  geldt als https.
-- Een https-item nooit op een http-pagina.
-- **Equivalente domeinen** (0.9.3, plugin `domeinen`): staan twee hosts in een groep op *Mijn kluis*
-  (bv. `example.com, 192.168.1.10`), dan vult een item van `https://vault.example.com` ook in op
-  `https://192.168.1.10`, en omgekeerd. Enkel voor het standaardtype (*Domein*), en de poort en de
-  regel hierboven blijven gelden: `https://192.168.1.10:8006` hoort er niet bij (zet zo'n adres als
-  tweede URI in het item). Een IP-adres in een groep geldt enkel exact, een naam ook voor wat eronder
-  valt. Twee hosts onder hetzelfde domein van een groep blijven verschillende sites:
-  `vault.example.com` vult dus nooit in op `evil.example.com`. Zie
+- Only on **exactly the same host and port** as an address (URI) of the item.
+  `grafana.example.com` does not fill in on `evil.example.com`, `example.com` or
+  `grafana.example.com.evil.test`. An address without `https://` or `http://`
+  counts as https.
+- An https item never on an http page.
+- **Equivalent domains** (0.9.3, plugin `domeinen`): if two hosts are in one group on *My vault*
+  (e.g. `example.com, 192.168.1.10`), an item for `https://vault.example.com` also fills in on
+  `https://192.168.1.10`, and vice versa. Only for the default type (*Domain*), and the port and
+  the rule above still apply: `https://192.168.1.10:8006` is not included (put such an address as
+  a second URI in the item). An IP address in a group only counts exactly, a name also for what is
+  below it. Two hosts under the same domain of a group remain different sites:
+  `vault.example.com` therefore never fills in on `evil.example.com`. See
   [bitwarden.md](bitwarden.md#equivalente-domeinen).
-- Nooit in een iframe van een ander domein, en nooit op een pagina die zelf in
-  een vreemd iframe zit. Dat controleert de achtergrond van de extensie met
-  de adressen die de browser zelf geeft, niet met wat de pagina zegt.
-- Hoogstens één automatische verzending per site en stap per 30 seconden.
-  Komt hetzelfde formulier terug (fout wachtwoord), dan probeert de extensie
-  het niet opnieuw en toont ze "wachtwoord klopt niet meer?".
-- De pagina krijgt enkel de gegevens van het ene item dat ingevuld wordt. Het
-  keuzemenu, de melding en de vraag *Opslaan in VaultX?* staan in een gesloten
-  shadow root; die vraag toont nooit het wachtwoord.
-- Een muisklik op het keuzemenu, het VaultX-icoon in het veld of *Opslaan in VaultX?* telt
-  enkel als de pagina ze niet verbergt of bedekt (0.9.2, tegen clickjacking): niet
-  doorzichtig, verborgen, gefilterd of bijgesneden (ook `<html>` niet), niet
-  bedekt en niet in de eerste halve seconde. Anders gebeurt er niets, en zegt het
-  menu dat je met ↓ en Enter kiest; het toetsenbord werkt altijd. Kaarten en
-  identiteiten vult de Invuller enkel in vanuit het popupvenster. Zie
+- Never in an iframe of another domain, and never on a page that is itself in
+  a foreign iframe. The extension's background checks that with the addresses
+  the browser itself gives, not with what the page says.
+- At most one automatic submit per site and step per 30 seconds.
+  If the same form comes back (wrong password), the extension does not try
+  again and shows "password no longer correct?".
+- The page only gets the data of the one item being filled in. The
+  selection menu, the notice and the question *Save in VaultX?* are in a closed
+  shadow root; that question never shows the password.
+- A mouse click on the selection menu, the VaultX icon in the field or *Save in VaultX?* only
+  counts if the page does not hide or cover them (0.9.2, against clickjacking): not
+  transparent, hidden, filtered or clipped (`<html>` neither), not
+  covered and not in the first half second. Otherwise nothing happens, and the
+  menu says to choose with ↓ and Enter; the keyboard always works. Cards and
+  identities are only filled in from the popup. See
   [bitwarden-meldingen-2026.md](bitwarden-meldingen-2026.md).
-- Sinds 0.9.14 staan het menu, het icoon en de vraag in de *top layer* van de
-  browser (popover): geen element van de pagina kan er nog over liggen, hoe hoog
-  zijn `z-index` ook is, en de stijl van de pagina kan ze niet meer doorzichtig,
-  kleiner of verschoven maken. Wat de pagina zelf in de top layer zet, ligt er wel
-  boven. Chromium en Edge zien dat zelf (IntersectionObserver v2). Firefox kent
-  dat niet: daar telt elke open popover, modale `<dialog>`, elk element op
-  volledig scherm van de pagina (ook in een gesloten shadow root) en een lopende
-  view transition als bedekking. Staat het inlogformulier zelf in zo'n modale
-  dialog, dan kies je in Firefox met ↓ en Enter.
+- Since 0.9.14 the menu, the icon and the question are in the browser's *top layer*
+  (popover): no element of the page can lie over them any more, however high
+  its `z-index`, and the page's style can no longer make them transparent,
+  smaller or shifted. What the page itself puts in the top layer does lie
+  above them. Chromium and Edge detect that themselves (IntersectionObserver v2). Firefox
+  does not: there every open popover, modal `<dialog>`, every full-screen element
+  of the page (also in a closed shadow root) and a running view transition counts
+  as covering. If the login form itself is in such a modal dialog, choose with ↓
+  and Enter in Firefox.
 
-## Als iets plat ligt
+## When something is down
 
-| Wat ligt plat | Wat er gebeurt |
+| What is down | What happens |
 |---|---|
-| VaultX | De extensie werkt met de laatst gesynchroniseerde kluis. Ontgrendelen met je master password. |
-| Authentik | Ontgrendelen met Authentik lukt niet; je master password werkt zoals altijd. Een open kluis blijft open. |
-| Een certificaat, een node, NPM | De apps werken zoals altijd; je kan altijd zelf inloggen. De extensie zit niet in het pad van een aanvraag. |
-| De extensie zelf (uitgezet) | Niets verandert aan de apps; je logt in zoals vroeger. |
+| VaultX | The extension works with the last synced vault. Unlock with your master password. |
+| Authentik | Unlocking with Authentik fails; your master password works as always. An open vault stays open. |
+| A certificate, a node, NPM | The apps work as always; you can always sign in yourself. The extension is not in the path of a request. |
+| The extension itself (disabled) | Nothing changes for the apps; you sign in as before. |
 
-## Testen
+## Testing
 
 ```bash
-node --test extension/test/*.test.js        # URL-regels, TOTP, crypto, kluis, generator, vertalingen
+node --test extension/test/*.test.js        # URL rules, TOTP, crypto, vault, generator, translations
 cd backend && VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e \
-  python ../e2e/invuller_e2e.py ../invuller-shots   # de extensie in Chromium
-# ontgrendelen met Authentik, tegen een echte Authentik (zie e2e/README.md)
+  python ../e2e/invuller_e2e.py ../invuller-shots   # the extension in Chromium
+# unlock with Authentik, against a real Authentik (see e2e/README.md)
 python ../e2e/device_unlock_e2e.py --authentik http://localhost:9000 --authentik-token <token> ../du-shots
 ```
 
-Argon2id komt van [hash-wasm](https://github.com/Daninet/hash-wasm) (MIT),
+Argon2id comes from [hash-wasm](https://github.com/Daninet/hash-wasm) (MIT),
 `extension/lib/vendor/`.

@@ -5,7 +5,7 @@ extension (Developer mode) stays on its version; they only use a custom update c
 (`update.xml`) through a management policy, and on Windows and macOS only on devices in a domain
 or under MDM. That is why the Invuller for Chromium is **store-ready**: upload it once to the
 Chrome Web Store and to Edge Add-ons, and every browser that installed it from there updates
-itself. Firefox has its own update channel in VaultX ([invuller.md](invuller.md#bijwerken-updatekanaal-en-melding-097)).
+itself. Firefox has its own update channel in VaultX ([invuller.md](invuller.md#updating-update-channel-and-notice-097)).
 
 Until the extension is in a store, it reports a newer version itself: an **↑** on its icon and a
 bar at the top of its window.

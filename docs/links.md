@@ -565,7 +565,7 @@ Compared with Linkwarden:
 browser extension: right-click > *VaultX* > *Save page in Links…* (or *Save link in Links…* on a
 link), or in the popup *Tab* > *Save in Links*. With collection, tags and the selected
 text as description; if the address is already there, the Invuller says so and you update that link. See
-[invuller.md](invuller.md#bewaren-in-links-095-plugin-links).
+[invuller.md](invuller.md#saving-in-links-095-plugin-links).
 
 ### With the Linkwarden extension (plugin `links-linkwarden`)
 
