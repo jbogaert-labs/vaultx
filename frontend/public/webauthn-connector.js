@@ -1,13 +1,47 @@
-// Connectorpagina voor de officiële Bitwarden-clients (tweede stap met een beveiligingssleutel,
-// provider 7). Doet wat de connectors van de Bitwarden-webkluis doen, zodat de extensies en apps
-// ook met VaultX werken:
-// - webauthn-fallback-connector.html: de browserextensie opent deze pagina in een nieuw tabblad;
-//   het resultaat gaat via window.postMessage naar de extensie (die het tabblad herkent).
-// - webauthn-connector.html / webauthn-mobile-connector.html: de mobiele apps (terug via een
-//   bitwarden://-link) en clients die de pagina in een iframe laden (postMessage naar de ouder).
+// Connector page for the official Bitwarden clients (second step with a security key, provider 7).
+// Does what the connectors of the Bitwarden web vault do, so the extensions and apps also work
+// with VaultX:
+// - webauthn-fallback-connector.html: the browser extension opens this page in a new tab; the
+//   result goes to the extension via window.postMessage (the extension recognises the tab).
+// - webauthn-connector.html / webauthn-mobile-connector.html: the mobile apps (back via a
+//   bitwarden:// link) and clients that load the page in an iframe (postMessage to the parent).
 (function () {
   "use strict";
 
+  var t = window.vaultxConnectorI18n({
+    en: {
+      title: "VaultX: security key",
+      heading: "Confirm with your security key",
+      intro: "Your Bitwarden app or extension asks for the second step for your VaultX vault.",
+      button: "Use security key",
+      remember: "Remember this device for 30 days",
+      done: "Done. The Bitwarden extension continues; you can close this tab.",
+      back: "Done. Back to the app…",
+      ok: "Done.",
+      unsupported: "This browser does not support security keys.",
+      incomplete: "This link is incomplete. Start the login again in the Bitwarden extension or app.",
+      touch: "Insert your security key and touch it when it blinks, or use your passkey.",
+      cancelled: "Cancelled or waited too long. Try again.",
+      domain: "Security keys only work on VaultX's domain name over https, not on an IP address.",
+      direct: "The Bitwarden extension or app opens this page itself when you sign in with a security key.",
+    },
+    nl: {
+      title: "VaultX: beveiligingssleutel",
+      heading: "Bevestig met je beveiligingssleutel",
+      intro: "Je Bitwarden-app of -extensie vraagt de tweede stap voor je VaultX-kluis.",
+      button: "Beveiligingssleutel gebruiken",
+      remember: "Dit apparaat 30 dagen onthouden",
+      done: "Gelukt. De Bitwarden-extensie gaat verder; je kan dit tabblad sluiten.",
+      back: "Gelukt. Terug naar de app…",
+      ok: "Gelukt.",
+      unsupported: "Deze browser ondersteunt geen beveiligingssleutels.",
+      incomplete: "Deze link is onvolledig. Start de login opnieuw in de Bitwarden-extensie of app.",
+      touch: "Steek je beveiligingssleutel in en raak hem aan als hij knippert, of gebruik je passkey.",
+      cancelled: "Geannuleerd of te lang gewacht. Probeer opnieuw.",
+      domain: "Beveiligingssleutels werken enkel op de domeinnaam van VaultX met https, niet op een IP-adres.",
+      direct: "Deze pagina opent de Bitwarden-extensie of app zelf bij het inloggen met een beveiligingssleutel.",
+    },
+  });
   var params = new URLSearchParams(window.location.search);
   var mode = document.body.getAttribute("data-mode");
   var msg = document.getElementById("msg");
@@ -46,7 +80,7 @@
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  // --- parameters, zoals de Bitwarden-clients ze meegeven (v1 of v2) ---
+  // --- parameters, as the Bitwarden clients pass them (v1 or v2) ---
   var webauthnJson = null;
   var callbackUri = null;
   var parentUrl = params.get("parent");
@@ -103,37 +137,38 @@
     button.disabled = true;
     if (remember) remember.disabled = true;
     if (mode === "fallback") {
-      // De content script van de extensie luistert naar dit bericht op deze pagina.
+      // The extension's content script listens on this page, so the message only goes to this
+      // page's own origin.
       window.postMessage(
         { command: "webAuthnResult", data: result, remember: !!(remember && remember.checked) },
-        "*",
+        window.location.origin,
       );
-      show("Gelukt. De Bitwarden-extensie gaat verder; je kan dit tabblad sluiten.", "ok");
+      show(t("done"), "ok");
     } else if (callbackUri) {
       var uri = callbackUri + "?data=" + encodeURIComponent(result);
-      show("Gelukt. Terug naar de app…", "ok");
+      show(t("back"), "ok");
       window.location.replace(uri);
     } else if (parentUrl) {
       window.parent.postMessage("success|" + result, parentUrl);
-      show("Gelukt.", "ok");
+      show(t("ok"), "ok");
     }
   }
 
   function start() {
     if (sent) return;
     if (!window.PublicKeyCredential || !navigator.credentials) {
-      fail("Deze browser ondersteunt geen beveiligingssleutels.");
+      fail(t("unsupported"));
       return;
     }
     var options;
     try {
       options = parseOptions();
     } catch (e) {
-      fail("Deze link is onvolledig. Start de login opnieuw in de Bitwarden-extensie of app.");
+      fail(t("incomplete"));
       return;
     }
     button.disabled = true;
-    show("Steek je beveiligingssleutel in en raak hem aan als hij knippert, of gebruik je passkey.", "info");
+    show(t("touch"), "info");
     navigator.credentials
       .get({ publicKey: options })
       .then(function (cred) {
@@ -141,20 +176,19 @@
       })
       .catch(function (err) {
         var name = err && err.name;
-        if (name === "NotAllowedError") fail("Geannuleerd of te lang gewacht. Probeer opnieuw.");
-        else if (name === "SecurityError")
-          fail("Beveiligingssleutels werken enkel op de domeinnaam van VaultX met https, niet op een IP-adres.");
+        if (name === "NotAllowedError") fail(t("cancelled"));
+        else if (name === "SecurityError") fail(t("domain"));
         else fail(String((err && err.message) || err));
       });
   }
 
   if (!webauthnJson) {
-    fail("Deze pagina opent de Bitwarden-extensie of app zelf bij het inloggen met een beveiligingssleutel.");
+    fail(t("direct"));
     button.disabled = true;
     return;
   }
   button.addEventListener("click", start);
-  // In een gewoon tabblad mag de browser meteen om de sleutel vragen; mobiel en Safari willen een klik.
+  // In a normal tab the browser may ask for the key right away; mobile and Safari need a click.
   var isSafari = / Safari\//.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
   if (mode !== "fallback" && !callbackUri && !isSafari) start();
   if (mode !== "fallback" && parentUrl && window.parent !== window)
