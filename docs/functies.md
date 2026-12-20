@@ -184,5 +184,5 @@ All guides: [README.md](README.md). New? Start with
 - Multi-tenancy: organisations, teams, memberships with roles
 - Append-only audit log with a SHA-256 hash chain per organisation
 - Admin UI: dashboard, users, organisations, teams, audit
-- OpenAPI documentation at `/api/docs`
+- OpenAPI documentation at `/api/docs` (instance administrators, after setting `VAULTX_API_DOCS=true`; the schema `/api/openapi.json` is always available to administrators)
 - Docker Compose, and a guide for a Debian container without Docker

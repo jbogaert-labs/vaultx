@@ -37,11 +37,29 @@ async def test_ready_is_503_while_schema_is_behind(make_client, monkeypatch):
     assert r.status_code == 503 and r.json()["migrations"] == "behind" and r.json()["expected"]
 
 
-async def test_openapi_available(make_client):
+async def test_openapi_only_for_administrators(make_client, admin):
+    """Security review VX-04: no public API map, no docs pages with CDN scripts unless switched on."""
     c = await make_client()
-    r = await c.get("/api/openapi.json")
+    assert (await c.get("/api/openapi.json")).status_code == 401
+    r = await admin.get("/api/openapi.json")
     assert r.status_code == 200
     assert "/api/v1/organizations" in r.json()["paths"]
+    assert (await admin.get("/api/docs")).status_code == 404
+    assert (await admin.get("/api/redoc")).status_code == 404
+
+
+async def test_docs_pages_when_switched_on(make_client, admin, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "api_docs", True)
+    for path in ("/api/docs", "/api/redoc"):
+        r = await admin.get(path)
+        assert r.status_code == 200 and "text/html" in r.headers["content-type"], path
+        csp = r.headers["content-security-policy"]
+        assert "frame-ancestors 'none'" in csp and "connect-src 'self'" in csp, csp
+        assert r.headers.get_list("content-security-policy") == [csp]
+    c = await make_client()
+    assert (await c.get("/api/docs")).status_code == 401
 
 
 def test_insecure_settings_are_listed():

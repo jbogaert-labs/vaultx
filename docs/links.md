@@ -656,7 +656,7 @@ and `DELETE /collections/{id}/members/{member_id}` (the owner, or yourself); for
 `GET/POST /markeringen/link/{id}` (`text`, `prefix`, `suffix`, `start`, `color`, `note`),
 `PATCH /markeringen/{id}` (`color`, `note`) and `DELETE /markeringen/{id}`; a link then has
 `highlight_count`, and with a search term (`GET /links?q=`) that occurs in a highlight `highlight_match`
-(`id`, `color`, `in_note` and `parts` as with `snippet`). See `/api/docs`.
+(`id`, `color`, `in_note` and `parts` as with `snippet`). See `/api/docs` (administrators, with `VAULTX_API_DOCS=true`).
 
 With the `links-linkwarden` plugin: `GET/POST /linkwarden/keys` (`name`, `expires_in_days`; returns `key`
 and only then `token`) and `DELETE /linkwarden/keys/{id}`; with such a key (`Authorization: Bearer

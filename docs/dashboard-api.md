@@ -122,4 +122,4 @@ Refreshing once every 30 to 60 seconds is plenty.
 
 Times are in UTC (ISO 8601). `/api/v1/stats` also works when logged in to the web interface (without a
 key), handy to look at the response. The full description is in the OpenAPI documentation at
-`/api/docs` under "stats".
+`/api/docs` (administrators, with `VAULTX_API_DOCS=true`) under "stats".

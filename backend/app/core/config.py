@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     # Een taal toevoegen = een vertaalbestand in frontend/src/i18n/locales/.
     default_locale: str = Field("en", pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
     log_level: str = "INFO"
+    # Swagger UI and ReDoc at /api/docs and /api/redoc (administrators only; they load scripts from a CDN).
+    api_docs: bool = False
     # Publieke basis-URL zoals de browser VaultX ziet (achter NPM/nginx), zonder slash op het einde.
     public_url: str = "http://localhost:8080"
     # Extra adressen (origins) waarop de webapp ook geopend wordt, bv. https://vaultx.lan of

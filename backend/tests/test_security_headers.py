@@ -41,6 +41,9 @@ async def test_defaults_are_added_but_never_override_a_route():
         assert r.headers["cache-control"] == "no-store, no-transform"
         assert r.headers["x-content-type-options"] == "nosniff"
         assert r.headers.get_list("permissions-policy") == [PERMISSIONS_POLICY]
+        # Security review VX-04: the backend serves data, nothing in it may run or be framed.
+        assert r.headers["content-security-policy"].startswith("default-src 'none'; frame-ancestors 'none'")
+        assert r.headers["x-frame-options"] == "DENY" and r.headers["referrer-policy"] == "no-referrer"
         r = await c.get("/cached")
         assert r.headers.get_list("cache-control") == ["public, max-age=60"]
         r = await c.get("/sniff")

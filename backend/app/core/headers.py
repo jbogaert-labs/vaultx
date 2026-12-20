@@ -27,10 +27,17 @@ PERMISSIONS_POLICY = (
 NO_TRANSFORM = b"no-transform"
 CACHE_CONTROL = b"no-store, " + NO_TRANSFORM
 
+# Security review VX-04: the backend serves data, not pages. A response without its own policy may not
+# run or load anything, nor be framed. Routes that show a page on purpose (an archived page, the API docs)
+# set their own Content-Security-Policy; a PDF shown in the browser's viewer gets none (see below).
+BACKEND_CSP = b"default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
 DEFAULTS: tuple[tuple[bytes, bytes], ...] = (
     (b"cache-control", CACHE_CONTROL),
     (b"x-content-type-options", b"nosniff"),
     (b"permissions-policy", PERMISSIONS_POLICY.encode()),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"no-referrer"),
 )
 
 
@@ -48,6 +55,13 @@ class SecurityHeadersMiddleware:
                 headers = message.setdefault("headers", [])
                 present = {bytes(name).lower() for name, _ in headers}
                 headers.extend(h for h in DEFAULTS if h[0] not in present)
+                content_type = next(
+                    (bytes(v).lower() for n, v in headers if bytes(n).lower() == b"content-type"), b""
+                )
+                if b"content-security-policy" not in present and not content_type.startswith(
+                    b"application/pdf"
+                ):
+                    headers.append((b"content-security-policy", BACKEND_CSP))
                 for i, (name, value) in enumerate(headers):
                     if bytes(name).lower() == b"cache-control":
                         headers[i] = (name, _no_transform(bytes(value)))
