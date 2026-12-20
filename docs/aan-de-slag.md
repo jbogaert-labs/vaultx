@@ -35,7 +35,7 @@ passkey is for what: [passkeys.md](passkeys.md).
 *Items* > **Emergency access…** > a trusted person with their own vault on this VaultX, a waiting
 time and what they may do (view, or also take over). When that person asks for access, you get a
 notice and can refuse until the waiting time is over. See
-[bitwarden.md](bitwarden.md#noodtoegang).
+[bitwarden.md](bitwarden.md#emergency-access).
 
 ## 5. Emergency kit (recommended)
 
@@ -45,7 +45,7 @@ don't lose everything if the server is ever gone.
 ## After that
 
 - Import existing passwords: in the Bitwarden web vault or CLI (`bw import`), or a Vaultwarden
-  export; see [bitwarden.md](bitwarden.md#importeren).
+  export; see [bitwarden.md](bitwarden.md#importing).
 - *Items* > **Health** shows weak, reused and leaked passwords; the web vault checks for leaks by
   itself once a day (notice via ntfy on a new leak).
 - **Sends** to share a password or file with someone without VaultX.

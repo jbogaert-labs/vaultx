@@ -59,10 +59,10 @@ extension via a tab on VaultX (*Use security key*).
   or your recovery code at hand there.
 - **Lost**: the recovery code (it turns the second step off), a code from your authenticator app,
   or `python -m app.cli reset-vault-2fa <e-mail>`. Your master password is still required.
-- Admins see under [*Vaults*](bitwarden.md#kluisoverzicht-voor-beheerders) how many keys a vault
+- Admins see under [*Vaults*](bitwarden.md#vault-overview-for-admins) how many keys a vault
   has, never their names.
 
-More: [bitwarden.md](bitwarden.md#yubikey-andere-fido2-sleutels-en-passkeys-webauthn), and for the
+More: [bitwarden.md](bitwarden.md#yubikey-other-fido2-keys-and-passkeys-webauthn), and for the
 phone [bitwarden-gsm.md](bitwarden-gsm.md#second-step-on-the-phone).
 
 ## 3. Unlocking the vault (plugin `kluis-passkey`)
@@ -87,10 +87,10 @@ like *Log in with passkey* in Bitwarden.
   without master password.
 - **What VaultX stores**: next to the public key, your user key, wrapped with a key only the passkey
   can produce. VaultX cannot open it.
-- Admins see under [*Vaults*](bitwarden.md#kluisoverzicht-voor-beheerders) how many unlock passkeys
+- Admins see under [*Vaults*](bitwarden.md#vault-overview-for-admins) how many unlock passkeys
   a vault has, never their names.
 
-More: [bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey).
+More: [bitwarden.md](bitwarden.md#unlocking-with-a-passkey-plugin-kluis-passkey).
 
 ## 4. Passkeys in your vault, for other sites (plugin `passkeys`)
 

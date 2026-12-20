@@ -558,7 +558,7 @@ def test_bitwarden_tested_script_bumps_both_together(tmp_path):
         }
 
     history = others()
-    assert any(history.values())  # docs/bitwarden.md: "CLI 2026.9.1 weigert in te loggen ..."
+    assert any(history.values())  # docs/bitwarden.md: "CLI 2026.9.1 refuses to sign in ..."
     year = int(old.split(".")[0])
     newer = f"{year + 1}.1.0"
 

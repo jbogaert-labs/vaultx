@@ -27,9 +27,9 @@ All guides: [README.md](README.md). New? Start with
 
 - Notifications to your phone via ntfy (plugin `ntfy`): what VaultX itself sees, such as a local login from outside, a full export or a one-time link that was opened. Every notification has a fixed problem ID and closes with *Resolved*; ClusterForge reports the infrastructure. Never secrets or content in a notification ([ntfy.md](ntfy.md))
 - *Expiry overview*: everything that expires (certificates, tokens, API keys, vault items) on one page, with reminders ([verloopoverzicht.md](verloopoverzicht.md))
-- *Password health*: weak, reused and leaked passwords. The leak check uses k-anonymity, so neither VaultX nor Have I Been Pwned ever sees a password; VaultX never refuses a password either. Per item a *Change password* button (the site's change page) and merging duplicate items ([bitwarden.md](bitwarden.md#wachtwoordgezondheid))
-- Recovery key to print: set a new master password if you forget it, without VaultX being able to open your vault ([bitwarden.md](bitwarden.md#master-password-vergeten))
-- One-time links: share a Send or a vault item through a link that works once, after which VaultX deletes the content ([bitwarden.md](bitwarden.md#eenmalige-link-en-een-kluisitem-delen))
+- *Password health*: weak, reused and leaked passwords. The leak check uses k-anonymity, so neither VaultX nor Have I Been Pwned ever sees a password; VaultX never refuses a password either. Per item a *Change password* button (the site's change page) and merging duplicate items ([bitwarden.md](bitwarden.md#password-health))
+- Recovery key to print: set a new master password if you forget it, without VaultX being able to open your vault ([bitwarden.md](bitwarden.md#forgotten-master-password))
+- One-time links: share a Send or a vault item through a link that works once, after which VaultX deletes the content ([bitwarden.md](bitwarden.md#one-time-link-and-sharing-a-vault-item))
 
 **Administration and security**
 
@@ -46,8 +46,8 @@ All guides: [README.md](README.md). New? Start with
 - Obsidian plugin *VaultX Sync*: your Obsidian vault synchronised end-to-end encrypted with your VaultX notes, so all your Obsidian plugins work; download via *Notes* > ⋯ ([obsidian.md](obsidian.md))
 - In VaultX itself: block references `^id`, inline footnotes, task states, ```` ```dataview ```` blocks (Dataview-lite), Bases (```` ```base ```` and `![[X.base]]`, as a table), Kanban boards (drag and tick off, add, rename, move and delete columns, the same Markdown as the Kanban plugin) and Excalidraw drawings (read-only, the export from Obsidian or a simple own rendering) as in Obsidian ([notes.md](notes.md))
 - Sync with media: now and then an encrypted, read-only snapshot of vaults and notes to your media server, with a viewer in the browser, monitoring (dashboard, ntfy, `doctor`, metrics) and restoring into an empty VaultX from the web interface ([media-sync.md](media-sync.md))
-- Emergency kit: an encrypted Bitwarden export, optionally with your notes, plus a sheet to print ([bitwarden.md](bitwarden.md#noodkit))
-- Export as `.zip` with attachments (like Bitwarden) or as `.json`, with or without a password, and import such an export (also from Bitwarden) back into the web vault, attachments included (plugin `kluis-export`, [bitwarden.md](bitwarden.md#exporteren-en-importeren-met-bijlagen))
+- Emergency kit: an encrypted Bitwarden export, optionally with your notes, plus a sheet to print ([bitwarden.md](bitwarden.md#emergency-kit))
+- Export as `.zip` with attachments (like Bitwarden) or as `.json`, with or without a password, and import such an export (also from Bitwarden) back into the web vault, attachments included (plugin `kluis-export`, [bitwarden.md](bitwarden.md#exporting-and-importing-with-attachments))
 
 **SSO plugins**
 
@@ -103,8 +103,8 @@ All guides: [README.md](README.md). New? Start with
 **Web vault**
 
 - View and edit your items on My vault, like the Vaultwarden web vault: search, quick switcher (Ctrl+O, recently opened items first), folders, favourites, logins, notes, cards and identities, password generator, live TOTP codes (copy with `t` or ⏱️ in the list), custom fields, attachments and trash
-- Everything is decrypted and encrypted in the browser, in the same format as the Bitwarden apps; two-step verification and the device list apply here too. See [bitwarden.md](bitwarden.md#webkluis-in-vaultx)
-- Equivalent domains like Bitwarden (plugin `domeinen`): groups of domains or IP addresses that count as one site when filling in, also in the Bitwarden apps and the Invuller ([bitwarden.md](bitwarden.md#equivalente-domeinen))
+- Everything is decrypted and encrypted in the browser, in the same format as the Bitwarden apps; two-step verification and the device list apply here too. See [bitwarden.md](bitwarden.md#web-vault-in-vaultx)
+- Equivalent domains like Bitwarden (plugin `domeinen`): groups of domains or IP addresses that count as one site when filling in, also in the Bitwarden apps and the Invuller ([bitwarden.md](bitwarden.md#equivalent-domains))
 
 **Vault: import, attachments, two-step verification and live sync**
 
@@ -115,9 +115,9 @@ All guides: [README.md](README.md). New? Start with
 - Change the master password on My vault, also switching to Argon2id; all devices are signed out
 - Live synchronisation: a change in one app shows up at once in the other (desktop, browser extension, web vault); signing out or deactivating closes the app immediately. Turn on "Websockets Support" in NPM on the VaultX host
 - The Bitwarden app on your phone: sign-in, second step, passkeys, sync, push notifications via the Bitwarden relay (plugin, off by default) ([bitwarden-gsm.md](bitwarden-gsm.md))
-- Sign in to the Bitwarden apps through Authentik (*Single sign-on*, plugin `bitwarden-sso`, off by default): only with a linked account, your vault's second step still applies and you unlock with your master password ([bitwarden.md](bitwarden.md#inloggen-via-authentik-plugin-bitwarden-sso))
-- Log in with device like Bitwarden (plugin `inloggen-met-apparaat`, off by default): on a device that signed in before, without the master password, after approval on another device with the fingerprint phrase; 15 minutes, one-time, the second step still applies ([bitwarden.md](bitwarden.md#inloggen-met-apparaat-plugin-inloggen-met-apparaat))
-- Unlock the vault with a passkey like Bitwarden's *Log in with passkey* (plugin `kluis-passkey`, off by default): a passkey with PRF opens the web vault, Notes and the Configs vault without the master password; VaultX never sees the key ([bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey))
+- Sign in to the Bitwarden apps through Authentik (*Single sign-on*, plugin `bitwarden-sso`, off by default): only with a linked account, your vault's second step still applies and you unlock with your master password ([bitwarden.md](bitwarden.md#signing-in-via-authentik-plugin-bitwarden-sso))
+- Log in with device like Bitwarden (plugin `inloggen-met-apparaat`, off by default): on a device that signed in before, without the master password, after approval on another device with the fingerprint phrase; 15 minutes, one-time, the second step still applies ([bitwarden.md](bitwarden.md#login-with-device-plugin-inloggen-met-apparaat))
+- Unlock the vault with a passkey like Bitwarden's *Log in with passkey* (plugin `kluis-passkey`, off by default): a passkey with PRF opens the web vault, Notes and the Configs vault without the master password; VaultX never sees the key ([bitwarden.md](bitwarden.md#unlocking-with-a-passkey-plugin-kluis-passkey))
 - All tested with the real Bitwarden CLI 2026.11.1 in CI. See [bitwarden.md](bitwarden.md)
 
 **Regular accounts next to Authentik**

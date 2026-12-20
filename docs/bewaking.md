@@ -176,7 +176,7 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   in the Bitwarden apps, how many apps already did, and which server URL and SSO identifier to use in the
   apps. **INFO**: no account is linked yet (user menu > *Authentik accounts*).
   **ATTENTION**: `VAULTX_PUBLIC_URL` is not https; the apps want https. Never an error: signing in with
-  e-mail and master password always works (see [bitwarden.md](bitwarden.md#inloggen-via-authentik-plugin-bitwarden-sso)).
+  e-mail and master password always works (see [bitwarden.md](bitwarden.md#signing-in-via-authentik-plugin-bitwarden-sso)).
 - **nodes ATTENTION**: not every node runs the same commit, e.g. `vaultx-1 and vaultx-2: 4f2c9e1;
   vaultx-3: 8da8021`. Every service reports in the database at start-up and then every 5 minutes
   (host name, commit, version); a node counts if it reported in the last 15 minutes.
