@@ -158,9 +158,21 @@ const SIGNED_OUT = nl(
   "Je bent afgemeld bij VaultX: nieuw master password, een nieuwe sleutel voor je kluis of Overal afmelden. Meld opnieuw aan.",
 );
 
+let signingOut = null;
+
 async function signedOut() {
-  await logout();
-  await session.set("signedOut", SIGNED_OUT);
+  // Eén keer: logout() stuurt nog de invul-meldingen, en die krijgen met een ingetrokken token
+  // opnieuw invalid_grant. Zonder deze bewaking riep dat signedOut() eindeloos opnieuw op
+  // (honderd verzoeken per seconde naar VaultX).
+  if (!signingOut) {
+    signingOut = (async () => {
+      await logout({ flush: false });
+      await session.set("signedOut", SIGNED_OUT);
+    })().finally(() => {
+      signingOut = null;
+    });
+  }
+  return signingOut;
 }
 
 async function accessToken(force = false) {
@@ -409,13 +421,14 @@ async function lock(reason, { manual = false } = {}) {
   pending.clear();
 }
 
-async function logout() {
+async function logout({ flush = true } = {}) {
   try {
     const du = await local.get("deviceUnlock");
     if (du) await webRequest("DELETE", `${UNLOCK_API}/${du.id}`).catch(() => undefined);
     await forgetDevice();
     await local.remove("deviceUnlockInfo");
-    await flushFills().catch(() => undefined);
+    // Afgemeld door VaultX: het token is ingetrokken, versturen kan niet meer.
+    if (flush) await flushFills().catch(() => undefined);
     await local.remove("fillLog");
     await local.remove("preferred");
     await local.remove("autofillAccounts");
