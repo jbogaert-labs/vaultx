@@ -1,25 +1,25 @@
 # Plugins
 
-VaultX bestaat uit een **kern** die altijd aan staat en **plugins** die een beheerder aan- of
-uitzet bij *Instellingen > Plugins* (menu *Plugins*, enkel voor instantiebeheerders).
+VaultX consists of a **core** that is always on and **plugins** that an admin turns on or off under
+*Settings > Plugins* (menu *Plugins*, instance admins only).
 
-![Instellingen > Plugins](img/plugins.png)
+![Settings > Plugins](img/plugins.png)
 
-## Kern (altijd aan)
+## Core (always on)
 
-- Inloggen: e-mail + master password + tweede stap, ook zonder Authentik ("Inloggen zonder
-  Authentik") en van buitenaf. Inloggen via Authentik (OIDC) hoort ook bij de kern en hangt af
-  van *Integraties*, niet van een plugin.
-- De kluis en de Bitwarden-compatibele API (extensies, apps, CLI).
-- Gebruikers, organisaties, teams, audit, *Integraties*, *Plugins*.
+- Signing in: e-mail + master password + second step, also without Authentik ("Sign in without
+  Authentik") and from outside. Signing in via Authentik (OIDC) is part of the core too and depends
+  on *Integrations*, not on a plugin.
+- The vault and the Bitwarden-compatible API (extensions, apps, CLI).
+- Users, organizations, teams, audit, *Integrations*, *Plugins*.
 
 ## Plugins
 
-Plugins met *(experimenteel)* (in de app: het label *Experimental*) zijn nog niet stabiel: nieuw,
-nog niet lang in gebruik, of afhankelijk van een protocol of tegenkant buiten VaultX. Ze kunnen nog
-veranderen of verdwijnen.
+Plugins marked *(experimental)* (in the app: the label *Experimental*) are not stable yet: new, not
+in use for long, or dependent on a protocol or counterpart outside VaultX. They may still change or
+disappear.
 
-<!-- plugins:begin (gegenereerd: python -m app.cli plugins-docs --write) -->
+<!-- plugins:begin (generated: python -m app.cli plugins-docs --write) -->
 | Key | Name | What | Depends on | Background tasks | Settings (env) |
 |---------|------|-----|--------------|------------------|--------------------|
 | `npm` | Nginx Proxy Manager | NPM connections, reading and managing proxy hosts, the catalog, header login, the maintenance page and the network switch assistant. |  | NPM synchronization, app monitoring | `VAULTX_NPM_SYNC_INTERVAL_MINUTES`, `VAULTX_APP_CHECK_INTERVAL_MINUTES`, `VAULTX_NPM_HTTP_TIMEOUT_SECONDS` |
@@ -84,40 +84,40 @@ veranderen of verdwijnen.
 | `dashboard-api` | Dashboard API | Readable numbers for your own dashboard (GET /api/v1/stats with an API key). |  |  | `VAULTX_DASHBOARD_ORIGINS` |
 <!-- plugins:end -->
 
-Alles staat standaard aan, behalve *Pushmeldingen op gsm* (`push`): die stuurt id's naar de relay
-van Bitwarden en zet je dus zelf aan (zie [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push)).
-Een plugin die uit staat:
+Most plugins are on by default; the ones that are off by default say so in the table (for example
+*Push notifications on phones* (`push`), which sends ids to Bitwarden's relay, so you turn it on
+yourself: see [bitwarden-gsm.md](bitwarden-gsm.md#pushmeldingen-plugin-push)). A plugin that is
+off:
 
-- geeft `404` op zijn API-routes (met de melding dat de plugin uit staat),
-- verdwijnt uit het menu,
-- slaat zijn achtergrondtaak over (NPM-sync, app- en LDAP-bewaking, config-export, tijdelijke
-  toegang),
-- verwijdert **niets**: zet je hem terug aan, dan is alles er nog.
+- returns `404` on its API routes (with the message that the plugin is off),
+- disappears from the menu,
+- skips its background job (NPM sync, app and LDAP monitoring, config export, temporary access),
+- deletes **nothing**: turn it back on and everything is still there.
 
-Een plugin waarvan een vereiste plugin uit staat, staat ook uit (de pagina zegt *wacht op …*).
+A plugin whose required plugin is off is off too (the page says *waiting for …*).
 
-## Instellen
+## Setting up
 
-- In VaultX: *Instellingen > Plugins*, vinkje aan of uit. Elke node neemt het over binnen
-  `VAULTX_INTEGRATION_REFRESH_SECONDS` (15 s). *Terug naar standaard* volgt weer de env-variabele.
-- Fallback zonder database-instelling: `VAULTX_PLUGINS_DISABLED=links,rotatie` (kommagescheiden
-  sleutels). Een keuze in VaultX wint altijd.
-- Elke wijziging komt in de audit (`plugin.updated`).
-- `python -m app.cli doctor` toont welke plugins uit staan en welke aan staan maar op een andere
-  wachten (enkel *INFO*, nooit een fout).
-- De nachtelijke config-export (*Config-back-up*) bewaart de stand onder `vaultx.plugins`
-  (`disabled` en per plugin `enabled`, `switched_on`, `source`).
+- In VaultX: *Settings > Plugins*, checkbox on or off. Every node picks it up within
+  `VAULTX_INTEGRATION_REFRESH_SECONDS` (15 s). *Back to default* follows the env variable again.
+- Fallback without a database setting: `VAULTX_PLUGINS_DISABLED=links,rotatie` (comma-separated
+  keys). A choice in VaultX always wins.
+- Every change goes into the audit log (`plugin.updated`).
+- `python -m app.cli doctor` shows which plugins are off and which are on but waiting for another
+  one (only *INFO*, never an error).
+- The nightly config export (*Config backup*) stores the state under `vaultx.plugins` (`disabled`
+  and per plugin `enabled`, `switched_on`, `source`).
 
-## Voor ontwikkelaars
+## For developers
 
-De lijst staat in `backend/app/plugins.py` (`PLUGINS`). Een nieuwe plugin:
+The list is in `backend/app/plugins.py` (`PLUGINS`). A new plugin:
 
-1. Voeg een `Plugin(...)` toe met sleutel, naam, categorie, pagina's en achtergrondtaken.
-2. Hang de routers op met `dependencies=[Depends(plugins.require("<sleutel>"))]`
+1. Add a `Plugin(...)` with key, name, category, pages and background jobs.
+2. Mount the routers with `dependencies=[Depends(plugins.require("<key>"))]`
    (`backend/app/api/v1/__init__.py`).
-3. Laat een achtergrondlus elke ronde `await plugins.skip_round("<sleutel>", settings)` vragen.
-4. Zet de menupaden in `PAGE_PLUGIN` (`frontend/src/api/hooks.ts`).
-5. Zet de instellingen die enkel voor de plugin dienen in `env=(...)` (veldnamen van `Settings`).
-6. Werk de tabel hierboven bij met `python -m app.cli plugins-docs --write` (een test faalt als
-   ze niet meer klopt met `PLUGINS`, of als een instelling niet bestaat).
-7. Lokale login en de kluis mogen nooit van een plugin afhangen.
+3. Have a background loop ask `await plugins.skip_round("<key>", settings)` every round.
+4. Put the menu paths in `PAGE_PLUGIN` (`frontend/src/api/hooks.ts`).
+5. Put the settings that only serve the plugin in `env=(...)` (field names of `Settings`).
+6. Update the table above with `python -m app.cli plugins-docs --write` (a test fails if it no
+   longer matches `PLUGINS`, or if a setting does not exist).
+7. Local login and the vault must never depend on a plugin.

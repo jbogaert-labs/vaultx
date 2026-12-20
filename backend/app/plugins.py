@@ -865,7 +865,7 @@ PLUGINS: tuple[Plugin, ...] = (
 
 BY_KEY: dict[str, Plugin] = {p.key: p for p in PLUGINS}
 
-DOCS_BEGIN = "<!-- plugins:begin (gegenereerd: python -m app.cli plugins-docs --write) -->"
+DOCS_BEGIN = "<!-- plugins:begin (generated: python -m app.cli plugins-docs --write) -->"
 DOCS_END = "<!-- plugins:end -->"
 
 
