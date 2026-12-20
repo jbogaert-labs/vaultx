@@ -27,7 +27,7 @@ async def _audit(action: str) -> list[dict]:
 
 
 async def test_revoke_one_session(make_client):
-    (a, b), me = await _person(make_client, "jonas", 2)
+    (a, b), me = await _person(make_client, "jordan", 2)
     sessions = (await a.get("/api/v1/me/sessions")).json()
     assert len(sessions) == 2 and sum(s["current"] for s in sessions) == 1
     other = next(s for s in sessions if not s["current"])
@@ -46,7 +46,7 @@ async def test_revoke_one_session(make_client):
 
 
 async def test_revoke_all_other_sessions_keeps_the_current_one(make_client):
-    (a, b, c), me = await _person(make_client, "jonas", 3)
+    (a, b, c), me = await _person(make_client, "jordan", 3)
     r = await a.post(f"/api/v1/users/{me}/sessions/revoke?keep_current=true", headers=a.mutating_headers())
     assert r.status_code == 200, r.text
     assert r.json() == {"revoked": 2}
@@ -57,19 +57,19 @@ async def test_revoke_all_other_sessions_keeps_the_current_one(make_client):
 
 
 async def test_only_yourself_or_an_admin(admin, make_client):
-    (j1, j2), jonas = await _person(make_client, "jonas", 2)
+    (j1, j2), jordan = await _person(make_client, "jordan", 2)
     (bob,), _ = await _person(make_client, "bob", 1)
     target = (await j1.get("/api/v1/me/sessions")).json()[0]["id"]
 
-    assert (await bob.delete_(f"/api/v1/users/{jonas}/sessions/{target}")).status_code == 403
+    assert (await bob.delete_(f"/api/v1/users/{jordan}/sessions/{target}")).status_code == 403
     # Een sessie van iemand anders langs je eigen pad, of een onbekende: niet gevonden.
     bob_id = (await bob.get("/api/v1/me")).json()["id"]
     assert (await bob.delete_(f"/api/v1/users/{bob_id}/sessions/{target}")).status_code == 404
-    assert (await j1.delete_(f"/api/v1/users/{jonas}/sessions/{uuid.uuid4()}")).status_code == 404
+    assert (await j1.delete_(f"/api/v1/users/{jordan}/sessions/{uuid.uuid4()}")).status_code == 404
 
     # Een beheerder kan het wel; keep_current geldt enkel voor je eigen sessies.
     r = await admin.post(
-        f"/api/v1/users/{jonas}/sessions/revoke?keep_current=true", headers=admin.mutating_headers()
+        f"/api/v1/users/{jordan}/sessions/revoke?keep_current=true", headers=admin.mutating_headers()
     )
     assert r.status_code == 200 and r.json() == {"revoked": 2}
     assert (await j1.get("/api/v1/me")).status_code == 401

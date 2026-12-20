@@ -11,7 +11,7 @@
 //                                           (docs/invuller-store.md; de winkel werkt de extensie bij)
 //   vaultx-invuller-<versie>-firefox.xpi    Firefox, LibreWolf, Zen (niet ondertekend)
 //   vaultx-invuller-chromium.zip, vaultx-invuller-firefox.xpi   dezelfde, met een vaste naam
-// Elk pakket krijgt LICENSE mee (de GNU AGPL-3.0 uit de map erboven, Jonas 14/12: ook voor de
+// Elk pakket krijgt LICENSE mee (de GNU AGPL-3.0 uit de map erboven: ook voor de
 // extensies en de clients); de Docker-build kopieert die mee (docker/frontend.Dockerfile).
 //   versie.json                             versie, bestandsnamen en sha256 (de pagina
 //                                           Browserextensies en het popupvenster lezen dit)

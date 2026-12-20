@@ -1,11 +1,11 @@
 """Terugzetten vanuit media in Chromium (backlog 73).
 
-1. VaultX A: Jonas zet zijn kluis aan (master password), maakt een item en een notitie en vult bij
+1. VaultX A: Jordan zet zijn kluis aan (master password), maakt een item en een notitie en vult bij
    *Integraties* > *Sync met media* URL, token en wachtzin in. *Opslaan* stuurt meteen een snapshot
    naar een nep-media en toont het resultaat zonder herladen (bugfix 8/12): eerst weigert media
    (rechten op /data/vaultx, zoals in de media-testronde), daarna lukt het.
 2. De database wordt gewist (zoals een nieuwe, lege VaultX) en VaultX B start op dezelfde nep-media.
-   Jonas logt in via Authentik (zijn gebruiker bestaat dus al: terugzetten hergebruikt hem),
+   Jordan logt in via Authentik (zijn gebruiker bestaat dus al: terugzetten hergebruikt hem),
    kiest de snapshot bij *Terugzetten in deze VaultX…* en typt TERUGZETTEN.
 3. Daarna logt een Bitwarden-client in met hetzelfde master password en ziet het item en de
    notitie terug; een tweede keer terugzetten wordt geweigerd (er is nu een kluis).
@@ -152,7 +152,7 @@ def main() -> None:
         "VAULTX_LOG_LEVEL": "WARNING",
         "VAULTX_MEDIA_SYNC_INTERVAL_HOURS": "0",
     }
-    # VaultX A krijgt media via Integraties (zoals Jonas), VaultX B (lege database) via env.
+    # VaultX A krijgt media via Integraties (zoals Jordan), VaultX B (lege database) via env.
     media_env = {
         "VAULTX_MEDIA_SYNC_URL": media.url,
         "VAULTX_MEDIA_SYNC_TOKEN": MEDIA_TOKEN,
@@ -197,14 +197,14 @@ def main() -> None:
             proc.wait(timeout=20)
 
     admin_claims = {
-        "sub": "jonas",
-        "email": "jonas@example.com",
+        "sub": "jordan",
+        "email": "jordan@example.com",
         "email_verified": True,
-        "preferred_username": "jonas",
-        "name": "Jonas",
+        "preferred_username": "jordan",
+        "name": "Jordan",
         "groups": ["vaultx-admins"],
     }
-    account, enrollment = new_enrollment("jonas@example.com", PASSWORD)
+    account, enrollment = new_enrollment("jordan@example.com", PASSWORD)
 
     fresh_db()
     backend: subprocess.Popen | None = start_backend(with_media_env=False)

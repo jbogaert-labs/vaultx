@@ -57,7 +57,7 @@ async def test_off_by_default_and_admins_only(admin, make_client):
     await _updates(admin, True)
     assert (await admin.get(URL)).status_code == 200
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get(URL)).status_code == 403
 
 

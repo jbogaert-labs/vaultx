@@ -25,8 +25,8 @@ async function newPasskey(extra = {}) {
     rpId: "example.com",
     rpName: "Example",
     userHandle: P.toB64Url(new TextEncoder().encode("user-42")),
-    userName: "jonas",
-    userDisplayName: "Jonas",
+    userName: "jordan",
+    userDisplayName: "Jordan",
     counter: "0",
     discoverable: "true",
     creationDate: "2026-12-01T10:00:00.000Z",
@@ -161,7 +161,7 @@ test("kluis: passkeys ontsleutelen (zonder private key tenzij gevraagd) en bij d
   const uk = rand(64);
   const org = rand(64);
   const { cred } = await newPasskey();
-  const view = { type: 1, name: "Example", login: { username: "jonas", password: "", totp: "", uris: [], fido2: [cred] }, fields: [], passwordHistory: [] };
+  const view = { type: 1, name: "Example", login: { username: "jordan", password: "", totp: "", uris: [], fido2: [cred] }, fields: [], passwordHistory: [] };
   const body = await V.encryptCipher(view, null, uk, {});
   assert.equal(body.login.fido2Credentials.length, 1);
   assert.ok(!JSON.stringify(body).includes("example.com"), "alles versleuteld");
@@ -219,7 +219,7 @@ test("aanmaken: aanvraag nakijken zoals de browser", () => {
   const ok = {
     challenge: P.toB64Url(rand(32)),
     rp: { id: "example.com", name: "Example" },
-    user: { id: P.toB64Url(new TextEncoder().encode("user-42")), name: "jonas", displayName: "Jonas" },
+    user: { id: P.toB64Url(new TextEncoder().encode("user-42")), name: "jordan", displayName: "Jordan" },
     algs: [-8, -7, -257],
   };
   const r = P.cleanCreateRequest(ok, "login.example.com");
@@ -237,7 +237,7 @@ test("aanmaken: attestation die een site kan lezen, en daarna aanmelden met deze
   const req = P.cleanCreateRequest({
     challenge: P.toB64Url(rand(32)),
     rp: { name: "Example" },
-    user: { id: P.toB64Url(new TextEncoder().encode("user-42")), name: "jonas", displayName: "Jonas" },
+    user: { id: P.toB64Url(new TextEncoder().encode("user-42")), name: "jordan", displayName: "Jordan" },
     algs: [-7],
   }, "example.com");
   const { cred, credential } = await P.createPasskey({ req, origin: "https://example.com" });

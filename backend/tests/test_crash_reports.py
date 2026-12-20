@@ -17,14 +17,14 @@ async def _plugin(admin, on: bool) -> None:
 
 def test_scrub_removes_secrets_and_personal_data():
     text = (
-        "login jonas@example.com failed with Bearer abc.def.ghi token=s3cr3t "
+        "login jordan@example.com failed with Bearer abc.def.ghi token=s3cr3t "
         "key 2.AAAAAAAAAAAAAAAA|BBBBBBBBBBBBBBBB|CCCCCCCCCCCCCCCC "
         "sha 0123456789abcdef0123456789abcdef0123 url https://user:pw@host.lan/x?code=123&state=9 "
         "jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefgh"
     )
     out = crash_reports.scrub(text)
     for secret in (
-        "jonas@example.com",
+        "jordan@example.com",
         "abc.def.ghi",
         "s3cr3t",
         "AAAAAAAAAAAAAAAA",
@@ -50,17 +50,17 @@ async def test_off_by_default_and_admins_only(admin, make_client):
     assert r.status_code == 200, r.text
     assert r.json()["reports"] == []
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/crash-reports")).status_code == 403
 
 
 async def test_browser_errors_count_together_and_can_be_cleared(admin, make_client):
     await _plugin(admin, True)
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     body = {
         "kind": "TypeError",
-        "message": "x is undefined for jonas@example.com",
+        "message": "x is undefined for jordan@example.com",
         "stack": "TypeError: x is undefined\n    at render (Notes.tsx:12:3)\n    at main.tsx:4:1",
         "path": "/notes?n=abc",
         "version": "0.9.5",
@@ -75,7 +75,7 @@ async def test_browser_errors_count_together_and_can_be_cleared(admin, make_clie
     assert len(reports) == 1
     rep = reports[0]
     assert rep["count"] == 2 and rep["source"] == "browser" and rep["path"] == "/notes"
-    assert "jonas@example.com" not in rep["message"]
+    assert "jordan@example.com" not in rep["message"]
     r = await admin.request("DELETE", "/api/v1/crash-reports", headers=admin.mutating_headers())
     assert r.json() == {"deleted": 1}
     assert (await admin.get("/api/v1/crash-reports")).json()["reports"] == []
@@ -88,7 +88,7 @@ async def test_browser_reports_are_rate_limited(admin, make_client, monkeypatch)
     monkeypatch.setattr(api, "CLIENT_PER_HOUR", 2)
     api._recent.clear()
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     codes = []
     for i in range(3):
         r = await user.request(
@@ -109,7 +109,7 @@ def boom_route(app):
 
     @router.get("/api/v1/__crash_test")
     async def boom() -> None:
-        raise ValueError("kapot voor jonas@example.com")
+        raise ValueError("kapot voor jordan@example.com")
 
     app.include_router(router)
     yield
@@ -127,5 +127,5 @@ async def test_server_500_is_recorded_only_when_on(admin, boom_route):
     assert len(reports) == 1
     rep = reports[0]
     assert rep["source"] == "server" and rep["kind"] == "ValueError" and rep["method"] == "GET"
-    assert rep["path"] == "/api/v1/__crash_test" and "jonas@example.com" not in rep["message"]
+    assert rep["path"] == "/api/v1/__crash_test" and "jordan@example.com" not in rep["message"]
     assert "boom" in rep["stack"] and rep["request_id"]

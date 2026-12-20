@@ -5,7 +5,7 @@ from tests.fake_npm import proxy_host
 PEM_CERT = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n"
 PEM_KEY = "-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----\n"
 # gitleaks:allow: een verzonnen, afgekapte sleutel (MIIE), geen echte
-JONAS_ADVANCED = """location / {
+JORDAN_ADVANCED = """location / {
     proxy_pass $forward_scheme://$server:$port;
     sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/proxmox.css"></head>';
     sub_filter_once on;
@@ -24,7 +24,7 @@ VAULTX_BLOCK = (
 async def _setup(admin, fake_npm, *, write=True):
     fake_npm.hosts = [
         proxy_host(1, ["grafana.domain.be"], forward_host="grafana", forward_port=3000, certificate_id=5),
-        proxy_host(2, ["proxmox.domain.be"], forward_host="pve", advanced_config=JONAS_ADVANCED),
+        proxy_host(2, ["proxmox.domain.be"], forward_host="pve", advanced_config=JORDAN_ADVANCED),
         proxy_host(3, ["beschermd.domain.be"], forward_host="app", advanced_config=VAULTX_BLOCK),
     ]
     fake_npm.certificates = [
@@ -157,9 +157,9 @@ async def test_domain_conflicts_and_certificate_checks(admin, fake_npm):
     assert "certificate_missing" in _codes(plan)
 
 
-async def test_jonas_advanced_config_is_protected(admin, fake_npm):
+async def test_alex_advanced_config_is_protected(admin, fake_npm):
     _, base = await _setup(admin, fake_npm)
-    stripped = JONAS_ADVANCED.replace("    sub_filter_once on;\n", "").replace(
+    stripped = JORDAN_ADVANCED.replace("    sub_filter_once on;\n", "").replace(
         "    sub_filter '</head>' '<link rel=\"stylesheet\" href=\"https://css.example.com/proxmox.css\"></head>';\n",
         "",
     )
@@ -397,7 +397,7 @@ async def test_overview_reports_missing_hardening_and_bulk_fix_uses_update(admin
         "no_cert": False,
         "forward_auth": False,
     }
-    # De Advanced-config van Jonas heeft Authentik forward auth.
+    # De Advanced-config van Jordan heeft Authentik forward auth.
     assert by["proxmox.domain.be"] == {"missing": [], "skip": False, "no_cert": True, "forward_auth": True}
     assert by["bewust.domain.be"]["skip"] is True
     flags = {"ssl_forced": True, "http2_support": True, "hsts_enabled": True}

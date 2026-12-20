@@ -54,7 +54,7 @@ async def _vault_account(email: str) -> VaultAccount:
 
 async def test_vault_sessions_and_apps_keep_working(make_client, new_key):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     r = await token(c, account.email, account.password_hash)
     assert r.status_code == 200, r.text
     access, refresh = r.json()["access_token"], r.json()["refresh_token"]
@@ -91,7 +91,7 @@ async def test_vault_sessions_and_apps_keep_working(make_client, new_key):
 
 async def test_vault_authenticator_needs_the_recovery_code(make_client, new_key):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     secret, recovery = await _enable_2fa(c, account)
     # Een tweede account dat net een app aan het koppelen is.
     bob = await make_client()
@@ -164,9 +164,9 @@ async def test_vaultx_login_authenticator_needs_the_recovery_code(admin, make_cl
 async def test_api_key_says_to_renew(make_client, new_key):
     from tests.test_vault_orgs import _person
 
-    jonas, account, _, _ = await _person(make_client, "jonas", [])
+    jordan, account, _, _ = await _person(make_client, "jordan", [])
     key = (
-        await jonas.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
+        await jordan.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
     ).json()
 
     new_key()
@@ -179,9 +179,9 @@ async def test_api_key_says_to_renew(make_client, new_key):
     stored = await _vault_account(account.email)
     assert stored.failed_logins == 0 and stored.locked_until is None
     # Bekijken vervangt hem niet stilletjes (komt de oude sleutel terug, dan werkt hij weer).
-    r = await jonas.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
+    r = await jordan.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
     assert r.status_code == 422 and "Vernieuwen" in r.json()["detail"]
-    r = await jonas.post_json(
+    r = await jordan.post_json(
         "/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash, "rotate": True}
     )
     assert r.status_code == 200, r.text
@@ -224,7 +224,7 @@ async def test_doctor_and_integrations_name_what_does_not_open(admin, make_clien
         )
         await db.commit()
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     await _enable_2fa(c, account)
     await c.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
     await create(admin)

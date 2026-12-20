@@ -1,4 +1,4 @@
-// Licentiekop bovenaan de losse downloads (Jonas 14/12: GNU AGPL-3.0, ook voor de extensies en de
+// Licentiekop bovenaan de losse downloads (GNU AGPL-3.0, ook voor de extensies en de
 // clients): VaultX Sync (main.js), vaultx-notes.mjs en vaultx-ssh-agent.mjs zeggen zelf onder welke
 // licentie ze vallen en waar de bron en de volledige tekst staan, en welke npm-pakketten mee in het
 // bestand zitten, met hun licentie en copyrightregel (MIT vraagt dat die meegaat). De minifier van

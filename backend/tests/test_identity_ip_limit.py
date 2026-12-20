@@ -6,10 +6,10 @@ from tests.test_vault_orgs import _person
 
 
 async def test_identity_ip_limit(make_client):
-    _, account, _, _ = await _person(make_client, "jonas", [])
+    _, account, _, _ = await _person(make_client, "jordan", [])
     bot = await make_client()
 
-    def form(password: str, user: str = "jonas@example.com") -> dict:
+    def form(password: str, user: str = "jordan@example.com") -> dict:
         return {
             "grant_type": "password",
             "username": user,

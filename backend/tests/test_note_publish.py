@@ -68,7 +68,7 @@ async def _set(pub_id: str, **values) -> None:
 
 async def test_off_by_default(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = await _note(c, account)
     r = await c.post_json("/api/v1/me/notes/publications", {"note_id": n["id"], "title": "x", "html": HTML})
     assert r.status_code == 404
@@ -82,7 +82,7 @@ async def test_off_by_default(make_client, admin):
 async def test_publish_update_new_link_and_unpublish(make_client, admin):
     await _plugins(admin, notities_publiceren=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = await _note(c, account, "Geheime titel in de kluis")
 
     created = await _publish(c, n["id"], title="  Runbook   back-ups ", days=7)
@@ -115,7 +115,7 @@ async def test_publish_update_new_link_and_unpublish(make_client, admin):
     body = r.json()
     assert body["title"] == "Runbook back-ups" and body["html"] == HTML
     assert set(body) == {"title", "html", "updated_at", "expires_at"}
-    assert "jonas" not in r.text.lower() and n["id"] not in r.text
+    assert "jordan" not in r.text.lower() and n["id"] not in r.text
 
     # Een tweede keer dezelfde notitie publiceren kan niet: Bijwerken of Nieuwe link.
     r = await c.post_json("/api/v1/me/notes/publications", {"note_id": n["id"], "title": "x", "html": HTML})
@@ -154,7 +154,7 @@ async def test_publish_update_new_link_and_unpublish(make_client, admin):
 async def test_checks_on_the_page(make_client, admin):
     await _plugins(admin, notities_publiceren=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = await _note(c, account)
     base = {"note_id": n["id"], "title": "Runbook"}
 
@@ -189,7 +189,7 @@ async def test_checks_on_the_page(make_client, admin):
 async def test_only_own_notes_and_publications(make_client, admin):
     await _plugins(admin, notities_publiceren=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = await _note(c, account)
     pub = (await _publish(c, n["id"]))["publication"]
 
@@ -209,7 +209,7 @@ async def test_only_own_notes_and_publications(make_client, admin):
 async def test_trash_expiry_owner_and_plugin(make_client, admin):
     await _plugins(admin, notities_publiceren=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     n = await _note(c, account)
     created = await _publish(c, n["id"])
     pub, token = created["publication"], _token(created["url"])
@@ -238,11 +238,11 @@ async def test_trash_expiry_owner_and_plugin(make_client, admin):
 
     # Een uitgeschakeld account publiceert niets meer.
     async with get_sessionmaker()() as db:
-        await db.execute(update(User).where(User.oidc_subject == "jonas").values(is_active=False))
+        await db.execute(update(User).where(User.oidc_subject == "jordan").values(is_active=False))
         await db.commit()
     assert (await _open(anon, token)).status_code == 404
     async with get_sessionmaker()() as db:
-        await db.execute(update(User).where(User.oidc_subject == "jonas").values(is_active=True))
+        await db.execute(update(User).where(User.oidc_subject == "jordan").values(is_active=True))
         await db.commit()
     assert (await _open(anon, token)).status_code == 200
 

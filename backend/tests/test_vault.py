@@ -69,13 +69,13 @@ def login_item(account: Account, name: str, username: str, password: str, **extr
 
 async def test_status_and_enroll(make_client):
     c = await make_client()
-    await c.login("jonas", email="Jonas@Example.com")
+    await c.login("jordan", email="Jordan@Example.com")
     st = (await c.get("/api/v1/me/vault")).json()
     assert st["enrolled"] is False
-    assert st["email"] == "jonas@example.com"
+    assert st["email"] == "jordan@example.com"
     assert st["blocked_reason"] is None
 
-    account, payload = new_enrollment("jonas@example.com", PASSWORD)
+    account, payload = new_enrollment("jordan@example.com", PASSWORD)
     r = await c.post_json("/api/v1/me/vault", {**payload, "salt": "other@example.com"})
     assert r.status_code == 422
     r = await c.post_json("/api/v1/me/vault", {**payload, "kdf_iterations": 100_000})
@@ -112,11 +112,11 @@ ARGON2_DEFAULT = {"kdfType": 1, "iterations": 3, "memory": 64, "parallelism": 4}
 
 async def test_prelogin_does_not_reveal_accounts(make_client):
     c = await make_client()
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     for path in ("/identity/accounts/prelogin/password", "/identity/accounts/prelogin"):
-        known = (await c.post(path, json={"email": "Jonas@example.com"})).json()
+        known = (await c.post(path, json={"email": "Jordan@example.com"})).json()
         assert known["kdfSettings"] == PBKDF2_DEFAULT
-        assert known["salt"] == "jonas@example.com"
+        assert known["salt"] == "jordan@example.com"
         assert known["kdfIterations"] == 600000
 
         # Backlog 157: een onbekend adres krijgt een van de instellingen die een echt account heeft,
@@ -165,7 +165,7 @@ async def test_prelogin_of_an_argon2_account_returns_its_own_settings(make_clien
 
 async def test_login_returns_keys_and_jwt(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     anon = await make_client()
 
     r = await token(anon, account.email, "d3Jvbmc=")
@@ -175,20 +175,20 @@ async def test_login_returns_keys_and_jwt(make_client):
     r = await token(anon, "nobody@example.com", account.password_hash)
     assert r.status_code == 400
 
-    r = await token(anon, "JONAS@example.com", account.password_hash)
+    r = await token(anon, "JORDAN@example.com", account.password_hash)
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["token_type"] == "Bearer" and body["refresh_token"]
     assert body["Kdf"] == 0 and body["KdfIterations"] == 600000
     unlock = body["UserDecryptionOptions"]["MasterPasswordUnlock"]
-    assert unlock["salt"] == "jonas@example.com"
+    assert unlock["salt"] == "jordan@example.com"
     # De client kan de user key uitpakken met zijn master key
     assert unwrap_user_key(account.mkey, body["Key"]) == account.user_key
     assert body["AccountKeys"]["publicKeyEncryptionKeyPair"]["wrappedPrivateKey"] == body["PrivateKey"]
     claims = jwt_claims(body["access_token"])
     me = (await c.get("/api/v1/me")).json()
     assert claims["sub"] == me["id"]
-    assert claims["email"] == "jonas@example.com"
+    assert claims["email"] == "jordan@example.com"
     assert claims["premium"] is True
 
     # Refresh levert een nieuw access token voor hetzelfde apparaat
@@ -205,12 +205,12 @@ async def test_login_returns_keys_and_jwt(make_client):
 
 async def test_sync_and_item_lifecycle(admin, make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
 
     sync = (await c.get("/api/sync", headers=h)).json()
     assert sync["ciphers"] == [] and sync["folders"] == []
-    assert sync["profile"]["email"] == "jonas@example.com"
+    assert sync["profile"]["email"] == "jordan@example.com"
     assert sync["profile"]["key"]
     rev0 = (await c.get("/api/accounts/revision-date", headers=h)).json()
 
@@ -270,7 +270,7 @@ async def test_sync_and_item_lifecycle(admin, make_client):
 
 async def test_unknown_fields_survive_round_trip(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     item = login_item(account, "Note", "", "", type=2, secureNote={"type": 0}, futureField={"x": 1})
     item.pop("login")
@@ -303,7 +303,7 @@ async def test_bad_tokens_rejected(make_client):
     c = await make_client()
     assert (await c.get("/api/sync")).status_code == 401
     assert (await c.get("/api/sync", headers={"Authorization": "Bearer nope"})).status_code == 401
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     forged = h["Authorization"][:-4] + "AAAA"
     assert (await c.get("/api/sync", headers={"Authorization": forged})).status_code == 401
@@ -311,7 +311,7 @@ async def test_bad_tokens_rejected(make_client):
 
 async def test_revoked_device_and_deactivated_user_lose_access(admin, make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     r = await token(c, account.email, account.password_hash, "dev-1")
     refresh = r.json()["refresh_token"]
     h = {"Authorization": f"Bearer {r.json()['access_token']}"}
@@ -344,14 +344,14 @@ async def test_revoked_device_and_deactivated_user_lose_access(admin, make_clien
 
 async def test_reset_invalidates_tokens(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     r = await c.post_json("/api/v1/me/vault/reset", {"master_password_hash": account.password_hash})
     assert r.status_code == 204
     assert (await c.get("/api/sync", headers=h)).status_code == 401
     assert (await c.get("/api/v1/me/vault")).json()["enrolled"] is False
     # Daarna opnieuw activeren kan
-    _, payload = new_enrollment("jonas@example.com", "ander wachtwoord")
+    _, payload = new_enrollment("jordan@example.com", "ander wachtwoord")
     assert (await c.post_json("/api/v1/me/vault", payload)).status_code == 201
 
 
@@ -370,7 +370,7 @@ async def test_reset_needs_master_password_or_fresh_login(make_client):
             await db.commit()
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     # Fout master password: geweigerd, de kluis blijft
     wrong = base64.b64encode(b"x" * 32).decode()
     assert wrong != account.password_hash
@@ -391,7 +391,7 @@ async def test_lockout_after_failed_logins(make_client, monkeypatch):
 
     monkeypatch.setattr(get_settings(), "vault_max_failed_logins", 3)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     for _ in range(3):
         assert (await token(c, account.email, "d3Jvbmc=")).status_code == 400
     r = await token(c, account.email, account.password_hash)
@@ -426,7 +426,7 @@ async def test_vault_api_requires_login(make_client, path):
 
 async def test_user_key_id_backfill(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
     assert (await c.get("/api/sync", headers=h)).json()["userDecryption"]["userKeyId"] is None
     r = await c.post("/api/accounts/key-management/user-key-id", json={"userKeyId": "a1b2-c3"}, headers=h)
@@ -439,14 +439,14 @@ async def test_user_key_id_backfill(make_client):
 async def test_enroll_needs_verified_email(admin, make_client):
     """Controle 2, punt 10: geen kluis op een e-mailadres dat Authentik niet als geverifieerd meldt."""
     c = await make_client()
-    await c.login("mallory", email="jonas@example.com", extra={"email_verified": False})
+    await c.login("mallory", email="jordan@example.com", extra={"email_verified": False})
     st = (await c.get("/api/v1/me/vault")).json()
     assert "geverifieerd" in (st["blocked_reason"] or "")
-    _, payload = new_enrollment("jonas@example.com", PASSWORD)
+    _, payload = new_enrollment("jordan@example.com", PASSWORD)
     r = await c.post_json("/api/v1/me/vault", payload)
     assert r.status_code == 422 and "geverifieerd" in r.text
     # Zodra Authentik het adres als geverifieerd meldt, lukt het wel.
-    await c.login("mallory", email="jonas@example.com")
+    await c.login("mallory", email="jordan@example.com")
     assert (await c.post_json("/api/v1/me/vault", payload)).status_code == 201
 
 

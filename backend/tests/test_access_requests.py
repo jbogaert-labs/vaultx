@@ -66,7 +66,7 @@ async def test_request_approve_expire(admin, make_client, fake_npm, fake_authent
 
     assert await expire_due(get_settings(), factory) == 1
     assert "gast" not in await _members(fake_authentik, "admins")
-    assert "jonas" in await _members(fake_authentik, "admins"), "de anderen blijven"
+    assert "jordan" in await _members(fake_authentik, "admins"), "de anderen blijven"
     [done] = (await gast.get("/api/v1/me/access-requests")).json()
     assert done["status"] == "expired" and done["ended_at"]
     assert await expire_due(get_settings(), factory) == 0

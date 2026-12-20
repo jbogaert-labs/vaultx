@@ -62,7 +62,7 @@ describe("Noodtoegang overnemen", () => {
     const spki = new Uint8Array(await globalThis.crypto.subtle.exportKey("spki", pair.publicKey));
     const raw = globalThis.crypto.getRandomValues(new Uint8Array(64));
     const wrapped = await c.wrapForPublicKey(btoa(String.fromCharCode(...spki)), raw.slice());
-    const params = { salt: "jonas@example.com", kdf: 0, iterations: c.PBKDF2_ITERATIONS };
+    const params = { salt: "jordan@example.com", kdf: 0, iterations: c.PBKDF2_ITERATIONS };
     const out = await c.takeoverPayload(wrapped, pair.privateKey, params, "nieuw wachtwoord");
     const login = await c.deriveLogin(params, "nieuw wachtwoord");
     expect(out.master_password_hash).toBe(login.loginHash);

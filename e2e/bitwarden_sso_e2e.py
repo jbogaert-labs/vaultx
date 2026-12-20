@@ -145,7 +145,7 @@ def main() -> None:
         admin = httpx.Client(base_url=ui)
         login(admin, fake, "admin-e2e", "admin@example.com", ["vaultx-admins"])
         user = httpx.Client(base_url=ui)
-        login(user, fake, "jonas-e2e", EMAIL, [])
+        login(user, fake, "jordan-e2e", EMAIL, [])
         payload = subprocess.run(
             [
                 "node",
@@ -207,11 +207,11 @@ def main() -> None:
             url = wait_for(opened, "URL van de CLI")
             assert url.startswith(f"{ui}/#/sso?clientId=cli&redirectUri=http%3A%2F%2Flocalhost%3A806"), url
             fake.next_claims = {
-                "sub": "jonas-e2e",
+                "sub": "jordan-e2e",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas-e2e",
-                "name": "Jonas",
+                "preferred_username": "jordan-e2e",
+                "name": "Jordan",
                 "groups": [],
             }
             # Zoals xdg-open: een nieuw tabblad.
@@ -244,7 +244,7 @@ def main() -> None:
                     {
                         **template,
                         "name": "Via Authentik",
-                        "login": {**login_tpl, "username": "jonas", "password": "p"},
+                        "login": {**login_tpl, "username": "jordan", "password": "p"},
                     }
                 ),
             )

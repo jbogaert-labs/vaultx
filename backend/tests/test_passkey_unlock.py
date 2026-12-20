@@ -96,7 +96,7 @@ async def audit_rows() -> list[AuditLog]:
 
 async def test_off_by_default(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     assert (await c.get(VAULT)).json()["unlock_passkeys"] == []
     r = await c.post_json(f"{BASE}/options", {"master_password_hash": account.password_hash})
     assert r.status_code == 404 and "staat uit" in r.text
@@ -107,7 +107,7 @@ async def test_off_by_default(make_client):
 async def test_add_and_unlock_the_web_vault(admin, make_client):
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey(uv=True)
     added = await add_passkey(c, account, key)
     assert added["name"] == "Telefoon" and added["last_used_at"] is None
@@ -150,7 +150,7 @@ async def test_add_and_unlock_the_web_vault(admin, make_client):
 async def test_only_with_user_verification_and_prf(admin, make_client):
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
 
     async def try_add(key: SoftKey, results: dict, wrapped: str | None = None):
         r = await c.post_json(f"{BASE}/options", {"master_password_hash": account.password_hash})
@@ -188,7 +188,7 @@ async def test_second_step_needed_when_two_step_login_is_on(admin, make_client):
 
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     secret, _ = await _enable_2fa(c, account)
     # Anders omzeilt een nieuwe passkey de tweede stap van de kluis.
     r = await c.post_json(f"{BASE}/options", {"master_password_hash": account.password_hash})
@@ -210,7 +210,7 @@ async def test_notes_unlock_counts_failures(admin, make_client, monkeypatch):
     monkeypatch.setattr(get_settings(), "vault_max_failed_logins", 3)
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey(uv=True)
     await add_passkey(c, account, key)
 
@@ -238,7 +238,7 @@ async def test_password_change_and_reset_remove_passkeys(admin, make_client):
 
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey(uv=True)
     await add_passkey(c, account, key)
     new_pw = "een nieuw en lang master password"
@@ -267,7 +267,7 @@ async def test_password_change_and_reset_remove_passkeys(admin, make_client):
 async def test_remove_and_other_users(admin, make_client):
     await _plugins(admin, kluis_passkey=True)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey(uv=True)
     added = await add_passkey(c, account, key)
 
@@ -276,7 +276,7 @@ async def test_remove_and_other_users(admin, make_client):
     # Geen passkey: geen challenge. Andermans passkey weghalen: niet gevonden.
     assert (await other.post_json(f"{BASE}/challenge", {})).status_code == 404
     assert (await other.delete_(f"{BASE}/{added['id']}")).status_code == 404
-    # Jonas' antwoord helpt niet om als Carol binnen te raken.
+    # Jordan's antwoord helpt niet om als Carol binnen te raken.
     r = await grant(c, other_account.email, await assertion(c, key))
     assert r.status_code == 400 and r.json()["error"] == "invalid_grant"
     # Onbekend adres en andere clients dan de webkluis: niet.
@@ -307,20 +307,20 @@ async def test_key_rotation_and_emergency_takeover_remove_passkeys(admin, make_c
     from tests.test_vault_orgs import _person
 
     await _plugins(admin, kluis_passkey=True)
-    jonas, account, _, _ = await _person(make_client, "jonas", [])
-    await add_passkey(jonas, account, SoftKey(uv=True))
+    jordan, account, _, _ = await _person(make_client, "jordan", [])
+    await add_passkey(jordan, account, SoftKey(uv=True))
     old, new = account.user_key, os.urandom(64)
-    rid = (await jonas.post_json(ROT, {"master_password_hash": account.password_hash})).json()["id"]
-    await stage_all(jonas, rid, old, new)
-    private_key = reenc(old, new, await _private_key(await _user_id(jonas)))
-    r = await jonas.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
+    rid = (await jordan.post_json(ROT, {"master_password_hash": account.password_hash})).json()["id"]
+    await stage_all(jordan, rid, old, new)
+    private_key = reenc(old, new, await _private_key(await _user_id(jordan)))
+    r = await jordan.post_json(f"{ROT}/{rid}/commit", commit_body(account, new, private_key))
     assert r.status_code == 200, r.text
     assert await unlock_rows() == []
 
     account.user_key = new
-    await add_passkey(jonas, account, SoftKey(uv=True))
+    await add_passkey(jordan, account, SoftKey(uv=True))
     bob, bob_account, bob_payload, _ = await _person(make_client, "bob", [])
-    row_id, cand = await _grant(jonas, account, "bob@example.com", wait_days=1)
+    row_id, cand = await _grant(jordan, account, "bob@example.com", wait_days=1)
     body = {
         "grantee_id": cand["user_id"],
         "wait_days": 1,
@@ -328,12 +328,12 @@ async def test_key_rotation_and_emergency_takeover_remove_passkeys(admin, make_c
         "fingerprint": cand["fingerprint"],
         "access_type": "takeover",
     }
-    assert (await jonas.post_json(EMERGENCY, body)).status_code == 201
+    assert (await jordan.post_json(EMERGENCY, body)).status_code == 201
     await bob.post_json(f"{EMERGENCY}/{row_id}/request", {})
-    await jonas.post_json(f"{EMERGENCY}/{row_id}/decision", {"approve": True})
+    await jordan.post_json(f"{EMERGENCY}/{row_id}/decision", {"approve": True})
     params = (await bob.get(f"{EMERGENCY}/{row_id}/takeover")).json()
     user_key = unwrap_with(bob_account, bob_payload["private_key"], params["key_encrypted"])
-    new_pw = "nieuw wachtwoord voor jonas"
+    new_pw = "nieuw wachtwoord voor jordan"
     mkey = master_key(new_pw, params["salt"], params["iterations"])
     takeover = {
         "master_password_hash": master_password_hash(mkey, new_pw),

@@ -9,7 +9,7 @@ SSO-migratie, notities, links, Sends, noodtoegang, ... Elke plugin beschrijft hi
 - welke achtergrondtaken (die slaan hun ronde over),
 - welke integratie-instellingen (groepen op Instellingen > Integraties).
 
-Principes (Jonas, 1/12): standalone (alles in VaultX zelf in te stellen, nooit afhankelijk van
+Principes: standalone (alles in VaultX zelf in te stellen, nooit afhankelijk van
 ClusterForge) en SSO is een toevoeging. Lokaal inloggen (e-mail + master password + MFA) zit
 daarom in de kern en hangt van geen enkele plugin af; ook met de Authentik-plugin uit blijft
 de knop "Inloggen via Authentik" werken zolang OIDC is ingesteld.
@@ -55,7 +55,7 @@ class Plugin:
     default_enabled: bool = True
     # Instellingen (velden van Settings, als env VAULTX_<NAAM>) die enkel voor deze plugin dienen.
     env: tuple[str, ...] = ()
-    # Nog niet stabiel (Jonas 14/12): label *Experimental* in de app en in docs/plugins.md; kan nog
+    # Nog niet stabiel: label *Experimental* in de app en in docs/plugins.md; kan nog
     # veranderen of verdwijnen. Nieuw, nog niet lang in gebruik, of afhankelijk van een protocol of
     # tegenkant buiten VaultX.
     experimental: bool = False

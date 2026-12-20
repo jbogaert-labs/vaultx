@@ -9,12 +9,12 @@
 // om hem na een ontgrendeling met het master password (of Authentik) weer klaar te zetten. Na 5
 // foute pincodes is de pincode weg. Een ander master password of een andere sleutel wist hem ook.
 //
-// Sinds 0.9.11 (Invuller ronde 2, Jonas 14/12) heeft de pincode een eigen sleutelafleiding:
+// Sinds 0.9.11 (Invuller ronde 2) heeft de pincode een eigen sleutelafleiding:
 // Argon2id (3 iteraties, 64 MiB, parallelisme 4) met een eigen willekeurige salt, ook als het
 // account PBKDF2 gebruikt. Een pincode die een herstart overleeft, zet de versleutelde user key
 // op schijf: wie het browserprofiel kopieert, kan daar pincodes op proberen zonder de teller van
 // 5 pogingen. Daarom moet zo'n pincode minstens 6 cijfers hebben. Verder geen
-// wachtwoordsterkte-regels (afspraak met Jonas): tot de herstart mag de pincode alles zijn behalve
+// wachtwoordsterkte-regels: tot de herstart mag de pincode alles zijn behalve
 // leeg. Een pincode van vóór 0.9.11 (sleutel uit de sleutelafleiding van het account) gaat bij de
 // volgende ontgrendeling over naar de nieuwe vorm; overleefde hij een herstart maar heeft hij
 // geen 6 cijfers, dan werkt hij daarna enkel nog tot de herstart (het venster zegt waarom).

@@ -38,7 +38,7 @@ const ok = (method: string) =>
 describe("bestanden in Links (backlog 253)", () => {
   it("stukken en titels", () => {
     expect([partCount(0), partCount(PART_BYTES), partCount(PART_BYTES + 1)]).toEqual([1, 1, 2]);
-    expect(titleFrom("C:\\Users\\jonas\\Factuur 2025.pdf")).toBe("Factuur 2025");
+    expect(titleFrom("C:\\Users\\jordan\\Factuur 2025.pdf")).toBe("Factuur 2025");
     expect(titleFrom("foto.van.zee.jpeg")).toBe("foto.van.zee");
     expect(titleFrom(".verborgen")).toBe(".verborgen");
     expect(acceptedType("application/pdf") && acceptedType("image/webp") && acceptedType("")).toBe(true);

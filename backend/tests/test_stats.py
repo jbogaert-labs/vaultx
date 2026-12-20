@@ -18,7 +18,7 @@ async def _key(c, name: str = "Dashboard", **extra) -> dict:
 
 async def test_api_key_lifecycle_and_scope(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     created = await _key(c, expires_in_days=30)
     token = created["token"]
     assert token.startswith("vxk_") and created["key"]["prefix"] == token[:12]
@@ -31,7 +31,7 @@ async def test_api_key_lifecycle_and_scope(make_client, admin):
     # Wat inhoud in de kluis, notities zijn niet nodig voor de telling.
     bw = await bearer(c, account)
     for name in ("Grafana", "Proxmox"):
-        r = await c.post("/api/ciphers", json=login_item(account, name, "jonas", "geheim"), headers=bw)
+        r = await c.post("/api/ciphers", json=login_item(account, name, "jordan", "geheim"), headers=bw)
         assert r.status_code == 200, r.text
     card = {**login_item(account, "Visa", "x", "y"), "type": 3, "login": None, "card": {}}
     r = await c.post("/api/ciphers", json=card, headers=bw)

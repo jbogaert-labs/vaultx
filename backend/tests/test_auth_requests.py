@@ -103,10 +103,10 @@ def known(email: str, identifier: str, *, padded: bool = False) -> dict[str, str
 
 
 async def _setup(admin, make_client):
-    """Jonas met een laptop (keurt goed) en een gsm die al eens aanmeldde (vraagt aan)."""
+    """Jordan met een laptop (keurt goed) en een gsm die al eens aanmeldde (vraagt aan)."""
     await _plugin(admin)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     laptop = await bearer(c, account, "laptop")
     phone = NewDevice()
     r = await token(c, account.email, account.password_hash, "gsm", deviceType="0", deviceName="Pixel")
@@ -131,7 +131,7 @@ async def _audit(action: str) -> list[AuditLog]:
 
 async def test_off_by_default(admin, make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     await bearer(c, account, "gsm")
     phone = NewDevice()
     # Zonder de plugin: "nee", ook voor een bekend toestel, en de paden bestaan niet.

@@ -136,7 +136,7 @@ async def test_fix_from_the_system_page(admin, make_client, fake_npm):
 
     # Enkel instantiebeheerders.
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/system/live-sync/npm")).status_code == 403
     assert (await user.post_json(f"{url}/preview", {})).status_code == 403
 

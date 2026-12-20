@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { needsMfaNudge } from "./mfaNudge";
 
-describe("vraag om MFA voor beheerders (Jonas 14/12)", () => {
+describe("vraag om MFA voor beheerders", () => {
   const admin = { is_admin: true, has_password: true, login_second_factor: false };
 
   it("een beheerder met een wachtwoord en zonder tweede stap krijgt de vraag", () => {

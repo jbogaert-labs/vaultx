@@ -91,7 +91,7 @@ async def test_admins_only_and_plugin_switch(admin, make_client):
     assert body["version"] == __version__
     assert body["links"]["sponsor"] is None and body["links"]["coffee"] is None  # leeg = geen knop
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/about")).status_code == 403
     await _plugin(admin, False)
     assert (await admin.get("/api/v1/about")).status_code == 404
@@ -117,7 +117,7 @@ async def test_links_follow_settings(admin, monkeypatch):
 
 
 def test_support_links_default_to_the_project():
-    """Jonas 14/12: de knoppen Sponsor on GitHub en Buy me a coffee staan er standaard."""
+    """de knoppen Sponsor on GitHub en Buy me a coffee staan er standaard."""
     from app.core.config import Settings
 
     assert Settings.model_fields["sponsor_url"].default == "https://github.com/sponsors/Jonasz1996"

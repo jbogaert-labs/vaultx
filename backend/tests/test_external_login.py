@@ -1,4 +1,4 @@
-"""Authentik is een toevoeging (Jonas, 1/12): je VaultX-wachtwoord werkt ook van buitenaf, maar
+"""Authentik is een toevoeging: je VaultX-wachtwoord werkt ook van buitenaf, maar
 daar altijd met een tweede stap, een limiet per IP en een ntfy-melding. LDAP blijft thuis."""
 
 from __future__ import annotations
@@ -104,7 +104,7 @@ async def test_ip_limit_outside(admin, make_client, monkeypatch, ntfy_box):
 async def test_ldap_and_temporary_password_stay_home(admin, make_client, fake_authentik, fake_ldap):
     await _ready(admin, fake_authentik, fake_ldap)
     out = await make_client(OUTSIDE)
-    r = await _ldap(out, "jonas", "authentik-wachtwoord")
+    r = await _ldap(out, "jordan", "authentik-wachtwoord")
     assert r.status_code == 403 and "thuisnetwerk" in r.json()["detail"]
     r = await out.post_json(
         "/auth/password/change-temporary", {"ticket": "x", "new_password": "nieuw-wachtwoord"}

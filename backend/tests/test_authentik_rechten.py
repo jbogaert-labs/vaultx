@@ -142,7 +142,7 @@ def test_blueprint_roles_group_and_serviceaccount() -> None:
     ids = {e.get("id"): e["identifiers"].get("name") for e in bp["entries"] if e.get("id")}
     group = entries["authentik_core.group"]
     assert group["state"] == "created" and group["identifiers"] == {"name": "vaultx-serviceaccount"}
-    # Enkel de basisrol; een import mag rollen die Jonas erbij zette niet weghalen (state: created).
+    # Enkel de basisrol; een import mag rollen die Jordan erbij zette niet weghalen (state: created).
     assert [ids[ref] for tag, ref in group["attrs"]["roles"]] == [BASE]
     assert not group["attrs"].get("is_superuser")
     user = entries["authentik_core.user"]

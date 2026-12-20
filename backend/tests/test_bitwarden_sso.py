@@ -107,7 +107,7 @@ async def _redeem(c, code: str, verifier: str, *, client_id: str = "cli", redire
 
 async def test_off_by_default(make_client):
     c = await make_client()
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     r = await c.get("/identity/sso/prevalidate", params={"domainHint": "vaultx"})
     assert r.status_code == 400
     assert "staat uit" in r.json()["message"]
@@ -118,7 +118,7 @@ async def test_off_by_default(make_client):
     r = await _redeem(c, "bestaat-niet", new_token(48))
     assert r.status_code == 400 and r.json()["error"] == "invalid_grant"
     # De apps vragen de SSO-identificatie: 404 = "vraag ze zelf", zonder foutmelding in de app.
-    r = await c.post("/api/organizations/domain/sso/verified", json={"email": "jonas@example.com"})
+    r = await c.post("/api/organizations/domain/sso/verified", json={"email": "jordan@example.com"})
     assert r.status_code == 404
 
 
@@ -144,13 +144,13 @@ async def test_apps_get_the_identifier_for_any_address(make_client, admin):
 
 async def test_cli_logs_in_via_authentik_then_unlocks_with_master_password(make_client, admin):
     await _plugin(admin)
-    jonas = await make_client()
-    account = await enroll(jonas, "jonas")
+    jordan = await make_client()
+    account = await enroll(jordan, "jordan")
 
     browser = await make_client()  # de browser die `bw login --sso` opent: geen sessie in VaultX
     r = await browser.get("/identity/sso/prevalidate", params={"domainHint": "eender-wat"})
     assert r.status_code == 200 and r.json()["token"]
-    r, state, verifier = await _sso(browser, "jonas")
+    r, state, verifier = await _sso(browser, "jordan")
     code = _back(r, CLI, state)
     # Geen sessie in de webinterface voor die browser.
     assert (await browser.get("/api/v1/me")).status_code == 401
@@ -171,7 +171,7 @@ async def test_cli_logs_in_via_authentik_then_unlocks_with_master_password(make_
     r = await _redeem(app, code, verifier)
     assert r.status_code == 400 and "ongeldig of verlopen" in r.json()["ErrorModel"]["Message"]
 
-    devices = (await jonas.get("/api/v1/me/vault")).json()["devices"]
+    devices = (await jordan.get("/api/v1/me/vault")).json()["devices"]
     assert [(d["name"], d["login_via"]) for d in devices] == [("linux", "authentik")]
     async with get_sessionmaker()() as db:
         rows = (
@@ -185,14 +185,14 @@ async def test_cli_logs_in_via_authentik_then_unlocks_with_master_password(make_
     # Gewoon inloggen met het master password blijft werken en zegt dat ook.
     r = await token(app, account.email, account.password_hash, "pw-dev")
     assert r.status_code == 200, r.text
-    devices = (await jonas.get("/api/v1/me/vault")).json()["devices"]
+    devices = (await jordan.get("/api/v1/me/vault")).json()["devices"]
     assert sorted(d["login_via"] for d in devices) == ["authentik", "wachtwoord"]
 
 
 async def test_redirects_are_fixed_per_app(make_client, admin):
     await _plugin(admin)
-    jonas = await make_client()
-    await enroll(jonas, "jonas")
+    jordan = await make_client()
+    await enroll(jordan, "jordan")
     browser = await make_client()
     bad = [
         ("cli", "https://evil.example/cb"),
@@ -229,7 +229,7 @@ async def test_redirects_are_fixed_per_app(make_client, admin):
         # De extensie zet ":clientId=browser" in de state, de webpagina "_identifier=..." erachter.
         state = new_token(32) + ":clientId=browser_identifier=vaultx"
         r, state, verifier = await _sso(
-            browser, "jonas", client_id=client_id, redirect_uri=redirect, state=state
+            browser, "jordan", client_id=client_id, redirect_uri=redirect, state=state
         )
         code = _back(r, redirect, state)
         app = await make_client()
@@ -240,7 +240,7 @@ async def test_redirects_are_fixed_per_app(make_client, admin):
         r = await _redeem(app, code, verifier, client_id=client_id, redirect_uri=redirect)
         assert r.status_code == 400 and r.json()["error"] == "invalid_grant", (client_id, redirect)
 
-        r, state, verifier = await _sso(browser, "jonas", client_id=client_id, redirect_uri=redirect)
+        r, state, verifier = await _sso(browser, "jordan", client_id=client_id, redirect_uri=redirect)
         code = _back(r, redirect, state)
         r = await _redeem(app, code, verifier, client_id=client_id, redirect_uri=redirect)
         assert r.status_code == 200, (client_id, redirect, r.text)
@@ -248,10 +248,10 @@ async def test_redirects_are_fixed_per_app(make_client, admin):
 
 async def test_wrong_verifier_burns_the_code(make_client, admin):
     await _plugin(admin)
-    jonas = await make_client()
-    await enroll(jonas, "jonas")
+    jordan = await make_client()
+    await enroll(jordan, "jordan")
     browser = await make_client()
-    r, state, verifier = await _sso(browser, "jonas")
+    r, state, verifier = await _sso(browser, "jordan")
     code = _back(r, CLI, state)
     app = await make_client()
     r = await _redeem(app, code, new_token(48))
@@ -300,12 +300,12 @@ async def test_vault_two_step_still_applies(make_client, admin):
     from app.services import totp
 
     await _plugin(admin)
-    jonas = await make_client()
-    account = await enroll(jonas, "jonas")
-    secret, _ = await _enable_2fa(jonas, account)
+    jordan = await make_client()
+    account = await enroll(jordan, "jordan")
+    secret, _ = await _enable_2fa(jordan, account)
 
     browser = await make_client()
-    r, state, verifier = await _sso(browser, "jonas", idp={"amr": ["pwd", "mfa"]})
+    r, state, verifier = await _sso(browser, "jordan", idp={"amr": ["pwd", "mfa"]})
     code = _back(r, CLI, state)
     app = await make_client()
     r = await _redeem(app, code, verifier)
@@ -337,8 +337,8 @@ async def test_vault_two_step_still_applies(make_client, admin):
 
 async def test_authentik_refuses(make_client, admin, fake_oidc):
     await _plugin(admin)
-    jonas = await make_client()
-    await enroll(jonas, "jonas")
+    jordan = await make_client()
+    await enroll(jordan, "jordan")
     browser = await make_client()
     state, verifier = new_token(32), new_token(48)
     r = await browser.get(
@@ -359,10 +359,10 @@ async def test_authentik_refuses(make_client, admin, fake_oidc):
 
 async def test_plugin_switched_off_between_authorize_and_token(make_client, admin):
     await _plugin(admin)
-    jonas = await make_client()
-    await enroll(jonas, "jonas")
+    jordan = await make_client()
+    await enroll(jordan, "jordan")
     browser = await make_client()
-    r, state, verifier = await _sso(browser, "jonas")
+    r, state, verifier = await _sso(browser, "jordan")
     code = _back(r, CLI, state)
     await _plugin(admin, on=False)
     app = await make_client()
@@ -421,14 +421,14 @@ async def test_doctor_counts_who_can_use_it(make_client, admin):
     assert f.level == "info" and "nog geen enkel actief account met kluis" in f.message, f.message
     assert f"server-URL {PUBLIC_URL}" in f.message and "SSO-identificatie vaultx" in f.message
 
-    jonas = await make_client()
-    await enroll(jonas, "jonas")
+    jordan = await make_client()
+    await enroll(jordan, "jordan")
     [f] = [f for f in await check() if f.level != "warn"]
     assert f.level == "ok" and f.message.startswith("1 account(s) met kluis"), f.message
     assert "0 app(s) deden dat al" in f.message
 
     browser = await make_client()
-    r, state, verifier = await _sso(browser, "jonas")
+    r, state, verifier = await _sso(browser, "jordan")
     assert (await _redeem(await make_client(), _back(r, CLI, state), verifier)).status_code == 200
     [f] = [f for f in await check() if f.level != "warn"]
     assert f.level == "ok" and "1 app(s) deden dat al" in f.message, f.message

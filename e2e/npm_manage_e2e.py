@@ -399,7 +399,7 @@ def main() -> None:
         ch = do(
             "access_list",
             "create",
-            data={"name": f"{PREFIX} login", "items": [{"username": "jonas", "password": "geheim-123"}]},
+            data={"name": f"{PREFIX} login", "items": [{"username": "jordan", "password": "geheim-123"}]},
         )
         assert ch["status"] == "applied", ch
         acl_id = ch["npm_id"]
@@ -416,14 +416,14 @@ def main() -> None:
             "access_list",
             "update",
             acl_id,
-            {"items": [{"username": "jonas"}, {"username": "eve", "password": "x-geheim-2"}]},
+            {"items": [{"username": "jordan"}, {"username": "eve", "password": "x-geheim-2"}]},
         )
         assert ch["status"] == "applied" and "x-geheim-2" not in str(ch), ch
         with httpx.Client(trust_env=False, timeout=10) as c:
             r = c.get(
                 f"http://{args.proxy}:{args.http_port}/",
                 headers={"Host": app_domain},
-                auth=("jonas", "geheim-123"),
+                auth=("jordan", "geheim-123"),
             )
             assert r.status_code == 200, "bestaand wachtwoord bleef niet behouden"
         assert do("proxy_host", "update", app_id, {"access_list_id": 0})["status"] == "applied"
@@ -532,7 +532,7 @@ def ui_check(ui: str, fake: FakeOIDCProvider, path: str, app_id: int, shots: Pat
             "email": "admin-manage-e2e@example.com",
             "email_verified": True,
             "preferred_username": "admin-manage-e2e",
-            "name": "Jonas",
+            "name": "Jordan",
             "groups": ["vaultx-admins"],
         }
         page.goto(f"{ui}/auth/login?next={path}")

@@ -21,15 +21,15 @@ const LINKS = [
   link("g", "Grafana documentatie", "https://grafana.com/docs/", ["monitoring", "docs"]),
   link("p", "Portainer", "https://www.portainer.io/", ["docker"], true),
   link("r", "", "https://restic.readthedocs.io/en/stable/", ["backup", "docs"]),
-  link("m", "Mail aan Jonas", "mailto:jonas@example.com"),
+  link("m", "Mail aan Jordan", "mailto:jordan@example.com"),
 ];
 
 const names = (q: string, recent: string[] = []) => linkPickerItems(LINKS, q, recent).map((x) => linkLabel(x.link));
 
 describe("snelkiezer van Links (backlog 170)", () => {
   it("zonder zoekterm: recent, dan vastgepind, dan nieuwste eerst", () => {
-    expect(names("")).toEqual(["Portainer", "Grafana documentatie", "restic.readthedocs.io", "Mail aan Jonas"]);
-    expect(names("", ["m", "r"])).toEqual(["Mail aan Jonas", "restic.readthedocs.io", "Portainer", "Grafana documentatie"]);
+    expect(names("")).toEqual(["Portainer", "Grafana documentatie", "restic.readthedocs.io", "Mail aan Jordan"]);
+    expect(names("", ["m", "r"])).toEqual(["Mail aan Jordan", "restic.readthedocs.io", "Portainer", "Grafana documentatie"]);
     expect(linkPickerItems(LINKS, "", ["r"]).map((x) => x.recent)).toEqual([true, false, false, false]);
   });
 
@@ -59,7 +59,7 @@ describe("snelkiezer van Links (backlog 170)", () => {
 
   it("opent enkel gewone adressen", () => {
     expect(openableUrl("https://grafana.com/docs/")).toBe("https://grafana.com/docs/");
-    expect(openableUrl(" mailto:jonas@example.com ")).toBe("mailto:jonas@example.com");
+    expect(openableUrl(" mailto:jordan@example.com ")).toBe("mailto:jordan@example.com");
     expect(openableUrl("javascript:alert(1)")).toBeNull();
     expect(openableUrl("JaVaScRiPt:alert(1)")).toBeNull();
     expect(openableUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
@@ -69,9 +69,9 @@ describe("snelkiezer van Links (backlog 170)", () => {
 
   it("toont host, collectie, tags en recent", () => {
     expect(linkHost("https://www.portainer.io/")).toBe("portainer.io");
-    expect(linkHost("mailto:jonas@example.com")).toBe("");
+    expect(linkHost("mailto:jordan@example.com")).toBe("");
     expect(linkHint(LINKS[1], true, "Homelab")).toBe("portainer.io · Homelab · #docker · vastgepind · recent geopend");
     expect(linkHint(link("x", "X", "https://x.lan/", ["a", "b", "c", "d", "e"]), false)).toBe("x.lan · #a #b #c +2");
-    expect(linkHint(LINKS[3], false)).toBe("mailto:jonas@example.com");
+    expect(linkHint(LINKS[3], false)).toBe("mailto:jordan@example.com");
   });
 });

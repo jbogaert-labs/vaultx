@@ -32,7 +32,7 @@ from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http  # noqa:
 
 from tests.bw_crypto import encrypt, master_key, master_password_hash, unwrap_user_key  # noqa: E402
 
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 PASSWORD = "webkluis-master-password"
 ITEMS = int(os.environ.get("VAULTX_PERF_ITEMS", "5000"))
 FOLDERS = 20
@@ -173,11 +173,11 @@ def main() -> None:
 
             step("Inloggen via (nep-)Authentik en kluis activeren")
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")

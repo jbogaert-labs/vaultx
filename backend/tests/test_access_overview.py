@@ -13,10 +13,10 @@ async def _setup(admin, fake_npm, fake_authentik) -> str:
         proxy_host(2, ["status.domain.be"], forward_host="kuma", forward_port=3001),
         proxy_host(3, ["wiki.domain.be"], forward_host="wiki", forward_port=80, advanced_config=FA),
     ]
-    jonas = fake_authentik.add_person("jonas")
+    jordan = fake_authentik.add_person("jordan")
     eva = fake_authentik.add_person("eva")
     fake_authentik.add_person("gast")
-    admins = fake_authentik.add_group("admins", users=[jonas])
+    admins = fake_authentik.add_group("admins", users=[jordan])
     fake_authentik.add_group("oudste", users=[eva], parent=admins["pk"])
     fake_authentik.add_provider("https://pve.domain.be", app="pve")
     fake_authentik.bind("pve", group=admins["pk"])
@@ -49,26 +49,26 @@ async def test_who_can_get_in_where(admin, fake_npm, fake_authentik):
     pve = apps["pve.domain.be"]
     assert pve["access"] == "authentik" and pve["doors"][0]["authentik_slug"] == "pve"
     assert pve["doors"][0]["groups"] == ["admins"]
-    assert pve["members"] == ["eva", "jonas"], "leden van subgroepen tellen mee"
+    assert pve["members"] == ["eva", "jordan"], "leden van subgroepen tellen mee"
 
     status = apps["status.domain.be"]
     assert status["access"] == "open" and status["doors"][0]["kind"] == "open"
 
     wiki = apps["wiki.domain.be"]
     assert wiki["doors"][0]["authentik_slug"] == "domein", "domain-level provider via het cookie-domein"
-    assert wiki["doors"][0]["everyone"] and wiki["members"] == ["eva", "gast", "jonas"]
+    assert wiki["doors"][0]["everyone"] and wiki["members"] == ["eva", "gast", "jordan"]
 
 
 async def test_policies_and_mode_all(admin, fake_npm, fake_authentik):
     base = await _setup(admin, fake_npm, fake_authentik)
     fake_authentik.applications["pve"]["policy_engine_mode"] = "all"
-    jonas = next(pk for pk, u in fake_authentik.users.items() if u["username"] == "jonas")
-    fake_authentik.bind("pve", user=jonas)
+    jordan = next(pk for pk, u in fake_authentik.users.items() if u["username"] == "jordan")
+    fake_authentik.bind("pve", user=jordan)
     fake_authentik.bind("pve", policy="p-1", policy_obj={"name": "Enkel thuis"})
     pve = next(a for a in (await admin.get(base)).json()["apps"] if a["doors"][0]["label"] == "pve.domain.be")
     door = pve["doors"][0]
-    assert door["mode"] == "all" and door["policies"] == ["Enkel thuis"] and door["users"] == ["jonas"]
-    assert pve["members"] == ["jonas"] and pve["uncertain"], "mode all: in admins én jonas; policy onzeker"
+    assert door["mode"] == "all" and door["policies"] == ["Enkel thuis"] and door["users"] == ["jordan"]
+    assert pve["members"] == ["jordan"] and pve["uncertain"], "mode all: in admins én jordan; policy onzeker"
 
 
 async def test_authentik_down_still_shows_npm(admin, fake_npm, fake_authentik):
@@ -83,7 +83,7 @@ async def test_authentik_down_still_shows_npm(admin, fake_npm, fake_authentik):
 async def test_only_org_managers(make_client, admin, fake_npm, fake_authentik):
     base = await _setup(admin, fake_npm, fake_authentik)
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get(base)).status_code == 404
 
 

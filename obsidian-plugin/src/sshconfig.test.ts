@@ -23,7 +23,7 @@ const proxmox: LinkedLogin = {
   username: "root",
   uris: ["https://pve.example:8006", "ssh://192.168.1.5"],
 };
-const git: LinkedLogin = { id: "l2", name: "Git deploy", username: "jonas", uris: ["ssh://deploy@Git.Example:2222"] };
+const git: LinkedLogin = { id: "l2", name: "Git deploy", username: "alex", uris: ["ssh://deploy@Git.Example:2222"] };
 
 const input = (keys: LoadedKey[], agentSocket: string | null = "/run/user/1000/vaultx-ssh-agent.sock") => ({
   keys,

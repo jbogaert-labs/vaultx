@@ -26,13 +26,13 @@ describe("dubbele items", () => {
   });
 
   it("groepeert dezelfde gebruikersnaam op dezelfde site, per kluis", () => {
-    const a = login("GitHub", "jonas", "een", ["https://github.com"]);
-    const b = login("github.com", "Jonas", "twee", ["https://www.github.com/login"]);
+    const a = login("GitHub", "jordan", "een", ["https://github.com"]);
+    const b = login("github.com", "Jordan", "twee", ["https://www.github.com/login"]);
     const c = login("GitHub werk", "werk", "drie", ["https://github.com"]);
-    const d = login("GitHub gedeeld", "jonas", "vier", ["https://github.com"], { organizationId: "org" });
+    const d = login("GitHub gedeeld", "jordan", "vier", ["https://github.com"], { organizationId: "org" });
     const e = login("Router", "admin", "x", []);
     const f = login("router", "admin", "x", []);
-    const gone = login("GitHub oud", "jonas", "vijf", ["github.com"], { deletedDate: "2026-02-01" });
+    const gone = login("GitHub oud", "jordan", "vijf", ["github.com"], { deletedDate: "2026-02-01" });
     const groups = findDuplicates([a, b, c, d, e, f, gone]);
     expect(groups.map((g) => g.items.map((i) => i.name).sort())).toEqual([
       ["GitHub", "github.com"],
@@ -41,12 +41,12 @@ describe("dubbele items", () => {
   });
 
   it("samenvoegen: het laatst gewijzigde blijft en krijgt alles van de andere", () => {
-    const old = login("Oud", "jonas", "oud-wachtwoord", ["https://example.com", "https://login.example.com"], {
+    const old = login("Oud", "jordan", "oud-wachtwoord", ["https://example.com", "https://login.example.com"], {
       notes: "notitie oud",
       fields: [{ name: "pin", value: "1234", type: 1, linkedId: null }],
     });
     old.login.totp = "JBSWY3DPEHPK3PXP";
-    const fresh = login("Nieuw", "jonas", "nieuw-wachtwoord", ["https://example.com"], { notes: "notitie nieuw", favorite: false });
+    const fresh = login("Nieuw", "jordan", "nieuw-wachtwoord", ["https://example.com"], { notes: "notitie nieuw", favorite: false });
     const plan = planMerge([old, fresh]);
     expect(plan.merged.id).toBe(fresh.id);
     expect(plan.trash).toEqual([old.id]);
@@ -60,8 +60,8 @@ describe("dubbele items", () => {
   });
 
   it("samenvoegen zonder wachtwoord: het overgenomen wachtwoord staat niet ook in de geschiedenis", () => {
-    const withPw = login("Oud", "jonas", "het-wachtwoord", ["https://example.net"]);
-    const empty = login("Nieuw", "jonas", "", ["https://example.net"]);
+    const withPw = login("Oud", "jordan", "het-wachtwoord", ["https://example.net"]);
+    const empty = login("Nieuw", "jordan", "", ["https://example.net"]);
     const plan = planMerge([withPw, empty]);
     expect(plan.merged.id).toBe(empty.id);
     expect(plan.merged.login.password).toBe("het-wachtwoord");
@@ -70,8 +70,8 @@ describe("dubbele items", () => {
 
   it("een item met bijlagen blijft staan", () => {
     const file = { id: "f", fileName: "x.txt", size: "1", sizeName: "1 B", url: null, key: null } as unknown as ItemView["attachments"][number];
-    const withFile = login("Met bijlage", "jonas", "a", ["https://example.org"], { attachments: [file] });
-    const newer = login("Nieuwer", "jonas", "b", ["https://example.org"]);
+    const withFile = login("Met bijlage", "jordan", "a", ["https://example.org"], { attachments: [file] });
+    const newer = login("Nieuwer", "jordan", "b", ["https://example.org"]);
     const plan = planMerge([withFile, newer]);
     expect(plan.merged.id).toBe(withFile.id);
     expect(plan.trash).toEqual([newer.id]);
@@ -82,9 +82,9 @@ describe("dubbele items", () => {
 
   it("een item met een passkey die niet te ontsleutelen is, gaat niet naar de prullenbak", () => {
     const broken = { credentialId: "x", raw: { credentialId: "2.abc" } } as unknown as ItemView["login"]["passkeys"][number];
-    const old = login("Oud", "jonas", "a", ["https://passkey.example"]);
+    const old = login("Oud", "jordan", "a", ["https://passkey.example"]);
     const withKey = { ...old, login: { ...old.login, passkeys: [broken] } };
-    const newer = login("Nieuw", "jonas", "b", ["https://passkey.example"]);
+    const newer = login("Nieuw", "jordan", "b", ["https://passkey.example"]);
     const plan = planMerge([withKey, newer]);
     expect(plan.merged.id).toBe(newer.id);
     expect(plan.trash).toEqual([]);

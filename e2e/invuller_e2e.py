@@ -75,7 +75,7 @@ from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
 # Standaard de bron; CI test het Chromium-pakket uit extension/build.mjs (VAULTX_INVULLER_DIR).
 EXTENSION = Path(os.environ.get("VAULTX_INVULLER_DIR") or ROOT / "extension")
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 MASTER = "invuller-master-password"
 TOTP_SECRET = "JBSWY3DPEHPK3PXP"
 GOOD = {
@@ -518,7 +518,7 @@ def extension_worker(ctx):
 
 def seed_vault(api: str, fake: FakeOIDCProvider, sites: Sites):
     web = httpx.Client(base_url=api, trust_env=False, timeout=60, headers={"X-VaultX-CSRF": "1"})
-    login(web, fake, "jonas", EMAIL, ["vaultx-admins"])
+    login(web, fake, "jordan", EMAIL, ["vaultx-admins"])
     account, payload = new_enrollment(EMAIL, MASTER)
     web.post("/api/v1/me/vault", json=payload).raise_for_status()
     r = httpx.post(
@@ -1231,7 +1231,7 @@ def page_steps(
             "type": 3,
             "name": "Mijn Visa",
             "card": {
-                "cardholderName": "Jonas Bogaert",
+                "cardholderName": "Jordan Example",
                 "brand": "Visa",
                 "number": "4111 1111 1111 1111",
                 "expMonth": "3",
@@ -1248,9 +1248,9 @@ def page_steps(
             "type": 4,
             "name": "Thuis",
             "identity": {
-                "firstName": "Jonas",
-                "lastName": "Bogaert",
-                "email": "jonas@example.com",
+                "firstName": "Jordan",
+                "lastName": "Example",
+                "email": "jordan@example.com",
                 "address1": "Kerkstraat 1",
                 "postalCode": "9000",
                 "city": "Gent",
@@ -1266,16 +1266,16 @@ def page_steps(
     popup.locator(".item-row", has_text="Mijn Visa").get_by_role("button", name="Invullen").click()
     expect(popup.get_by_role("status")).to_have_text("4 velden ingevuld", timeout=15000)
     expect(site.locator("input[name=cardnumber]")).to_have_value("4111111111111111")
-    expect(site.locator("input[name=ccname]")).to_have_value("Jonas Bogaert")
+    expect(site.locator("input[name=ccname]")).to_have_value("Jordan Example")
     expect(site.locator("input[name=exp]")).to_have_value("03/29")
     expect(site.locator("input[name=cvc]")).to_have_value("123")
     frame = site.frame_locator("#betaal")
     assert frame.locator("input[name=cardnumber]").input_value() == ""
     popup.locator(".item-row", has_text="Thuis").get_by_role("button", name="Invullen").click()
     expect(popup.get_by_role("status")).to_have_text("7 velden ingevuld", timeout=15000)
-    expect(site.locator("input[name=voornaam]")).to_have_value("Jonas")
-    expect(site.locator("input[name=achternaam]")).to_have_value("Bogaert")
-    expect(site.locator("input[name=email]")).to_have_value("jonas@example.com")
+    expect(site.locator("input[name=voornaam]")).to_have_value("Jordan")
+    expect(site.locator("input[name=achternaam]")).to_have_value("Example")
+    expect(site.locator("input[name=email]")).to_have_value("jordan@example.com")
     expect(site.locator("input[name=straat]")).to_have_value("Kerkstraat 1")
     expect(site.locator("input[name=postcode]")).to_have_value("9000")
     expect(site.locator("input[name=gemeente]")).to_have_value("Gent")
@@ -2316,7 +2316,7 @@ def main() -> None:
                 timeout=60,
                 headers={"X-VaultX-CSRF": "1"},
             )
-            login(web, fake, "jonas", EMAIL, ["vaultx-admins"])
+            login(web, fake, "jordan", EMAIL, ["vaultx-admins"])
             d = web.get("/api/v1/vault/fill-insights").json()
             hosts = {i["host"].split(".")[0] for i in d["items"]}
             assert {

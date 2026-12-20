@@ -92,10 +92,10 @@ async def test_lan_client_behind_trusted_proxy(admin, make_client, monkeypatch):
 async def test_ldap_login_lan_only(admin, make_client, fake_authentik, fake_ldap):
     await _ready(admin, fake_authentik, fake_ldap)
     out = await make_client(OUTSIDE)
-    assert (await _ldap(out, "jonas", "authentik-wachtwoord")).status_code == 403
+    assert (await _ldap(out, "jordan", "authentik-wachtwoord")).status_code == 403
     lan = await make_client(LAN)
     assert (await lan.get("/auth/methods")).json()["ldap"]
-    assert (await _ldap(lan, "jonas", "authentik-wachtwoord")).status_code == 200
+    assert (await _ldap(lan, "jordan", "authentik-wachtwoord")).status_code == 200
 
 
 async def test_default_allows_outside_with_second_step_only(admin, make_client, monkeypatch):

@@ -28,7 +28,7 @@ async def _link(c, url: str, **extra) -> dict:
 
 async def test_links_crud_search_and_isolation(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     homelab = await _col(c, "Homelab")
     docker = await _col(c, "Docker", homelab["id"])
 
@@ -102,7 +102,7 @@ async def test_links_crud_search_and_isolation(make_client, admin):
 
 async def test_collection_cannot_move_into_itself(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     a = await _col(c, "A")
     b = await _col(c, "B", a["id"])
     r = await c.patch_json(f"/api/v1/links/collections/{a['id']}", {"parent_id": b["id"]})
@@ -115,7 +115,7 @@ async def test_collection_cannot_move_into_itself(make_client):
 
 async def test_tag_rename_merges(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     one = await _link(c, "https://a.test", tags=["dev"])
     await _link(c, "https://b.test", tags=["dev", "development"])
     tags = {t["name"]: t for t in (await c.get("/api/v1/links/tags")).json()}
@@ -133,9 +133,9 @@ async def test_tag_rename_merges(make_client):
 
 
 LINKWARDEN_EXPORT = {
-    "name": "Jonas",
-    "username": "jonas",
-    "email": "jonas@example.com",
+    "name": "Jordan",
+    "username": "jordan",
+    "email": "jordan@example.com",
     "collections": [
         {
             "id": 1,
@@ -185,7 +185,7 @@ LINKWARDEN_EXPORT = {
 
 async def test_import_linkwarden_export_twice_is_idempotent(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     body = {"format": "linkwarden", "data": json.dumps(LINKWARDEN_EXPORT)}
     r = await c.post_json("/api/v1/links/import", body)
     assert r.status_code == 200, r.text
@@ -241,7 +241,7 @@ BOOKMARKS = """<!DOCTYPE NETSCAPE-Bookmark-file-1>
 
 async def test_import_browser_bookmarks_and_export_roundtrip(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     r = await c.post_json("/api/v1/links/import", {"format": "bookmarks", "data": BOOKMARKS})
     assert r.status_code == 200, r.text
     assert (r.json()["collections_created"], r.json()["links_created"]) == (3, 3)
@@ -291,7 +291,7 @@ CREATE TABLE "Link" (
 CREATE TABLE "Tag" (id serial PRIMARY KEY, name text NOT NULL, "ownerId" int NOT NULL);
 CREATE TABLE "_LinkToTag" ("A" int NOT NULL, "B" int NOT NULL);
 CREATE TABLE "_PinnedLinks" ("A" int NOT NULL, "B" int NOT NULL);
-INSERT INTO "User" (id, name, username, email) VALUES (1, 'Jonas', 'jonas', 'jonas@example.com'),
+INSERT INTO "User" (id, name, username, email) VALUES (1, 'Jordan', 'jordan', 'jordan@example.com'),
     (2, 'Gast', 'gast', 'gast@example.com');
 INSERT INTO "Collection" (id, name, color, "parentId", "ownerId") VALUES
     (1, 'Homelab', '#22c55e', NULL, 1), (2, 'Docker', '#0ea5e9', 1, 1), (3, 'Van gast', '#0ea5e9', NULL, 2);
@@ -328,7 +328,7 @@ async def test_import_from_linkwarden_database_with_archives(
     make_client, linkwarden_db, tmp_path: Path, capsys
 ):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
 
     data = tmp_path / "data"
     (data / "archives/2").mkdir(parents=True)
@@ -347,15 +347,15 @@ async def test_import_from_linkwarden_database_with_archives(
 
     # Twee Linkwarden-gebruikers met collecties: zonder --from wordt er niet gegokt.
     assert await import_linkwarden(_args(dsn=linkwarden_db, list_users=True)) == 0
-    assert "jonas" in capsys.readouterr().out
+    assert "jordan" in capsys.readouterr().out
     with pytest.raises(VaultXError, match="--from"):
-        await import_linkwarden(_args(dsn=linkwarden_db, to="jonas"))
+        await import_linkwarden(_args(dsn=linkwarden_db, to="jordan"))
 
-    assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jonas", dry_run=True)) == 0
+    assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jordan", dry_run=True)) == 0
     assert "2 collecties en 2 links gelezen" in capsys.readouterr().out
 
     rc = await import_linkwarden(
-        _args(dsn=linkwarden_db, source_user="jonas", to="jonas", files=str(tmp_path))
+        _args(dsn=linkwarden_db, source_user="jordan", to="jordan", files=str(tmp_path))
     )
     assert rc == 0
     out = capsys.readouterr().out
@@ -404,7 +404,7 @@ async def test_import_from_linkwarden_database_with_archives(
     (data / "archives/1").mkdir()
     (data / "archives/1/2.pdf").write_bytes(b"%PDF-1.4 later")
     assert (
-        await import_linkwarden(_args(dsn=linkwarden_db, source_user="1", to="jonas", files=str(data))) == 0
+        await import_linkwarden(_args(dsn=linkwarden_db, source_user="1", to="jordan", files=str(data))) == 0
     )
     out = capsys.readouterr().out
     assert "0 links aangemaakt" in out and "1 bestaande links aangevuld" in out and "1 archieven" in out
@@ -413,7 +413,7 @@ async def test_import_from_linkwarden_database_with_archives(
 async def test_import_cli_rejects_non_linkwarden_database(linkwarden_db):
     wrong = linkwarden_db.replace("lw_test", "public")
     with pytest.raises(VaultXError, match="geen Linkwarden-database"):
-        await import_linkwarden(_args(dsn=wrong, to="jonas"))
+        await import_linkwarden(_args(dsn=wrong, to="jordan"))
 
 
 async def test_archive_with_wrong_type_is_only_a_download(make_client):
@@ -423,7 +423,7 @@ async def test_archive_with_wrong_type_is_only_a_download(make_client):
     from app.models import LinkArchive
 
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://example.com/")
     html = b"<script>alert(document.cookie)</script>"
     async with get_sessionmaker()() as db:
@@ -446,7 +446,7 @@ async def test_archive_with_wrong_type_is_only_a_download(make_client):
 
 async def test_malformed_import_is_a_clear_error(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     bad = json.dumps({"format": "vaultx-links", "collections": [{"name": "zonder id"}]})
     r = await c.post_json("/api/v1/links/import", {"format": "linkwarden", "data": bad})
     assert r.status_code == 422
@@ -463,7 +463,7 @@ async def test_quick_links_for_the_picker(make_client, monkeypatch):
     await other.login("mia")
     await _link(other, "https://mia.example/", name="Van Mia", tags=["prive"])
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = await _col(c, "Homelab")
     grafana = await _link(
         c,

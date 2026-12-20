@@ -437,7 +437,7 @@ const SERVER_FIELDS = new Set([
   "object",
 ]);
 
-/** "jonas op github.com": wie en waar, zoals de webkluis een passkey toont. */
+/** "alex op github.com": wie en waar, zoals de webkluis een passkey toont. */
 export function passkeyLabel(p: PasskeyView): string {
   if (p.raw) return t("vault.item.unreadable");
   const who = p.userName || p.userDisplayName || t("vault.item.noUsername");

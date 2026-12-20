@@ -14,8 +14,8 @@ const PLAIN = {
   rpId: "github.com",
   rpName: "GitHub",
   userHandle: "dXNlci1oYW5kbGU",
-  userName: "jonas",
-  userDisplayName: "Jonas",
+  userName: "jordan",
+  userDisplayName: "Jordan",
   counter: "0",
   discoverable: "true",
 };
@@ -27,7 +27,7 @@ async function rawCred(key: UserKey, plain: Record<string, string> = PLAIN) {
 }
 
 async function rawLogin(key: UserKey, creds: Record<string, unknown>[] | undefined): Promise<RawCipher> {
-  const login: Record<string, unknown> = { username: await encryptText("jonas", key), password: null, totp: null, uris: [] };
+  const login: Record<string, unknown> = { username: await encryptText("jordan", key), password: null, totp: null, uris: [] };
   if (creds) login.fido2Credentials = creds;
   return {
     id: "c1",
@@ -65,7 +65,7 @@ describe("passkeys in de webkluis", () => {
     expect(view.broken).toBe(false);
     expect(view.login.passkeys).toHaveLength(1);
     expect(view.login.passkeys[0]).toMatchObject({ ...PLAIN, creationDate: "2026-12-01T10:00:00.000Z" });
-    expect(passkeyLabel(view.login.passkeys[0])).toBe("jonas op github.com");
+    expect(passkeyLabel(view.login.passkeys[0])).toBe("jordan op github.com");
 
     const body = await encryptCipher(view, key);
     const creds = (body.login as { fido2Credentials: Record<string, unknown>[] }).fido2Credentials;

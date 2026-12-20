@@ -42,7 +42,7 @@ DB = os.environ.get(
     "postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_test",
 )
 BW = os.environ.get("BW", "bw")
-EMAIL = "Jonas.E2E@Example.com"
+EMAIL = "Jordan.E2E@Example.com"
 PASSWORD = "een-heel-lang-master-password-42"
 BOB_EMAIL = "bob.e2e@example.com"
 
@@ -260,7 +260,7 @@ def shared_vault(
         json={"slug": "ops", "name": "Ops"},
         headers=csrf,
     ).json()
-    login(user, fake, "jonas-e2e", EMAIL, ["vaultx:e2e:admin"])
+    login(user, fake, "jordan-e2e", EMAIL, ["vaultx:e2e:admin"])
     bob = httpx.Client(base_url=base, verify=cert)
     login(bob, fake, "bob-e2e", BOB_EMAIL, ["vaultx:e2e/ops"])
     payload = subprocess.run(
@@ -614,7 +614,7 @@ def main() -> None:
 
         step("Inloggen in VaultX via (fake) Authentik en kluis activeren met de browsercode")
         user = httpx.Client(base_url=base, verify=cert)
-        login(user, fake, "jonas-e2e", EMAIL, [])
+        login(user, fake, "jordan-e2e", EMAIL, [])
         payload = subprocess.run(
             [
                 "node",

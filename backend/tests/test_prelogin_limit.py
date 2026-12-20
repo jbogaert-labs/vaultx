@@ -56,11 +56,11 @@ def test_a_long_window_keeps_its_keys(monkeypatch):
     monkeypatch.setattr("app.services.login_attempts.time.monotonic", lambda: now[0])
     a = Attempts()
     a.PRUNE_EVERY = 2
-    assert not a.blocked(["user:jonas"], 1, 2 * 3600)
-    a.fail(["user:jonas"])
+    assert not a.blocked(["user:jordan"], 1, 2 * 3600)
+    a.fail(["user:jordan"])
     now[0] += 3600 + 60
     a.fail(["ip:x"])  # opruimbeurt
-    assert a.blocked(["user:jonas"], 1, 2 * 3600)
+    assert a.blocked(["user:jordan"], 1, 2 * 3600)
 
 
 def test_too_many_keys_drops_the_oldest(monkeypatch):

@@ -1,4 +1,4 @@
-"""SSO-beheer (plugin sso-beheer, Jonas 6/12): één overzicht van alle apps en hun SSO.
+"""SSO-beheer (plugin sso-beheer): één overzicht van alle apps en hun SSO.
 
 Authentik doet de SSO zelf; VaultX, Authentik en NPM blijven aparte stukken. Dit overzicht brengt
 samen wat VaultX al weet, per app:

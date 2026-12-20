@@ -224,11 +224,11 @@ def main() -> None:
 
             step("Inloggen als beheerder en toestel toevoegen")
             fake.next_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/sso/plugins")
@@ -245,7 +245,7 @@ def main() -> None:
                 "opnsense-e2e"
             )
             form.get_by_label("Koppeling Authentik-gebruiker = lokale gebruiker").fill(
-                "jonas=root"
+                "jordan=root"
             )
             form.get_by_label("Issuer (leeg = Authentik uit Integraties)").fill(
                 "https://authentik.example.org/application/o/opnsense-e2e/"

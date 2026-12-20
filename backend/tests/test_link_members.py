@@ -50,31 +50,33 @@ async def _shared(c) -> dict[str, dict]:
 
 async def test_share_with_a_user_view_then_edit(admin, make_client):
     await _org(admin)
-    jonas = await _user(make_client, "jonas", ["vaultx:acme"])
+    jordan = await _user(make_client, "jordan", ["vaultx:acme"])
     bob = await _user(make_client, "bob", ["vaultx:acme"])
     eve = await _user(make_client, "eve", [])
-    homelab = await _collection(jonas, "Homelab")
-    docs = await _collection(jonas, "Docs", homelab)
-    prive = await _collection(jonas, "Privé")
+    homelab = await _collection(jordan, "Homelab")
+    docs = await _collection(jordan, "Docs", homelab)
+    prive = await _collection(jordan, "Privé")
     grafana = await _link(
-        jonas, "https://grafana.example.com/", homelab, name="Grafana", pinned=True, tags=["ops"]
+        jordan, "https://grafana.example.com/", homelab, name="Grafana", pinned=True, tags=["ops"]
     )
-    await _link(jonas, "https://docs.example.com/", docs)
-    secret = await _link(jonas, "https://prive.example.com/", prive)
+    await _link(jordan, "https://docs.example.com/", docs)
+    secret = await _link(jordan, "https://prive.example.com/", prive)
 
-    cands = (await jonas.get(f"{L}/collections/{homelab}/members/candidates")).json()
+    cands = (await jordan.get(f"{L}/collections/{homelab}/members/candidates")).json()
     labels = {(c["kind"], c["label"]) for c in cands}
     assert ("user", "Bob") in labels and ("team", "Ops") in labels
-    assert ("user", "Eve") not in labels and ("user", "Jonas") not in labels
+    assert ("user", "Eve") not in labels and ("user", "Jordan") not in labels
     assert [
         c["label"]
-        for c in (await jonas.get(f"{L}/collections/{homelab}/members/candidates", params={"q": "bo"})).json()
+        for c in (
+            await jordan.get(f"{L}/collections/{homelab}/members/candidates", params={"q": "bo"})
+        ).json()
     ] == ["Bob"]
 
     assert await _shared(bob) == {}
     assert (await bob.get(f"{L}/shared/{homelab}/links")).status_code == 404
 
-    r = await jonas.post_json(f"{L}/collections/{homelab}/members", {"user_id": bob.uid, "role": "view"})
+    r = await jordan.post_json(f"{L}/collections/{homelab}/members", {"user_id": bob.uid, "role": "view"})
     assert r.status_code == 201, r.text
     member = r.json()
     assert (member["kind"], member["label"], member["detail"], member["role"]) == (
@@ -84,20 +86,20 @@ async def test_share_with_a_user_view_then_edit(admin, make_client):
         "view",
     )
     assert (
-        await jonas.post_json(f"{L}/collections/{homelab}/members", {"user_id": bob.uid})
+        await jordan.post_json(f"{L}/collections/{homelab}/members", {"user_id": bob.uid})
     ).status_code == 409
-    r = await jonas.post_json(f"{L}/collections/{homelab}/members", {"user_id": eve.uid})
+    r = await jordan.post_json(f"{L}/collections/{homelab}/members", {"user_id": eve.uid})
     assert r.status_code == 404 and "organisaties" in r.json()["detail"]
     assert (
-        await jonas.post_json(f"{L}/collections/{homelab}/members", {"user_id": jonas.uid})
+        await jordan.post_json(f"{L}/collections/{homelab}/members", {"user_id": jordan.uid})
     ).status_code == 422
-    assert (await jonas.get(f"{L}/sharing")).json()["members"] == {homelab: 1}
+    assert (await jordan.get(f"{L}/sharing")).json()["members"] == {homelab: 1}
 
     shared = await _shared(bob)
     assert set(shared) == {"Homelab", "Docs"}
     assert shared["Homelab"]["parent_id"] is None and shared["Docs"]["parent_id"] == homelab
-    assert shared["Homelab"]["role"] == "view" and shared["Homelab"]["owner"] == "Jonas"
-    assert shared["Homelab"]["owner_id"] == jonas.uid
+    assert shared["Homelab"]["role"] == "view" and shared["Homelab"]["owner"] == "Jordan"
+    assert shared["Homelab"]["owner_id"] == jordan.uid
     assert shared["Homelab"]["link_count"] == 1 and shared["Docs"]["link_count"] == 1
     assert (await bob.get(f"{L}/sharing")).json()["shared_with_me"] == 2
 
@@ -134,16 +136,16 @@ async def test_share_with_a_user_view_then_edit(admin, make_client):
     assert (await bob.delete_(f"{L}/shared/links/{grafana['id']}")).status_code == 403
 
     # Bewerken: toevoegen (de link en de tag zijn van de eigenaar), wijzigen, verplaatsen, verwijderen.
-    r = await jonas.patch_json(f"{L}/collections/{homelab}/members/{member['id']}", {"role": "edit"})
+    r = await jordan.patch_json(f"{L}/collections/{homelab}/members/{member['id']}", {"role": "edit"})
     assert r.status_code == 200 and r.json()["role"] == "edit"
     r = await bob.post_json(
         f"{L}/shared/{docs}/links", {"url": "https://wiki.example.com/", "tags": ["gedeeld"]}
     )
     assert r.status_code == 201, r.text
     added = r.json()
-    mine = (await jonas.get(L, params={"collection_id": docs})).json()["items"]
+    mine = (await jordan.get(L, params={"collection_id": docs})).json()["items"]
     assert added["id"] in [x["id"] for x in mine]
-    assert "gedeeld" in [t["name"] for t in (await jonas.get(f"{L}/tags")).json()]
+    assert "gedeeld" in [t["name"] for t in (await jordan.get(f"{L}/tags")).json()]
     r = await bob.patch_json(f"{L}/shared/links/{added['id']}", {"name": "Wiki", "collection_id": homelab})
     assert r.status_code == 200 and r.json()["name"] == "Wiki" and r.json()["collection_id"] == homelab
     assert (
@@ -153,7 +155,7 @@ async def test_share_with_a_user_view_then_edit(admin, make_client):
         await bob.patch_json(f"{L}/shared/links/{added['id']}", {"collection_id": None})
     ).status_code == 422
     assert (await bob.delete_(f"{L}/shared/links/{added['id']}")).status_code == 204
-    assert added["id"] not in [x["id"] for x in (await jonas.get(L)).json()["items"]]
+    assert added["id"] not in [x["id"] for x in (await jordan.get(L)).json()["items"]]
     audit = (await admin.get("/api/v1/audit", params={"action": "links.link.create"})).json()["items"]
     assert any(a["details"].get("via") == "gedeeld" for a in audit)
 
@@ -181,20 +183,20 @@ async def test_share_with_a_user_view_then_edit(admin, make_client):
 
 async def test_share_with_a_team_and_the_widest_role(admin, make_client):
     acme = await _org(admin)
-    jonas = await _user(make_client, "jonas", ["vaultx:acme"])
+    jordan = await _user(make_client, "jordan", ["vaultx:acme"])
     carol = await _user(make_client, "carol", ["vaultx:acme", "vaultx:acme/ops:member"])
-    homelab = await _collection(jonas, "Homelab")
-    await _link(jonas, "https://grafana.example.com/", homelab)
+    homelab = await _collection(jordan, "Homelab")
+    await _link(jordan, "https://grafana.example.com/", homelab)
 
     team = (
-        await jonas.post_json(
+        await jordan.post_json(
             f"{L}/collections/{homelab}/members", {"team_id": acme["team"]["id"], "role": "edit"}
         )
     ).json()
     direct = (
-        await jonas.post_json(f"{L}/collections/{homelab}/members", {"user_id": carol.uid, "role": "view"})
+        await jordan.post_json(f"{L}/collections/{homelab}/members", {"user_id": carol.uid, "role": "view"})
     ).json()
-    members = (await jonas.get(f"{L}/collections/{homelab}/members")).json()
+    members = (await jordan.get(f"{L}/collections/{homelab}/members")).json()
     assert {(m["kind"], m["label"], m["detail"]) for m in members} == {
         ("team", "Ops", "Acme"),
         ("user", "Carol", "carol@example.com"),
@@ -214,41 +216,41 @@ async def test_share_with_a_team_and_the_widest_role(admin, make_client):
 
     # Een team van een andere organisatie kan niet.
     other = await _org(admin, "beta")
-    r = await jonas.post_json(f"{L}/collections/{homelab}/members", {"team_id": other["team"]["id"]})
+    r = await jordan.post_json(f"{L}/collections/{homelab}/members", {"team_id": other["team"]["id"]})
     assert r.status_code == 404
 
 
 async def test_plugin_off_and_deleting_the_collection(admin, make_client):
     await _org(admin)
-    jonas = await _user(make_client, "jonas", ["vaultx:acme"])
+    jordan = await _user(make_client, "jordan", ["vaultx:acme"])
     bob = await _user(make_client, "bob", ["vaultx:acme"])
-    homelab = await _collection(jonas, "Homelab")
-    sub = await _collection(jonas, "Sub", homelab)
+    homelab = await _collection(jordan, "Homelab")
+    sub = await _collection(jordan, "Sub", homelab)
     assert (
-        await jonas.post_json(f"{L}/collections/{homelab}/members", {"user_id": bob.uid})
+        await jordan.post_json(f"{L}/collections/{homelab}/members", {"user_id": bob.uid})
     ).status_code == 201
 
     await _plugins(admin, links_samenwerken=False)
     assert (await bob.get(f"{L}/shared")).status_code == 404
-    assert (await jonas.get(f"{L}/collections/{homelab}/members")).status_code == 404
+    assert (await jordan.get(f"{L}/collections/{homelab}/members")).status_code == 404
     await _plugins(admin, links_samenwerken=True)
     assert set(await _shared(bob)) == {"Homelab", "Sub"}
 
     # Een gedeactiveerd account deelt niets meer.
     async with get_sessionmaker()() as db:
-        (await db.get(User, UUID(jonas.uid))).is_active = False
+        (await db.get(User, UUID(jordan.uid))).is_active = False
         await db.commit()
     assert await _shared(bob) == {}
     async with get_sessionmaker()() as db:
-        (await db.get(User, UUID(jonas.uid))).is_active = True
+        (await db.get(User, UUID(jordan.uid))).is_active = True
         await db.commit()
     assert set(await _shared(bob)) == {"Homelab", "Sub"}
 
     # Een subcollectie verplaatsen naar buiten de gedeelde collectie: niet meer gedeeld.
-    assert (await jonas.patch_json(f"{L}/collections/{sub}", {"parent_id": None})).status_code == 200
+    assert (await jordan.patch_json(f"{L}/collections/{sub}", {"parent_id": None})).status_code == 200
     assert set(await _shared(bob)) == {"Homelab"}
 
-    assert (await jonas.delete_(f"{L}/collections/{homelab}")).status_code == 204
+    assert (await jordan.delete_(f"{L}/collections/{homelab}")).status_code == 204
     assert await _shared(bob) == {}
     async with get_sessionmaker()() as db:
         assert await db.scalar(select(func.count()).select_from(LinkCollectionMember)) == 0

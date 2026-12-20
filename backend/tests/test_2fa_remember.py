@@ -66,7 +66,7 @@ async def _audit(make_client, action: str) -> list[dict]:
 
 async def test_adding_a_security_key_forgets_remembered_devices(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     secret, _ = await _enable_2fa(c, account)
     remember = await _remember(c, account, secret, "laptop", 30)
     assert await _remembered(c, account, remember, "laptop")
@@ -81,7 +81,7 @@ async def test_adding_a_security_key_forgets_remembered_devices(make_client):
 
 async def test_removing_one_method_while_another_stays_forgets_remembered_devices(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey()
     first = await add_vault_key(c, account, key)
     secret, _ = await _enable_2fa(c, account)
@@ -105,7 +105,7 @@ async def test_removing_one_method_while_another_stays_forgets_remembered_device
 
 async def test_turning_off_and_recovery_code_forget_remembered_devices(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     secret, recovery = await _enable_2fa(c, account)
     remember = await _remember(c, account, secret, "laptop", 30)
 
@@ -125,7 +125,7 @@ async def test_turning_off_and_recovery_code_forget_remembered_devices(make_clie
 
 async def test_nothing_remembered_means_no_audit_detail(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     await _enable_2fa(c, account)
     enabled = await _audit(make_client, "vault.2fa.enable")
     assert enabled[0]["details"] == {"method": "authenticator"}

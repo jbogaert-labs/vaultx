@@ -376,7 +376,7 @@ async def test_forward_auth_app_with_native_oidc_still_offers_oidc(admin, fake_n
 
 
 def test_wger_and_rustdesk_are_recognised():
-    """Backlog 80: open punten uit Jonas' SSO-documentatie."""
+    """Backlog 80: open punten uit Jordan's SSO-documentatie."""
     from app.models import Application
     from app.services.sso_recipes import recipe_for
 

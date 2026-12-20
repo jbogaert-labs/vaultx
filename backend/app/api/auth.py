@@ -510,7 +510,7 @@ async def _deny_outside(db: AsyncSession, meta: RequestMeta, how: str, reason: s
 async def _external_guard(
     request: Request, db: AsyncSession, settings: Settings, meta: RequestMeta, how: str
 ) -> bool:
-    """Van buitenaf (Jonas, 1/12): een limiet op mislukte logins per IP, bovenop de vergrendeling
+    """Van buitenaf: een limiet op mislukte logins per IP, bovenop de vergrendeling
     per account. Geeft True als de request van buitenaf komt."""
     if not is_external(request, settings):
         return False

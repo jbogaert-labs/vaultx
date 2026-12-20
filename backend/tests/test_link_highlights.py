@@ -54,7 +54,7 @@ async def _count_in_list(c, link_id: str) -> int:
 
 async def test_on_by_default_and_off_means_nothing(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://blog.example.org/proxmox")
     assert (await c.get(f"{BASE}/link/{link['id']}")).json() == []  # standaard aan (niets gaat naar buiten)
     await _plugins(admin, links_markeringen=False)
@@ -69,7 +69,7 @@ async def test_on_by_default_and_off_means_nothing(make_client, admin):
 
 async def test_mark_list_change_and_remove(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://blog.example.org/proxmox", name="Proxmox-cluster bouwen")
     later = await _mark(
         c, link["id"], "drie nodes", prefix="Je hebt minstens ", suffix=" nodig voor quorum", start=420
@@ -103,10 +103,10 @@ async def test_mark_list_change_and_remove(make_client, admin):
 
 
 async def test_only_your_own_links_and_highlights(make_client, admin):
-    jonas = await make_client()
-    await jonas.login("jonas")
-    link = await _link(jonas, "https://blog.example.org/geheim")
-    mark = await _mark(jonas, link["id"], "geheim stuk")
+    jordan = await make_client()
+    await jordan.login("jordan")
+    link = await _link(jordan, "https://blog.example.org/geheim")
+    mark = await _mark(jordan, link["id"], "geheim stuk")
 
     eva = await make_client()
     await eva.login("eva")
@@ -117,12 +117,12 @@ async def test_only_your_own_links_and_highlights(make_client, admin):
     assert (await eva.delete_(f"{BASE}/{mark['id']}")).status_code == 404
     r = await eva.get(BASE, params={"q": "geheim"})
     assert r.status_code == 200 and r.json()["total"] == 0
-    assert (await jonas.get(f"{BASE}/link/{link['id']}")).json()[0]["note"] == ""
+    assert (await jordan.get(f"{BASE}/link/{link['id']}")).json()[0]["note"] == ""
 
 
 async def test_search_words_color_and_pages(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     pve = await _link(c, "https://wiki.example.org/proxmox", name="Proxmox-handleiding")
     nas = await _link(c, "https://nas.example.org/zfs", name="ZFS op de NAS")
     await _readable_copy(pve["id"])
@@ -168,7 +168,7 @@ async def test_search_words_color_and_pages(make_client, admin):
 async def test_limit_per_link(make_client, monkeypatch):
     monkeypatch.setattr(link_highlights, "MAX_PER_LINK", 2)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://blog.example.org/lang")
     other = await _link(c, "https://blog.example.org/kort")
     await _mark(c, link["id"], "een")
@@ -181,7 +181,7 @@ async def test_limit_per_link(make_client, monkeypatch):
 
 async def test_validation(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://blog.example.org/proxmox")
     url = f"{BASE}/link/{link['id']}"
     for body in (
@@ -204,7 +204,7 @@ async def test_validation(make_client, admin):
 
 async def test_deleting_the_link_removes_its_highlights(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     gone = await _link(c, "https://blog.example.org/weg")
     stays = await _link(c, "https://blog.example.org/blijft")
     await _mark(c, gone["id"], "weg")
@@ -216,7 +216,7 @@ async def test_deleting_the_link_removes_its_highlights(make_client, admin):
 
 async def test_plugin_off_keeps_what_you_marked(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://blog.example.org/proxmox")
     await _mark(c, link["id"], "bewaard")
     await _plugins(admin, links_markeringen=False)
@@ -246,7 +246,7 @@ async def _marks_of(c, url: str) -> list[dict]:
 
 async def test_export_and_import_keep_highlights(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://blog.example.org/proxmox", name="Proxmox")
     plain = await _link(c, "https://blog.example.org/zonder")
     await _mark(
@@ -307,7 +307,7 @@ async def test_export_and_import_keep_highlights(make_client):
 
 async def test_import_checks_highlights_and_respects_the_plugin(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     url = "https://a.example.org/artikel"
     data = {
         "format": "vaultx-links",
@@ -360,13 +360,13 @@ INSERT INTO "Highlight" (color, comment, "linkId", "userId", "startOffset", "end
 
 async def test_import_highlights_from_linkwarden_database(make_client, linkwarden_db, capsys):  # noqa: F811
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     with psycopg.connect(TEST_DB.replace("postgresql+psycopg://", "postgresql://"), autocommit=True) as conn:
         conn.execute(HIGHLIGHT_TABLE)
-    assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jonas", to="jonas")) == 0
+    assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jordan", to="jordan")) == 0
     out = capsys.readouterr().out
     assert "2 links aangemaakt" in out and "3 markeringen" in out
-    # Enkel die van jonas zelf, in de volgorde van de tekst, met de kleur van Linkwarden.
+    # Enkel die van jordan zelf, in de volgorde van de tekst, met de kleur van Linkwarden.
     marks = await _marks_of(c, "https://www.portainer.io/")
     assert [(h["text"], h["color"], h["note"], h["start"]) for h in marks] == [
         ("Container beheer", "geel", "Belangrijk", 0),
@@ -375,7 +375,7 @@ async def test_import_highlights_from_linkwarden_database(make_client, linkwarde
     gone = await _marks_of(c, "https://gone.example/")
     assert [(h["text"], h["color"]) for h in gone] == [("weg?", "geel")]  # een kleurcode kent VaultX niet
     # Opnieuw: niets dubbel.
-    assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jonas", to="jonas")) == 0
+    assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jordan", to="jordan")) == 0
     assert "markeringen" not in capsys.readouterr().out
     assert await _rows() == 3
 
@@ -391,7 +391,7 @@ async def _search(c, q: str) -> dict[str, dict]:
 
 async def test_search_finds_links_through_their_highlights(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     a = await _link(c, "https://a.example.org/ceph", name="Artikel over opslag")
     b = await _link(c, "https://b.example.org/andere", name="Iets anders")
     mark = await _mark(c, a["id"], "Je hebt minstens drie nodes nodig voor QUORUM.", color="groen", start=50)
@@ -424,14 +424,14 @@ async def test_search_finds_links_through_their_highlights(make_client, admin):
 
 
 async def test_search_never_uses_highlights_of_someone_else(make_client):
-    jonas = await make_client()
-    await jonas.login("jonas")
-    await _link(jonas, "https://a.example.org/gedeeld", name="Zelfde adres")
+    jordan = await make_client()
+    await jordan.login("jordan")
+    await _link(jordan, "https://a.example.org/gedeeld", name="Zelfde adres")
     eva = await make_client()
     await eva.login("eva")
     hers = await _link(eva, "https://a.example.org/gedeeld", name="Zelfde adres")
     await _mark(eva, hers["id"], "geheim woord van eva")
-    assert await _search(jonas, "geheim") == {}
+    assert await _search(jordan, "geheim") == {}
     assert list(await _search(eva, "geheim")) == [hers["url"]]
 
 

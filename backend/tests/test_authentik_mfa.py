@@ -6,8 +6,8 @@ NO_PERMISSION = "You do not have permission to perform this action."
 
 
 def _people(ak) -> dict[str, int]:
-    pk = {name: ak.add_person(name) for name in ("jonas", "akadmin", "bob", "carol", "eve", "oud")}
-    ak.users[pk["jonas"]].update(name="Jonas", is_superuser=True, last_login="2026-12-08T09:00:00.123456Z")
+    pk = {name: ak.add_person(name) for name in ("jordan", "akadmin", "bob", "carol", "eve", "oud")}
+    ak.users[pk["jordan"]].update(name="Jordan", is_superuser=True, last_login="2026-12-08T09:00:00.123456Z")
     ak.users[pk["akadmin"]].update(name="authentik Default Admin", is_superuser=True)
     ak.users[pk["oud"]]["is_active"] = False
     ak.users[1001] = {
@@ -16,8 +16,8 @@ def _people(ak) -> dict[str, int]:
         "type": "internal_service_account",
         "is_active": True,
     }
-    ak.add_device(pk["jonas"], "totp")
-    ak.add_device(pk["jonas"], "static")
+    ak.add_device(pk["jordan"], "totp")
+    ak.add_device(pk["jordan"], "static")
     ak.add_device(pk["carol"], "webauthn", name="YubiKey")
     ak.add_device(pk["bob"], "static")  # enkel herstelcodes
     ak.add_device(pk["eve"], "totp", confirmed=False)  # inschrijving niet afgemaakt
@@ -30,7 +30,7 @@ async def test_users_without_second_factor_admins_first(admin, make_client, fake
     assert r.status_code == 200, r.text
     data = r.json()
     assert data["authentik"] and data["error"] is None and data["missing_rights"] == []
-    # Actief en geen serviceaccount: jonas, akadmin, bob, carol, eve.
+    # Actief en geen serviceaccount: jordan, akadmin, bob, carol, eve.
     assert data["checked"] == 5 and data["with_mfa"] == 2
     assert [u["username"] for u in data["without"]] == ["akadmin", "bob", "eve"]
     akadmin, bob, eve = data["without"]

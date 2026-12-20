@@ -13,8 +13,8 @@ NO_PERMISSION = "You do not have permission to perform this action."
 
 
 def _people(ak) -> dict[str, int]:
-    pk = {name: ak.add_person(name) for name in ("jonas", "bob", "carol")}
-    ak.users[pk["jonas"]].update(name="Jonas", is_superuser=True)
+    pk = {name: ak.add_person(name) for name in ("jordan", "bob", "carol")}
+    ak.users[pk["jordan"]].update(name="Jordan", is_superuser=True)
     return pk
 
 
@@ -26,9 +26,9 @@ async def _audit(admin) -> list[dict]:
 async def test_sessions_per_user_newest_first(admin, make_client, fake_authentik):
     ak = fake_authentik
     pk = _people(ak)
-    old = ak.add_session(pk["jonas"], ip="192.0.2.10", last_used="2026-12-01T08:00:00Z")
+    old = ak.add_session(pk["jordan"], ip="192.0.2.10", last_used="2026-12-01T08:00:00Z")
     new = ak.add_session(
-        pk["jonas"],
+        pk["jordan"],
         ip="198.51.100.7",
         ua="Mobile Safari",
         last_used="2026-12-09T07:59:00Z",
@@ -45,16 +45,16 @@ async def test_sessions_per_user_newest_first(admin, make_client, fake_authentik
     assert d["authentik"] and d["error"] is None and d["missing_rights"] == [] and d["hint"] is None
     assert d["total"] == 3 and not d["truncated"]
     # Op gebruikersnaam; bob heeft geen sessie en staat er niet in.
-    assert [u["username"] for u in d["users"]] == ["carol", "jonas"]
-    jonas = d["users"][1]
-    assert jonas["is_superuser"] and jonas["name"] == "Jonas"
-    assert jonas["link"].endswith(f"/if/admin/#/identity/users/{pk['jonas']}")
+    assert [u["username"] for u in d["users"]] == ["carol", "jordan"]
+    jordan = d["users"][1]
+    assert jordan["is_superuser"] and jordan["name"] == "Jordan"
+    assert jordan["link"].endswith(f"/if/admin/#/identity/users/{pk['jordan']}")
     # Laatst gebruikt eerst; plaats, netwerk, browser, systeem en toestel uit wat Authentik ontleedde.
-    assert [s["uuid"] for s in jonas["sessions"]] == [new, old]
-    phone = jonas["sessions"][0]
+    assert [s["uuid"] for s in jordan["sessions"]] == [new, old]
+    phone = jordan["sessions"][0]
     assert (phone["last_ip"], phone["place"], phone["network"]) == ("198.51.100.7", "Gent, BE", "Telenet BV")
     assert (phone["browser"], phone["os"], phone["device"]) == ("Mobile Safari 133", "iOS 18", "iPhone")
-    pc = jonas["sessions"][1]
+    pc = jordan["sessions"][1]
     assert (pc["browser"], pc["os"], pc["device"], pc["place"]) == ("Firefox 133", "Windows 10", None, None)
     assert pc["expires"].startswith("2026-12-23")
     carol = d["users"][0]["sessions"][0]
@@ -67,7 +67,7 @@ async def test_sessions_per_user_newest_first(admin, make_client, fake_authentik
     r = await member.delete(f"/api/v1/authentik-sessions/{old}", headers=member.mutating_headers())
     assert r.status_code == 403
     r = await member.post(
-        f"/api/v1/authentik-sessions/users/{pk['jonas']}/logout", headers=member.mutating_headers()
+        f"/api/v1/authentik-sessions/users/{pk['jordan']}/logout", headers=member.mutating_headers()
     )
     assert r.status_code == 403
     assert len(ak.sessions) == 3
@@ -320,7 +320,7 @@ async def test_sign_out_in_authentik_errors(admin, make_client, fake_authentik, 
 
 
 def test_default_admin_by_username_or_name():
-    assert is_default_admin({"username": "akadmin", "name": "Jonas"})
+    assert is_default_admin({"username": "akadmin", "name": "Jordan"})
     assert is_default_admin({"username": "root", "name": " authentik Default Admin "})
     assert not is_default_admin({"username": "akadmin2", "name": "Admin"})
     assert not is_default_admin({})

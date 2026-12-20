@@ -46,9 +46,9 @@ def _dump(tmp_path: Path) -> Path:
 
 
 async def _data(admin, make_client) -> None:
-    jonas, acc, _, bw = await _person(make_client, "jonas", [])
+    jordan, acc, _, bw = await _person(make_client, "jordan", [])
     name = encrypt(b"router", acc.user_key[:32], acc.user_key[32:])
-    r = await jonas.post("/api/ciphers", json={"type": 1, "name": name, "login": {}}, headers=bw)
+    r = await jordan.post("/api/ciphers", json={"type": 1, "name": name, "login": {}}, headers=bw)
     assert r.status_code == 200, r.text
     org = (await admin.post_json("/api/v1/organizations", {"slug": "acme", "name": "Acme"})).json()
     async with get_sessionmaker()() as db:
@@ -147,7 +147,7 @@ async def test_verify_backup_checks_every_end_to_end_part(admin, make_client, tm
     await _data(admin, make_client)
     enc = encrypt(b"x", b"k" * 32, b"m" * 32)
     async with get_sessionmaker()() as db:
-        user = await db.scalar(select(User).where(User.email == "jonas@example.com"))
+        user = await db.scalar(select(User).where(User.email == "jordan@example.com"))
         later = datetime.now(UTC) + timedelta(days=7)
         db.add_all(
             [

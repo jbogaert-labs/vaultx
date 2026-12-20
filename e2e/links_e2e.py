@@ -203,11 +203,11 @@ def main() -> None:
 
             step("Inloggen en de lege pagina Links openen")
             fake.next_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/links")
@@ -224,9 +224,9 @@ def main() -> None:
                     "--dsn",
                     plain + "?options=-csearch_path%3Dlw_test",
                     "--from",
-                    "jonas",
+                    "jordan",
                     "--to",
-                    "jonas",
+                    "jordan",
                     "--files",
                     str(files),
                 ],
@@ -1128,13 +1128,13 @@ def main() -> None:
             step("Samenwerken (backlog 260, plugin links-samenwerken): een collectie delen met Bob, Bewerken")
             r = page.request.post(f"{ui}/api/v1/organizations", headers=csrf, data={"slug": "acme", "name": "Acme"})
             assert r.status == 201, r.text()
-            # Jonas en Bob zitten (via hun groepen in Authentik) in dezelfde organisatie.
+            # Jordan en Bob zitten (via hun groepen in Authentik) in dezelfde organisatie.
             fake.next_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins", "vaultx:acme"],
             }
             page.goto(f"{ui}/auth/login?next=/links")
@@ -1179,19 +1179,19 @@ def main() -> None:
             page.keyboard.press("Escape")
             expect(page.get_by_role("button", name="Delen met mensen (1)")).to_be_visible()
 
-            # Bob ziet de collectie onder Gedeeld met mij, zonder wat van Jonas alleen is (vastgepind).
+            # Bob ziet de collectie onder Gedeeld met mij, zonder wat van Jordan alleen is (vastgepind).
             bob.reload()
             bob_side = bob.locator(".notes-side")
             expect(bob_side.get_by_text("Gedeeld met mij")).to_be_visible()
-            bob_side.get_by_title("Van Jonas").click()
+            bob_side.get_by_title("Van Jordan").click()
             expect(bob.get_by_role("heading", name="Samen", level=1)).to_be_visible()
-            expect(bob.get_by_text("Gedeeld door Jonas · je kan bewerken")).to_be_visible()
+            expect(bob.get_by_text("Gedeeld door Jordan · je kan bewerken")).to_be_visible()
             wiki = bob.locator(".link-row", has_text="Teamwiki")
             expect(wiki).to_be_visible()
             expect(wiki.get_by_role("button", name="Vastpinnen")).to_have_count(0)
             bob.locator(".links-main").get_by_role("button", name="Link toevoegen").click()
             form = bob.get_by_role("dialog", name="Link toevoegen")
-            expect(form.get_by_text("De link is van Jonas, net als de collectie.")).to_be_visible()
+            expect(form.get_by_text("De link is van Jordan, net als de collectie.")).to_be_visible()
             form.get_by_label("URL").fill("docs.example.com/runbook")
             form.get_by_label("Titel").fill("Runbook")
             form.get_by_role("button", name="Toevoegen").click()
@@ -1201,7 +1201,7 @@ def main() -> None:
             expect(bob.get_by_text("2 links", exact=True)).to_be_visible()
             a11y_check(bob, "Links > Gedeeld met mij")
             shot(bob, "22-gedeeld-met-mij")
-            # Wat Bob toevoegt, is van Jonas: het staat in zijn eigen collectie.
+            # Wat Bob toevoegt, is van Jordan: het staat in zijn eigen collectie.
             r = page.request.get(f"{ui}/api/v1/links", params={"collection_id": samen})
             assert sorted(x["name"] for x in r.json()["items"]) == ["Runbook", "Teamwiki"], r.text()
             # Verwijderen vraagt eerst een bevestiging op de knop zelf.

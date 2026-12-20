@@ -11,7 +11,7 @@ BLOB = "2.aXY=|Y3Q=|bWFj"
 
 async def test_profile_versions_conflict_and_prune(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
 
     r = await c.get("/api/vaultx/profile", headers=bw)
@@ -43,7 +43,7 @@ async def test_profile_versions_conflict_and_prune(make_client):
     ]
     assert cur[0]["device"]
 
-    # Iemand anders ziet niets van jonas.
+    # Iemand anders ziet niets van jordan.
     other_c = await make_client()
     other = await bearer(other_c, await enroll(other_c, "ander"))
     assert (await other_c.get("/api/vaultx/profile", headers=other)).json()["sections"] == []
@@ -79,7 +79,7 @@ async def test_profile_versions_conflict_and_prune(make_client):
 
 async def test_profile_plugin_off_is_404(make_client):
     c = await make_client()
-    bw = await bearer(c, await enroll(c, "jonas"))
+    bw = await bearer(c, await enroll(c, "jordan"))
     settings = get_settings()
     old = settings.plugins_disabled
     try:

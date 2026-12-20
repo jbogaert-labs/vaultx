@@ -1,7 +1,7 @@
 """Ontgrendelen met Authentik (apparaatsleutel), met de echte extensie en een echte Authentik.
 
 VaultX logt in via een echte Authentik met een OAuth2/OpenID-provider (zoals in sso_e2e.py).
-``jonas`` heeft een authenticator-app (TOTP) in Authentik, ``zonder-mfa`` niet. Gecontroleerd:
+``jordan`` heeft een authenticator-app (TOTP) in Authentik, ``zonder-mfa`` niet. Gecontroleerd:
 
 1. Aanmelden bij Authentik met MFA, kluis activeren, extensie instellen met het master password:
    de extensie registreert zichzelf (blob = user key versleuteld met haar apparaatsleutel).
@@ -191,15 +191,15 @@ def main() -> None:
         if shots:
             page.screenshot(path=str(shots / f"{name}.png"))
 
-    step("Authentik: provider voor VaultX, jonas met authenticator-app, zonder-mfa zonder")
+    step("Authentik: provider voor VaultX, jordan met authenticator-app, zonder-mfa zonder")
     ak = Authentik(args.authentik, args.authentik_token)
     ak.wait_ready("default-provider-authorization-implicit-consent")
-    users = {"jonas": "jonas-du-e2e", "nomfa": "zondermfa-du-e2e"}
+    users = {"jordan": "jordan-du-e2e", "nomfa": "zondermfa-du-e2e"}
     for u in users.values():
         ak.ensure_user(u, [])
         pk = ak.one("/core/users/", username=u)["pk"]
         ak.c.patch(f"/core/users/{pk}/", json={"email": f"{u}@du-e2e.test"}).raise_for_status()
-    secret = add_totp_device(args.ak_container, users["jonas"])
+    secret = add_totp_device(args.ak_container, users["jordan"])
 
     port = free_port()
     api = f"http://127.0.0.1:{port}"
@@ -232,11 +232,11 @@ def main() -> None:
     try:
         wait_http(f"{api}/health", "backend")
         with sync_playwright() as pw, tempfile.TemporaryDirectory() as prof1, tempfile.TemporaryDirectory() as prof2:
-            step("Jonas: aanmelden bij Authentik met MFA, kluis activeren, extensie instellen")
+            step("Jordan: aanmelden bij Authentik met MFA, kluis activeren, extensie instellen")
             ctx, ext_id = extension(pw, prof1)
             page = ctx.new_page()
-            login_vaultx(page, api, users["jonas"], secret)
-            email = f"{users['jonas']}@du-e2e.test"
+            login_vaultx(page, api, users["jordan"], secret)
+            email = f"{users['jordan']}@du-e2e.test"
             enroll_and_seed(page, api, email, sites)
             p = setup_extension(ctx, ext_id, api, email)
             # De registratie loopt op de achtergrond, meteen na het ontgrendelen.

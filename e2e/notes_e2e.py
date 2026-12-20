@@ -44,7 +44,7 @@ from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
 DB = os.environ.get("VAULTX_DATABASE_URL", "postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e")
 PASSWORD = "correct horse battery staple notes"
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 CSRF = {"X-VaultX-CSRF": "1"}
 
 
@@ -231,11 +231,11 @@ def main() -> None:
 
             step("Inloggen via (nep-)Authentik als beheerder")
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")

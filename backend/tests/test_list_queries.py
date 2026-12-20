@@ -33,7 +33,7 @@ async def counts(c, paths: list[str]) -> dict[str, int]:
 
 async def test_links_lists_do_not_grow(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
 
     async def add(start: int, stop: int) -> None:
         for i in range(start, stop):
@@ -71,7 +71,7 @@ async def test_links_lists_do_not_grow(make_client):
 async def test_notes_lists_do_not_grow(make_client, monkeypatch):
     monkeypatch.setattr(notes_service, "VERSION_INTERVAL", timedelta(0))
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     first = (await c.post_json("/api/v1/me/notes", note(account, "Notitie 0", "v1"))).json()
     assert (await upload(c, account, "bijlage-0.png", enc_file(account, b"0"))).status_code == 201
     versions = f"/api/v1/me/notes/{first['id']}/versions"
@@ -97,7 +97,7 @@ async def test_notes_lists_do_not_grow(make_client, monkeypatch):
 
 async def test_configs_lists_do_not_grow(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     first = (await c.post_json(CONFIGS, doc(account, "nginx/0.conf", "v1"))).json()
     versions = f"{CONFIGS}/{first['id']}/versions"
 

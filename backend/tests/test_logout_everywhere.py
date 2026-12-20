@@ -57,7 +57,7 @@ async def test_logout_everywhere(make_client):
     r, _ = await register(c, account)
     uid = r.json()["id"]
     second = await make_client()
-    await second.login("jonas")
+    await second.login("jordan")
     assert (await second.get("/api/v1/me")).status_code == 200
 
     # Zonder CSRF-header of zonder sessie: niets.
@@ -80,7 +80,7 @@ async def test_logout_everywhere(make_client):
     assert r.status_code == 400
 
     # Opnieuw inloggen werkt; het ontgrendelapparaat is ingetrokken.
-    await c.login("jonas")
+    await c.login("jordan")
     assert (await c.get(f"{UNLOCK}/{uid}")).json()["active"] is False
     assert (await token(c, account.email, account.password_hash, "dev-3")).status_code == 200
     async with get_sessionmaker()() as db:

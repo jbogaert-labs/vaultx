@@ -12,7 +12,7 @@ from tests.test_authentik_protect import (  # noqa: F401 - fixture: snelle contr
     fast_probe,
 )
 from tests.test_authentik_protect import _setup as _npm_setup
-from tests.test_sso_beheer import _authentik_like_jonas, _put_json, _setup
+from tests.test_sso_beheer import _authentik_like_alex, _put_json, _setup
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 24
 ICONS = "/api/v1/sso-beheer/pictogrammen"
@@ -36,7 +36,7 @@ def _url(domain: str) -> str:
 
 async def test_apps_without_icon_get_the_vaultx_icon(app, admin, fake_authentik: FakeAuthentik, https_vaultx):
     await _setup(admin, fake_authentik)
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     # Proxmox heeft al een eigen pictogram in Authentik: dat blijft.
     fake_authentik.applications["proxmoxve"]["meta_icon"] = "application-icons/proxmox.png"
     _icons_for(app, {"pve.example.com", "firewall2.example.com", "zabbix.example.com", "ha.example.com"})
@@ -80,7 +80,7 @@ async def test_apps_without_icon_get_the_vaultx_icon(app, admin, fake_authentik:
 
 async def test_older_authentik_uses_set_icon_url(app, admin, fake_authentik: FakeAuthentik, https_vaultx):
     await _setup(admin, fake_authentik)
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     fake_authentik.old_icon_api = True
     _icons_for(app, {"zabbix.example.com"})
     url = "/api/v1/sso-beheer/authentik/zabbixsaml"
@@ -93,7 +93,7 @@ async def test_older_authentik_uses_set_icon_url(app, admin, fake_authentik: Fak
 
 async def test_no_icon_without_https_or_without_a_real_icon(app, admin, fake_authentik: FakeAuthentik):
     await _setup(admin, fake_authentik)
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     _icons_for(app, {"zabbix.example.com"})
     # VaultX zonder https-adres: Authentik kan het pictogram niet tonen.
     assert (await admin.post_json(f"{ICONS}/preview", {})).json()["apps"] == []

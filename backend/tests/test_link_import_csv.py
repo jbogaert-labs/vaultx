@@ -37,7 +37,7 @@ async def _import(c, fmt: str, data: str) -> dict:
 
 async def test_raindrop_export_keeps_folders_tags_notes_and_favorites(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     res = await _import(c, "raindrop", RAINDROP)
     assert (res["collections_created"], res["links_created"], res["skipped"]) == (3, 3, 2)
     assert "Overgeslagen: regel 7 heeft geen adres" in res["warnings"]
@@ -69,7 +69,7 @@ async def test_raindrop_export_keeps_folders_tags_notes_and_favorites(make_clien
 
 async def test_pocket_export_fills_the_reading_list(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     res = await _import(c, "pocket", POCKET)
     assert (res["collections_created"], res["links_created"], res["warnings"]) == (1, 3, [])
     cols = {x["name"]: x for x in (await c.get("/api/v1/links/collections")).json()}
@@ -102,7 +102,7 @@ async def test_pocket_export_fills_the_reading_list(make_client, admin):
 
 async def test_the_columns_decide_and_bad_files_are_clear(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     res = await _import(c, "raindrop", POCKET)
     assert res["warnings"][0] == "Dit is een export van Pocket, niet van Raindrop.io; zo is het gelezen"
     assert res["links_created"] == 3

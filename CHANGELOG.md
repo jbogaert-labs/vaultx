@@ -126,6 +126,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #498 | **No personal names in code, tests or examples**. Example user names, e-mail addresses and card holders in tests, e2e scripts and CLI help now use neutral names (`alex`, `jordan`, `example.com`); code comments no longer attribute decisions to a person or a date of a conversation. The SSO plugin hint reads "e.g. alex=root". Two crypto test vectors were recomputed with an independent implementation (Python `hashlib`) for the new e-mail salt | - | nothing |
 | #497 | **Guides in English, part 10** (rule of 20/12). docs/bitwarden.md (the vault guide for Bitwarden clients) is now in English, so every guide in docs/ is English; links into it follow the new anchors. `.github/scripts/bitwarden_tested.py` finds the tested CLI version in the English text | - | nothing |
 | #496 | **Guides in English, part 9** (rule of 20/12). docs/invuller.md (the VaultX Invuller guide) is now in English; links into it from other guides and the CHANGELOG follow the new anchors | - | nothing |
 | #495 | **Guides in English, part 8** (rule of 20/12). Translated: Notes (like Obsidian) and Links (like Linkwarden). Links and anchors elsewhere follow the new headings. | - | nothing |

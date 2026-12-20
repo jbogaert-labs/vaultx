@@ -37,7 +37,7 @@ async def _summary(c) -> dict:
 
 async def test_later_read_and_back(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     first = await _link(c, "https://example.com/eerste", read_later=True)  # Link toevoegen > Later lezen
     assert first["read_later_at"] and first["read_at"] is None
     second = await _link(c, "https://example.com/tweede")
@@ -94,7 +94,7 @@ async def test_later_read_and_back(make_client, admin):
 
 async def test_refusals(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     mine = await _link(c, "https://example.com/mijn")
     r = await c.request("PUT", f"/api/v1/links/{mine['id']}/reading", json={}, headers=c.mutating_headers())
     assert r.status_code == 422 and "later of read" in r.text
@@ -112,7 +112,7 @@ async def test_refusals(make_client):
 
 async def test_bulk_later_and_read(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     links = [await _link(c, f"https://example.com/{n}") for n in range(3)]
     ids = [link["id"] for link in links]
 
@@ -136,7 +136,7 @@ async def test_bulk_later_and_read(make_client, admin):
 
 async def test_plugin_off_hides_and_keeps(make_client, admin):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = await _link(c, "https://example.com/artikel", read_later=True)
     await _plugins(admin, links_leeslijst=False)
     assert (await c.get("/api/v1/links/reading")).status_code == 404
@@ -160,7 +160,7 @@ async def test_plugin_off_hides_and_keeps(make_client, admin):
 
 async def test_export_and_import_keep_the_reading_state(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     later = await _link(c, "https://example.com/later", read_later=True)
     read = await _link(c, "https://example.com/gelezen")
     await _reading(c, read["id"], read=True)
@@ -211,7 +211,7 @@ def test_merged_state_latest_action_wins():
 
 async def test_merging_duplicates_keeps_the_reading_state(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     keep = await _link(c, "https://example.com/artikel")
     other = await _link(c, "https://www.example.com/artikel/", read_later=True)
     r = await c.post_json("/api/v1/links/duplicates/merge", {"keep": keep["id"], "remove": [other["id"]]})

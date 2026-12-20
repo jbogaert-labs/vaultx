@@ -20,8 +20,8 @@ const req = (id: string, minutesAgo: number, now: number): LoginRequest => ({
 
 describe("inloggen met apparaat in de webkluis (backlog 195)", () => {
   it("toont dezelfde vingerafdrukzin als het nieuwe toestel", async () => {
-    expect(await requestPhrase("Jonas@Example.com ", BW_KEY)).toBe("countless-clutch-vowel-engaging-saturday");
-    expect(await requestPhrase("piet@example.com", BW_KEY)).not.toBe("countless-clutch-vowel-engaging-saturday");
+    expect(await requestPhrase("Alex@Example.com ", BW_KEY)).toBe("certainly-come-pursuant-annuity-contempt");
+    expect(await requestPhrase("piet@example.com", BW_KEY)).not.toBe("certainly-come-pursuant-annuity-contempt");
   });
 
   it("telt de 15 minuten af en laat verlopen aanvragen weg, nieuwste eerst", () => {

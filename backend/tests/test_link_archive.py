@@ -21,7 +21,7 @@ from tests.test_link_feeds import FakeFeeds, _rss
 ARTICLE = """<!doctype html><html lang="nl"><head><meta charset="utf-8">
 <title>Proxmox 9 in het homelab | Mijn Blog</title>
 <meta property="og:site_name" content="Mijn Blog">
-<meta name="author" content="Jonas">
+<meta name="author" content="Jordan">
 <meta name="description" content="Hoe ik mijn cluster bijwerkte.">
 <style>body { color: red }</style><script>var x = "<p>niet dit</p>";</script>
 </head><body>
@@ -56,7 +56,7 @@ def test_article_is_found_and_cleaned():
         ARTICLE.encode(), "text/html; charset=utf-8", "https://blog.example.com/2026/proxmox"
     )
     assert r.title == "Proxmox 9 in het homelab" and r.site_name == "Mijn Blog" and r.lang == "nl"
-    assert r.byline == "Jonas" and r.excerpt == "Hoe ik mijn cluster bijwerkte."
+    assert r.byline == "Jordan" and r.excerpt == "Hoe ik mijn cluster bijwerkte."
     html = r.content
     # Het artikel, met h1 als h2 (de titel staat al boven de kopie) en absolute links.
     assert html.startswith("<h2>Proxmox 9 in het homelab</h2><p>Vorige week")
@@ -86,7 +86,7 @@ def test_escaping_and_hostile_markup():
         "woorden om als alinea te tellen in deze test.</p>"
         "<p><a href='https://x.example/\" onmouseover=\"alert(1)'>citaat</a> en "
         '<a href="java&#x09;script:alert(1)">tab</a> en <a href="data:text/html,<b>x</b>">data</a> '
-        '<a href=" mailto:jonas@example.com ">mail</a> en een '
+        '<a href=" mailto:jordan@example.com ">mail</a> en een '
         '<abbr title="Proxmox &quot;VE&quot;">PVE</abbr>.'
         "</p></article></body></html>"
     )
@@ -95,7 +95,7 @@ def test_escaping_and_hostile_markup():
     assert '<a href="https://x.example/&quot; onmouseover=&quot;alert(1)">citaat</a>' in html
     assert "javascript" not in html and "data:" not in html
     assert " tab en data " in html
-    assert '<a href="mailto:jonas@example.com">mail</a>' in html
+    assert '<a href="mailto:jordan@example.com">mail</a>' in html
     assert '<abbr title="Proxmox &quot;VE&quot;">PVE</abbr>' in html
 
 
@@ -202,7 +202,7 @@ async def test_save_show_search_and_delete_a_copy(app, make_client, admin):
     url = "https://blog.example.com/2026/proxmox"
     fake.page(url, ARTICLE)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = (await c.post_json("/api/v1/links", {"url": url})).json()
     assert link["name"] == "" and link["archive_status"] is None
 
@@ -218,7 +218,7 @@ async def test_save_show_search_and_delete_a_copy(app, make_client, admin):
     assert fake.calls == [(url, False)]  # geen beheerder: geen LAN
 
     copy = (await c.get(f"/api/v1/links/{link['id']}/archives/readable")).json()
-    assert copy["savedBy"] == "vaultx" and copy["url"] == url and copy["byline"] == "Jonas"
+    assert copy["savedBy"] == "vaultx" and copy["url"] == url and copy["byline"] == "Jordan"
     assert copy["content"].startswith("<h2>Proxmox 9") and "Vorige week" in copy["textContent"]
     assert copy["siteName"] == "Mijn Blog" and copy["truncated"] is False
 
@@ -255,7 +255,7 @@ async def test_errors_are_clear_and_admins_may_use_the_lan(app, make_client, adm
     app.state.page_fetcher = fake
     await _plugins(admin, links_archief=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
 
     async def save(client, url: str):
         link = (await client.post_json("/api/v1/links", {"url": url})).json()
@@ -293,7 +293,7 @@ async def test_new_links_are_saved_in_the_background(app, make_client, admin):
     feeds = FakeFeeds()
     app.state.feed_fetcher = feeds
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     await _plugins(admin, links_archief=True, links_rss=True)
     assert (await c.get("/api/v1/links/archief/instellingen")).json() == {
         "auto": "uit",
@@ -312,7 +312,7 @@ async def test_new_links_are_saved_in_the_background(app, make_client, admin):
     fake.page(url, ARTICLE)
     link = (await c.post_json("/api/v1/links", {"url": url, "name": "Proxmox"})).json()
     assert link["archive_status"] == "wachtrij"
-    mail = (await c.post_json("/api/v1/links", {"url": "mailto:jonas@example.com"})).json()
+    mail = (await c.post_json("/api/v1/links", {"url": "mailto:jordan@example.com"})).json()
     assert mail["archive_status"] is None  # enkel webadressen
 
     # Feeds: enkel bij "alles".
@@ -487,7 +487,7 @@ async def test_a_new_copy_keeps_the_page_image_for_the_cards(app, make_client, a
     fake.page(url, ARTICLE.replace("<head>", "<head>" + meta))
     await _plugins(admin, links_archief=True)
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     link = (await c.post_json("/api/v1/links", {"url": url})).json()
 
     saved = (await c.post_json(f"/api/v1/links/archief/{link['id']}", {})).json()

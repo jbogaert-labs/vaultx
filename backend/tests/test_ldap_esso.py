@@ -27,10 +27,10 @@ async def test_ldap_hosts_only_for_ldap_apps_in_my_orgs(admin, make_client):
     vreemd = await _app(admin, ander["id"], "Vreemd", "https://vreemd.lan")
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     async with get_sessionmaker()() as db:
-        user = await db.scalar(select(User).where(User.oidc_subject == "jonas"))
+        user = await db.scalar(select(User).where(User.oidc_subject == "jordan"))
         db.add(Membership(user_id=user.id, organization_id=uuid.UUID(thuis["id"]), role="member"))
         rows = [
             (fw, thuis, {"applied_method": "ldap", "status": "sso_active"}),
@@ -47,7 +47,7 @@ async def test_ldap_hosts_only_for_ldap_apps_in_my_orgs(admin, make_client):
     r = await c.get("/api/vaultx/ldap-hosts", headers=bw)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["username"] == "jonas"
+    assert body["username"] == "jordan"
     assert body["apps"] == [
         {"app": "OPNsense", "hosts": ["fw.example.com"]},
         {"app": "TrueNAS", "hosts": ["nas.lan:8443"]},

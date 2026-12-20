@@ -6,9 +6,9 @@ const { classify, plan, pickOption, textValue } = require("../lib/formfill.js");
 const input = (hints, extra = {}) => ({ tag: "input", type: "text", autocomplete: "", hints: [].concat(hints), maxLength: 0, ...extra });
 const sel = (hints, options, extra = {}) => ({ tag: "select", type: "", autocomplete: "", hints: [].concat(hints), options, ...extra });
 
-const CARD = { cardholderName: "Jonas B", brand: "Visa", number: "4111 1111 1111 1111", expMonth: "3", expYear: "2029", code: "123" };
+const CARD = { cardholderName: "Jordan B", brand: "Visa", number: "4111 1111 1111 1111", expMonth: "3", expYear: "2029", code: "123" };
 const ID = {
-  title: "Mr", firstName: "Jonas", middleName: "", lastName: "Bogaert", username: "jonasb", company: "Lab", email: "j@example.com",
+  title: "Mr", firstName: "Jordan", middleName: "", lastName: "Example", username: "jordanb", company: "Lab", email: "j@example.com",
   phone: "+32 470 00 00 00", ssn: "", passportNumber: "", licenseNumber: "", address1: "Straat 1", address2: "bus 2", address3: "",
   postalCode: "9000", city: "Gent", state: "Oost-Vlaanderen", country: "BE",
 };
@@ -69,9 +69,9 @@ test("een heel formulier: volledige naam enkel zonder voor- en achternaam, beves
     input(["coupon"]),
   ];
   const out = plan(form, "identity", ID).map(({ index, value }) => [index, value]);
-  assert.deepEqual(out, [[0, "Jonas"], [1, "Bogaert"], [3, "j@example.com"], [4, "j@example.com"], [5, "Straat 1"], [6, "9000"], [7, "Gent"], [8, "BE"]]);
+  assert.deepEqual(out, [[0, "Jordan"], [1, "Example"], [3, "j@example.com"], [4, "j@example.com"], [5, "Straat 1"], [6, "9000"], [7, "Gent"], [8, "BE"]]);
   const single = plan([input(["Naam"]), input(["E-mail"])], "identity", ID).map((x) => x.value);
-  assert.deepEqual(single, ["Jonas Bogaert", "j@example.com"]);
+  assert.deepEqual(single, ["Jordan Example", "j@example.com"]);
 });
 
 test("een kaart: niets in een veld dat niet herkend wordt", () => {
@@ -83,5 +83,5 @@ test("een kaart: niets in een veld dat niet herkend wordt", () => {
     input(["cvc"], { maxLength: 4 }),
     input(["opmerking"]),
   ];
-  assert.deepEqual(plan(form, "card", CARD).map(({ index, value }) => [index, value]), [[0, "Jonas B"], [1, "4111111111111111"], [2, "3"], [3, "2029"], [4, "123"]]);
+  assert.deepEqual(plan(form, "card", CARD).map(({ index, value }) => [index, value]), [[0, "Jordan B"], [1, "4111111111111111"], [2, "3"], [3, "2029"], [4, "123"]]);
 });

@@ -11,11 +11,11 @@ async def _setup(admin, make_client, fake_authentik):
         )
     ).json()
     users = {}
-    for sub in ("jonas", "eva"):
+    for sub in ("jordan", "eva"):
         c = await make_client()
         await c.login(sub)
         users[sub] = (await c.get("/api/v1/me")).json()["id"]
-    for sub in ("jonas", "eva"):
+    for sub in ("jordan", "eva"):
         r = await admin.post_json(
             f"/api/v1/organizations/{org['id']}/members", {"user_id": users[sub], "role": "member"}
         )
@@ -25,8 +25,8 @@ async def _setup(admin, make_client, fake_authentik):
             {"user_id": users[sub], "role": "member"},
         )
         assert r.status_code == 201, r.text
-    # Authentik: jonas via de gehashte uid, eva bestaat er niet; gast zit er enkel in Authentik.
-    fake_authentik.add_person("jonas.bogaert", uid="jonas")
+    # Authentik: jordan via de gehashte uid, eva bestaat er niet; gast zit er enkel in Authentik.
+    fake_authentik.add_person("jordan.bogaert", uid="jordan")
     gast = fake_authentik.add_person("gast")
     return org, team, gast
 
@@ -38,7 +38,7 @@ async def test_create_group_with_parent_then_sync(admin, make_client, fake_authe
     assert (
         plan["name"] == "vaultx:thuis/beheer" and not plan["exists"] and plan["parent_name"] == "vaultx:thuis"
     )
-    assert [p["username"] for p in plan["add"]] == ["jonas.bogaert"]
+    assert [p["username"] for p in plan["add"]] == ["jordan.bogaert"]
     assert [p["reason"] for p in plan["unmapped"]] == ["geen Authentik-gebruiker gevonden"]
 
     r = await admin.post_json(f"{base}/create", {"team_id": team["id"]})
@@ -53,7 +53,7 @@ async def test_create_group_with_parent_then_sync(admin, make_client, fake_authe
     r = await admin.post_json(f"{base}/sync", {"team_id": team["id"]})
     assert r.status_code == 200, r.text
     out = r.json()
-    assert [p["username"] for p in out["in_sync"]] == ["jonas.bogaert"] and out["add"] == []
+    assert [p["username"] for p in out["in_sync"]] == ["jordan.bogaert"] and out["add"] == []
     assert [p["authentik_pk"] for p in out["only_in_authentik"]] == [gast]
     assert gast in child["users"]
 
@@ -68,7 +68,7 @@ async def test_sync_needs_group_and_managers_only(admin, make_client, fake_authe
     base = f"/api/v1/organizations/{org['id']}/authentik-group"
     assert (await admin.post_json(f"{base}/sync", {"team_id": team["id"]})).status_code == 422
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get(f"{base}?team_id={team['id']}")).status_code in (403, 404)
 
 
@@ -86,5 +86,5 @@ async def test_organization_group(admin, make_client, fake_authentik):
     assert plan["scope"] == "organization" and plan["name"] == "vaultx:thuis" and plan["parent_name"] is None
     await admin.post_json(f"{base}/create", {})
     out = (await admin.post_json(f"{base}/sync", {})).json()
-    assert [p["username"] for p in out["in_sync"]] == ["jonas.bogaert"]
+    assert [p["username"] for p in out["in_sync"]] == ["jordan.bogaert"]
     assert fake_authentik.group("vaultx:thuis")["parent"] is None

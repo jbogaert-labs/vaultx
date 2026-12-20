@@ -130,7 +130,7 @@ async def test_follow_feed_adds_newest_then_only_new(app, make_client, admin):
     fake = FakeFeeds()
     app.state.feed_fetcher = fake
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     col = (await c.post_json("/api/v1/links/collections", {"name": "Blogs"})).json()
     url = "https://blog.example.com/feed.xml"
     fake.bodies[url] = _rss(*[(f"https://blog.example.com/{n}", f"Bericht {n}") for n in range(8, 0, -1)])

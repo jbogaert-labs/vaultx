@@ -66,9 +66,9 @@ describe("gebruikersnaam genereren (backlog 277)", () => {
 
   it("genereren: een adres meteen, een woord na het laden van de lijst", async () => {
     const o = (patch: Partial<UsernameOptions>): UsernameOptions => ({ ...USERNAME_DEFAULTS, ...patch });
-    const ctx = { email: "jonas@example.com", website: "https://grafana.example.com/login" };
+    const ctx = { email: "jordan@example.com", website: "https://grafana.example.com/login" };
     // Leeg e-mailadres = dat van de kluis; een eigen adres wint.
-    expect(generateUsername(o({ kind: "plus" }), ctx)).toMatch(/^jonas\+[a-z0-9]{8}@example\.com$/);
+    expect(generateUsername(o({ kind: "plus" }), ctx)).toMatch(/^jordan\+[a-z0-9]{8}@example\.com$/);
     expect(generateUsername(o({ kind: "plus", email: "ik@example.org", tag: "website" }), ctx)).toBe(
       "ik+grafana.example.com@example.org",
     );

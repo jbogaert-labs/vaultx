@@ -9,19 +9,19 @@ from tests.test_vault import bearer, enroll, login_item
 
 
 async def _item(c, account, bw, name: str) -> str:
-    r = await c.post("/api/ciphers", json=login_item(account, name, "jonas", "geheim"), headers=bw)
+    r = await c.post("/api/ciphers", json=login_item(account, name, "jordan", "geheim"), headers=bw)
     assert r.status_code == 200, r.text
     return r.json()["id"]
 
 
 async def test_fill_events_insights_and_stats(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     bw = await bearer(c, account)
     grafana = await _item(c, account, bw, "Grafana")
     proxmox = await _item(c, account, bw, "Proxmox")
 
-    # Iemand anders: zijn items tellen niet mee bij jonas, en jonas kan er niets voor melden.
+    # Iemand anders: zijn items tellen niet mee bij jordan, en jordan kan er niets voor melden.
     other_c = await make_client()
     other = await enroll(other_c, "ander")
     other_bw = await bearer(other_c, other)
@@ -34,7 +34,7 @@ async def test_fill_events_insights_and_stats(make_client):
         {"item_id": proxmox, "host": "pve.lan:8006", "kind": "fill"},
         {"item_id": proxmox, "host": "pve.lan:8006", "kind": "failed"},
         {"item_id": grafana, "host": "grafana.example.com", "kind": "passkey"},
-        {"item_id": foreign, "host": "x.example.com", "kind": "fill"},  # niet van jonas
+        {"item_id": foreign, "host": "x.example.com", "kind": "fill"},  # niet van jordan
         {"item_id": str(uuid.uuid4()), "host": "x.example.com", "kind": "fill"},  # bestaat niet
         {"item_id": grafana, "host": "grafana.example.com", "kind": "fill", "at": old},  # te oud
     ]
@@ -75,7 +75,7 @@ async def test_fill_events_insights_and_stats(make_client):
     assert d["items"][0]["last_failure_at"] and d["items"][1]["last_failure_at"] is None
     assert d["items"][1]["last_passkey_at"] and d["items"][0]["last_passkey_at"] is None
 
-    # De ander ziet niets van jonas.
+    # De ander ziet niets van jordan.
     r = await other_c.get("/api/v1/vault/fill-insights")
     assert r.json()["items"] == []
 

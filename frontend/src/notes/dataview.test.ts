@@ -60,7 +60,7 @@ describe("dataview-lite", () => {
   });
 
   it("LIST en TABLE lezen het concept van de open notitie: velden, inline velden en tags (backlog 128)", () => {
-    const draft = "---\nstatus: klaar\nprioriteit: 3\n---\n# OPNsense\neigenaar:: Jonas\nZie [[Proxmox]] #infra #nieuw";
+    const draft = "---\nstatus: klaar\nprioriteit: 3\n---\n# OPNsense\neigenaar:: Jordan\nZie [[Proxmox]] #infra #nieuw";
     const live = (n: { id: string; body: string }) => (n.id === "OPNsense" ? draft : n.body);
     const run = (src: string) => runDataview(src, index, live);
     // Bewaard: status bezig, prioriteit 1, geen eigenaar, geen #nieuw.
@@ -68,7 +68,7 @@ describe("dataview-lite", () => {
     expect(run('LIST WHERE status = "klaar"').rows.map((r) => r.note.title)).toEqual(["OPNsense", "Proxmox"]);
     const table = run('TABLE prioriteit, eigenaar FROM "Infra" SORT prioriteit DESC');
     expect(table.rows.map((r) => [r.note.title, ...r.values])).toEqual([
-      ["OPNsense", "3", "Jonas"],
+      ["OPNsense", "3", "Jordan"],
       ["Proxmox", "2", null],
     ]);
     expect(run("LIST FROM #nieuw").rows.map((r) => r.note.title)).toEqual(["OPNsense"]);
@@ -102,7 +102,7 @@ describe("dataview-lite: inline velden", () => {
     note(
       "Server A",
       "Infra",
-      "# A\nrol:: hypervisor\n- **ram**:: 64\nTekst met [eigenaar:: Jonas] erin.\n`code:: niet`",
+      "# A\nrol:: hypervisor\n- **ram**:: 64\nTekst met [eigenaar:: Jordan] erin.\n`code:: niet`",
     ),
     note("Server B", "Infra", "rol:: firewall\nram:: 8\nrol:: router"),
   ]);
@@ -111,7 +111,7 @@ describe("dataview-lite: inline velden", () => {
   it("leest sleutel:: waarde, ook vet, in lijsten en tussen haakjes", () => {
     const r = run('TABLE rol, ram, eigenaar FROM "Infra"');
     expect(r.rows.map((x) => x.values)).toEqual([
-      ["hypervisor", "64", "Jonas"],
+      ["hypervisor", "64", "Jordan"],
       [["firewall", "router"], "8", null],
     ]);
   });

@@ -135,11 +135,11 @@ def main() -> None:
 
             step("Inloggen als beheerder")
             fake.next_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/over")
@@ -192,7 +192,7 @@ def main() -> None:
                 page.screenshot(path=str(shots / "over-updates.png"), full_page=True)
             a11y_check(page, "over & updates")
             page.evaluate(
-                "setTimeout(() => { throw new TypeError('e2e kapot voor jonas@example.com') })"
+                "setTimeout(() => { throw new TypeError('e2e kapot voor jordan@example.com') })"
             )
             page.wait_for_timeout(500)
             page.reload()
@@ -210,7 +210,7 @@ def main() -> None:
                 "template=bug_report.yml" in href
                 and "title=Browser%3A+TypeError" in href
             ), href
-            assert "jonas%40example.com" not in href, href
+            assert "jordan%40example.com" not in href, href
             if shots:
                 page.screenshot(path=str(shots / "crashrapporten.png"), full_page=True)
             a11y_check(page, "over & updates (crashrapporten)")

@@ -65,7 +65,7 @@ from tests.bw_crypto import (
     unwrap_user_key,
 )  # noqa: E402
 
-EMAIL = "jonas@example.com"
+EMAIL = "jordan@example.com"
 PASSWORD = "ssh-kluis-master-password"
 CSRF = {"X-VaultX-CSRF": "1"}
 
@@ -501,7 +501,7 @@ def agent_steps(page, ctx, client: PyClient, ui: str, shots: Path | None) -> Non
     user = getpass.getuser()
     sshd_port = free_port()
     deploy = client.create_login(
-        "Deploy git", "jonas", ["ssh://deploy@git.example:2222"]
+        "Deploy git", "jordan", ["ssh://deploy@git.example:2222"]
     )
     local = client.create_login("Lokale sshd", user, [f"ssh://127.0.0.1:{sshd_port}"])
     rsa_private, rsa_public = openssh_text(
@@ -913,11 +913,11 @@ def main() -> None:
 
             step("Inloggen via (nep-)Authentik, kluis activeren en ontgrendelen")
             fake.next_claims = {
-                "sub": "jonas",
+                "sub": "jordan",
                 "email": EMAIL,
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             page.goto(f"{ui}/auth/login?next=/vault")

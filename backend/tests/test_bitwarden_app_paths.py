@@ -16,7 +16,7 @@ from tests.test_vault_orgs import BASE, _enc, _org_cipher, _person
 
 async def test_verify_password_counts_like_a_login(make_client, admin):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account)
 
     r = await c.post(
@@ -39,9 +39,9 @@ async def test_verify_password_counts_like_a_login(make_client, admin):
 
 async def test_password_hint_says_the_same_for_every_address(make_client):
     c = await make_client()
-    await enroll(c, "jonas")
+    await enroll(c, "jordan")
     answers = []
-    for email in ("jonas@example.com", "nobody@example.com"):
+    for email in ("jordan@example.com", "nobody@example.com"):
         r = await c.post("/api/accounts/password-hint", json={"email": email})
         assert r.status_code == 400
         answers.append(r.json()["message"])
@@ -50,7 +50,7 @@ async def test_password_hint_says_the_same_for_every_address(make_client):
 
 async def test_push_token_is_accepted_and_known_device_is_always_no(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     h = await bearer(c, account, identifier="dev-9")
     for path in ("token", "clear-token"):
         for method in ("PUT", "POST"):

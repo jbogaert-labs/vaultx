@@ -39,11 +39,11 @@ async def test_metrics(admin, make_client):
             )
         )
         await db.commit()
-    jonas, _, _, bw = await _person(make_client, "jonas", [])
-    await jonas.post(
+    jordan, _, _, bw = await _person(make_client, "jordan", [])
+    await jordan.post(
         "/api/ciphers", json={"type": 2, "name": "2.a|b|c", "secureNote": {"type": 0}}, headers=bw
     )
-    await jonas.get("/api/sync", headers=bw)
+    await jordan.get("/api/sync", headers=bw)
     token = (await admin.post_json("/api/v1/me/api-keys", {"name": "Prometheus"})).json()["token"]
 
     bot = await make_client()
@@ -61,7 +61,7 @@ async def test_metrics(admin, make_client):
     assert m['vaultx_ldap_outpost_ok{organization="thuis"}'] == 0
     assert m['vaultx_request_duration_seconds_count{endpoint="sync"}'] >= 1
     assert m['vaultx_http_requests_total{status="2xx"}'] >= 1
-    assert "npm-secret" not in r.text and "jonas@example.com" not in r.text
+    assert "npm-secret" not in r.text and "jordan@example.com" not in r.text
 
     # Een gewone gebruiker krijgt niets te zien, ook niet met een eigen sleutel.
     user = await make_client()

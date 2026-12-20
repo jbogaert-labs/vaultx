@@ -32,7 +32,7 @@ from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 CAROL_PW = "carol-haar-eerste-wachtwoord"
 CAROL_PW2 = "carol-haar-tweede-wachtwoord"
 CAROL_PW3 = "carol-na-het-herstel"
-JONAS_PW = "jonas-zijn-vaultx-wachtwoord"
+JORDAN_PW = "jordan-zijn-vaultx-wachtwoord"
 
 
 def password_login(page: Page, ui: str, login: str, password: str) -> None:
@@ -115,16 +115,16 @@ def main() -> None:
             step("Beheerder logt in via (nep-)Authentik")
             admin = new_page()
             fake.next_claims = {
-                "sub": "jonas",
-                "email": "jonas@example.com",
+                "sub": "jordan",
+                "email": "jordan@example.com",
                 "email_verified": True,
-                "preferred_username": "jonas",
-                "name": "Jonas",
+                "preferred_username": "jordan",
+                "name": "Jordan",
                 "groups": ["vaultx-admins"],
             }
             admin.goto(f"{ui}/auth/login?next=/users")
             expect(admin.get_by_role("heading", name="Gebruikers")).to_be_visible()
-            jonas_id = admin.request.get(f"{ui}/api/v1/me").json()["id"]
+            jordan_id = admin.request.get(f"{ui}/api/v1/me").json()["id"]
 
             step("Gewoon account aanmaken")
             admin.get_by_role("button", name="Account aanmaken").click()
@@ -142,12 +142,12 @@ def main() -> None:
 
             step("Beheerder geeft zichzelf ook een wachtwoord")
             admin.locator(".whoami-name").click()
-            expect(admin.get_by_role("heading", name="Jonas")).to_be_visible()
+            expect(admin.get_by_role("heading", name="Jordan")).to_be_visible()
             admin.get_by_role("button", name="Wachtwoord instellen").click()
             dialog = admin.locator("dialog[open]")
             expect(dialog.get_by_text("Het blijft hetzelfde account")).to_be_visible()
-            dialog.get_by_label("Nieuw wachtwoord").fill(JONAS_PW)
-            dialog.get_by_label("Nogmaals").fill(JONAS_PW)
+            dialog.get_by_label("Nieuw wachtwoord").fill(JORDAN_PW)
+            dialog.get_by_label("Nogmaals").fill(JORDAN_PW)
             dialog.get_by_role("button", name="Opslaan").click()
             expect(admin.get_by_text("Je wachtwoord is ingesteld")).to_be_visible()
             expect(admin.get_by_role("button", name="Wachtwoordlogin weghalen")).to_be_visible()
@@ -187,15 +187,15 @@ def main() -> None:
             password_login(carol, ui, "carol@example.com", CAROL_PW2)
             expect(carol.get_by_role("heading", name="Dashboard")).to_be_visible()
 
-            step("Jonas logt in met wachtwoord en komt in hetzelfde account")
-            jonas = new_page()
-            password_login(jonas, ui, "jonas", JONAS_PW)
-            expect(jonas.get_by_role("heading", name="Dashboard")).to_be_visible()
-            me = jonas.request.get(f"{ui}/api/v1/me").json()
-            assert me["id"] == jonas_id and me["is_admin"], me
-            jonas.goto(f"{ui}/users/{jonas_id}")
-            expect(jonas.get_by_text("wachtwoord", exact=True).first).to_be_visible()
-            shot(jonas, "07-sessies-authentik-en-wachtwoord")
+            step("Jordan logt in met wachtwoord en komt in hetzelfde account")
+            jordan = new_page()
+            password_login(jordan, ui, "jordan", JORDAN_PW)
+            expect(jordan.get_by_role("heading", name="Dashboard")).to_be_visible()
+            me = jordan.request.get(f"{ui}/api/v1/me").json()
+            assert me["id"] == jordan_id and me["is_admin"], me
+            jordan.goto(f"{ui}/users/{jordan_id}")
+            expect(jordan.get_by_text("wachtwoord", exact=True).first).to_be_visible()
+            shot(jordan, "07-sessies-authentik-en-wachtwoord")
 
             step("Accountherstel: Carol kan niet meer inloggen en vraagt een herstelcode")
             carol = new_page()
@@ -252,7 +252,7 @@ def main() -> None:
             password_login(carol, ui, "carol", CAROL_PW3)
             expect(carol.get_by_role("heading", name="Dashboard")).to_be_visible()
 
-            step("Onbekend Authentik-account (akadmin): keuzescherm, koppelen aan jonas")
+            step("Onbekend Authentik-account (akadmin): keuzescherm, koppelen aan jordan")
             ak = new_page()
             fake.next_claims = {
                 "sub": "akadmin",
@@ -269,17 +269,17 @@ def main() -> None:
             # Standaard geen nieuwe accounts via Authentik: enkel koppelen (backlog 1/12).
             expect(ak.get_by_role("button", name="Nieuw VaultX-account maken")).to_have_count(0)
             ak.get_by_role("link", name="Koppelen aan mijn bestaande account").click()
-            ak.get_by_label("Gebruikersnaam of e-mail").fill("jonas")
-            ak.get_by_label("Wachtwoord", exact=True).fill(JONAS_PW)
+            ak.get_by_label("Gebruikersnaam of e-mail").fill("jordan")
+            ak.get_by_label("Wachtwoord", exact=True).fill(JORDAN_PW)
             ak.get_by_role("button", name="Inloggen", exact=True).click()
-            ak.get_by_role("button", name="Koppelen aan Jonas").click()
+            ak.get_by_role("button", name="Koppelen aan Jordan").click()
             expect(ak.get_by_text("Gekoppeld.")).to_be_visible()
             shot(ak, "13-gekoppeld")
 
-            step("Voortaan komt akadmin in het account van jonas")
+            step("Voortaan komt akadmin in het account van jordan")
             ak2 = new_page()
-            ak2.goto(f"{ui}/auth/login?next=/users/{jonas_id}")
-            expect(ak2.get_by_role("heading", name="Jonas")).to_be_visible()
+            ak2.goto(f"{ui}/auth/login?next=/users/{jordan_id}")
+            expect(ak2.get_by_role("heading", name="Jordan")).to_be_visible()
             card = ak2.locator(".card", has=ak2.get_by_role("heading", name="Authentik-accounts"))
             expect(card.get_by_role("cell", name="akadmin")).to_be_visible()
             expect(card.get_by_role("link", name="Authentik-account koppelen")).to_be_visible()

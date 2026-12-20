@@ -116,7 +116,7 @@ class Settings(BaseSettings):
     # Na zoveel foute wachtwoorden na elkaar is wachtwoordlogin voor dat account even vergrendeld.
     local_login_max_failed: int = Field(5, ge=1)
     local_login_lockout_minutes: int = Field(15, ge=1)
-    # Authentik is een toevoeging (Jonas, 1/12): je VaultX-wachtwoord werkt ook van buitenaf, maar
+    # Authentik is een toevoeging: je VaultX-wachtwoord werkt ook van buitenaf, maar
     # daar altijd met een tweede stap, een limiet per IP en een ntfy-melding. Zie docs/lan-login.md.
     # true = strenger (oude SSO stap 4): van buitenaf enkel Authentik.
     password_login_lan_only: bool = False
@@ -176,7 +176,7 @@ class Settings(BaseSettings):
     releases_url: str | None = None
     # Link naar de documentatie. Leeg = de map docs/ van de releases-repo op GitHub.
     docs_url: str | None = None
-    # Steun het project (Jonas 14/12): twee knoppen onderaan Over & updates, zonder pop-ups. Standaard de
+    # Steun het project: twee knoppen onderaan Over & updates, zonder pop-ups. Standaard de
     # links van het project; een andere URL kan in Integraties, een lege env-variabele verbergt de knop.
     sponsor_url: str | None = "https://github.com/sponsors/Jonasz1996"
     coffee_url: str | None = "https://buymeacoffee.com/jbogaertlabs"

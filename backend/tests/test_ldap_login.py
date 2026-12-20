@@ -44,7 +44,7 @@ def test_groups_from_member_of():
 async def test_methods_only_once_outpost_is_tested(admin, make_client, fake_authentik, fake_ldap):
     c = await make_client()
     assert (await c.get("/auth/methods")).json()["ldap"] is False
-    assert (await _ldap(c, "jonas", "x")).status_code == 404
+    assert (await _ldap(c, "jordan", "x")).status_code == 404
     org, base, _ = await _setup(admin, fake_authentik, fake_ldap)
     assert (await c.get("/auth/methods")).json()["ldap"] is False  # nog niet getest
     await admin.post_json(f"{base}/test", {})
@@ -54,11 +54,11 @@ async def test_methods_only_once_outpost_is_tested(admin, make_client, fake_auth
 async def test_login_creates_account_and_syncs_groups(admin, make_client, fake_authentik, fake_ldap):
     org = await _ready(admin, fake_authentik, fake_ldap)
     c = await make_client()
-    r = await _ldap(c, "jonas", "authentik-wachtwoord", next="/notes")
+    r = await _ldap(c, "jordan", "authentik-wachtwoord", next="/notes")
     assert r.status_code == 200, r.text
     assert r.json()["redirect_url"] == "/notes"
     me = (await c.get("/api/v1/me")).json()
-    assert me["username"] == "jonas" and me["email"] == "jonas@example.com"
+    assert me["username"] == "jordan" and me["email"] == "jordan@example.com"
     assert [m["organization_id"] for m in me["memberships"]] == [org["id"]]
     assert not me["is_admin"]
     # Uitloggen: geen Authentik-sessie om af te sluiten.
@@ -93,16 +93,16 @@ async def test_wrong_password_mfa_code_and_lockout(admin, make_client, fake_auth
 
     other = await make_client()
     for _ in range(5):
-        r = await _ldap(other, "jonas", "fout")
+        r = await _ldap(other, "jordan", "fout")
         assert r.status_code == 401 and r.json()["detail"] == "Gebruikersnaam of wachtwoord is onjuist"
-    assert (await _ldap(other, "jonas", "authentik-wachtwoord")).status_code == 429
+    assert (await _ldap(other, "jordan", "authentik-wachtwoord")).status_code == 429
 
 
 async def test_login_with_email_uses_bind_account(admin, make_client, fake_authentik, fake_ldap):
     await _ready(admin, fake_authentik, fake_ldap)
     c = await make_client()
-    assert (await _ldap(c, "jonas@example.com", "authentik-wachtwoord")).status_code == 200
-    assert (await c.get("/api/v1/me")).json()["username"] == "jonas"
+    assert (await _ldap(c, "jordan@example.com", "authentik-wachtwoord")).status_code == 200
+    assert (await c.get("/api/v1/me")).json()["username"] == "jordan"
     assert (await _ldap(c, "niemand@example.com", "x")).status_code == 401
 
 
@@ -110,25 +110,25 @@ async def test_outpost_down_and_disabled(admin, make_client, fake_authentik, fak
     await _ready(admin, fake_authentik, fake_ldap)
     c = await make_client()
     fake_ldap.up = False
-    r = await _ldap(c, "jonas", "authentik-wachtwoord")
+    r = await _ldap(c, "jordan", "authentik-wachtwoord")
     assert r.status_code == 502 and "VaultX-wachtwoord" in r.json()["detail"]
     fake_ldap.up = True
     monkeypatch.setattr(get_settings(), "ldap_login_enabled", False)
     assert (await c.get("/auth/methods")).json()["ldap"] is False
-    assert (await _ldap(c, "jonas", "authentik-wachtwoord")).status_code == 404
+    assert (await _ldap(c, "jordan", "authentik-wachtwoord")).status_code == 404
 
 
 async def test_ldap_from_settings_without_outpost_page(make_client, fake_ldap, monkeypatch):
     s = get_settings()
     monkeypatch.setattr(s, "ldap_url", "ldaps://ldap.lan:636")
     monkeypatch.setattr(s, "ldap_base_dn", "dc=example,dc=com")
-    fake_ldap.add_user("jonas", "pw")
+    fake_ldap.add_user("jordan", "pw")
     c = await make_client()
     assert (await c.get("/auth/methods")).json()["ldap"] is True
-    assert (await _ldap(c, "jonas", "pw")).status_code == 200
-    assert fake_ldap.calls[-1] == ("ldaps://ldap.lan:636", "cn=jonas,ou=users,dc=example,dc=com")
+    assert (await _ldap(c, "jordan", "pw")).status_code == 200
+    assert fake_ldap.calls[-1] == ("ldaps://ldap.lan:636", "cn=jordan,ou=users,dc=example,dc=com")
     # Zonder bind-account kan VaultX een e-mailadres niet opzoeken.
-    r = await _ldap(c, "jonas@example.com", "pw")
+    r = await _ldap(c, "jordan@example.com", "pw")
     assert r.status_code == 401 and "gebruikersnaam" in r.json()["detail"]
 
 
@@ -152,7 +152,7 @@ async def test_unknown_identity_never_gets_an_account(
     await _ready(admin, fake_authentik, fake_ldap)
     monkeypatch.setattr(get_settings(), "oidc_new_accounts", False)
     c = await make_client()
-    r = await _ldap(c, "jonas", "authentik-wachtwoord")
+    r = await _ldap(c, "jordan", "authentik-wachtwoord")
     assert r.status_code == 401 and "koppel" in r.json()["detail"]
     users = (await admin.get("/api/v1/users")).json()["items"]
-    assert all(u["username"] != "jonas" for u in users)
+    assert all(u["username"] != "jordan" for u in users)

@@ -17,13 +17,13 @@ def test_scrub_removes_secrets_at_every_depth():
         "client_secret": "s3cr3t",
         "meta": {"certificate_key": "-----BEGIN PRIVATE KEY-----", "letsencrypt_email": "x@y.z"},
         # gitleaks:allow: enkel de kop van een sleutel, verzonnen; scrub moet ze wissen
-        "items": [{"username": "jonas", "password": "pw"}, {"api_token": "t"}],
+        "items": [{"username": "jordan", "password": "pw"}, {"api_token": "t"}],
         "dns_provider_credentials": "dns_cloudflare_api_token = abc",
     }
     assert scrub(data) == {
         "name": "pve",
         "meta": {"letsencrypt_email": "x@y.z"},
-        "items": [{"username": "jonas"}, {}],
+        "items": [{"username": "jordan"}, {}],
     }
 
 
@@ -40,7 +40,7 @@ async def test_export_npm_and_authentik_without_secrets(admin, fake_npm, fake_au
         }
     ]
     fake_npm.objects["access-lists"] = [
-        {"id": 3, "name": "LAN", "items": [{"username": "jonas", "password": "geheim"}], "clients": []}
+        {"id": 3, "name": "LAN", "items": [{"username": "jordan", "password": "geheim"}], "clients": []}
     ]
     fake_authentik.add_oauth2_provider({"name": "Proxmox", "client_secret": "heel-geheim"})
 
@@ -63,7 +63,7 @@ async def test_export_npm_and_authentik_without_secrets(admin, fake_npm, fake_au
     assert data["format"] == "vaultx-config-export/1"
     [npm] = data["npm"]
     assert npm["proxy_hosts"][0]["advanced_config"].startswith("# eigen config")
-    assert npm["access_lists"][0]["items"] == [{"username": "jonas"}]
+    assert npm["access_lists"][0]["items"] == [{"username": "jordan"}]
     assert data["authentik"]["providers_oauth2"][0]["name"] == "Proxmox"
     # Enkel wat standaard uit staat (Pushmeldingen op gsm #298, Bitwarden-apps via Authentik #300,
     # Nieuwere versie #308); de rest staat aan.
@@ -106,7 +106,7 @@ async def test_export_reports_partial_when_authentik_is_down(admin, fake_npm, fa
 
 async def test_only_admins(make_client, admin):
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/config-exports")).status_code == 403
     assert (await user.post_json("/api/v1/config-exports", {})).status_code == 403
 

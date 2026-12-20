@@ -1,10 +1,10 @@
 """Gedeelde kluizen in de webkluis (Chromium via Playwright).
 
-Jonas (beheerder van organisatie Acme) zet de gedeelde kluis aan in de browser, bevestigt Bob,
+Jordan (beheerder van organisatie Acme) zet de gedeelde kluis aan in de browser, bevestigt Bob,
 maakt een collectie "Servers" voor team Ops en bewaart er een item in. Bob is een "Bitwarden-client"
 (Python, onafhankelijke crypto uit backend/tests): hij opent de organisatiesleutel met zijn private
-key, leest het item en maakt er zelf een bij, dat Jonas daarna in de webkluis ziet. Tot slot deelt
-Jonas een persoonlijk item met de gedeelde kluis.
+key, leest het item en maakt er zelf een bij, dat Jordan daarna in de webkluis ziet. Tot slot deelt
+Jordan een persoonlijk item met de gedeelde kluis.
 
     cd frontend && npm ci && npm run build && cd ..
     VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e \\
@@ -163,7 +163,7 @@ def main() -> None:
             page.on("dialog", lambda d: d.accept())
 
             step("Organisatie Acme met team Ops")
-            login(fake, page, ui, "jonas", ["vaultx-admins"])
+            login(fake, page, ui, "jordan", ["vaultx-admins"])
             org = {"slug": "acme", "name": "Acme"}
             r = ctx.request.post(f"{ui}/api/v1/organizations", data=org, headers=CSRF)
             assert r.status == 201, r.text()
@@ -172,7 +172,7 @@ def main() -> None:
                 f"{ui}/api/v1/organizations/{org_id}/teams", data={"slug": "ops", "name": "Ops"}, headers=CSRF
             )
             assert r.status == 201, r.text()
-            login(fake, page, ui, "jonas", ["vaultx-admins", "vaultx:acme:admin"])
+            login(fake, page, ui, "jordan", ["vaultx-admins", "vaultx:acme:admin"])
 
             step("Bob logt in (team Ops) en activeert zijn kluis met een Bitwarden-client")
             bob_ctx = browser.new_context()
@@ -180,7 +180,7 @@ def main() -> None:
             bob = Bob(api, bob_ctx, ui)
             assert bob.sync()["profile"]["organizations"] == []
 
-            step("Jonas activeert en ontgrendelt zijn webkluis")
+            step("Jordan activeert en ontgrendelt zijn webkluis")
             page.get_by_label("Master password", exact=True).fill(PASSWORD)
             page.get_by_label("Herhaal master password").fill(PASSWORD)
             page.get_by_label("Ik begrijp").check()
@@ -220,7 +220,7 @@ def main() -> None:
             nav = page.locator(".wv-nav", has_text="Gedeelde kluizen")
             expect(nav.get_by_text("Servers")).to_be_visible(timeout=30_000)
 
-            step("Jonas bewaart een item in Servers")
+            step("Jordan bewaart een item in Servers")
             page.get_by_role("button", name="+ Nieuw").click()
             page.get_by_role("menuitem", name="Login").click()
             page.get_by_label("Naam", exact=True).fill("Proxmox")
@@ -257,7 +257,7 @@ def main() -> None:
             r = httpx.post(f"{api}/api/ciphers/create", headers=bob.headers, json=body)
             assert r.status_code == 200, r.text
 
-            step("Jonas ziet Bobs item in de webkluis")
+            step("Jordan ziet Bobs item in de webkluis")
             page.get_by_role("button", name="Synchroniseren").click()
             nav.locator("button", has_text="Servers").click()
             expect(page.locator(".wv-items button", has_text="OPNsense")).to_be_visible(timeout=30_000)
@@ -266,7 +266,7 @@ def main() -> None:
             expect(detail.get_by_text("fw-geheim")).to_be_visible()
             shot(page, "02-item-van-bob")
 
-            step("Jonas archiveert OPNsense enkel voor zichzelf: Bob ziet het gewoon (backlog 168)")
+            step("Jordan archiveert OPNsense enkel voor zichzelf: Bob ziet het gewoon (backlog 168)")
             items = page.locator(".wv-items")
             detail.get_by_role("button", name="Archiveren").click()
             expect(items.locator("button", has_text="OPNsense")).to_be_hidden(timeout=30_000)
@@ -314,7 +314,7 @@ def main() -> None:
                 detail.get_by_role("button", name="Downloaden").click()
             assert Path(dl.value.path()).read_bytes() == ATTACHMENT
 
-            step("Carl komt erbij: de webkluis meldt het, Jonas vergelijkt de vingerafdrukzin en bevestigt")
+            step("Carl komt erbij: de webkluis meldt het, Jordan vergelijkt de vingerafdrukzin en bevestigt")
             carl_ctx = browser.new_context()
             login(fake, carl_ctx.new_page(), ui, "carl", ["vaultx:acme/ops"])
             carl = Bob(api, carl_ctx, ui, "carl")

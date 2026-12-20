@@ -29,7 +29,7 @@ async def add_vault_key(c, account, key: SoftKey, name: str = "YubiKey 5C") -> d
 
 async def test_vault_security_key_with_bitwarden_client(make_client):
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     status = (await c.get(VAULT)).json()
     assert status["security_keys_available"] is True and status["security_keys_rp_id"] == "testserver"
     assert status["two_factor_enabled"] is False
@@ -126,7 +126,7 @@ async def test_app_and_key_together_and_removal_needs_proof(make_client):
     from tests.test_bitwarden_parity import _enable_2fa
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey()
     first = await add_vault_key(c, account, key)
     # De authenticator-app erbij: geen nieuwe herstelcode, de eerste blijft gelden
@@ -171,7 +171,7 @@ async def test_recovery_code_and_vault_reset_remove_keys(make_client, admin):
             return await db.scalar(select(func.count()).select_from(WebAuthnCredential))
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     added = await add_vault_key(c, account, SoftKey())
     r = await token(
         c, account.email, account.password_hash, twoFactorToken=added["recovery_code"], twoFactorProvider="8"
@@ -196,7 +196,7 @@ async def test_wrong_key_answers_count_towards_lockout(make_client, monkeypatch)
 
     monkeypatch.setattr(get_settings(), "vault_max_failed_logins", 2)
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     key = SoftKey()
     await add_vault_key(c, account, key)
     stranger = SoftKey()
@@ -214,7 +214,7 @@ async def test_no_security_keys_on_an_ip_address(make_client, monkeypatch):
     from app.core.config import get_settings
 
     c = await make_client()
-    account = await enroll(c, "jonas")
+    account = await enroll(c, "jordan")
     monkeypatch.setattr(get_settings(), "public_url", "https://192.168.1.50")
     assert (await c.get(VAULT)).json()["security_keys_available"] is False
     r = await c.post_json(
@@ -337,7 +337,7 @@ async def test_login_key_removal_and_cli_reset(admin, make_client):
 
 async def test_authentik_account_without_password_cannot_add_login_key(make_client):
     c = await make_client()
-    await c.login("jonas")
+    await c.login("jordan")
     assert (await c.get("/api/v1/me/security-keys")).json()["has_password"] is False
     r = await c.post_json("/api/v1/me/security-keys/options", {"password": "wat-dan-ook"})
     assert r.status_code == 422

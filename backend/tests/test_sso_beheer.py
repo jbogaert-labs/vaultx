@@ -120,7 +120,7 @@ import httpx  # noqa: E402
 from app.services import sso_live, sso_plugins  # noqa: E402
 
 
-def _authentik_like_jonas(fake: FakeAuthentik) -> None:
+def _authentik_like_alex(fake: FakeAuthentik) -> None:
     """Zoals in zijn SSO-documentatie: met de hand gemaakt in Authentik, niet via VaultX."""
     pve = fake.add_oauth2_provider(
         {
@@ -190,7 +190,7 @@ async def test_live_state_from_authentik_matches_catalog_and_lists_the_rest(
     admin, fake_authentik, monkeypatch
 ):
     await _setup(admin, fake_authentik)
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     monkeypatch.setattr(sso_live, "HTTP_TRANSPORT", httpx.MockTransport(_http))
     monkeypatch.setattr(sso_plugins, "HTTP_TRANSPORT", httpx.MockTransport(_http))
 
@@ -242,7 +242,7 @@ async def test_live_state_from_authentik_matches_catalog_and_lists_the_rest(
             "web_url": "https://firewall2.example.com",
             "settings": {
                 "client_id": "opnsense-fw2",
-                "user_map": "jonas=Jonas",
+                "user_map": "jordan=Jordan",
                 "issuer": "https://authentik.example.com/application/o/opnsense-fw2/",
             },
             "already_installed": True,
@@ -278,7 +278,7 @@ async def test_check_in_batches_and_one_odd_app_never_fails_the_rest(admin, fake
     import asyncio
 
     await _setup(admin, fake_authentik)
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
 
     def oidc(slug: str, redirect: str, mode: str = "strict", launch: str | None = None) -> None:
         prov = fake_authentik.add_oauth2_provider(
@@ -353,7 +353,7 @@ async def test_check_in_batches_and_one_odd_app_never_fails_the_rest(admin, fake
 
 async def test_change_settings_in_authentik_with_preview(admin, fake_authentik):
     await _setup(admin, fake_authentik)
-    _authentik_like_jonas(fake_authentik)
+    _authentik_like_alex(fake_authentik)
     fake_authentik.add_group("pve-admins")
     url = "/api/v1/sso-beheer/authentik/proxmoxve"
     change = {

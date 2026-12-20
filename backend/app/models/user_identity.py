@@ -1,4 +1,4 @@
-"""Extra Authentik-identiteiten van een account (bv. akadmin naast jonas): een tweede sleutel tot
+"""Extra Authentik-identiteiten van een account (bv. akadmin naast alex): een tweede sleutel tot
 hetzelfde account. Inloggen ermee verandert niets aan het account (e-mail, groepen, rechten)."""
 
 import uuid

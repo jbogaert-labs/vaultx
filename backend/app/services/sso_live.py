@@ -1,6 +1,6 @@
-"""SSO-overzicht: de echte stand uit Authentik (plugin sso-beheer, Jonas 7/12).
+"""SSO-overzicht: de echte stand uit Authentik (plugin sso-beheer).
 
-Authentik doet de SSO. VaultX leest daar welke applicaties en providers bestaan (ook die Jonas met
+Authentik doet de SSO. VaultX leest daar welke applicaties en providers bestaan (ook die een beheerder met
 de hand maakte), welke groepen toegang hebben, en koppelt ze aan de apps uit de catalogus (op slug
 of host). Een controle per app kijkt of de SSO werkt: provider gekoppeld, discovery of metadata van
 Authentik bereikbaar, provider in een outpost (forward-auth, LDAP), groep gekoppeld, app bereikbaar.

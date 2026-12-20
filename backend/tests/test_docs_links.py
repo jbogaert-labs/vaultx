@@ -85,7 +85,7 @@ ABOUT = (
 
 
 def test_readme_keeps_about_this_project_and_same_structure():
-    """Jonas 14/12: de AI-vermelding onder 'About this project' blijft altijd staan, ongewijzigd; de
+    """de AI-vermelding onder 'About this project' blijft altijd staan, ongewijzigd; de
     Nederlandse README heeft dezelfde opbouw."""
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     nl = (ROOT / "README.nl.md").read_text(encoding="utf-8")

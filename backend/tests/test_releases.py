@@ -124,7 +124,7 @@ async def test_pr_no_longer_in_the_changelog_still_shows_its_number(admin, monke
 
 async def test_only_admins_and_plugin_off_gives_404(admin, make_client):
     user = await make_client()
-    await user.login("jonas")
+    await user.login("jordan")
     assert (await user.get("/api/v1/system/releases")).status_code == 403
     assert (await user.post_json("/api/v1/system/releases/seen", {"release_id": 1})).status_code == 403
     await _plugin(admin, False)

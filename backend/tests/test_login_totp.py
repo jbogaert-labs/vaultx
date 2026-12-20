@@ -108,7 +108,7 @@ async def test_authentik_button_on_the_lan_ip(make_client, monkeypatch):
 
 
 async def test_me_says_whether_the_password_has_a_second_step(admin, make_client):
-    """Jonas 14/12 (vóór publicatie): de webinterface vraagt een beheerder met een wachtwoord maar
+    """de webinterface vraagt een beheerder met een wachtwoord maar
     zonder tweede stap om er een in te stellen; /me zegt of er een is (app of sleutel)."""
     await create(admin)
     c = await make_client()
