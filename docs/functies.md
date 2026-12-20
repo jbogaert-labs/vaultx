@@ -148,7 +148,7 @@ All guides: [README.md](README.md). New? Start with
 - Access per host: members of the organisation, of one team, or all Authentik users, through the existing `vaultx:` group convention
 - Existing providers for the domain are reused; if something fails, VaultX rolls back both NPM and Authentik; removing cleans up what VaultX created
 - Works with an Authentik service account with limited permissions, no superuser token
-- Tested against a real Authentik 2026.8.3 and NPM 2.16.0, with signing in in the browser (also in CI). See [npm.md](npm.md#6-authentik-kant-automatisch-aanmaken)
+- Tested against a real Authentik 2026.8.3 and NPM 2.16.0, with signing in in the browser (also in CI). See [npm.md](npm.md#6-creating-the-authentik-side-automatically)
 
 **Authentik protection in NPM**
 
@@ -156,7 +156,7 @@ All guides: [README.md](README.md). New? Start with
 - A preview first: what VaultX changes, the config before and after, and what blocks it (e.g. "Satisfy Any", an own `location /`)
 - After writing, VaultX checks the host itself; if nginx refuses the config or the host does not point to Authentik, VaultX restores the previous config
 - Journal of every change, and audit log; writing is off by default per connection
-- Tested against a real NPM 2.16.0 (also in CI). See [npm.md](npm.md#5-authentik-bescherming-zetten)
+- Tested against a real NPM 2.16.0 (also in CI). See [npm.md](npm.md#5-putting-authentik-protection-on-a-host)
 
 **Vault for the Bitwarden apps**
 

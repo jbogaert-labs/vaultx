@@ -148,7 +148,7 @@ Every step is in the audit log (`sso_migration.*`).
 
 The same token as for *Protect with Authentik* and *Automatic sign-in*. You set it in VaultX
 itself: *Integrations* > *Authentik API* ([integraties.md](integraties.md)), or as a fallback with
-`VAULTX_AUTHENTIK_API_TOKEN` (permissions in [npm.md](npm.md#6-authentik-kant-automatisch-aanmaken)
+`VAULTX_AUTHENTIK_API_TOKEN` (permissions in [npm.md](npm.md#6-creating-the-authentik-side-automatically)
 and [autologin.md](autologin.md)). Without a token you can already prepare break-glass accounts.
 
 ## Double login

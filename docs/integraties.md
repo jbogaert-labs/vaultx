@@ -14,7 +14,7 @@ the web interface, without an env file and without ClusterForge. Menu on the lef
 **Nginx Proxy Manager** is on this page too: the existing connections with their status and a button
 *Test connection*, and a form to connect NPM (and fill the catalog at once), also with *Test
 connection* before you save. Use a separate NPM account without two-step verification for it
-([npm.md](npm.md#1-een-npm-account-voor-vaultx)). The password is stored encrypted in the database.
+([npm.md](npm.md#1-an-npm-account-for-vaultx)). The password is stored encrypted in the database.
 ClusterForge and dashboards use an API key from your account page.
 
 ## How it works

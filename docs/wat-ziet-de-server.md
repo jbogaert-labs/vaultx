@@ -1,246 +1,246 @@
-# Wat ziet de server?
+# What does the server see?
 
-VaultX bewaart drie soorten gegevens:
+VaultX stores three kinds of data:
 
-1. **End-to-end versleuteld**: enkel je browser of app kan het lezen, met je master password. De
-   server bewaart versleutelde tekst en kan er niet in kijken of zoeken.
-2. **Versleuteld met de sleutel van de server** (`VAULTX_SECRET_KEY`): geheimen die VaultX zelf
-   nodig heeft, zoals het token van Authentik. VaultX opent ze wanneer het ze gebruikt.
-3. **Gewoon leesbaar**: wat VaultX zelf moet tonen, doorzoeken of nakijken, zoals Links en de
-   auditlog.
+1. **End-to-end encrypted**: only your browser or app can read it, with your master password. The
+   server stores encrypted text and cannot look into it or search it.
+2. **Encrypted with the server's key** (`VAULTX_SECRET_KEY`): secrets VaultX itself
+   needs, such as the Authentik token. VaultX opens them when it uses them.
+3. **Plainly readable**: what VaultX itself must show, search or check, such as Links and the
+   audit log.
 
-Daaronder staat per onderdeel wat in welke soort valt, wat er in ntfy-meldingen, logs en back-ups
-terechtkomt en wat andere diensten van VaultX te zien krijgen. Wat er gebeurt als iemand de server
-overneemt, staat in [runbook-server-overgenomen.md](runbook-server-overgenomen.md#what-still-protects-you).
+Below that, per part: what falls into which kind, what ends up in ntfy notifications, logs and backups
+and what other services get to see from VaultX. What happens when someone takes over the server
+is in [runbook-server-overgenomen.md](runbook-server-overgenomen.md#what-still-protects-you).
 
-## In het kort
+## In short
 
-| Onderdeel | Hoe bewaard | Wat VaultX wel ziet |
+| Part | How it is stored | What VaultX does see |
 |-----------|-------------|---------------------|
-| Kluis: items, mappen, bijlagen, versies (Bitwarden-apps, webkluis, Invuller) | end-to-end | soort item, map, favoriet, prullenbak, archief, datums, grootte van bijlagen en de vorm van een item ([meer](#de-kluis)) |
-| SSH-kluis | end-to-end (het zijn kluisitems) | zoals de kluis |
-| Gedeelde kluizen | end-to-end, met de sleutel van de organisatie | de naam van de organisatie, wie lid is, wie welke collectie ziet en welk item in welke collectie staat |
-| Sends | end-to-end; de sleutel staat enkel in het `#`-deel van de link | soort, grootte, datums, hoe vaak geopend, of er een wachtwoord op staat |
-| Noodtoegang | je user key, versleuteld met de publieke sleutel van de vertrouwde persoon | wie wie vertrouwt, de wachttijd, aanvragen |
-| Notities (ook Kanban, Excalidraw, bijlagen en versies) | end-to-end: titel, map, tekst, vastgepind, bestandsnamen | aantal, grootte, datums |
-| **Gepubliceerde notities** (plugin `notities-publiceren`, standaard uit) | **leesbaar**: de pagina die je browser ervan maakte | titel en tekst van die pagina, hoe vaak geopend |
-| Configs-kluis | end-to-end: pad, taal en inhoud samen | aantal, grootte, datums |
-| VaultX-profiel (bladwijzers en instellingen van de Invuller) | end-to-end | welk onderdeel, wanneer, welk toestel |
-| Ontgrendelen met Authentik (Invuller) | je user key, versleuteld met een sleutel die enkel in de extensie staat | welk toestel |
-| **Links**: links, collecties, tags, leesbare kopieën, markeringen, feeds, kapotte links | **leesbaar** | alles: zo kan VaultX erin zoeken en ze nakijken |
-| **Auditlog** | **leesbaar** | wie, wat, wanneer, met IP-adres en browser |
-| Accounts, teams, apps, NPM, Authentik, SSO | leesbaar | alles behalve de geheimen hieronder |
-| Geheimen van de integraties, tweede stap, NPM-wachtwoord | versleuteld met `VAULTX_SECRET_KEY` | VaultX opent ze zelf als het ze nodig heeft |
+| Vault: items, folders, attachments, versions (Bitwarden apps, web vault, Invuller) | end-to-end | item type, folder, favourite, trash, archive, dates, attachment size and the shape of an item ([more](#the-vault)) |
+| SSH vault | end-to-end (they are vault items) | as the vault |
+| Shared vaults | end-to-end, with the organisation's key | the organisation's name, who is a member, who sees which collection and which item is in which collection |
+| Sends | end-to-end; the key is only in the `#` part of the link | type, size, dates, how often opened, whether it has a password |
+| Emergency access | your user key, encrypted with the trusted person's public key | who trusts whom, the waiting time, requests |
+| Notes (also Kanban, Excalidraw, attachments and versions) | end-to-end: title, folder, text, pinned, file names | count, size, dates |
+| **Published notes** (plugin `notities-publiceren`, off by default) | **readable**: the page your browser made of it | title and text of that page, how often opened |
+| Configs vault | end-to-end: path, language and content together | count, size, dates |
+| VaultX profile (Invuller bookmarks and settings) | end-to-end | which part, when, which device |
+| Unlock with Authentik (Invuller) | your user key, encrypted with a key that only lives in the extension | which device |
+| **Links**: links, collections, tags, readable copies, highlights, feeds, broken links | **readable** | everything: that way VaultX can search and check them |
+| **Audit log** | **readable** | who, what, when, with IP address and browser |
+| Accounts, teams, apps, NPM, Authentik, SSO | readable | everything except the secrets below |
+| Integration secrets, second step, NPM password | encrypted with `VAULTX_SECRET_KEY` | VaultX opens them itself when it needs them |
 
-## End-to-end versleuteld
+## End-to-end encrypted
 
-Je browser of app versleutelt alles met je **user key**, en die user key is zelf versleuteld met een
-sleutel uit je master password. Het master password komt nooit op de server: die krijgt een afgeleide
-hash en hasht die nog eens (PBKDF2-SHA256, 600.000 iteraties, eigen salt). Versleuteld wordt met
-EncString type 2 (AES-256-CBC met HMAC-SHA256), zoals Bitwarden. Daarom zoeken de webkluis, *Notities*
-en de *Configs-kluis* in je browser: de server kan dat niet.
+Your browser or app encrypts everything with your **user key**, and that user key is itself encrypted with a
+key from your master password. The master password never reaches the server: it gets a derived
+hash and hashes that once more (PBKDF2-SHA256, 600,000 iterations, own salt). Encryption uses
+EncString type 2 (AES-256-CBC with HMAC-SHA256), like Bitwarden. That is why the web vault, *Notes*
+and the *Configs vault* search in your browser: the server cannot.
 
-### De kluis
+### The vault
 
-Leesbaar voor VaultX:
+Readable for VaultX:
 
-- per item de soort (login, notitie, kaart, identiteit, SSH-sleutel), de map (enkel het id: de naam is
-  versleuteld), favoriet, prullenbak, archief en wanneer het gemaakt en gewijzigd werd. Die heeft
-  VaultX nodig om te synchroniseren;
-- de **vorm** van een item zoals de Bitwarden-apps het sturen: hoeveel adressen, velden en oude
-  wachtwoorden er zijn, hoe een adres vergeleken wordt, of er een TOTP-sleutel of passkey in zit, of
-  het master password opnieuw gevraagd wordt, en enkele datums (zoals wanneer het wachtwoord
-  veranderde). Nooit een waarde: bij Bitwarden zelf is dat net zo;
-- van een bijlage de grootte (naam en inhoud zijn versleuteld);
-- in de versiegeschiedenis (50 per item) dezelfde versleutelde gegevens, plus wie het item verving.
+- per item the type (login, note, card, identity, SSH key), the folder (only the id: the name is
+  encrypted), favourite, trash, archive and when it was created and changed. VaultX
+  needs those to synchronise;
+- the **shape** of an item as the Bitwarden apps send it: how many addresses, fields and old
+  passwords there are, how an address is matched, whether it contains a TOTP key or passkey, whether
+  the master password is asked again, and a few dates (such as when the password
+  changed). Never a value: with Bitwarden itself it is just the same;
+- the size of an attachment (name and content are encrypted);
+- in the version history (50 per item) the same encrypted data, plus who replaced the item.
 
-Wat je browser of de Invuller VaultX bewust vertelt, altijd met enkel het **id** van een item:
+What your browser or the Invuller deliberately tells VaultX, always with only the **id** of an item:
 
-- dat het wachtwoord gelekt is (plugin *Wachtwoordgezondheid*: geen wachtwoord, hash of aantal);
-- de vervaldatum (plugin *Verloopoverzicht*);
-- op welke host de Invuller het invulde, en of de login daarna mislukte (30 dagen bewaard);
-- op *SSO-beheer*: welk item de Invuller voor een app gebruikt.
+- that the password has leaked (plugin *Password health*: no password, hash or count);
+- the expiry date (plugin *Expiry overview*);
+- on which host the Invuller filled it in, and whether the login failed afterwards (kept for 30 days);
+- on *SSO management*: which item the Invuller uses for an app.
 
-Zo kan VaultX een item-id aan een site koppelen, maar niet aan een naam, gebruikersnaam of
-wachtwoord. Ook leesbaar: je **equivalente domeinen** (plugin *domeinen*, zoals bij Bitwarden) en de
-domeinen waarvan de apps een **pictogram** vragen (`/icons/<domein>/icon.png`, zie
-[Andere diensten](#wat-andere-diensten-zien)).
+So VaultX can link an item id to a site, but not to a name, username or
+password. Also readable: your **equivalent domains** (plugin *domeinen*, as with Bitwarden) and the
+domains for which the apps request an **icon** (`/icons/<domain>/icon.png`, see
+[Other services](#what-other-services-see)).
 
-### Gedeelde kluizen, Sends en noodtoegang
+### Shared vaults, Sends and emergency access
 
-- **Gedeelde kluizen**: de sleutel van de organisatie is per lid versleuteld met diens publieke
-  sleutel; ook de namen van collecties zijn versleuteld. Leesbaar: de naam van de organisatie, de leden
-  en teams, wie welke collectie ziet en welk item in welke collectie staat. Bij het bevestigen van een
-  lid versleutelt je browser voor een publieke sleutel van de server: vergelijk de
-  [vingerafdrukzin](bitwarden.md#gedeelde-kluizen-organisaties-en-collecties).
-- **Sends**: naam, notitie, tekst, bestandsnaam en bestand zijn versleuteld. De sleutel staat enkel
-  in het `#`-deel van de link, en dat stuurt een browser nooit naar een server (ook niet naar NPM).
-  Van een wachtwoord bewaart VaultX enkel een HMAC van het bewijs dat de app ervan afleidt. Leesbaar:
-  soort, grootte, verval- en verwijderdatum, hoe vaak geopend (en het maximum), of hij eenmalig of
-  uitgeschakeld is en of je e-mailadres verborgen is. Van een eenmalige Send wist VaultX de inhoud
-  zodra hij geopend is.
-- **Noodtoegang**: je user key, versleuteld met de publieke sleutel van de vertrouwde persoon.
-  VaultX geeft die blob pas vrij na de wachttijd of jouw goedkeuring, en kan hem zelf niet openen.
+- **Shared vaults**: the organisation's key is encrypted per member with their public
+  key; collection names are encrypted too. Readable: the organisation's name, the members
+  and teams, who sees which collection and which item is in which collection. When confirming a
+  member your browser encrypts for a public key from the server: compare the
+  [fingerprint phrase](bitwarden.md#gedeelde-kluizen-organisaties-en-collecties).
+- **Sends**: name, note, text, file name and file are encrypted. The key is only
+  in the `#` part of the link, and a browser never sends that to a server (not to NPM either).
+  Of a password VaultX only stores an HMAC of the proof the app derives from it. Readable:
+  type, size, expiry and deletion date, how often opened (and the maximum), whether it is one-time or
+  disabled and whether your e-mail address is hidden. VaultX deletes the content of a one-time Send
+  as soon as it has been opened.
+- **Emergency access**: your user key, encrypted with the trusted person's public key.
+  VaultX only releases that blob after the waiting time or your approval, and cannot open it itself.
 
-### Notities, Configs-kluis en de rest
+### Notes, Configs vault and the rest
 
-- **Notities**: per notitie één EncString met titel, map, tekst en vastgepind; bijlagen met een
-  versleutelde naam; versies even versleuteld. Kanban-borden en Excalidraw-tekeningen zijn gewone
-  notities (of bijlagen). VaultX Sync voor Obsidian versleutelt op dezelfde manier. Leesbaar:
-  revisie, datums en grootte, en 90 dagen lang het id en tijdstip van een definitief verwijderde
-  notitie (zodat VaultX Sync die op je andere toestellen ook weghaalt).
-  Een notitie die je publiceert (plugin `notities-publiceren`, standaard uit), staat daarnaast als
-  leesbare pagina op de server: titel, tekst en afbeeldingen zoals je browser ze klaarmaakte, zonder
-  bijlagen, geheimen, eigenschappen of links naar andere notities. Van de link bewaart VaultX enkel een
-  hash. Zie [notes.md](notes.md#publiceren).
-- **Configs-kluis**: pad, taal en inhoud samen in één EncString, met het id van het bestand erin (de
-  server kan twee bestanden dus niet ongemerkt omwisselen). Paden komen nooit in de adresbalk. Zie
+- **Notes**: per note one EncString with title, folder, text and pinned; attachments with an
+  encrypted name; versions encrypted the same way. Kanban boards and Excalidraw drawings are regular
+  notes (or attachments). VaultX Sync for Obsidian encrypts the same way. Readable:
+  revision, dates and size, and for 90 days the id and time of a permanently deleted
+  note (so VaultX Sync removes it on your other devices too).
+  A note you publish (plugin `notities-publiceren`, off by default) is also on the server as a
+  readable page: title, text and images as your browser prepared them, without
+  attachments, secrets, properties or links to other notes. Of the link VaultX only stores a
+  hash. See [notes.md](notes.md#publiceren).
+- **Configs vault**: path, language and content together in one EncString, with the file's id in it (so the
+  server cannot swap two files unnoticed). Paths never appear in the address bar. See
   [configs-kluis.md](configs-kluis.md#what-the-server-sees).
-- **VaultX-profiel**: één versleutelde blob per onderdeel (bladwijzers, instellingen), met de naam
-  van het toestel dat hem schreef.
-- **Ontgrendelen met Authentik** (Invuller): de user key, versleuteld met een willekeurige sleutel die
-  enkel in de extensie staat. Zonder die sleutel is de rij in de database waardeloos.
-- **Ontgrendelen met een passkey** (plugin `kluis-passkey`, standaard uit): de user key, versleuteld met
-  een sleutel die enkel de passkey kan maken (PRF). VaultX ziet die sleutel nooit, ook niet bij het
-  ontgrendelen. Zie [bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey).
-- **Sleutelrotatie**: 7 dagen lang de oude versleutelde waarden, om ongedaan te maken
-  ([sleutelrotatie.md](sleutelrotatie.md)). Ook die zijn end-to-end versleuteld.
+- **VaultX profile**: one encrypted blob per part (bookmarks, settings), with the name
+  of the device that wrote it.
+- **Unlock with Authentik** (Invuller): the user key, encrypted with a random key that
+  only lives in the extension. Without that key the row in the database is worthless.
+- **Unlock with a passkey** (plugin `kluis-passkey`, off by default): the user key, encrypted with
+  a key only the passkey can make (PRF). VaultX never sees that key, not even when
+  unlocking. See [bitwarden.md](bitwarden.md#ontgrendelen-met-een-passkey-plugin-kluis-passkey).
+- **Key rotation**: for 7 days the old encrypted values, to undo
+  ([sleutelrotatie.md](sleutelrotatie.md)). Those are end-to-end encrypted too.
 
-## Wat VaultX gewoon leest
+## What VaultX simply reads
 
 ### Links
 
-Links is een bladwijzerbeheerder zoals Linkwarden, **niet** end-to-end versleuteld: adres, titel,
-beschrijving, tags, collecties, de leesbare kopie van een pagina, je markeringen erin (met hun
-notities), feeds en de uitkomst van de controle op kapotte links staan leesbaar in de database. Zo zoekt VaultX in de tekst van duizenden
-pagina's en haalt het pagina's en feeds zelf op. *Bewaren in Links* in de Invuller stuurt het adres,
-de titel en de geselecteerde tekst. Een adres met een token of wachtwoord erin hoort dus in de kluis,
-niet in Links. Een collectie die je deelt (plugin `links-delen`, standaard uit), lezen ook de mensen
-met de link: titels, adressen, beschrijvingen en tags. Van die link bewaart VaultX enkel een hash. Zie
+Links is a bookmark manager like Linkwarden, **not** end-to-end encrypted: address, title,
+description, tags, collections, the readable copy of a page, your highlights in it (with their
+notes), feeds and the outcome of the broken link check are readable in the database. That way VaultX searches the text of thousands of
+pages and fetches pages and feeds itself. *Save in Links* in the Invuller sends the address,
+the title and the selected text. So an address with a token or password in it belongs in the vault,
+not in Links. A collection you share (plugin `links-delen`, off by default) can also be read by the people
+with the link: titles, addresses, descriptions and tags. Of that link VaultX only stores a hash. See
 [links.md](links.md#een-collectie-delen-plugin-links-delen).
 
-### Auditlog
+### Audit log
 
-Per regel: tijd, wie (e-mailadres of gebruikersnaam, of *system*), actie, uitkomst, doel (meestal een
-id), IP-adres, browser (user-agent), request-ID en details. Details zijn ids, aantallen en hosts:
-nooit inhoud, titels, paden of wachtwoorden. Exports en imports staan er met enkel aantallen in.
-Standaard bewaart VaultX alles; met `VAULTX_AUDIT_RETENTION_DAYS` (minstens 90) ruimt het oudere regels
-op ([audit.md](audit.md#retention)).
+Per row: time, who (e-mail address or username, or *system*), action, outcome, target (usually an
+id), IP address, browser (user agent), request ID and details. Details are ids, counts and hosts:
+never content, titles, paths or passwords. Exports and imports are listed with counts only.
+By default VaultX keeps everything; with `VAULTX_AUDIT_RETENTION_DAYS` (at least 90) it cleans up older rows
+([audit.md](audit.md#retention)).
 
-### Accounts, sessies en toestellen
+### Accounts, sessions and devices
 
-- **Gebruikers**: naam, e-mailadres, gebruikersnaam en groepen uit Authentik.
-- **VaultX-wachtwoord** (inloggen zonder Authentik): het gaat bij het aanmelden door VaultX en wordt
-  enkel als Argon2id-hash bewaard. Bij een LDAP-login geeft VaultX het wachtwoord door aan LDAP (een
-  bind) en bewaart het niet.
-- **Sessies** van de webinterface: een hash van het token, het IP-adres, de browser en of Authentik
-  een tweede stap zag.
-- **Bitwarden-apps en de Invuller**: naam van het toestel, soort, versie en laatst gezien; refresh
-  tokens enkel als SHA-256.
-- **Inloggen met apparaat** (plugin): het IP-adres van de aanvraag, om het te tonen aan het toestel
-  dat goedkeurt. De user key gaat versleuteld voor het nieuwe toestel.
-- **Beveiligingssleutels en passkeys**: de publieke sleutel, de naam en wanneer ze laatst gebruikt
-  werden (bij een passkey om te ontgrendelen ook de ingepakte user key hierboven). **API-sleutels**:
-  enkel een hash, met het IP-adres van het laatste gebruik.
+- **Users**: name, e-mail address, username and groups from Authentik.
+- **VaultX password** (signing in without Authentik): it passes through VaultX when signing in and is
+  only stored as an Argon2id hash. With an LDAP login VaultX passes the password on to LDAP (a
+  bind) and does not store it.
+- **Sessions** of the web interface: a hash of the token, the IP address, the browser and whether Authentik
+  saw a second step.
+- **Bitwarden apps and the Invuller**: device name, type, version and last seen; refresh
+  tokens only as SHA-256.
+- **Log in with device** (plugin): the IP address of the request, to show it to the device
+  that approves. The user key goes encrypted for the new device.
+- **Security keys and passkeys**: the public key, the name and when they were last used
+  (for a passkey to unlock also the wrapped user key above). **API keys**:
+  only a hash, with the IP address of the last use.
 
 ### Homelab
 
-Catalogus, NPM-koppelingen en hosts (met hun Advanced-config), het journaal van wijzigingen in NPM,
-de nachtelijke config-export van NPM en Authentik, SSO-migratie, SSO-beheer, teams en
-toegangsaanvragen staan leesbaar in de database, steeds **zonder** wachtwoorden, client secrets of
-tokens. Van een SSO-plugin bewaart VaultX het adres, de SSH-gebruiker en de bevestigde host key;
-het SSH-wachtwoord of de private key van een uitrol nooit ([sso-plugins.md](sso-plugins.md#the-ssh-password-or-private-key)).
+Catalogue, NPM connections and hosts (with their Advanced config), the journal of changes in NPM,
+the nightly config export of NPM and Authentik, SSO migration, SSO management, teams and
+access requests are readable in the database, always **without** passwords, client secrets or
+tokens. Of an SSO plugin VaultX stores the address, the SSH user and the confirmed host key;
+never the SSH password or private key of a rollout ([sso-plugins.md](sso-plugins.md#the-ssh-password-or-private-key)).
 
-## Met de sleutel van de server versleuteld
+## Encrypted with the server's key
 
-Wat VaultX zelf moet gebruiken, kan het ook lezen. Deze gegevens versleutelt het met AES-256-GCM,
-met een sleutel uit `VAULTX_SECRET_KEY` en per waarde een eigen context:
+What VaultX must use itself, it can also read. It encrypts this data with AES-256-GCM,
+with a key from `VAULTX_SECRET_KEY` and a separate context per value:
 
-- alle instellingen van *Integraties*: Authentik-API, ntfy, HIBP, Sync met media (ook het token en
-  de wachtzin), pushrelay, ...;
-- het wachtwoord van het NPM-account, de client secrets van automatische login en het bind-wachtwoord
-  voor LDAP;
-- de geheimen van je authenticator-app (de tweede stap van de kluis en van de VaultX-login) en de
-  API-sleutel van de Bitwarden-CLI.
+- all settings under *Integrations*: Authentik API, ntfy, HIBP, Sync with media (including the token and
+  the passphrase), push relay, ...;
+- the NPM account's password, the client secrets of automatic login and the bind password
+  for LDAP;
+- the secrets of your authenticator app (the second step of the vault and of the VaultX login) and the
+  Bitwarden CLI's API key.
 
-Zonder `VAULTX_SECRET_KEY` is een dump van deze gegevens waardeloos; met de sleutel zijn ze leesbaar.
-Wat ClusterForge in de omgeving zet (`/etc/vaultx/vaultx.env`, zoals `NTFY_TOKEN`), staat daar
-leesbaar voor root en de dienst. Met een andere sleutel gaan precies deze gegevens (en wachtwoorden
-van Sends) niet meer open; de rest werkt gewoon: zie
-[backup.md](backup.md#a-different-vaultx_secret_key) en de controle `geheime-sleutel` van `doctor`.
+Without `VAULTX_SECRET_KEY` a dump of this data is worthless; with the key it is readable.
+What ClusterForge puts in the environment (`/etc/vaultx/vaultx.env`, such as `NTFY_TOKEN`) is
+readable there for root and the service. With a different key exactly this data (and the passwords
+of Sends) no longer opens; the rest just works: see
+[backup.md](backup.md#a-different-vaultx_secret_key) and the `geheime-sleutel` check of `doctor`.
 
-Nooit leesbaar, enkel als hash: het VaultX-wachtwoord, de hash van je master password, tokens van
-sessies en apps, API-sleutels, herstelcodes en het wachtwoord van een Send. **Nooit bewaard**: je
-master password, de sleutel van een Send en het SSH-wachtwoord van een uitrol.
+Never readable, only as a hash: the VaultX password, the hash of your master password, tokens of
+sessions and apps, API keys, recovery codes and the password of a Send. **Never stored**: your
+master password, the key of a Send and the SSH password of a rollout.
 
-## ntfy-meldingen
+## ntfy notifications
 
-Een melding zegt **wat** er gebeurde, met aantallen, een probleem-ID en een link naar de juiste pagina
-in VaultX. Nooit wie, vanaf welk IP-adres of met welke browser (dat staat in de auditlog achter de
-link), en geen namen van items of notities. VaultX haalt e-mailadressen en tokens er voor de
-zekerheid nog eens uit. Meldingen blijven 72 uur in de cache van ntfy. Zie
+A notification says **what** happened, with counts, a problem ID and a link to the right page
+in VaultX. Never who, from which IP address or with which browser (that is in the audit log behind the
+link), and no names of items or notes. VaultX strips e-mail addresses and tokens once more to be
+sure. Notifications stay in ntfy's cache for 72 hours. See
 [ntfy.md](ntfy.md#rules).
 
 ## Logs
 
-- VaultX schrijft naar het journaal van de node (`journalctl -u cf-vaultx`, op een Debian-container
-  `-u vaultx`). Per verzoek een regel met IP-adres, methode, pad met query en status. De inhoud van
-  een verzoek staat er niet in: geen wachtwoorden, kluisinhoud of e-mailadres bij het aanmelden. Wel
-  ids (van items, links, notities) en welke pagina's en functies je gebruikt. Codes en tokens in een
-  adres worden `***` (`access_token`, `code`, `token`, `state` en `ssoToken`, zoals bij inloggen met
-  apparaat of terug van Authentik; vanaf #349), net als wat je zoekt (`q`, `tag` en `search`: Links,
-  gebruikers, catalogus, herstellink) en het domein in `/icons/<domein>/icon.png` (vanaf backlog 231).
-- Fouten en waarschuwingen staan erbij met de request-ID (`X-Request-ID`). VaultX logt daarin ids,
-  aantallen en hosts, geen e-mailadressen, wachtwoorden of tokens. Bij een databasefout laat het de
-  waarden van de query weg (vanaf #348), en ook de waarde die PostgreSQL zelf in zijn melding zet: bij
-  een conflict (`Key (email)=(***) already exists`), een verwijzing die niet bestaat, een rij die een
-  regel breekt of invoer van het verkeerde type (vanaf backlog 232). Tabel, kolom en regel blijven.
-- De nginx op de nodes en NPM loggen elk verzoek ook (IP-adres, pad met query, browser), zonder iets
-  te maskeren. Die codes zijn eenmalig en kort geldig, maar hoe lang zo'n log blijft staan, regel je
-  daar.
+- VaultX writes to the node's journal (`journalctl -u cf-vaultx`, on a Debian container
+  `-u vaultx`). Per request a line with IP address, method, path with query and status. The content of
+  a request is not in it: no passwords, vault content or e-mail address when signing in. It does contain
+  ids (of items, links, notes) and which pages and features you use. Codes and tokens in an
+  address become `***` (`access_token`, `code`, `token`, `state` and `ssoToken`, as with log in with
+  device or coming back from Authentik; since #349), as does what you search for (`q`, `tag` and `search`: Links,
+  users, catalogue, recovery link) and the domain in `/icons/<domain>/icon.png` (since backlog 231).
+- Errors and warnings are included with the request ID (`X-Request-ID`). VaultX logs ids,
+  counts and hosts in them, no e-mail addresses, passwords or tokens. On a database error it leaves out the
+  query values (since #348), and also the value PostgreSQL itself puts in its message: on
+  a conflict (`Key (email)=(***) already exists`), a reference that does not exist, a row that breaks a
+  rule or input of the wrong type (since backlog 232). Table, column and rule stay.
+- The nginx on the nodes and NPM also log every request (IP address, path with query, browser), without masking
+  anything. Those codes are one-time and short-lived, but how long such a log is kept is something you
+  set there.
 
-## Back-ups
+## Backups
 
-- **De nachtelijke `pg_dump`** bevat de hele database. Wat end-to-end versleuteld is, blijft dat
-  (`verify-backup` controleert het); Links, de auditlog (met IP-adressen), accounts en de
-  homelab-config staan er leesbaar in; de geheimen van hierboven enkel met `VAULTX_SECRET_KEY`.
-  `deploy/debian/backup.sh` zet de env-file in dezelfde map als de dump: wie die map heeft, heeft
-  ook het NPM-wachtwoord, de tokens en de geheimen van de tweede stap, al blijft je kluis dicht.
-  Behandel ze als geheim ([backup.md](backup.md)).
-- **De config-export** van NPM en Authentik (elke nacht, in de database) laat elk veld met een geheim
-  weg ([config-export.md](config-export.md)).
-- **Sync met media**: kluizen, notities en de Configs-kluis (end-to-end versleuteld), samen met wat
-  op de server leesbaar is over gebruikers, organisaties en teams (namen, e-mailadressen,
-  KDF-instellingen), alles samen nog eens versleuteld met AES-256-GCM en de wachtzin. Media ziet enkel de kop: tijdstip, instantie, versie,
-  schema en aantallen. Links, Sends, sessies, toestellen en de auditlog gaan niet mee. De wachtzin
-  staat versleuteld in VaultX (nodig om te sturen): wie de server heeft, opent de buitenste laag, niet
-  je kluis ([media-sync.md](media-sync.md#what-is-in-it-and-what-is-not)).
-- **Wat je zelf exporteert** (kluis, notities, Configs-kluis, noodkit) maakt je browser. VaultX krijgt
-  enkel de aantallen, voor de auditlog en een ntfy-melding. Een export zonder wachtwoord staat
-  onversleuteld op je toestel.
+- **The nightly `pg_dump`** contains the whole database. What is end-to-end encrypted stays
+  that way (`verify-backup` checks it); Links, the audit log (with IP addresses), accounts and the
+  homelab config are readable in it; the secrets from above only with `VAULTX_SECRET_KEY`.
+  `deploy/debian/backup.sh` puts the env file in the same folder as the dump: whoever has that folder also
+  has the NPM password, the tokens and the second-step secrets, although your vault stays closed.
+  Treat them as secret ([backup.md](backup.md)).
+- **The config export** of NPM and Authentik (every night, in the database) leaves out every field with a secret
+  ([config-export.md](config-export.md)).
+- **Sync with media**: vaults, notes and the Configs vault (end-to-end encrypted), together with what
+  is readable on the server about users, organisations and teams (names, e-mail addresses,
+  KDF settings), all of it encrypted once more with AES-256-GCM and the passphrase. Media only sees the header: time, instance, version,
+  schema and counts. Links, Sends, sessions, devices and the audit log are not included. The passphrase
+  is stored encrypted in VaultX (needed to send): whoever has the server opens the outer layer, not
+  your vault ([media-sync.md](media-sync.md#what-is-in-it-and-what-is-not)).
+- **What you export yourself** (vault, notes, Configs vault, emergency kit) is made by your browser. VaultX only gets
+  the counts, for the audit log and an ntfy notification. An export without a password is stored
+  unencrypted on your device.
 
-## Wat andere diensten zien
+## What other services see
 
-| Dienst | Wat ze zien | Wanneer |
+| Service | What they see | When |
 |--------|-------------|---------|
-| Websites in je kluis | het IP-adres van VaultX dat hun pictogram ophaalt, niet jouw browser | als een app of de webkluis een pictogram toont; `VAULTX_VAULT_ICONS=false` zet het ophalen uit (de apps vragen het pictogram dan nog wel aan VaultX, zet het ook in de app uit) |
-| Websites in Links | het IP-adres van VaultX, zonder cookies | plugins `links-archief`, `links-controle` en `links-rss` (standaard uit) |
-| Have I Been Pwned | de eerste 5 tekens van de SHA-1 van een wachtwoord, vanaf het IP-adres van VaultX | plugin `wachtwoordgezondheid`; uit met *Integraties* > HIBP of `VAULTX_HIBP_ENABLED=false` |
-| Wie een gedeelde collectie opent | de titels, adressen, beschrijvingen, tags en datums van de links in die collectie, niet wie deelde | plugin `links-delen` (standaard uit), enkel met een geheime link die je zelf maakte |
-| 2FA Directory | enkel het IP-adres van VaultX dat hoogstens eens per week de lijst met sites ophaalt; niet welke sites in je kluis staan (je browser vergelijkt) | plugin `tweestap-mogelijk` (standaard uit) |
-| Pushrelay van Bitwarden | willekeurige id's, het pushtoken van de app, het soort wijziging en het id van het item | plugin `push` (standaard uit), [bitwarden-gsm.md](bitwarden-gsm.md) |
-| media | de versleutelde snapshot en de kop | plugin `media-sync` |
-| ntfy | de tekst van de meldingen | plugin `ntfy` |
-| GitHub | dat VaultX naar een nieuwere versie vraagt (van VaultX, en de laatste release van Authentik en NPM) | plugin `updates` (standaard uit), enkel als een beheerder kijkt |
-| Authentik | elke aanmelding via Authentik, en wat VaultX met zijn token opvraagt of wijzigt | met de Authentik-koppeling |
-| NPM | wat VaultX met het serviceaccount opvraagt of wijzigt | met een NPM-koppeling |
+| Websites in your vault | the IP address of VaultX fetching their icon, not your browser | when an app or the web vault shows an icon; `VAULTX_VAULT_ICONS=false` turns fetching off (the apps then still ask VaultX for the icon; turn it off in the app too) |
+| Websites in Links | the IP address of VaultX, without cookies | plugins `links-archief`, `links-controle` and `links-rss` (off by default) |
+| Have I Been Pwned | the first 5 characters of the SHA-1 of a password, from the IP address of VaultX | plugin `wachtwoordgezondheid`; off with *Integrations* > HIBP or `VAULTX_HIBP_ENABLED=false` |
+| Whoever opens a shared collection | the titles, addresses, descriptions, tags and dates of the links in that collection, not who shared | plugin `links-delen` (off by default), only with a secret link you made yourself |
+| 2FA Directory | only the IP address of VaultX fetching the list of sites at most once a week; not which sites are in your vault (your browser compares) | plugin `tweestap-mogelijk` (off by default) |
+| Bitwarden push relay | random ids, the app's push token, the kind of change and the id of the item | plugin `push` (off by default), [bitwarden-gsm.md](bitwarden-gsm.md) |
+| media | the encrypted snapshot and the header | plugin `media-sync` |
+| ntfy | the text of the notifications | plugin `ntfy` |
+| GitHub | that VaultX asks for a newer version (of VaultX, and the latest release of Authentik and NPM) | plugin `updates` (off by default), only when an administrator looks |
+| Authentik | every sign-in through Authentik, and what VaultX requests or changes with its token | with the Authentik connection |
+| NPM | what VaultX requests or changes with the service account | with an NPM connection |
 
-## Wat je zelf kan doen
+## What you can do yourself
 
-- Een **lang, uniek master password**: wie de server heeft, moet het raden om iets te lezen.
-- Geen geheimen in **Links** (adres, titel of beschrijving): dat hoort in de kluis.
-- Een **bewaartermijn** voor de auditlog als je niet jaren aan IP-adressen wil bewaren.
-- **Plugins uit** die je niet gebruikt (*Instellingen > Plugins*): wat uit staat, contacteert niemand.
-- **Back-ups en de env-file** niet samen op een plaats die anderen kunnen lezen.
-- Ontgrendel niets in de browser als je vermoedt dat de server overgenomen is: de code van de webkluis
-  komt van de server ([runbook-server-overgenomen.md](runbook-server-overgenomen.md)).
+- A **long, unique master password**: whoever has the server must guess it to read anything.
+- No secrets in **Links** (address, title or description): those belong in the vault.
+- A **retention period** for the audit log if you do not want to keep years of IP addresses.
+- **Turn off plugins** you do not use (*Settings > Plugins*): what is off contacts nobody.
+- Do not keep **backups and the env file** together in a place others can read.
+- Do not unlock anything in the browser if you suspect the server has been taken over: the web vault's code
+  comes from the server ([runbook-server-overgenomen.md](runbook-server-overgenomen.md)).

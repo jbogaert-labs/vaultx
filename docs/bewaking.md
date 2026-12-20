@@ -117,7 +117,7 @@ OK      npm NPM       http://192.168.10.x:81 aangemeld (NPM 2.16.0)
   het `pip`-commando voor die venv en `systemctl restart cf-vaultx`. **INFO**: geen `requirements.txt`
   naast de code. Nooit een fout: een node met oudere versies draait meestal gewoon (en ontbreekt een
   pakket, dan start VaultX niet en draait ook `doctor` niet: zie
-  [clusterforge.md](clusterforge.md#wanneer-wat)).
+  [clusterforge.md](clusterforge.md#when-to-do-what)).
 - **geheime-sleutel**: gaat alles open wat VaultX zelf met `VAULTX_SECRET_KEY` versleutelde? Dat zijn
   de waarden in *Integraties*, de wachtwoorden van NPM-koppelingen, de client secrets van automatische
   login, het bindwachtwoord van de LDAP-outpost, de authenticator-apps van kluizen en van VaultX-logins

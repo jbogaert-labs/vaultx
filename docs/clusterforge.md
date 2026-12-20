@@ -1,54 +1,54 @@
-# VaultX beheren met ClusterForge
+# Managing VaultX with ClusterForge
 
-Eén plaats voor het dagelijkse beheer van VaultX als ClusterForge-cluster: updaten, terugdraaien,
-een back-up controleren en terugzetten. De details staan in de gelinkte documenten.
+One place for the day-to-day management of VaultX as a ClusterForge cluster: updating, rolling back,
+checking a backup and restoring it. The details are in the linked documents.
 
-## Opbouw
+## Layout
 
-| Wat | Waar |
+| What | Where |
 |---|---|
-| Nodes | `vaultx`, `vaultx2`, `vaultx3` op 192.168.1.157, .158, .159 |
-| VIP (upstream in NPM) | 192.168.1.160, poort 80 |
-| PostgreSQL (gedeeld) | 192.168.1.161:5432, op node 157 |
-| Dienst op elke node | `cf-vaultx.service` (`vaultx.service` staat uit, dat is normaal) |
-| Nachtelijke back-up | node 157, `/var/backups/vaultx` (rond 03:15) |
+| Nodes | `vaultx`, `vaultx2`, `vaultx3` on 192.168.1.157, .158, .159 |
+| VIP (upstream in NPM) | 192.168.1.160, port 80 |
+| PostgreSQL (shared) | 192.168.1.161:5432, on node 157 |
+| Service on every node | `cf-vaultx.service` (`vaultx.service` is disabled, that is normal) |
+| Nightly backup | node 157, `/var/backups/vaultx` (around 03:15) |
 
-De commando's hieronder gebruiken de paden van de VaultX-template: code in `/opt/vaultx`, venv in
-`/opt/vaultx/venv`, instellingen in `/etc/vaultx/vaultx.env`. Wijken ze af op een node, dan toont
-`systemctl cat cf-vaultx` de juiste. Alle commando's als root.
+The commands below use the paths of the VaultX template: code in `/opt/vaultx`, venv in
+`/opt/vaultx/venv`, settings in `/etc/vaultx/vaultx.env`. If they differ on a node,
+`systemctl cat cf-vaultx` shows the right ones. All commands as root.
 
-Kort voor elk commando met de app (`doctor`, `verify-backup`, `audit-prune`, ...):
+Shorthand for every command with the app (`doctor`, `verify-backup`, `audit-prune`, ...):
 
 ```bash
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
 alias vx='/opt/vaultx/venv/bin/python -m app.cli'
 ```
 
-## Updaten
+## Updating
 
-1. **Preflight, vóór elke update**: vraag VaultX wat de nieuwe commit meebrengt. Via de API, zonder
-   SSH (ClusterForge kan dit zelf doen vóór *Toepassen*), of op een node met `vx preflight`; hoe
-   staat bij [Preflight](#preflight-wat-brengt-de-nieuwe-commit-mee). Er verandert niets. Lees het
-   antwoord zo:
+1. **Preflight, before every update**: ask VaultX what the new commit brings. Through the API, without
+   SSH (ClusterForge can do this itself before *Apply*), or on a node with `vx preflight`; how is
+   described under [Preflight](#preflight-what-does-the-new-commit-bring). Nothing changes. Read the
+   answer like this:
 
-   | In het antwoord | Betekent | Doe |
+   | In the answer | Means | Do |
    |---|---|---|
-   | alles `false`, `migrations.added` leeg | enkel code | gewoon updaten; terugdraaien = de vorige commit terugzetten |
-   | `migrations.added` niet leeg | nieuwe migraties; de eerste node die start voert ze uit onder de lock | stap 4 (verse dump) is dan verplicht. Noteer `current.migrations`: dat is de migratie om naar terug te gaan |
-   | `pip_install: true` | andere Python-pakketten (`requirements.added`, `changed`, `removed`) | de update moet `pip install -r backend/requirements.txt` doen in de venv van **elke** node. Doet de template van ClusterForge dat niet bij het herbouwen, dan start `cf-vaultx` op de nieuwe code niet (`ModuleNotFoundError` in `journalctl -u cf-vaultx`): draai dan per node `/opt/vaultx/venv/bin/pip install -r /opt/vaultx/backend/requirements.txt && systemctl restart cf-vaultx`. Stap 3 faalt in dat geval ook: sla hem over. Daarna zegt `doctor --only pakketten` per node of de venv klopt |
-   | `downgrade: true` | de commit is **ouder** dan wat er draait; zijn code kent de migraties in `migrations.removed` niet | meestal een verkeerde commit: stop en kijk *Versie van VaultX* na. Wil je echt terug, volg dan [Terugdraaien](#terugdraaien): eerst het schema terug (of de dump), pas daarna de oude commit. Anders weigert VaultX alle wijzigingen |
-   | `database.matches_current: false` | de database staat niet op de migratie van de code die nu draait | een vorige update liep half, of een node draait nog oude code: eerst `vx doctor` op elke node en dat oplossen. Staat `matches_target` al op `true`, dan is deze update al (deels) gebeurd |
-   | `migration_seconds` (vanaf #345), en per migratie `scans` | hoe lang de nieuwe migraties ongeveer duren: een migratie die elke rij van een tabel doorloopt (bv. 0068, de index over de tekst van links) zegt dat, en de preflight telt die rijen | niets, maar reken erop: zo lang is de eerste node na de update bezig voor hij antwoordt, de andere wachten op de lock. Vanaf 10 seconden staat het ook bij de notities |
-   | `changelog.added` met `action: true` | een nieuwe PR zegt iets bij de update (kolom *Bij de update* van [CHANGELOG.md](../CHANGELOG.md), in `on_update`); `kind: doen` = er moet iets gebeuren, `kind: weten` = enkel uitleg (vanaf #270) | stap 2. De tekstversie toont dit onderaan, onder *Bij de update* |
+   | everything `false`, `migrations.added` empty | code only | just update; rolling back = putting the previous commit back |
+   | `migrations.added` not empty | new migrations; the first node that starts runs them under the lock | step 4 (fresh dump) is then required. Note `current.migrations`: that is the migration to go back to |
+   | `pip_install: true` | different Python packages (`requirements.added`, `changed`, `removed`) | the update must run `pip install -r backend/requirements.txt` in the venv of **every** node. If the ClusterForge template does not do that when rebuilding, `cf-vaultx` does not start on the new code (`ModuleNotFoundError` in `journalctl -u cf-vaultx`): then run `/opt/vaultx/venv/bin/pip install -r /opt/vaultx/backend/requirements.txt && systemctl restart cf-vaultx` per node. Step 3 fails in that case too: skip it. Afterwards `doctor --only pakketten` says per node whether the venv is right |
+   | `downgrade: true` | the commit is **older** than what is running; its code does not know the migrations in `migrations.removed` | usually a wrong commit: stop and check *VaultX version*. If you really want to go back, follow [Rolling back](#rolling-back): first the schema back (or the dump), only then the old commit. Otherwise VaultX refuses all changes |
+   | `database.matches_current: false` | the database is not at the migration of the code that runs now | a previous update ran halfway, or a node still runs old code: first `vx doctor` on every node and fix that. If `matches_target` is already `true`, this update has already (partly) happened |
+   | `migration_seconds` (since #345), and `scans` per migration | roughly how long the new migrations take: a migration that goes through every row of a table (e.g. 0068, the index over the text of links) says so, and the preflight counts those rows | nothing, but plan for it: that is how long the first node is busy after the update before it answers; the others wait for the lock. From 10 seconds it is also in the notes |
+   | `changelog.added` with `action: true` | a new PR says something about the update (column *On update* of [CHANGELOG.md](../CHANGELOG.md), in `on_update`); `kind: doen` = something must be done, `kind: weten` = explanation only (since #270) | step 2. The text version shows this at the bottom, under *On update* |
 
-2. **Wat er *Bij de update* moet gebeuren** (bv. een instelling, een nginx-regel of een nieuwe
-   versie van de extensie): de preflight toont de PR's die erbij komen met hun kolom *Bij de update*
-   uit [CHANGELOG.md](../CHANGELOG.md) (`changelog.added`; `action: false` = niets te doen). Doe wat
-   er staat, vóór of na de update zoals de tekst zegt. Zonder `changelog` in het antwoord (een
-   bundel zonder `CHANGELOG.md`): kijk zelf in CHANGELOG.md.
-3. **Controleer de back-up van vannacht, met de migraties van de nieuwe versie** (optioneel, maar
-   dan weet je vooraf dat de update op je echte data werkt). Op de node met de back-ups, met de
-   code van de *nieuwe* versie in een tijdelijke map (uit de repo waar die commit staat):
+2. **What must happen *On update*** (e.g. a setting, an nginx line or a new
+   version of the extension): the preflight shows the PRs that come with it with their *On update* column
+   from [CHANGELOG.md](../CHANGELOG.md) (`changelog.added`; `action: false` = nothing to do). Do what
+   it says, before or after the update as the text says. Without `changelog` in the answer (a
+   bundle without `CHANGELOG.md`): look in CHANGELOG.md yourself.
+3. **Check last night's backup with the migrations of the new version** (optional, but
+   then you know in advance that the update works on your real data). On the node with the backups, with the
+   code of the *new* version in a temporary folder (from the repository that has that commit):
 
    ```bash
    git -C /tmp clone -q https://github.com/jbogaert-labs/vaultx vaultx-nieuw && git -C /tmp/vaultx-nieuw checkout -q <commit>
@@ -56,323 +56,323 @@ alias vx='/opt/vaultx/venv/bin/python -m app.cli'
      "$(ls -1 /var/backups/vaultx/vaultx-*.dump | tail -n 1)"
    ```
 
-   Nieuwe Python-pakketten in die versie (`pip_install: true`)? Dan faalt dit met een
-   `ModuleNotFoundError`; sla de stap dan over of gebruik de nachtelijke controle na de update.
-4. **Verse dump vlak voor de update** (je terugweg als er een migratie in zit), op node 157:
+   New Python packages in that version (`pip_install: true`)? Then this fails with a
+   `ModuleNotFoundError`; skip the step or use the nightly check after the update.
+4. **Fresh dump right before the update** (your way back if there is a migration), on node 157:
 
    ```bash
    runuser -u postgres -- pg_dump -Fc vaultx > /var/backups/vaultx/vaultx-$(date +%Y%m%d-%H%M%S).dump
    ```
 
-5. **ClusterForge**: open de cluster *vaultx* > **Wijzigen** > zet *Versie van VaultX* op de
-   **merge-commit** (niet `main`: ClusterForge bouwt enkel opnieuw als de waarde verandert) >
-   **Toepassen**. ClusterForge bouwt node per node opnieuw, zet de nginx-config en voert de
-   migraties uit onder een slot (maar één node tegelijk).
-6. **Nakijken**, op elke node of via de API (zie [bewaking.md](bewaking.md#na-een-update-doctor)):
+5. **ClusterForge**: open the cluster *vaultx* > **Change** > set *VaultX version* to the
+   **merge commit** (not `main`: ClusterForge only rebuilds when the value changes) >
+   **Apply**. ClusterForge rebuilds node by node, sets the nginx config and runs the
+   migrations under a lock (only one node at a time).
+6. **Check**, on every node or through the API (see [bewaking.md](bewaking.md#na-een-update-doctor)):
 
    ```bash
    vx doctor
    curl -fsS http://192.168.1.157/health/ready; curl -fsS http://192.168.1.158/health/ready; curl -fsS http://192.168.1.159/health/ready
    ```
 
-   Verwacht overal `OK` en `"migrations": "ok"`. De controle `nodes` zegt of elke node dezelfde
-   commit draait (en of de service hier herstartte); een node die achterloopt staat er als *LET OP*,
-   ook op het dashboard. Daarna in de Bitwarden-extensie *Synchroniseren*.
+   Expect `OK` everywhere and `"migrations": "ok"`. The `nodes` check says whether every node runs the same
+   commit (and whether the service restarted here); a node that lags behind shows as *WARNING*,
+   also on the dashboard. Then *Sync* in the Bitwarden extension.
 
-**Tijdens** de update draaien even oude en nieuwe nodes naast elkaar. Een node met oude code ziet
-dat het schema al nieuwer is en weigert dan wijzigingen met "VaultX wordt bijgewerkt" (503, de
-apps proberen opnieuw); lezen, inloggen en sync blijven werken. Zie
+**During** the update, old and new nodes briefly run side by side. A node with old code sees
+that the schema is already newer and then refuses changes with "VaultX is being updated" (503, the
+apps retry); reading, signing in and sync keep working. See
 [bewaking.md](bewaking.md#schrijven-tijdens-een-rollende-update).
 
-### Preflight: wat brengt de nieuwe commit mee?
+### Preflight: what does the new commit bring?
 
-Vóór je *Versie van VaultX* wijzigt, op één node (of door ClusterForge zelf):
+Before you change *VaultX version*, on one node (or by ClusterForge itself):
 
 ```
 git -C /opt/vaultx fetch origin && git -C /opt/vaultx worktree add /tmp/vaultx-nieuw <commit>
 cd /opt/vaultx/backend && set -a && . /etc/vaultx/vaultx.env && set +a
-/opt/vaultx/venv/bin/python -m app.cli preflight /tmp/vaultx-nieuw      # of --json
+/opt/vaultx/venv/bin/python -m app.cli preflight /tmp/vaultx-nieuw      # or --json
 git -C /opt/vaultx worktree remove /tmp/vaultx-nieuw
 ```
 
-Werkt ook met een uitgepakte tarball van die commit in plaats van een worktree. Je ziet de nieuwe
-migraties (met omschrijving), nieuwe of gewijzigde regels in `backend/requirements.txt` (dan hoort
-`pip install` bij de update, bv. `asyncssh[bcrypt]`), een waarschuwing als het terug naar oudere
-code gaat, en onderaan **Bij de update**: de PR's die er volgens `CHANGELOG.md` bij komen en wat
-je bij elk moet doen (de rest staat op één regel *Niets te doen voor …*). `--json` volgt [`contract/preflight.schema.json`](contract/preflight.schema.json).
+Also works with an unpacked tarball of that commit instead of a worktree. You see the new
+migrations (with description), new or changed lines in `backend/requirements.txt` (then
+`pip install` is part of the update, e.g. `asyncssh[bcrypt]`), a warning if it goes back to older
+code, and at the bottom **On update**: the PRs that come with it according to `CHANGELOG.md` and what
+you must do for each (the rest is on one line *Nothing to do for …*). `--json` follows [`contract/preflight.schema.json`](contract/preflight.schema.json).
 
-**Hoe lang duurt de update?** (vanaf een node met #345) Een migratie die elke rij van een tabel leest
-of herschrijft, zegt dat zelf (`preflight_scans` in het migratiebestand), en de preflight telt die
-rijen in de database van de node. Onder de migratie staat dan bv.:
+**How long does the update take?** (from a node with #345) A migration that reads or rewrites every row of a table
+says so itself (`preflight_scans` in the migration file), and the preflight counts those
+rows in the node's database. Under the migration it then says, for example:
 
 ```text
-  + migratie 0068: Zoeken in bewaarde pagina's in Links (backlog 206)
-      bouwt een index over de tekst van 12.345 links: reken op ongeveer 50 seconden
-* De nieuwe migraties doorlopen grote tabellen: reken op ongeveer 50 seconden voor de eerste node die start (de andere nodes wachten tot ze klaar is).
+  + migration 0068: Search in saved pages in Links (backlog 206)
+      builds an index over the text of 12,345 links: count on about 50 seconds
+* The new migrations go through large tables: count on about 50 seconds for the first node that starts (the other nodes wait until it is done).
 ```
 
-Het is een voorzichtige schatting (gemeten op een snelle machine, gedeeld door drie). Een heel grote
-tabel (meer dan een miljoen rijen) telt de preflight niet: dan staat er *ongeveer* bij het aantal,
-volgens de statistiek van PostgreSQL. Zonder database staat er *niet geteld*.
+It is a cautious estimate (measured on a fast machine, divided by three). A very large
+table (more than a million rows) is not counted by the preflight: then the number says *about*,
+according to PostgreSQL's statistics. Without a database it says *not counted*.
 
-**Waarom zie ik *Bij de update* niet?** De preflight is code van de VaultX die **nu** op de node
-staat (`/opt/vaultx`); de nieuwe commit wordt enkel gelezen. Een nieuw onderdeel van de preflight
-zelf zie je dus pas bij de update ná de update die het binnenbracht. *Bij de update* kwam met #248
-(merge-commit `8da8021`): draait de node een oudere commit, dan stopt de uitvoer na de migraties en
-`pip`, ook via de API. Vergelijk dan zelf de twee `CHANGELOG.md`'s; de nieuwe rijen zijn precies
-wat *Bij de update* zou tonen (laatste kolom = wat je moet doen):
+**Why don't I see *On update*?** The preflight is code of the VaultX that is **now** on the node
+(`/opt/vaultx`); the new commit is only read. So a new part of the preflight
+itself only shows at the update after the update that brought it in. *On update* came with #248
+(merge commit `8da8021`): if the node runs an older commit, the output stops after the migrations and
+`pip`, also through the API. Then compare the two `CHANGELOG.md` files yourself; the new rows are exactly
+what *On update* would show (last column = what you must do):
 
 ```
 diff /opt/vaultx/CHANGELOG.md /tmp/vaultx-nieuw/CHANGELOG.md | grep '^> | #'
 ```
 
-Vanaf een node met `8da8021` of nieuwer toont de preflight het zelf, bijvoorbeeld van `8da8021`
-naar een commit met #256 tot #263:
+From a node with `8da8021` or newer the preflight shows it itself, for example from `8da8021`
+to a commit with #256 to #263:
 
 ```text
-Nu:     VaultX 0.7.0, migratie 0056
-Straks: VaultX 0.7.0, migratie 0057
-  + migratie 0057: Nodes: welke commit de service op elke VaultX-node draait (doctor en dashboard)
-* 1 nieuwe migratie(s): de eerste node die start voert ze uit onder de lock; oude nodes blijven werken (database 'ahead').
-* 2 PR('s) vragen iets bij de update (#262, #258): zie Bij de update (changelog.added).
-Bij de update (CHANGELOG.md, 8 nieuwe PR('s)):
-  #262 Draaien alle nodes dezelfde versie?, migratie 0057
-      -> niets. De nodes melden zich vanzelf na de herstart; vanaf de update daarna ziet vx doctor (of --only nodes) een node die achterloopt
-  #258 ntfy-melding bij een volledige export
-      -> niets (standaard aan)
-  Niets te doen voor #263, #261, #260, #259, #257, #256.
+Now:    VaultX 0.7.0, migration 0056
+Later:  VaultX 0.7.0, migration 0057
+  + migration 0057: Nodes: which commit the service runs on every VaultX node (doctor and dashboard)
+* 1 new migration(s): the first node that starts runs them under the lock; old nodes keep working (database 'ahead').
+* 2 PR(s) ask for something on update (#262, #258): see On update (changelog.added).
+On update (CHANGELOG.md, 8 new PR(s)):
+  #262 Do all nodes run the same version?, migration 0057
+      -> nothing. The nodes report themselves after the restart; from the next update on vx doctor (or --only nodes) sees a node that lags behind
+  #258 ntfy notification on a full export
+      -> nothing (on by default)
+  Nothing to do for #263, #261, #260, #259, #257, #256.
 ```
 
-Een PR met meer dan enkel "niets" in *Bij de update* staat er apart bij, ook als het om uitleg
-gaat ("niets (standaard aan)"): lees die regels, de rest zit samen op de laatste regel. Vanaf een
-node met #270 splitst de preflight die regels in **Te doen** (er moet iets gebeuren) en **Goed om te
-weten (niets te doen)** (de kolom begint met "niets" of "geen" en zegt er iets bij), en in `--json`
-heeft elke rij `kind`: `doen`, `weten` of `niets` (`action` blijft `true` voor alles behalve
-`niets`). Dezelfde update als hierboven ziet er dan zo uit:
+A PR with more than just "nothing" in *On update* is listed separately, also when it is an explanation
+("nothing (on by default)"): read those lines, the rest is together on the last line. From a
+node with #270 the preflight splits those lines into **To do** (something must be done) and **Good to
+know (nothing to do)** (the column starts with "nothing" or "none" and adds something), and in `--json`
+every row has `kind`: `doen`, `weten` or `niets` (`action` stays `true` for everything except
+`niets`). The same update as above then looks like this:
 
 ```text
-* 1 nieuwe migratie(s): de eerste node die start voert ze uit onder de lock; oude nodes blijven werken (database 'ahead').
-* 2 PR('s) met uitleg, maar niets te doen (#262, #258): zie Bij de update.
-Bij de update (CHANGELOG.md, 8 nieuwe PR('s)):
-  Goed om te weten (niets te doen):
-  #262 Draaien alle nodes dezelfde versie?, migratie 0057
-      -> niets. De nodes melden zich vanzelf na de herstart; vanaf de update daarna ziet vx doctor (of --only nodes) een node die achterloopt
-  #258 ntfy-melding bij een volledige export
-      -> niets (standaard aan)
-  Niets te doen voor #263, #261, #260, #259, #257, #256.
+* 1 new migration(s): the first node that starts runs them under the lock; old nodes keep working (database 'ahead').
+* 2 PR(s) with explanation, but nothing to do (#262, #258): see On update.
+On update (CHANGELOG.md, 8 new PR(s)):
+  Good to know (nothing to do):
+  #262 Do all nodes run the same version?, migration 0057
+      -> nothing. The nodes report themselves after the restart; from the next update on vx doctor (or --only nodes) sees a node that lags behind
+  #258 ntfy notification on a full export
+      -> nothing (on by default)
+  Nothing to do for #263, #261, #260, #259, #257, #256.
 ```
 
-Schrijf je zelf een rij in `CHANGELOG.md`: begin *Bij de update* enkel met "niets" als er echt niets
-te doen is (uitleg mag erachter); moet er iets gebeuren, zet dat dan vooraan. Voor `vx doctor`
-geldt hetzelfde als voor de preflight: een nieuwe controle zoals `nodes` (#262) draait pas als de
-code die haar binnenbracht op de node staat.
-Dezelfde versie op alle nodes: `GET /health/ready` geeft per node `version`, `migrations` en
-`commit` (uit de git-checkout in `/opt/vaultx`, of `VAULTX_COMMIT` als ClusterForge de code zonder
-`.git` neerzet). Na een update hoort `commit` op elke node te beginnen met de commit uit *Versie van
-VaultX*.
+If you write a row in `CHANGELOG.md` yourself: only start *On update* with "nothing" if there really is nothing
+to do (an explanation may follow); if something must happen, put that first. The same applies to
+`vx doctor` as to the preflight: a new check such as `nodes` (#262) only runs once the
+code that brought it in is on the node.
+The same version on all nodes: `GET /health/ready` gives `version`, `migrations` and
+`commit` per node (from the git checkout in `/opt/vaultx`, or `VAULTX_COMMIT` if ClusterForge places the code without
+`.git`). After an update, `commit` on every node should start with the commit from *VaultX
+version*.
 
-**Zonder SSH, via de API** (voor ClusterForge): stuur een kleine tarball van de nieuwe commit naar
-een node, met een API-sleutel van een instantiebeheerder. De migraties worden gelezen, niet
-uitgevoerd; het antwoord is hetzelfde JSON-object als `preflight --json` (422 als het geen
-VaultX-bundel is).
+**Without SSH, through the API** (for ClusterForge): send a small tarball of the new commit to
+a node, with an API key of an instance administrator. The migrations are read, not
+run; the answer is the same JSON object as `preflight --json` (422 if it is not a
+VaultX bundle).
 
 ```
-git -C /pad/naar/vaultx archive <commit> CHANGELOG.md backend/requirements.txt backend/app/__init__.py \
+git -C /path/to/vaultx archive <commit> CHANGELOG.md backend/requirements.txt backend/app/__init__.py \
     backend/alembic/versions | gzip > /tmp/preflight.tar.gz
 curl -fsS -X POST -H "Authorization: Bearer vxk_..." -H "Content-Type: application/gzip" \
     --data-binary @/tmp/preflight.tar.gz https://vaultx.example.com/api/v1/health/preflight \
-  | jq '{pip_install, downgrade, migraties: [.migrations.added[].id], database, notes,
-         bij_de_update: [.changelog.added[]? | select(.action) | {pr, title, kind, on_update}]}'
+  | jq '{pip_install, downgrade, migrations: [.migrations.added[].id], database, notes,
+         on_update: [.changelog.added[]? | select(.action) | {pr, title, kind, on_update}]}'
 ```
 
-Zonder `CHANGELOG.md` in de bundel ontbreekt `changelog` in het antwoord (de rest blijft gelijk).
+Without `CHANGELOG.md` in the bundle, `changelog` is missing from the answer (the rest stays the same).
 
-Een volledige `git archive` (met of zonder `--prefix`) werkt ook, tot 50 MB; let dan op
-`client_max_body_size` in nginx (standaard 1 MB), de kleine tarball hierboven blijft eronder.
+A full `git archive` (with or without `--prefix`) also works, up to 50 MB; then mind
+`client_max_body_size` in nginx (1 MB by default); the small tarball above stays under it.
 
-## Terugdraaien
+## Rolling back
 
-**Zonder migratie** in de PR's sinds de vorige versie: zet in ClusterForge *Versie van VaultX* terug
-op de vorige commit en pas toe. Klaar.
+**Without a migration** in the PRs since the previous version: set *VaultX version* in ClusterForge back
+to the previous commit and apply. Done.
 
-**Met migratie**: oude code op een nieuwer schema weigert alle wijzigingen (zie hierboven). Twee
-manieren, kies er één:
+**With a migration**: old code on a newer schema refuses all changes (see above). Two
+ways, pick one:
 
-- **Schema terugzetten** (je houdt alle data van na de update). Op één node, *vóór* je de versie
-  terugzet, met de nieuwe code die er nog staat:
+- **Put the schema back** (you keep all data from after the update). On one node, *before* you set the version
+  back, with the new code that is still there:
 
   ```bash
-  cd /opt/vaultx/backend && /opt/vaultx/venv/bin/alembic downgrade <migratie van de vorige versie>
+  cd /opt/vaultx/backend && /opt/vaultx/venv/bin/alembic downgrade <migration of the previous version>
   ```
 
-  De migratie van de vorige versie vind je in [CHANGELOG.md](../CHANGELOG.md) (bv. `0034`). Zet
-  daarna in ClusterForge de vorige commit en pas toe. Downgrades verwijderen de tabellen en
-  kolommen van de nieuwe functies (bv. noodtoegang), met hun inhoud. CI draait de laatste tien
-  migraties terug en weer op met een rij in elke tabel (`tests/test_migration_rollback.py`): de rest
-  van je data blijft, en opnieuw bijwerken na zo'n downgrade lukt.
-- **Dump van vlak voor de update terugzetten** (alles na die dump is weg): zie hieronder, met de
-  dump uit stap 4 van *Updaten*, en zet de vorige commit in ClusterForge.
+  You find the migration of the previous version in [CHANGELOG.md](../CHANGELOG.md) (e.g. `0034`). Then
+  set the previous commit in ClusterForge and apply. Downgrades remove the tables and
+  columns of the new features (e.g. emergency access), with their content. CI rolls the last ten
+  migrations back and forward again with a row in every table (`tests/test_migration_rollback.py`): the rest
+  of your data stays, and updating again after such a downgrade works.
+- **Restore the dump from right before the update** (everything after that dump is gone): see below, with the
+  dump from step 4 of *Updating*, and set the previous commit in ClusterForge.
 
-## Back-up controleren
+## Checking a backup
 
-Elke nacht om 04:30 zet node 157 de nieuwste dump terug in de aparte database `vaultx_verify` en
-controleert hem (eenmalig instellen: [backup.md](backup.md#checking-whether-a-backup-can-be-restored)).
-Met de hand:
+Every night at 04:30 node 157 restores the newest dump into the separate database `vaultx_verify` and
+checks it (one-time setup: [backup.md](backup.md#checking-whether-a-backup-can-be-restored)).
+By hand:
 
 ```bash
 vx verify-backup --into vaultx_verify --upgrade "$(ls -1 /var/backups/vaultx/vaultx-*.dump | tail -n 1)"
 ```
 
-De live database wordt daarbij nooit aangeraakt (enkel de meldingenstatus van ntfy). Met de
-plugin *Meldingen (ntfy)* krijg je een melding als de controle mislukt, en *Opgelost* als ze weer
-lukt.
+The live database is never touched (only the ntfy notification state). With the
+*Notifications (ntfy)* plugin you get a notification when the check fails, and *Resolved* when it
+succeeds again.
 
-## Meldingen (ntfy)
+## Notifications (ntfy)
 
-ClusterForge zet in `/etc/vaultx/vaultx.env` van elke node (zie [ntfy.md](ntfy.md)):
+ClusterForge sets in `/etc/vaultx/vaultx.env` of every node (see [ntfy.md](ntfy.md)):
 
 ```bash
 NTFY_URL=http://192.168.1.109
-NTFY_TOKEN=<schrijf-token van app-vaultx, enkel in ClusterForge>
+NTFY_TOKEN=<write token of app-vaultx, only in ClusterForge>
 NTFY_TOPIC=vaultx
 ```
 
-Leeg token = melden uit. Na de update: `vx ntfy-test` op één node, en `vx doctor --only ntfy`.
+Empty token = notifications off. After the update: `vx ntfy-test` on one node, and `vx doctor --only ntfy`.
 
-## Back-up terugzetten
+## Restoring a backup
 
-Enkel als de live database echt kapot of weg is. Alles na de dump gaat verloren; de
-Bitwarden-apps synchroniseren daarna gewoon (items die je na de dump maakte, zijn weg).
+Only when the live database is really broken or gone. Everything after the dump is lost; the
+Bitwarden apps simply sync afterwards (items you created after the dump are gone).
 
-1. **Kijk de dump eerst na** met `vx verify-backup ...` (hierboven): alles `OK`?
-2. **Zet VaultX op alle drie de nodes stil** (in ClusterForge, of op elke node
-   `systemctl stop cf-vaultx`). Zo schrijft niemand tijdens het terugzetten.
-3. **Op node 157**:
+1. **Check the dump first** with `vx verify-backup ...` (above): everything `OK`?
+2. **Stop VaultX on all three nodes** (in ClusterForge, or on every node
+   `systemctl stop cf-vaultx`). That way nobody writes during the restore.
+3. **On node 157**:
 
    ```bash
-   runuser -u postgres -- pg_dump -Fc vaultx > /root/vaultx-voor-terugzetten-$(date +%F-%H%M).dump   # vangnet
+   runuser -u postgres -- pg_dump -Fc vaultx > /root/vaultx-before-restore-$(date +%F-%H%M).dump   # safety net
    runuser -u postgres -- dropdb vaultx
    runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 vaultx
-   runuser -u postgres -- pg_restore -d vaultx --no-owner --role=vaultx /var/backups/vaultx/vaultx-<tijd>.dump
+   runuser -u postgres -- pg_restore -d vaultx --no-owner --role=vaultx /var/backups/vaultx/vaultx-<time>.dump
    ```
 
-   Gebruikt je cluster een andere database- of rolnaam, vervang dan `vaultx` (zie
+   If your cluster uses another database or role name, replace `vaultx` (see
    `VAULTX_DATABASE_URL` in `/etc/vaultx/vaultx.env`).
-4. **`VAULTX_SECRET_KEY`** moet dezelfde zijn als toen de dump gemaakt werd (de `.env` van die nacht
-   ligt ernaast in `/var/backups/vaultx`). `verify-backup` zegt of hij past.
-5. **Start de nodes één voor één** en kijk na met `vx doctor` en `/health/ready`. Een dump van een
-   oudere versie migreert vanzelf verder bij de start.
+4. **`VAULTX_SECRET_KEY`** must be the same as when the dump was made (the `.env` of that night
+   is next to it in `/var/backups/vaultx`). `verify-backup` says whether it fits.
+5. **Start the nodes one by one** and check with `vx doctor` and `/health/ready`. A dump of an
+   older version migrates further by itself on start.
 
-## Rechtstreeks op de VIP: https en headers (security-bundel 13/12)
+## Directly on the VIP: https and headers (security bundle 13/12)
 
-NPM praat met de VIP over `http://<VIP>:80` en zet zelf TLS, HSTS en de headers voor de
-publieke naam. Wie de VIP **rechtstreeks** opent (het LAN-IP, bv. voor noodtoegang op
-`https://<VIP>/login?lokaal=1`), krijgt die van de nginx-template van ClusterForge.
+NPM talks to the VIP over `http://<VIP>:80` and sets TLS, HSTS and the headers for the
+public name itself. Whoever opens the VIP **directly** (the LAN IP, e.g. for emergency access on
+`https://<VIP>/login?lokaal=1`) gets those from the ClusterForge nginx template.
 
-**Algemeen = ClusterForge** (regel van 14/12): HSTS, de TLS-instellingen (protocollen,
-cipher-volgorde, OCSP/CRL, certificaat), poorten en firewall zet ClusterForge centraal voor alle
-apps. VaultX stuurt zelf **geen HSTS** (ook niet over https op de node): met de header van de
-template of NPM erbij kreeg de browser er anders twee. Staan de HSTS-regels van 13/12 (`map $scheme
-$vaultx_hsts` en `add_header Strict-Transport-Security $vaultx_hsts`) nog in de template voor VaultX,
-haal ze dan weg; de centrale HSTS-header volstaat.
+**General = ClusterForge** (rule of 14/12): HSTS, the TLS settings (protocols,
+cipher order, OCSP/CRL, certificate), ports and firewall are set centrally by ClusterForge for all
+apps. VaultX sends **no HSTS** itself (not over https on the node either): with the header of the
+template or NPM on top, the browser would otherwise get two. If the HSTS lines of 13/12 (`map $scheme
+$vaultx_hsts` and `add_header Strict-Transport-Security $vaultx_hsts`) are still in the template for VaultX,
+remove them; the central HSTS header is enough.
 
-Wat specifiek is voor VaultX, hoort in de template zoals in `deploy/debian/nginx-vaultx.conf`:
+What is specific to VaultX belongs in the template as in `deploy/debian/nginx-vaultx.conf`:
 
 ```nginx
-# Op http-niveau, naast de map $vaultx_proto:
+# At http level, next to the map $vaultx_proto:
 map "$scheme $http_x_forwarded_proto$http_x_forwarded_for $request_method $request_uri" $vaultx_http_page {
     default 0;
     "~^http  (?:GET|HEAD) /(?!(?:api|identity|health|icons|notifications)(?:[/?]|$))" 1;
 }
 
-# In het server-blok van poort 80 (en 443, als dat hetzelfde blok is):
+# In the server block of port 80 (and 443, if it is the same block):
 if ($vaultx_http_page) {
     return 301 https://$host$request_uri;
 }
 
-# In het server-blok: geen compressie op de webapp-pagina en de API (BREACH, pentest 14/12).
+# In the server block: no compression on the web app page and the API (BREACH, pentest 14/12).
 gzip off;
-# In location /assets/ (statische bestanden, zonder geheimen):
+# In location /assets/ (static files, without secrets):
 gzip on;
 gzip_vary on;
 gzip_types text/css application/javascript image/svg+xml application/wasm application/json;
 
-# In location /, naast de add_header-regels die er al staan (en "no-cache, no-transform" in plaats
-# van "no-cache", zodat ook een proxy ervoor de pagina niet comprimeert):
+# In location /, next to the add_header lines already there (and "no-cache, no-transform" instead
+# of "no-cache", so a proxy in front does not compress the page either):
 charset utf-8;
 add_header Permissions-Policy "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()" always;
 ```
 
-- **Doorsturen naar https** gebeurt enkel voor een pagina van de webapp die rechtstreeks over
-  http opent (geen `X-Forwarded-Proto` of `-For`; NPM stuurt die altijd), met GET of HEAD. De API,
-  `/identity`, `/health`, `/icons` en `/notifications` sturen nooit door. Gebruikt de
-  healthcheck van keepalived of ClusterForge `/` in plaats van `/health/ready`, dan krijgt hij
-  nu een 301: zet hem op `/health/ready`.
-- **HSTS** zet NPM voor de publieke naam (tab SSL, *HSTS Enabled*) en ClusterForge centraal op de
-  VIP, nooit VaultX zelf. Een browser negeert HSTS op een IP-adres en over een zelfondertekend
-  certificaat, dus noodtoegang via het IP blijft werken.
-- **Compressie (BREACH)**: de webapp-pagina en de API nooit comprimeren, enkel `/assets/`. VaultX
-  comprimeert zelf alleen de end-to-end versleutelde lijsten (sync, items, notities) en zet op elk
-  ander antwoord `Cache-Control: no-store, no-transform`, zodat ook Cloudflare ze niet comprimeert.
-  Zet de template compressie voor alle apps uit, dan is dat ook goed.
-- **security.txt** (`/.well-known/security.txt`) zit in de build (`frontend/dist`), dus `location /`
-  levert het al. Blokkeer `/.well-known/` niet (bv. met een `location ~ /\.` die alles met een punt
-  weigert).
-- **Het zelfondertekende certificaat** op 443 is voor noodtoegang. NPM gebruikt poort 80. Beperk
-  je de poorten op de VIP, laat dan 80 toe voor NPM en de healthchecks, en 443 voor NPM en je
-  beheer-LAN; anders werkt `https://<VIP>/login?lokaal=1` niet meer als NPM of Authentik plat ligt.
-  Kijk eerst in de access-log van nginx op de nodes wie de VIP nog rechtstreeks gebruikt (bv. een
-  dashboard op `/api/v1/stats` of Uptime Kuma).
-- **PostgreSQL-config** (`/etc/postgresql/*/main/*.conf`) op `640`: VaultX leest die bestanden
-  niet (de app verbindt via `VAULTX_DATABASE_URL`, de back-up draait `pg_dump` als `postgres`).
-  `/etc/vaultx/vaultx.env` hoort `640 root:vaultx` te zijn (zie [debian-ct.md](debian-ct.md)).
+- **Redirecting to https** only happens for a web app page opened directly over
+  http (no `X-Forwarded-Proto` or `-For`; NPM always sends those), with GET or HEAD. The API,
+  `/identity`, `/health`, `/icons` and `/notifications` never redirect. If the
+  keepalived or ClusterForge health check uses `/` instead of `/health/ready`, it now gets
+  a 301: point it at `/health/ready`.
+- **HSTS** is set by NPM for the public name (SSL tab, *HSTS Enabled*) and centrally by ClusterForge on the
+  VIP, never by VaultX itself. A browser ignores HSTS on an IP address and over a self-signed
+  certificate, so emergency access via the IP keeps working.
+- **Compression (BREACH)**: never compress the web app page and the API, only `/assets/`. VaultX
+  itself only compresses the end-to-end encrypted lists (sync, items, notes) and sets
+  `Cache-Control: no-store, no-transform` on every other answer, so Cloudflare does not compress them either.
+  If the template turns compression off for all apps, that is fine too.
+- **security.txt** (`/.well-known/security.txt`) is in the build (`frontend/dist`), so `location /`
+  already serves it. Do not block `/.well-known/` (e.g. with a `location ~ /\.` that refuses
+  everything with a dot).
+- **The self-signed certificate** on 443 is for emergency access. NPM uses port 80. If you restrict
+  the ports on the VIP, allow 80 for NPM and the health checks, and 443 for NPM and your
+  management LAN; otherwise `https://<VIP>/login?lokaal=1` no longer works when NPM or Authentik is down.
+  First check the nginx access log on the nodes for who still uses the VIP directly (e.g. a
+  dashboard on `/api/v1/stats` or Uptime Kuma).
+- **PostgreSQL config** (`/etc/postgresql/*/main/*.conf`) at `640`: VaultX does not read those files
+  (the app connects through `VAULTX_DATABASE_URL`, the backup runs `pg_dump` as `postgres`).
+  `/etc/vaultx/vaultx.env` should be `640 root:vaultx` (see [debian-ct.md](debian-ct.md)).
 
-Controleren, vanaf een pc op het LAN:
+Checking, from a PC on the LAN:
 
 ```bash
 curl -sI 'http://<VIP>/login?lokaal=1' | grep -i '^location'          # https://<VIP>/login?lokaal=1
-curl -skI https://<VIP>/ | grep -ci 'strict-transport'                 # hoogstens 1 (van de template)
+curl -skI https://<VIP>/ | grep -ci 'strict-transport'                 # at most 1 (from the template)
 curl -skI https://<VIP>/ | grep -i 'permissions-policy'
 curl -sk -H 'Accept-Encoding: gzip' -D - -o /dev/null https://<VIP>/ | grep -ci content-encoding   # 0
 curl -sk https://<VIP>/.well-known/security.txt                          # Contact: https://github.com/...
-curl -s -o /dev/null -w '%{http_code}\n' http://<VIP>/health/ready      # 200, geen 301
+curl -s -o /dev/null -w '%{http_code}\n' http://<VIP>/health/ready      # 200, no 301
 ```
 
-## Wanneer wat
+## When to do what
 
-| Je ziet | Betekent | Doe |
+| You see | Means | Do |
 |---|---|---|
-| `cf-vaultx` start niet na een update, `ModuleNotFoundError` in de log | de nieuwe versie heeft Python-pakketten die de venv niet heeft (preflight: `pip_install: true`) | `/opt/vaultx/venv/bin/pip install -r /opt/vaultx/backend/requirements.txt && systemctl restart cf-vaultx` op die node |
-| "VaultX wordt bijgewerkt" blijft staan | een node draait nog oude code op een nieuwer schema | werk die node bij in ClusterForge, of draai terug (zie boven) |
-| `doctor`: **nodes LET OP**, nodes met een andere commit | de update is niet op elke node toegepast, of een service herstartte niet | die node opnieuw laten bouwen in ClusterForge, of `systemctl restart cf-vaultx` op de node die achterloopt |
-| `doctor`: **migraties FOUT** | code nieuwer dan het schema, de migratie liep niet | ClusterForge-log nakijken; `alembic upgrade head` op één node |
-| `doctor`: **npm ... niet te ontsleutelen** | andere `VAULTX_SECRET_KEY` op deze node | overal dezelfde sleutel zetten |
-| `doctor`: **live-sync LET OP**, `GET /notifications/hub 404` in de log | een proxy laat de WebSocket-upgrade vallen: geen live sync voor de apps | staat NPM goed (geen melding **npm … websockets**), dan in het nginx-template een `location /notifications/` met `proxy_http_version 1.1`, `proxy_set_header Upgrade $http_upgrade` en `Connection` zoals in `deploy/debian/nginx-vaultx.conf` |
-| `doctor`: **proxy LET OP**, *VaultX ziet verzoeken als http* | de nginx op de nodes gelooft `X-Forwarded-Proto` van NPM niet | in het nginx-template de map `$vaultx_proto` en `proxy_set_header X-Forwarded-Proto $vaultx_proto` zoals `deploy/debian/nginx-vaultx.conf`, en het IP van NPM in `set_real_ip_from` |
-| `doctor`: **proxy INFO**, *CSP meldt niets* of *Reporting-Endpoints* | wat de browser blokkeert komt niet in de audit | in het nginx-template de CSP en `Reporting-Endpoints` van `location /` uit `deploy/debian/nginx-vaultx.conf` |
-| `verify-backup`: **geheime sleutel FOUT** | de dump hoort bij een andere `VAULTX_SECRET_KEY` | bewaar de `.env` van dezelfde nacht bij de dump |
-| `verify-backup`: **dump LET OP, ouder dan 48 uur** | de nachtelijke back-up liep niet | `systemctl status vaultx-backup.timer` op node 157 |
-| *413* bij een bijlage of bestand-Send | de nginx-config van de node laat zo'n grote upload niet toe | in het nginx-template dezelfde `client_max_body_size 110m` voor `/api/ciphers/.../attachment` en `/api/sends/<id>/file/` als in `deploy/debian/nginx-vaultx.conf` |
-| Apps vragen opnieuw in te loggen na terugzetten | sessies van na de dump bestaan niet meer | gewoon opnieuw inloggen |
+| `cf-vaultx` does not start after an update, `ModuleNotFoundError` in the log | the new version has Python packages the venv lacks (preflight: `pip_install: true`) | `/opt/vaultx/venv/bin/pip install -r /opt/vaultx/backend/requirements.txt && systemctl restart cf-vaultx` on that node |
+| "VaultX is being updated" stays | a node still runs old code on a newer schema | update that node in ClusterForge, or roll back (see above) |
+| `doctor`: **nodes WARNING**, nodes with another commit | the update was not applied on every node, or a service did not restart | have that node rebuilt in ClusterForge, or `systemctl restart cf-vaultx` on the node that lags behind |
+| `doctor`: **migrations ERROR** | code newer than the schema, the migration did not run | check the ClusterForge log; `alembic upgrade head` on one node |
+| `doctor`: **npm ... cannot be decrypted** | a different `VAULTX_SECRET_KEY` on this node | set the same key everywhere |
+| `doctor`: **live sync WARNING**, `GET /notifications/hub 404` in the log | a proxy drops the WebSocket upgrade: no live sync for the apps | if NPM is right (no **npm … websockets** notice), add a `location /notifications/` to the nginx template with `proxy_http_version 1.1`, `proxy_set_header Upgrade $http_upgrade` and `Connection` as in `deploy/debian/nginx-vaultx.conf` |
+| `doctor`: **proxy WARNING**, *VaultX sees requests as http* | the nginx on the nodes does not trust `X-Forwarded-Proto` from NPM | in the nginx template the map `$vaultx_proto` and `proxy_set_header X-Forwarded-Proto $vaultx_proto` as in `deploy/debian/nginx-vaultx.conf`, and NPM's IP in `set_real_ip_from` |
+| `doctor`: **proxy INFO**, *CSP reports nothing* or *Reporting-Endpoints* | what the browser blocks does not reach the audit | in the nginx template the CSP and `Reporting-Endpoints` of `location /` from `deploy/debian/nginx-vaultx.conf` |
+| `verify-backup`: **secret key ERROR** | the dump belongs to another `VAULTX_SECRET_KEY` | keep the `.env` of the same night with the dump |
+| `verify-backup`: **dump WARNING, older than 48 hours** | the nightly backup did not run | `systemctl status vaultx-backup.timer` on node 157 |
+| *413* on an attachment or file Send | the node's nginx config does not allow such a large upload | in the nginx template the same `client_max_body_size 110m` for `/api/ciphers/.../attachment` and `/api/sends/<id>/file/` as in `deploy/debian/nginx-vaultx.conf` |
+| Apps ask to sign in again after a restore | sessions from after the dump no longer exist | just sign in again |
 
-## Apps uit ClusterForge in je kluis
+## Apps from ClusterForge in your vault
 
-ClusterForge kent al je selfhosted apps. Geeft het die lijst door aan VaultX, dan toont de
-webkluis (*Mijn kluis* > *Items* > **Apps controleren…**) welke apps nog geen kluisitem hebben:
+ClusterForge knows all your self-hosted apps. If it passes that list to VaultX, the
+web vault (*My vault* > *Items* > **Check apps…**) shows which apps do not have a vault item yet:
 
-- **Item maken** opent een nieuw login-item met naam en adres al ingevuld; vul gebruikersnaam,
-  wachtwoord (met de generator) en eventueel de TOTP-sleutel aan. Daarna vult de
-  [Invuller](invuller.md) de app automatisch in.
-- **Geen login** voor apps zonder aanmelding (een dashboard, een statuspagina). Ongedaan maken kan
-  met **Heeft toch een login**. ClusterForge kan dit ook zelf meegeven (`"login": "none"`).
-- Een item telt als het een adres met dezelfde host en poort heeft, zoals de Invuller vergelijkt.
-  Die vergelijking gebeurt in je browser: de server ziet je kluis niet.
+- **Create item** opens a new login item with name and address already filled in; add the username,
+  password (with the generator) and optionally the TOTP key. After that the
+  [Invuller](invuller.md) fills in the app automatically.
+- **No login** for apps without sign-in (a dashboard, a status page). You can undo it
+  with **Has a login after all**. ClusterForge can also pass this itself (`"login": "none"`).
+- An item counts if it has an address with the same host and port, the way the Invuller compares.
+  That comparison happens in your browser: the server does not see your vault.
 
-Apps uit de catalogus (NPM-koppeling) staan er ook bij. De apps van ClusterForge ziet enkel een
-instantiebeheerder.
+Apps from the catalogue (NPM connection) are listed too. Only an instance administrator
+sees the ClusterForge apps.
 
-**Doorgeven vanuit ClusterForge.** Maak in VaultX op je accountpagina een API-sleutel (als
-instantiebeheerder) en laat ClusterForge na elke wijziging, of elk uur, de volledige lijst sturen:
+**Passing it on from ClusterForge.** In VaultX, create an API key on your account page (as
+instance administrator) and let ClusterForge send the full list after every change, or every hour:
 
 ```bash
 curl -fsS -X PUT https://vaultx.example.com/api/v1/inventory/clusterforge \
@@ -381,17 +381,17 @@ curl -fsS -X PUT https://vaultx.example.com/api/v1/inventory/clusterforge \
                 {"id": "homepage", "name": "Homepage", "url": "https://home.example.com", "login": "none"}]}'
 ```
 
-Het antwoord telt wat erbij kwam, veranderde en verdween (`added`, `updated`, `removed`). Wat niet
-meer in de lijst staat, verdwijnt uit VaultX; je kluisitems blijven. Het schema staat in
+The answer counts what was added, changed and removed (`added`, `updated`, `removed`). What is no longer
+in the list disappears from VaultX; your vault items stay. The schema is in
 [`contract/clusterforge-inventory.schema.json`](contract/clusterforge-inventory.schema.json):
-`id` (vaste sleutel), `name`, `url` (http of https), optioneel `group` en `login`
-(`app`, `sso`, `none` of `unknown`). Nooit wachtwoorden. `GET` op hetzelfde adres toont wat VaultX
-laatst kreeg; in de audit staat elke keer `inventory.clusterforge.sync`.
+`id` (fixed key), `name`, `url` (http or https), optionally `group` and `login`
+(`app`, `sso`, `none` or `unknown`). Never passwords. `GET` on the same address shows what VaultX
+last received; the audit has `inventory.clusterforge.sync` every time.
 
-## Zie ook
+## See also
 
 - [bewaking.md](bewaking.md): `doctor`, `/health/ready`, `/api/v1/health/details`, metrics
-- [ntfy.md](ntfy.md): meldingen naar je gsm
-- [backup.md](backup.md): back-up, terugzetten en controleren in detail
-- [audit.md](audit.md): auditlog exporteren en bewaartermijn
-- [accounts.md](accounts.md): accountherstel als niemand meer kan inloggen
+- [ntfy.md](ntfy.md): notifications to your phone
+- [backup.md](backup.md): backup, restore and checking in detail
+- [audit.md](audit.md): exporting the audit log and retention
+- [accounts.md](accounts.md): account recovery when nobody can sign in any more

@@ -61,7 +61,7 @@ What the app does with the user (roles, new accounts) you set in the app. Authen
 ## 3. Setting up
 
 1. **Service account in Authentik**: the permissions from
-   [docs/npm.md, section 6](npm.md#6-authentik-kant-automatisch-aanmaken), plus:
+   [docs/npm.md, section 6](npm.md#6-creating-the-authentik-side-automatically), plus:
 
    | Permission | Why |
    | --- | --- |
@@ -72,7 +72,7 @@ What the app does with the user (roles, new accounts) you set in the app. Authen
    `change_oauth2provider` is not needed: VaultX passes the client secret itself and does not need to
    read it back (Authentik does not show the secret to an account without that permission).
 2. **On the VaultX server**:
-   - `VAULTX_AUTHENTIK_API_TOKEN` as in [npm.md](npm.md#6-authentik-kant-automatisch-aanmaken);
+   - `VAULTX_AUTHENTIK_API_TOKEN` as in [npm.md](npm.md#6-creating-the-authentik-side-automatically);
    - `VAULTX_AUTHENTIK_PUBLIC_URL`: the URL of Authentik as browsers and apps use it (goes into the
      settings for the app). Empty = scheme and host of `VAULTX_OIDC_ISSUER`, which is usually right;
    - `VAULTX_AUTHENTIK_SIGNING_KEY`: name of the certificate for the ID tokens (default `authentik
