@@ -41,7 +41,7 @@ characters) does not survive the login: share again.
 
 On iPhone and iPad a web app cannot appear under *Share*; use the share button > *Copy* there and
 paste the address in *Add link*. On the PC you save pages with
-[VaultX Invuller](invuller.md#bewaren-in-links-095-plugin-links).
+[VaultX Invuller](invuller.md#saving-in-links-095-plugin-links).
 
 ## No offline mode
 

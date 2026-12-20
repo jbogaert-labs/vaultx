@@ -107,7 +107,7 @@ verwijder ze daar ook bij je beveiligingsinstellingen). Bij opslaan, delen met e
 in de noodkit gaan passkeys mee: de webkluis versleutelt ze opnieuw met de sleutel van het item,
 zoals de Bitwarden-apps (vroeger bleven ze bij delen met de oude sleutel staan en gingen ze in de
 gedeelde kluis niet meer open). Aanmelden met een passkey uit de kluis kan met de Bitwarden-apps en
-met VaultX Invuller (zie [invuller.md](invuller.md#aanmelden-met-een-passkey-uit-de-kluis-080-plugin-passkeys)).
+met VaultX Invuller (zie [invuller.md](invuller.md#signing-in-with-a-passkey-from-the-vault-080-plugin-passkeys)).
 Met de plugin uit toont de webkluis ze niet, maar ze blijven bij opslaan gewoon staan.
 
 ### Sneltoetsen en kopiëren vanuit de lijst
@@ -184,7 +184,7 @@ Bitwarden. Met de groep `example.com, 192.168.1.10` stellen de Bitwarden-apps ee
 - **VaultX Invuller** (0.9.3) blijft strenger: dezelfde poort, nooit een https-login op een
   http-pagina, en twee hosts onder hetzelfde domein van een groep blijven verschillende sites. Daar
   mag een groep ook een volledige hostnaam hebben (`vault.example.com`) voor een nauwere koppeling.
-  Zie de [veiligheidsregels van de Invuller](invuller.md#veiligheidsregels).
+  Zie de [veiligheidsregels van de Invuller](invuller.md#security-rules).
 - De groepen gaan mee met de sync (`domains` in `/api/sync`, niet met `excludeDomains=true`). Een
   wijziging stuurt *SyncSettings* naar je apparaten; de apps halen ze op bij hun volgende sync. Een
   app die domeinregels zelf kan wijzigen, doet dat via `PUT /api/settings/domains`.
@@ -236,7 +236,7 @@ In de webkluis staat links onder **Gezondheid**:
 Bij elk item in die lijsten staat 🔁 **Wachtwoord wijzigen**: dat opent
 `/.well-known/change-password` van de site, die de meeste grote sites doorsturen naar hun
 wijzigpagina. De Invuller toont dezelfde knop in een melding na het invullen (zie
-[invuller.md](invuller.md#wat-0916-toevoegt)).
+[invuller.md](invuller.md#what-0916-adds)).
 
 ### Dubbele items samenvoegen
 
