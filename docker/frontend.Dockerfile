@@ -14,7 +14,16 @@ COPY LICENSE /src/LICENSE
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.31-alpine
+# The upstream image is only rebuilt on nginx releases, so it can lag behind Alpine security
+# fixes (OpenSSL, musl, busybox, libxml2, ...). Apply them at build time.
+USER root
+RUN apk upgrade --no-cache
 COPY docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /src/frontend/dist /usr/share/nginx/html
 ENV VAULTX_BACKEND=backend:8000
+# Same unprivileged user as the base image (uid 101), stated explicitly.
+USER 101
 EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
