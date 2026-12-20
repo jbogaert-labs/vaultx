@@ -16,6 +16,7 @@ from app.models import Link, LinkArchive, LinkArchiveJob
 from app.services import icons, link_archive, link_feeds, readable
 from app.services.link_archive import ArchiveError, FetchedPage, Preview
 from app.services.readable import ReadableError
+from tests.fake_lan import LAN_IP, route_lan_to_loopback
 from tests.test_link_feeds import FakeFeeds, _rss
 
 ARTICLE = """<!doctype html><html lang="nl"><head><meta charset="utf-8">
@@ -405,9 +406,10 @@ def lan_site(monkeypatch):
     site_port = server.server_address[1]
 
     async def fake_resolve(host: str, port: int) -> list[str]:
-        return ["127.0.0.1"]
+        return [LAN_IP]
 
     monkeypatch.setattr(icons, "resolve", fake_resolve)
+    route_lan_to_loopback(monkeypatch)
     orig = icons._PinnedBackend.connect_tcp
 
     async def connect(self, host, port, **kw):

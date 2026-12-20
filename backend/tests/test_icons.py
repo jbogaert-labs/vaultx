@@ -10,6 +10,7 @@ import pytest
 
 from app.services import icons
 from app.services.icons import Icon, IconCache, icon_candidates, normalize_domain, sniff_image
+from tests.fake_lan import LAN_IP, route_lan_to_loopback
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 40
 
@@ -71,16 +72,12 @@ def local_site(monkeypatch):
     site_port = server.server_address[1]
 
     async def fake_resolve(host: str, p: int) -> list[str]:
-        return ["127.0.0.1"]
+        return [LAN_IP]
 
     monkeypatch.setattr(icons, "resolve", fake_resolve)
-    # De site luistert op een willekeurige poort: zet http://<domein>/ om naar die poort.
-    orig = icons._PinnedBackend.connect_tcp
-
-    async def connect(self, host, port, **kw):
-        return await orig(self, host, site_port if port == 80 else 1, **kw)
-
-    monkeypatch.setattr(icons._PinnedBackend, "connect_tcp", connect)
+    # De site luistert op een willekeurige poort: http://<domein>/ (poort 80) gaat naar die poort, de rest
+    # naar poort 1 (niemand luistert).
+    route_lan_to_loopback(monkeypatch, {80: site_port, 443: 1})
     yield
     server.shutdown()
 

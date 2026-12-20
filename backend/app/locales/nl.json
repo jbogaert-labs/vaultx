@@ -1556,6 +1556,7 @@
   "This account has no username or email address to log in with": "Dit account heeft geen gebruikersnaam of e-mailadres om mee in te loggen",
   "This account is deactivated in VaultX": "Dit account is gedeactiveerd in VaultX",
   "This action isn't possible on a {label}.": "Deze actie kan niet op een {label}.",
+  "This address points to VaultX itself; use the address of the app": "Dit adres wijst naar VaultX zelf; gebruik het adres van de app",
   "This app already has an icon in Authentik; VaultX leaves that": "Deze app heeft al een pictogram in Authentik; dat laat VaultX staan",
   "This app approves the old way (with the master key). Update the app, or approve in the VaultX web vault.": "Deze app keurt goed op de oude manier (met de master key). Werk de app bij, of keur goed in de webkluis van VaultX.",
   "This app deliberately stays local. Choose another target method to convert it.": "Deze app blijft bewust lokaal. Kies een andere doelmethode om ze om te zetten.",

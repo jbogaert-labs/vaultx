@@ -15,6 +15,7 @@ from app.core.db import get_sessionmaker
 from app.models import LinkCheck
 from app.services import icons, link_check
 from app.services.link_check import Outcome, next_state, offline, per_host
+from tests.fake_lan import LAN_IP, route_lan_to_loopback
 from tests.test_link_archive import _plugins
 
 T0 = datetime(2026, 12, 9, 8, 0, tzinfo=UTC)
@@ -56,9 +57,10 @@ def site(monkeypatch):
             raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
         if host == "dns-plat.example":
             raise socket.gaierror(socket.EAI_AGAIN, "Temporary failure in name resolution")
-        return ["127.0.0.1"]
+        return [LAN_IP]
 
     monkeypatch.setattr(icons, "resolve", fake_resolve)
+    route_lan_to_loopback(monkeypatch)
     orig = icons._PinnedBackend.connect_tcp
 
     async def connect(self, host, port, **kw):
