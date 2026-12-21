@@ -80,6 +80,25 @@ does the rest:
 
 By hand works too: `sudo /opt/vaultx/deploy/debian/selfupdate.sh v1.2.3`.
 
+### Trusting the tag
+
+The helper checks that the tag exists on the origin and is newer, but whoever can push a tag to the
+origin repository can otherwise make every self-updating install run their code as root. Two
+safeguards:
+
+- **Signed tags (opt-in).** Set `VAULTX_UPDATE_ALLOWED_SIGNERS` (with `systemctl edit
+  vaultx-selfupdate.service`) to a file in the `ssh allowed_signers` format, for example
+  `release@example.org ssh-ed25519 AAAA...`. The helper then runs `git verify-tag` and refuses a tag
+  without a valid signature from one of those keys. For GPG-signed tags set
+  `VAULTX_UPDATE_GPG_VERIFY=1` and import the public key into root's keyring. Releases made in the
+  GitHub web interface are not signed; sign the tag first (`git tag -s`) before you turn this on.
+- **No install scripts.** The frontend is built with `npm ci --ignore-scripts`, so a compromised npm
+  package cannot run code at install time. Python packages are only installed when
+  `backend/requirements.txt` changes.
+
+The build itself still runs as root. Building as an unprivileged user and installing signed,
+prebuilt artefacts is the next step; ClusterForge installs are not affected (ClusterForge deploys).
+
 Set it up: run `sudo /opt/vaultx/deploy/debian/update.sh` once. That installs the two units, sets
 `StateDirectory=vaultx` in `vaultx.service` and writes `helper.json`.
 

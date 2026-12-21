@@ -80,7 +80,7 @@ main() {
   log "Frontend bouwen"
   # In een aparte map en daarna omwisselen: nginx serveert de oude UI tot de nieuwe klaar is.
   rm -rf frontend/dist.new
-  (cd frontend && npm ci --no-audit --no-fund && npm run build -- --outDir dist.new --emptyOutDir)
+  (cd frontend && npm ci --no-audit --no-fund --ignore-scripts && npm run build -- --outDir dist.new --emptyOutDir)
   rm -rf frontend/dist.old
   [ -d frontend/dist ] && mv frontend/dist frontend/dist.old
   mv frontend/dist.new frontend/dist

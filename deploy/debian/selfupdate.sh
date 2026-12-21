@@ -119,6 +119,15 @@ PYEOF
   log "Releases ophalen van $(git remote get-url origin 2>/dev/null || echo origin)"
   git fetch --prune --tags origin || fail "git fetch mislukt."
   NEW_SHA=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") || fail "Tag $TAG bestaat niet op de origin."
+  # Optioneel (VX-14): enkel tags met een geldige handtekening van een toegelaten sleutel. Een
+  # bestand in het formaat van ssh allowed_signers (zie docs/over-updates.md); GPG-tags kunnen met
+  # VAULTX_UPDATE_GPG_VERIFY=1 en de sleutels in de keyring van root.
+  if [ -n "${VAULTX_UPDATE_ALLOWED_SIGNERS:-}" ]; then
+    git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$VAULTX_UPDATE_ALLOWED_SIGNERS" verify-tag "$TAG" ||
+      fail "De handtekening van $TAG klopt niet of ontbreekt (VAULTX_UPDATE_ALLOWED_SIGNERS)."
+  elif [ "${VAULTX_UPDATE_GPG_VERIFY:-0}" = 1 ]; then
+    git verify-tag "$TAG" || fail "De GPG-handtekening van $TAG klopt niet of ontbreekt."
+  fi
   [ "$NEW_SHA" != "$OLD_SHA" ] || { status gelukt "klaar" "$TAG draait al."; exit 0; }
   git merge-base --is-ancestor "$OLD_SHA" "$NEW_SHA" ||
     fail "$TAG is niet nieuwer dan wat hier draait; terug naar een oudere versie kan enkel met de hand."
@@ -191,7 +200,7 @@ PYEOF
 
   log "Frontend bouwen"
   rm -rf frontend/dist.new frontend/dist.prev
-  (cd frontend && npm ci --no-audit --no-fund && npm run build -- --outDir dist.new --emptyOutDir)
+  (cd frontend && npm ci --no-audit --no-fund --ignore-scripts && npm run build -- --outDir dist.new --emptyOutDir)
   if [ -d frontend/dist ]; then mv frontend/dist frontend/dist.prev; fi
   mv frontend/dist.new frontend/dist
 
