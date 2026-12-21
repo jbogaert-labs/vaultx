@@ -1672,6 +1672,7 @@
   "Too many parts of unfinished uploads are already waiting. Finish those or try again later": "Er wachten al te veel stukken van onafgewerkte uploads. Werk die af of probeer het later opnieuw",
   "Too many requests from this address. Try again in a minute.": "Te veel aanvragen vanaf dit adres. Probeer het over een minuut opnieuw.",
   "Too many requests from this device (max. {notes_sync_rate_per_minute} per minute). Check the sync interval of VaultX Sync.": "Te veel aanvragen van dit toestel (max. {notes_sync_rate_per_minute} per minuut). Kijk het sync-interval van VaultX Sync na.",
+  "Too many sign-in requests for this vault today. Try again tomorrow.": "Te veel aanmeldverzoeken voor deze kluis vandaag. Probeer het morgen opnieuw.",
   "Too many sign-in requests from this address. Try again in a quarter of an hour.": "Te veel aanmeldaanvragen vanaf dit adres. Probeer het over een kwartier opnieuw.",
   "Too many wrong attempts. Try again in a few minutes.": "Te veel foute pogingen. Probeer het over enkele minuten opnieuw.",
   "Too many wrong passwords for {user}. Try again in a quarter of an hour.": "Te veel foute wachtwoorden voor {user}. Probeer het over een kwartier opnieuw.",
