@@ -19,7 +19,7 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import RequestMeta
-from app.core.errors import VaultXError
+from app.core.errors import TooManyAttemptsError, VaultXError
 from app.core.i18n import _
 from app.core.security import hash_token
 from app.models import AccountResetRequest
@@ -28,8 +28,11 @@ log = logging.getLogger(__name__)
 
 # Zo lang kan de beheerder de code inlossen (de gebruiker moet hem eerst bereiken).
 REQUEST_HOURS = 24
-# Nooit meer openstaande verzoeken dan dit: de pagina is zonder login bereikbaar.
+# Nooit meer openstaande verzoeken dan dit: de pagina is zonder login bereikbaar. Daarbinnen ook
+# per login en per adres een grens (VX-12), zodat één bron de tabel niet voor iedereen vult.
 MAX_OPEN_REQUESTS = 500
+MAX_PER_LOGIN = 3
+MAX_PER_ADDRESS = 10
 MAX_LOGIN_LENGTH = 320
 # Hoofdletters en cijfers zonder 0/O en 1/I: wordt soms voorgelezen of overgetypt.
 _ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -59,36 +62,60 @@ def split_code(code: str) -> tuple[str, str]:
 
 
 async def create_request(db: AsyncSession, login: str, meta: RequestMeta) -> ResetCode:
-    """Nieuwe code voor deze login; een vorige openstaande code voor dezelfde login vervalt."""
+    """Nieuwe code voor deze login. Een vorige openstaande code voor dezelfde login blijft geldig
+    (VX-12): wie een code voor andermans login vraagt, maakt de code die die persoon net aan de
+    beheerder gaf niet ongeldig. Lukt bewaren niet, dan zegt het antwoord dat eerlijk (429)."""
     name = _normalize(login)[:MAX_LOGIN_LENGTH]
     now = datetime.now(UTC)
     expires = now + timedelta(hours=REQUEST_HOURS)
     secret = _secret()
     code = f"{name}.{secret}"
-    # Opruimen: verlopen of gebruikte verzoeken, en een oudere code voor dezelfde login.
+    # Opruimen: verlopen of gebruikte verzoeken.
     await db.execute(
         delete(AccountResetRequest).where(
-            or_(
-                AccountResetRequest.expires_at <= now,
-                AccountResetRequest.used_at.is_not(None),
-                AccountResetRequest.login == name,
-            )
+            or_(AccountResetRequest.expires_at <= now, AccountResetRequest.used_at.is_not(None))
         )
     )
-    open_count = await db.scalar(select(func.count()).select_from(AccountResetRequest))
-    if (open_count or 0) >= MAX_OPEN_REQUESTS:
-        # Iemand vult de tabel: de code wordt getoond maar niet bewaard (en werkt dus niet).
-        log.warning("Too many open recovery requests (%s); new request not saved", open_count)
-    else:
-        db.add(
-            AccountResetRequest(
-                login=name,
-                code_hash=hash_token(secret),
-                created_at=now,
-                expires_at=expires,
-                ip_address=meta.ip_address,
+    await db.commit()
+    total = await db.scalar(select(func.count()).select_from(AccountResetRequest)) or 0
+    same_login = (
+        await db.scalar(
+            select(func.count()).select_from(AccountResetRequest).where(AccountResetRequest.login == name)
+        )
+        or 0
+    )
+    same_address = 0
+    if meta.ip_address:
+        same_address = (
+            await db.scalar(
+                select(func.count())
+                .select_from(AccountResetRequest)
+                .where(AccountResetRequest.ip_address == meta.ip_address)
+            )
+            or 0
+        )
+    if total >= MAX_OPEN_REQUESTS or same_login >= MAX_PER_LOGIN or same_address >= MAX_PER_ADDRESS:
+        log.warning(
+            "Recovery request refused: %s open in total, %s for this login, %s from this address",
+            total,
+            same_login,
+            same_address,
+        )
+        raise TooManyAttemptsError(
+            _(
+                "There are already enough open recovery requests. Give the administrator the code you "
+                "already received, or try again tomorrow."
             )
         )
+    db.add(
+        AccountResetRequest(
+            login=name,
+            code_hash=hash_token(secret),
+            created_at=now,
+            expires_at=expires,
+            ip_address=meta.ip_address,
+        )
+    )
     await db.commit()
     return ResetCode(code=code, expires_at=expires)
 
@@ -109,4 +136,12 @@ async def redeem(db: AsyncSession, code: str) -> AccountResetRequest:
     if req.expires_at <= datetime.now(UTC):
         raise VaultXError(_("This recovery code has expired. Have the user ask for a new one."))
     req.used_at = datetime.now(UTC)
+    # De andere open codes voor dezelfde login zijn nu overbodig.
+    await db.execute(
+        delete(AccountResetRequest).where(
+            AccountResetRequest.login == login,
+            AccountResetRequest.id != req.id,
+            AccountResetRequest.used_at.is_(None),
+        )
+    )
     return req

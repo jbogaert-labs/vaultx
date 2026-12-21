@@ -1520,6 +1520,7 @@
   "The {total} packages from requirements.txt match this venv": "De {total} pakketten uit requirements.txt kloppen met deze venv",
   "Then VaultX shows the issuer, client ID and secret to fill in in the app. VaultX changes nothing in the app itself.": "Daarna toont VaultX issuer, client ID en secret om in de app in te vullen. VaultX wijzigt niets in de app zelf.",
   "Then: with 'Test bind' VaultX checks that the bind account sees users and groups.": "Daarna: met 'Bind testen' controleert VaultX dat het bind-account gebruikers en groepen ziet.",
+  "There are already enough open recovery requests. Give the administrator the code you already received, or try again tomorrow.": "Er staan al genoeg herstelverzoeken open. Geef de beheerder de code die je al kreeg, of probeer het morgen opnieuw.",
   "There are already {MAX_OPEN} open requests for this vault. Approve or deny them on another device, or try again in a quarter of an hour.": "Er staan al {MAX_OPEN} aanvragen open voor deze kluis. Keur ze goed of weiger ze op een ander toestel, of probeer het over een kwartier opnieuw.",
   "There are no releases with a version number on GitHub (yet).": "Er staan (nog) geen releases met een versienummer op GitHub.",
   "There is already a connection '{DEFAULT_NAME}'. Change it on the Nginx Proxy Manager page.": "Er is al een koppeling '{DEFAULT_NAME}'. Pas die aan op de pagina Nginx Proxy Manager.",
