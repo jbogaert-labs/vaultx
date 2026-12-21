@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -47,7 +48,19 @@ READABLE = {
     "textContent": "Containers beheren. Portainer is een webinterface voor Docker.",
 }
 
-# RSS-feeds (backlog 193): een blog met een feed, op 127.0.0.1 (de e2e-gebruiker is beheerder: LAN mag).
+
+
+def own_address() -> str:
+    """Het eigen (niet-loopback) adres van deze machine. VaultX haalt nooit iets op van loopback
+    (security review VX-02), dus draait de testblog hierop. Er gaat geen verkeer naar 192.0.2.1
+    (TEST-NET): connect op UDP kiest enkel de uitgaande interface."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("192.0.2.1", 9))
+        return s.getsockname()[0]
+
+
+BLOG_HOST = os.environ.get("E2E_APP_HOST") or own_address()
+# RSS-feeds (backlog 193): een blog met een feed op het LAN-adres (de e2e-gebruiker is beheerder: LAN mag).
 FEED = """<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0"><channel><title>Homelab-nieuws</title>
 <item><title>Proxmox 9 uit</title><link>https://nieuws.example/proxmox-9</link>
@@ -387,7 +400,7 @@ def main() -> None:
             assert "Grafana" not in page.evaluate("localStorage.getItem('vaultx.links.recent')")  # enkel id's
 
             step("RSS-feeds (plugin links-rss): een site volgen, de feed gevonden, links met #rss")
-            blog = ThreadingHTTPServer(("127.0.0.1", 0), _Blog)
+            blog = ThreadingHTTPServer((BLOG_HOST, 0), _Blog)
             threading.Thread(target=blog.serve_forever, daemon=True).start()
             csrf = {"X-VaultX-CSRF": "1"}
             r = page.request.put(f"{ui}/api/v1/plugins", headers=csrf, data={"changes": {"links-rss": True}})
@@ -397,7 +410,7 @@ def main() -> None:
             page.reload()
             side.get_by_role("button", name="RSS-feeds").click()
             feeds = page.locator("dialog[open]")
-            blog_url = f"http://127.0.0.1:{blog.server_address[1]}/"
+            blog_url = f"http://{BLOG_HOST}:{blog.server_address[1]}/"
             feeds.get_by_label("Adres van de feed of de site").fill(blog_url)
             feeds.get_by_label("Collectie").select_option(label="Nieuws")
             feeds.get_by_role("button", name="Volgen").click()
@@ -461,12 +474,12 @@ def main() -> None:
             step("Leesbare kopie (plugin links-archief): bewaren, lezen, zoeken en verwijderen")
             r = page.request.put(f"{ui}/api/v1/plugins", headers=csrf, data={"changes": {"links-archief": True}})
             assert r.ok, r.text()
-            article = f"http://127.0.0.1:{blog.server_address[1]}/artikel.html"
+            article = f"http://{BLOG_HOST}:{blog.server_address[1]}/artikel.html"
             r = page.request.post(f"{ui}/api/v1/links", headers=csrf, data={"url": article})
             assert r.ok, r.text()
             page.reload()
             side.get_by_text("Alle links").click()
-            row = page.locator(".link-row", has_text="127.0.0.1")
+            row = page.locator(".link-row", has_text=BLOG_HOST)
             row.get_by_role("button", name="Kopie bewaren").click()
             # De titel van de pagina wordt de naam van de link, en de kopie staat erbij.
             row = page.locator(".link-row", has_text="Restic in het homelab")
@@ -687,7 +700,7 @@ def main() -> None:
             step("Kapotte links (plugin links-controle): nakijken, de lijst Kapot en een nieuw adres")
             r = page.request.put(f"{ui}/api/v1/plugins", headers=csrf, data={"changes": {"links-controle": True}})
             assert r.ok, r.text()
-            gone = f"http://127.0.0.1:{blog.server_address[1]}/weg.html"
+            gone = f"http://{BLOG_HOST}:{blog.server_address[1]}/weg.html"
             r = page.request.post(f"{ui}/api/v1/links", headers=csrf, data={"url": gone, "name": "Verdwenen pagina"})
             assert r.ok, r.text()
             gone_id = r.json()["id"]
@@ -922,7 +935,7 @@ def main() -> None:
             layout.get_by_role("button", name="Kaarten").click()
             expect(layout.get_by_role("button", name="Kaarten")).to_have_attribute("aria-pressed", "true")
             expect(page.locator(".link-list.link-cards")).to_be_visible()
-            article_card = page.locator(".link-row", has_text="127.0.0.1").filter(has_text="Restic in het homelab")
+            article_card = page.locator(".link-row", has_text=BLOG_HOST).filter(has_text="Restic in het homelab")
             portainer_card = page.locator(".link-row", has_text="Portainer").first
             for card, kind in ((article_card, "preview"), (portainer_card, "screenshot")):
                 thumb = card.locator("img.link-thumb")
