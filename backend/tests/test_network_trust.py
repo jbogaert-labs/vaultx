@@ -30,7 +30,9 @@ LAN = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128"
 
 
 def _settings(proxies: list[str] | None = None) -> SimpleNamespace:
-    return SimpleNamespace(trusted_proxies=proxies or [], lan_networks=LAN)
+    return SimpleNamespace(
+        trusted_proxies=proxies or [], lan_networks=LAN, trust_cloudflare=True, cloudflare_ranges=[]
+    )
 
 
 def test_lan_host_from_a_public_client_is_outside():

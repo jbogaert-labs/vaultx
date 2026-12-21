@@ -220,6 +220,10 @@ class Settings(BaseSettings):
     # Proxies (NPM, de nginx op de node) waarvan VaultX X-Forwarded-For gelooft, kommagescheiden
     # IP's of netwerken. Leeg = een domeinnaam geldt altijd als "van buitenaf".
     trusted_proxies: Annotated[list[str], NoDecode] = []
+    # CF-Connecting-IP geloven van verzoeken die van een Cloudflare-adres komen (VX-06). Uit als
+    # VaultX niet achter Cloudflare staat; eigen lijst met VAULTX_CLOUDFLARE_RANGES (leeg = ingebouwd).
+    trust_cloudflare: bool = True
+    cloudflare_ranges: Annotated[list[str], NoDecode] = []
     # Wat als thuisnetwerk telt (voor de IP-controle achter trusted_proxies).
     lan_networks: Annotated[list[str], NoDecode] = [
         "10.0.0.0/8",
@@ -354,7 +358,7 @@ class Settings(BaseSettings):
             return [v.strip() for v in value.split(",") if v.strip()]
         return value
 
-    @field_validator("trusted_proxies", "lan_networks", mode="before")
+    @field_validator("trusted_proxies", "lan_networks", "cloudflare_ranges", mode="before")
     @classmethod
     def _split_networks(cls, value: object, info: ValidationInfo) -> object:
         if isinstance(value, str):

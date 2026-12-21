@@ -29,7 +29,7 @@ from functools import lru_cache
 from fastapi import Request
 from starlette.requests import HTTPConnection
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 
 LAN_SUFFIXES = (".lan", ".local", ".home.arpa", ".internal", ".localdomain")
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
@@ -88,13 +88,17 @@ CLOUDFLARE = (
 )
 
 
-def cloudflare(ip: IPAddress) -> bool:
-    return any(ip in net for net in _networks(CLOUDFLARE))
+def cloudflare(ip: IPAddress, settings: Settings | None = None) -> bool:
+    """Is dit een adres van Cloudflare? Nooit als VAULTX_TRUST_CLOUDFLARE uit staat (VX-06)."""
+    s = settings or get_settings()
+    if not s.trust_cloudflare:
+        return False
+    return any(ip in net for net in _networks(tuple(s.cloudflare_ranges) or CLOUDFLARE))
 
 
-def _behind_cloudflare(conn: HTTPConnection, ip: IPAddress) -> IPAddress:
+def _behind_cloudflare(conn: HTTPConnection, ip: IPAddress, settings: Settings | None = None) -> IPAddress:
     """Komt het verzoek van een adres van Cloudflare, dan het adres dat Cloudflare in CF-Connecting-IP zet."""
-    if cloudflare(ip):
+    if cloudflare(ip, settings):
         visitor = _ip(conn.headers.get("cf-connecting-ip"))
         if visitor is not None:
             return visitor
@@ -122,7 +126,7 @@ def real_client_ip(request: Request, settings: Settings) -> IPAddress | None:
             return None
         if ip.is_loopback or _in(ip, settings.trusted_proxies):
             continue
-        return _behind_cloudflare(request, ip)
+        return _behind_cloudflare(request, ip, settings)
     return None
 
 

@@ -36,6 +36,16 @@ def test_cloudflare_connecting_ip_only_from_cloudflare():
     assert client_ip(_request("testclient")) == "testclient"
 
 
+def test_cloudflare_trust_can_be_turned_off_or_narrowed(monkeypatch):
+    """VX-06: without Cloudflare in front, CF-Connecting-IP is never believed."""
+    monkeypatch.setattr(get_settings(), "trust_cloudflare", False)
+    assert client_ip(_request("162.158.10.20", cf_connecting_ip="203.0.113.7")) == "162.158.10.20"
+    monkeypatch.setattr(get_settings(), "trust_cloudflare", True)
+    monkeypatch.setattr(get_settings(), "cloudflare_ranges", ["198.51.100.0/24"])
+    assert client_ip(_request("198.51.100.4", cf_connecting_ip="203.0.113.7")) == "203.0.113.7"
+    assert client_ip(_request("162.158.10.20", cf_connecting_ip="203.0.113.7")) == "162.158.10.20"
+
+
 def test_lan_check_also_looks_behind_cloudflare():
     settings = get_settings().model_copy(update={"trusted_proxies": ["192.168.1.0/24"]})
     via_cf = _request(
