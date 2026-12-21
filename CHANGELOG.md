@@ -57,6 +57,10 @@ scans with CodeQL, Semgrep, Trivy, ZAP and others, and finishes the English docu
   cause a server error.
 - Merging duplicate items no longer loses an undecryptable passkey.
 - VaultX Invuller 0.9.19 no longer floods the server after *Sign out everywhere*.
+- VaultX Invuller 0.9.20 shows the unlock screen at once after the vault locks or signs out, instead of
+  a blank popup for up to a minute when Authentik is not signed in or unreachable. It tries Authentik
+  below the screen with only an existing VaultX session, offers *Click here to sign in to Authentik
+  yourself*, and never starts an Authentik sign-in by itself.
 
 ### Upgrading
 
@@ -189,6 +193,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #532 | **Invuller: unlock screen at once, Authentik never signs in by itself**. After the vault locks (idle, browser restart) the popup could stay blank for up to a minute while the extension tried a silent Authentik sign-in in a hidden tab, for example when Authentik was not signed in or unreachable. The popup now shows the unlock screen at once and tries Authentik below it with only an existing VaultX session (5 seconds at most). Without one it offers *Click here to sign in to Authentik yourself*, which opens VaultX's sign-in page and opens the vault once you are back. The extension never starts an Authentik sign-in by itself; the master password always works (Invuller 0.9.20) | - | install Invuller 0.9.20 (Browser extensions) |
 | #531 | **Daily cap on sign-in requests per vault**. Sign in with another device: at most 30 requests per vault per day, also when an app re-sends a request (which replaces the previous one). Whoever knows an e-mail address and a device identifier can no longer keep pushing approval prompts to the user's devices (VX-34) | - | nothing |
 | #530 | **nginx access log without query strings**. The nginx configurations of VaultX (Debian site and web image) log requests without the query string and referer, so signed download links and one-time codes no longer end up in log files. A reverse proxy in front (such as NPM) keeps its own log format (VX-23) | - | nothing |
 | #529 | **Client hardening: Invuller regex, connector page, Obsidian paths**. The Invuller refuses URI regular expressions that are longer than 256 characters or repeat a group with a repetition or choice inside (such as (a+)+), and tests at most 2,048 characters of the address, so an item in a shared vault can't stall it. The security-key connector page only answers a parent page on its own origin or a browser extension. The Obsidian plugin never syncs a path with .. or other detours, like the CLI already did (VX-26, VX-31, VX-33) | - | nothing |

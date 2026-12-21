@@ -264,12 +264,43 @@ def main() -> None:
             assert len(sites.posted("plain")) == before
             site.close()
 
-            step("Na 12 uur vergrendeld, zonder VaultX-sessie: stil via Authentik, kluis open, invullen")
+            step("Na 12 uur vergrendeld, zonder VaultX-sessie: geen login bij Authentik, meteen het ontgrendelscherm")
             sw = ctx.service_workers[0]
             # Het slot van 12 uur nabootsen (zonder "zelf vergrendeld"), en enkel de VaultX-cookie
-            # weg (de Authentik-sessie blijft): de extensie meldt zich stil aan.
+            # weg (de Authentik-sessie blijft). De extensie start zelf geen login bij Authentik: geen
+            # tabblad, niets ingevuld; het venster toont meteen het ontgrendelscherm met een link.
             sw.evaluate("ext.storage.session.remove('manualLock').then(() => lock('Na 12 uur vergrendeld.'))")
             ctx.clear_cookies(domain="127.0.0.1")
+            before = len(sites.posted("plain"))
+            pages = len(ctx.pages)
+            site = ctx.new_page()
+            site.goto(sites.url("plain"))
+            site.wait_for_timeout(3000)
+            assert site.locator("input[name=password]").input_value() == ""
+            assert len(sites.posted("plain")) == before
+            assert len(ctx.pages) == pages + 1, [pg.url for pg in ctx.pages]  # geen tabblad naar Authentik
+            site.close()
+            started = time.monotonic()
+            p = popup(ctx, ext_id)
+            expect(p.get_by_label("Master password")).to_be_visible(timeout=3000)
+            assert time.monotonic() - started < 5, "het ontgrendelscherm wacht niet op Authentik"
+            line = p.locator(".authentik-line")
+            expect(line).to_contain_text("Je bent niet aangemeld bij Authentik.")
+            link = p.get_by_role("link", name="Klik hier om zelf aan te melden bij Authentik")
+            expect(link).to_be_visible()
+            shot(p, "02b-zelf-aanmelden")
+            step("Zelf aanmelden via de link: VaultX stuurt naar Authentik, daarna opent de kluis vanzelf")
+            with ctx.expect_page() as opened:
+                link.click()
+            login_tab = opened.value
+            # De Authentik-sessie bestaat nog: Authentik stuurt meteen terug naar VaultX.
+            login_tab.wait_for_url(lambda u: u.startswith(api) and "/auth/" not in u, timeout=30000)
+            for _ in range(40):
+                if sw.evaluate("userKey().then(Boolean)"):
+                    break
+                time.sleep(0.25)
+            assert sw.evaluate("userKey().then(Boolean)"), "na zelf aanmelden opent Authentik de kluis"
+            login_tab.close()
             site = ctx.new_page()
             site.goto(sites.url("plain"))
             expect(site.locator("#ok")).to_have_text("Ingelogd op plain", timeout=30000)
@@ -377,8 +408,14 @@ def main() -> None:
             ctx.clear_cookies()
             p = popup(ctx, ext_id)
             lock(p)
+            # Niet zelf vergrendeld (zoals na 12 uur): het venster probeert Authentik, maar wacht er niet op.
+            ctx.service_workers[0].evaluate("ext.storage.session.remove('manualLock')")
+            started = time.monotonic()
             p.reload()
-            expect(p.get_by_label("Master password")).to_be_visible(timeout=30000)
+            expect(p.get_by_label("Master password")).to_be_visible(timeout=3000)
+            assert time.monotonic() - started < 5, "het ontgrendelscherm wacht niet op Authentik"
+            expect(p.get_by_role("link", name="Klik hier om zelf aan te melden bij Authentik")).to_be_visible(timeout=10000)
+            shot(p, "06a-authentik-plat-scherm")
             p.get_by_label("Master password").fill(MASTER)
             p.get_by_role("button", name="Ontgrendelen", exact=True).click()
             unlocked(p)
