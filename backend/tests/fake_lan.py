@@ -9,7 +9,7 @@ import httpcore
 
 from app.services import icons
 
-LAN_IP = "192.168.77.7"
+LAN_IP = "192.168.1.77"
 
 
 class _ToLoopback(httpcore.AnyIOBackend):

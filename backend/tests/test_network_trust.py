@@ -41,7 +41,7 @@ def test_lan_host_from_a_public_client_is_outside():
 
 
 def test_lan_host_from_a_lan_client_is_home():
-    for client in ("192.168.1.23", "10.1.2.3", "127.0.0.1"):
+    for client in ("192.168.1.23", "10.0.0.23", "127.0.0.1"):
         assert not is_external(_request("192.168.1.160", client), _settings()), client
 
 
