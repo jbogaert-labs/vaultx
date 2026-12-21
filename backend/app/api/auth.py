@@ -25,6 +25,7 @@ from app import plugins
 from app.api.deps import CSRF_HEADER, DbSession, MetaDep, OIDCDep, SettingsDep
 from app.core.config import Settings
 from app.core.context import RequestMeta
+from app.core.cookies import HOST_PREFIX, session_cookie_name, session_token
 from app.core.errors import (
     InvalidOperationError,
     NotFoundError,
@@ -363,7 +364,7 @@ def _pending_claims(request: Request, settings: Settings) -> dict[str, Any]:
 
 
 async def _session_user(request: Request, db: AsyncSession, settings: Settings) -> User | None:
-    token = request.cookies.get(settings.session_cookie_name)
+    token = session_token(request, settings)
     resolved = await SessionService(db, settings).resolve(token) if token else None
     return resolved.user if resolved else None
 
@@ -478,9 +479,17 @@ def auth_time(claims: dict[str, Any]) -> datetime | None:
     return None
 
 
+def _clear_session_cookie(resp: Response, request: Request, settings: Settings) -> None:
+    name = session_cookie_name(request, settings)
+    resp.delete_cookie(name, path="/", secure=name.startswith(HOST_PREFIX), httponly=True, samesite="lax")
+    if name != settings.session_cookie_name:
+        # A session from before the __Host- name (VX-16) also goes.
+        resp.delete_cookie(settings.session_cookie_name, path="/")
+
+
 def _session_cookie(resp: Response, request: Request, settings: Settings, token: str) -> None:
     resp.set_cookie(
-        settings.session_cookie_name,
+        session_cookie_name(request, settings),
         token,
         max_age=settings.session_ttl_hours * 3600,
         path="/",
@@ -879,7 +888,7 @@ async def logout(
     if request.headers.get(CSRF_HEADER) != "1":
         raise PermissionDeniedError(_("CSRF header missing"))
     sessions = SessionService(db, settings)
-    token = request.cookies.get(settings.session_cookie_name)
+    token = session_token(request, settings)
     id_token = None
     password_session = False
     resolved = await sessions.resolve(token) if token else None
@@ -893,7 +902,7 @@ async def logout(
         await db.commit()
     redirect = await _end_session_redirect(request, settings, oidc, id_token, password_session)
     resp = JSONResponse({"redirect_url": redirect})
-    resp.delete_cookie(settings.session_cookie_name, path="/")
+    _clear_session_cookie(resp, request, settings)
     return resp
 
 
@@ -909,7 +918,7 @@ async def logout_everywhere(
     if request.headers.get(CSRF_HEADER) != "1":
         raise PermissionDeniedError(_("CSRF header missing"))
     sessions = SessionService(db, settings)
-    token = request.cookies.get(settings.session_cookie_name)
+    token = session_token(request, settings)
     resolved = await sessions.resolve(token) if token else None
     if resolved is None:
         return JSONResponse({"detail": _("Not logged in")}, status_code=401)
@@ -926,7 +935,7 @@ async def logout_everywhere(
     await db.commit()
     redirect = await _end_session_redirect(request, settings, oidc, id_token, password_session)
     resp = JSONResponse({"redirect_url": redirect, **counts})
-    resp.delete_cookie(settings.session_cookie_name, path="/")
+    _clear_session_cookie(resp, request, settings)
     return resp
 
 

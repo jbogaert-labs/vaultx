@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.context import RequestMeta
+from app.core.cookies import session_token
 from app.core.db import get_db
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.i18n import _, set_user_locale
@@ -60,7 +61,7 @@ async def current_principal(
         memberships = await MembershipRepository(db).for_user(user.id)
         return Principal.build(user, memberships, auth_method="bearer", meta=meta)
 
-    token = request.cookies.get(settings.session_cookie_name)
+    token = session_token(request, settings)
     if not token:
         raise AuthenticationError(_("Not logged in"))
     resolved = await SessionService(db, settings).resolve(token)
