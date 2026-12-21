@@ -442,9 +442,15 @@ async def recovery_key_create(
     return await RecoveryKeyService(db, settings).create(p, body)
 
 
-@router.delete("/recovery-key", status_code=status.HTTP_204_NO_CONTENT, summary="Remove the recovery key")
-async def recovery_key_delete(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
-    await RecoveryKeyService(db, settings).delete(p)
+@router.post(
+    "/recovery-key/remove",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove the recovery key (master password required)",
+)
+async def recovery_key_delete(
+    body: VaultReset, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
+) -> Response:
+    await RecoveryKeyService(db, settings).delete(p, body.master_password_hash or "")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

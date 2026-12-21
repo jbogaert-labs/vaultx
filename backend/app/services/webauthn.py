@@ -28,6 +28,7 @@ from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from webauthn import (
     generate_authentication_options,
@@ -323,7 +324,17 @@ class WebAuthnService:
         cred = next((c for c in creds if hmac.compare_digest(c.credential_id, raw_id)), None)
         if cred is None:
             raise WebAuthnError(_("This key is not linked."))
-        last = max((c.last_challenge_ms or 0 for c in creds), default=0)
+        # Lock the keys of this user and scope (VX-25): two requests with the same answer at the
+        # same moment wait for each other, and the second sees the first one's challenge time.
+        locked = (
+            await self.db.scalars(
+                select(WebAuthnCredential)
+                .where(WebAuthnCredential.user_id == user_id, WebAuthnCredential.scope == scope)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+        ).all()
+        last = max((c.last_challenge_ms or 0 for c in [*creds, *locked]), default=0)
         if issued_ms <= last:
             raise WebAuthnError(_("This request was already used. Try again."))
         try:

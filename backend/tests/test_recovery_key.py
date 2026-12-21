@@ -122,6 +122,9 @@ async def test_recovery_key_needs_a_fresh_login_and_locks_after_five_wrong(make_
     r = await c.post_json(f"{URL}/start", {"auth": b64(auth)})
     assert r.status_code == 422 and ("rotation" in r.text.lower() or "rotatie" in r.text), r.text
 
-    # Weghalen kan altijd.
-    assert (await c.request("DELETE", URL, headers=c.mutating_headers())).status_code == 204
+    # Weghalen kan altijd, maar enkel met het master password (VX-22).
+    assert (await c.post_json(f"{URL}/remove", {"master_password_hash": "x" * 44})).status_code == 422
+    assert (await c.get(URL)).json()["exists"] is True
+    r = await c.post_json(f"{URL}/remove", {"master_password_hash": account.password_hash})
+    assert r.status_code == 204, r.text
     assert (await c.get(URL)).json()["exists"] is False

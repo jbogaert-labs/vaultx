@@ -59,6 +59,9 @@ log = logging.getLogger(__name__)
 MAGIC = b"VXSNAP1\n"
 FORMAT = "vaultx-snapshot"
 KDF_ITERATIONS = 600_000
+# The header of a snapshot is not authenticated before the key is derived (VX-24): a hostile media
+# server must not be able to stall a worker with a huge iteration count.
+KDF_ITERATIONS_RANGE = (100_000, 5_000_000)
 API = "/api/vaultx-sync/v1"
 LOCK_KEY = 7_302_412  # pg_advisory_xact_lock: één node maakt de geplande snapshot
 TIMEOUT = httpx.Timeout(60.0, connect=10.0)
@@ -221,7 +224,14 @@ def open_blob(blob: bytes, passphrase: str) -> dict[str, Any]:
     salt = base64.b64decode(header["kdf"]["salt"])
     nonce = base64.b64decode(header["cipher"]["nonce"])
     try:
-        plain = AESGCM(_key(passphrase, salt, int(header["kdf"]["iterations"]))).decrypt(nonce, ct, head)
+        iterations = int(header["kdf"]["iterations"])
+    except (KeyError, TypeError, ValueError):
+        iterations = 0
+    low, high = KDF_ITERATIONS_RANGE
+    if not low <= iterations <= high:
+        raise MediaSyncError(_("Unknown snapshot format"))
+    try:
+        plain = AESGCM(_key(passphrase, salt, iterations)).decrypt(nonce, ct, head)
     except Exception as exc:
         raise MediaSyncError(_("Wrong passphrase or damaged snapshot")) from exc
     payload = json.loads(gzip.decompress(plain))
@@ -576,7 +586,11 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
                 ),
             )
         )
-        payload = open_blob(blob, settings.media_sync_passphrase.get_secret_value())  # type: ignore[union-attr]
+        payload = await asyncio.to_thread(
+            open_blob,
+            blob,
+            settings.media_sync_passphrase.get_secret_value(),  # type: ignore[union-attr]
+        )
         findings.append(Finding(name, OK, _("Opened with the passphrase of this VaultX")))
         tables = payload.get("tables") or {}
         counts = {t: len(tables.get(t) or []) for t in ("vault_accounts", "vault_ciphers", "vault_notes")}

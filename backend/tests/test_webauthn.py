@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 
 import pytest
 
+from app.core.db import get_sessionmaker
 from tests.soft_webauthn import SoftKey
 from tests.test_password_login import PW, create, pw_login
 from tests.test_vault import enroll, token
@@ -349,3 +351,31 @@ async def test_authentik_account_without_password_cannot_add_login_key(make_clie
     assert (await c.get("/api/v1/me/security-keys")).json()["has_password"] is False
     r = await c.post_json("/api/v1/me/security-keys/options", {"password": "wat-dan-ook"})
     assert r.status_code == 422
+
+
+async def test_one_answer_cannot_be_used_twice_at_the_same_moment(make_client):
+    """VX-25: two requests with the same key answer race; the row lock lets only one pass."""
+    import asyncio
+
+    from app.core.config import get_settings
+    from app.services.webauthn import SCOPE_VAULT, WebAuthnError, WebAuthnService
+
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    key = SoftKey()
+    await add_vault_key(c, account, key)
+    options = (await c.post_json(f"{VAULT}/2fa/challenge", {})).json()["options"]
+    answer = key.get(options)
+    uid = (await c.get("/api/v1/me")).json()["id"]
+
+    async def use() -> str:
+        async with get_sessionmaker()() as db:
+            try:
+                await WebAuthnService(db, get_settings()).verify(uuid.UUID(uid), SCOPE_VAULT, answer)
+            except WebAuthnError:
+                return "refused"
+            await asyncio.sleep(0.05)  # hold the lock a moment, like a request that still works
+            await db.commit()
+            return "ok"
+
+    assert sorted(await asyncio.gather(use(), use())) == ["ok", "refused"]
