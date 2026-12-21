@@ -39,7 +39,13 @@ limit_req_status 429;
 # Internet. Generous enough for a vault with hundreds of items, not for walking random domain names.
 limit_req_zone $binary_remote_addr zone=vaultx_icons:10m rate=300r/m;
 
+# Access log without the query string and referer (security review VX-23): signed download links
+# and one-time codes travel in the query and must not end up in log files.
+log_format vaultx_noquery '$remote_addr - $remote_user [$time_local] "$request_method $uri $server_protocol" '
+                          '$status $body_bytes_sent "$http_user_agent"';
+
 server {
+    access_log /var/log/nginx/access.log vaultx_noquery;
     listen 8080;
     server_name _;
     server_tokens off;
