@@ -40,6 +40,7 @@ import html
 import json
 import os
 import secrets
+import socket
 import subprocess
 import sys
 import threading
@@ -64,9 +65,20 @@ from bitwarden_e2e import free_port, login, step  # noqa: E402
 
 from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
-# De test-app draait op localhost, dus heet de provider die VaultX aanmaakt altijd zo. Opruimen en
-# controles blijven daartoe beperkt: andere automatische logins in dezelfde Authentik blijven staan.
-TEST_PROVIDER = "VaultX login: localhost"
+
+def own_address() -> str:
+    """Het eigen (niet-loopback) adres van deze machine. VaultX weigert loopback als adres van een
+    app in de catalogus (security review VX-02), dus draait de test-app hierop. Er gaat geen verkeer
+    naar 192.0.2.1 (TEST-NET): connect op UDP kiest enkel de uitgaande interface."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("192.0.2.1", 9))
+        return s.getsockname()[0]
+
+
+APP_HOST = os.environ.get("E2E_APP_HOST") or own_address()
+# De provider die VaultX aanmaakt heet naar de host van de test-app. Opruimen en controles blijven
+# daartoe beperkt: andere automatische logins in dezelfde Authentik blijven staan.
+TEST_PROVIDER = f"VaultX login: {APP_HOST}"
 DB = os.environ.get("VAULTX_DATABASE_URL", "postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_test")
 CSRF = {"X-VaultX-CSRF": "1"}
 # Rechten van het serviceaccount: exact de lijst uit docs/autologin.md (fase 4 + fase 5).
@@ -89,14 +101,14 @@ class TestApp:
 
     def __init__(self) -> None:
         self.port = free_port()
-        self.url = f"http://localhost:{self.port}"
+        self.url = f"http://{APP_HOST}:{self.port}"
         self.redirect_uri = f"{self.url}/callback"
         self.cfg: dict[str, Any] = {}
         self.pending: dict[str, str] = {}  # state -> PKCE verifier
         self.sessions: dict[str, dict[str, Any]] = {}
         self.logins: list[dict[str, Any]] = []
         self.errors: list[str] = []
-        self.server = ThreadingHTTPServer(("127.0.0.1", self.port), self._handler())
+        self.server = ThreadingHTTPServer((APP_HOST, self.port), self._handler())
 
     def configure(self, cfg: dict[str, Any]) -> None:
         with httpx.Client(trust_env=False, timeout=15) as c:
