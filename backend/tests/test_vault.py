@@ -101,9 +101,11 @@ async def test_email_belongs_to_one_vault(make_client):
     await b.login("bob", email="shared@example.com")
     st = (await b.get("/api/v1/me/vault")).json()
     assert st["blocked_reason"]
+    # VX-11: bob never takes over an address another account already has, so his account has no
+    # email address and activating a vault is refused before the address is even compared.
     _, payload = new_enrollment("shared@example.com", PASSWORD)
     r = await b.post_json("/api/v1/me/vault", payload)
-    assert r.status_code == 409
+    assert r.status_code == 422
 
 
 PBKDF2_DEFAULT = {"kdfType": 0, "iterations": 600000, "memory": None, "parallelism": None}
