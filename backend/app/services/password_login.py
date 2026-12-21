@@ -26,7 +26,6 @@ from app.core.errors import (
     AuthenticationError,
     InvalidOperationError,
     NotFoundError,
-    PermissionDeniedError,
     TooManyAttemptsError,
 )
 from app.core.i18n import N_, _
@@ -222,7 +221,9 @@ class PasswordLoginService:
                 await self._deny(
                     user, Actor.for_user(user, meta), "denied", _("from outside: second step required")
                 )
-                raise PermissionDeniedError(_(MFA_REQUIRED_OUTSIDE))
+                # Security review VX-10: the same answer as a wrong password, so this is no way to test
+                # passwords from the Internet. The audit log and docs/lan-login.md say why.
+                raise AuthenticationError(_(WRONG_CREDENTIALS))
             await self._finish(user, Actor.for_user(user, meta), password, external=external)
             return user
         await self.db.commit()
@@ -368,7 +369,13 @@ class PasswordLoginService:
 
         now = datetime.now(UTC)
         actor = Actor.for_user(user, meta)
+        valid = await run_in_threadpool(verify_password, password, user.password_hash)
         if user.locked_until is not None and user.locked_until > now:
+            # Security review VX-10: only a correct password learns about the lock; a wrong one gets the
+            # same answer as an unknown name, so the lock doesn't tell which accounts exist.
+            if not valid:
+                await self._deny(user, actor, "failure", _("wrong password (account temporarily locked)"))
+                raise AuthenticationError(_(WRONG_CREDENTIALS))
             await self._deny(user, actor, "denied", _("temporarily locked after too many wrong passwords"))
             raise TooManyAttemptsError(
                 _(
@@ -376,7 +383,7 @@ class PasswordLoginService:
                     "try again later."
                 )
             )
-        if not await run_in_threadpool(verify_password, password, user.password_hash):
+        if not valid:
             locked = await self._count_failure(user, now)
             await self._deny(user, actor, "failure", _("wrong password"), locked=locked)
             raise AuthenticationError(_(WRONG_CREDENTIALS))
@@ -477,8 +484,19 @@ class LoginSecurityKeyService:
             now=now,
         )
 
-    async def options(self, p: Principal, password: str) -> dict[str, Any]:
+    async def options(
+        self,
+        p: Principal,
+        password: str,
+        *,
+        security_key: str | None = None,
+        recovery_code: str | None = None,
+        code: str | None = None,
+    ) -> dict[str, Any]:
         user = await self._verify_password(p, password, "auth.2fa.enable")
+        await self._require_existing_factor(
+            p, user, security_key=security_key, recovery_code=recovery_code, code=code
+        )
         await self.db.commit()
         try:
             return await self.webauthn.registration_options(
@@ -486,6 +504,45 @@ class LoginSecurityKeyService:
             )
         except WebAuthnError as exc:
             raise InvalidOperationError(str(exc)) from exc
+
+    async def _require_existing_factor(
+        self,
+        p: Principal,
+        user: User,
+        *,
+        security_key: str | None = None,
+        recovery_code: str | None = None,
+        code: str | None = None,
+    ) -> None:
+        """Security review VX-05: removing a second step already needed an existing one; adding a key or
+        (re)linking the authenticator app now does too, otherwise whoever has your session and password
+        replaces your second step with their own. The very first second step needs only the password."""
+        if user.login_totp_secret is None and not await self.keys(user.id):
+            return
+        via = None
+        if security_key:
+            try:
+                await self.webauthn.verify(user.id, SCOPE_LOGIN, security_key)
+                via = "beveiligingssleutel"
+            except WebAuthnError:
+                via = None
+        else:
+            via = self._code_or_recovery(user, code, recovery_code)
+        if via is None:
+            await self._count_failure(user, datetime.now(UTC))
+            await self.audit.record(
+                "auth.2fa.enable",
+                p.actor,
+                outcome="failure",
+                target_type="user",
+                target_id=user.id,
+                details={"reason": _("second step missing or wrong")},
+            )
+            await self.db.commit()
+            raise InvalidOperationError(
+                _("Confirm with your current second step (key, code or recovery code)")
+            )
+        user.failed_logins = 0
 
     async def add(self, p: Principal, name: str, credential: str) -> tuple[WebAuthnCredential, str | None]:
         user = await self.db.get(User, p.user.id, with_for_update=True)
@@ -586,9 +643,20 @@ class LoginSecurityKeyService:
     # --- Authenticator-app (TOTP) ------------------------------------------------------
     # Werkt op elk adres, ook op het LAN-IP waar een beveiligingssleutel niet kan.
 
-    async def totp_start(self, p: Principal, password: str) -> tuple[str, str]:
+    async def totp_start(
+        self,
+        p: Principal,
+        password: str,
+        *,
+        security_key: str | None = None,
+        recovery_code: str | None = None,
+        code: str | None = None,
+    ) -> tuple[str, str]:
         """Stap 1: nieuw geheim (nog niet actief) en de otpauth-URI voor de QR-code."""
         user = await self._verify_password(p, password, "auth.2fa.enable")
+        await self._require_existing_factor(
+            p, user, security_key=security_key, recovery_code=recovery_code, code=code
+        )
         user.failed_logins = 0
         secret = totp.new_secret()
         user.login_totp_pending = seal_login_totp(self.settings, user.id, secret)

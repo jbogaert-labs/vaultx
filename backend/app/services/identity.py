@@ -109,9 +109,13 @@ class IdentityService:
             raise PermissionDeniedError(_("This account is deactivated in VaultX"))
 
         groups = _groups_from_claims(claims)
-        user.email = claims.get("email") or user.email
-        user.email_verified = bool(claims.get("email_verified", False))
-        user.username = claims.get("preferred_username") or user.username
+        email = await self._unique_name(user, "email", claims.get("email"), issuer, meta)
+        user.email = email or user.email
+        user.email_verified = bool(claims.get("email_verified", False)) and user.email == claims.get("email")
+        user.username = (
+            await self._unique_name(user, "username", claims.get("preferred_username"), issuer, meta)
+            or user.username
+        )
         user.display_name = claims.get("name") or user.display_name
         was_admin = user.is_admin
         user.idp_groups = groups
@@ -149,6 +153,29 @@ class IdentityService:
             | ({"method": method} if method != "oidc" else {}),
         )
         return LoginResult(user=user, created=created)
+
+    async def _unique_name(
+        self, user: User, field: str, value: str | None, issuer: str, meta: RequestMeta
+    ) -> str | None:
+        """Een gebruikersnaam of e-mailadres uit de claims, of None als een ander account die naam al
+        heeft (VX-11). Wie in de identiteitsprovider zijn naam mag wijzigen, kan zo niet de lokale
+        login van een ander account (bv. de beheerder) blokkeren of overnemen. De vorige waarde blijft."""
+        if not value:
+            return None
+        current = getattr(user, field)
+        if current and current.lower() == value.lower():
+            return value
+        if not await self.users.login_name_taken({value}, exclude_id=user.id):
+            return value
+        await self.audit.record(
+            "user.login_name_conflict",
+            Actor(type="idp", label=issuer, meta=meta),
+            outcome="denied",
+            target_type="user",
+            target_id=user.id,
+            details={"field": field, "value": value, "kept": current},
+        )
+        return None
 
     async def _login_linked(
         self, link: UserIdentity, claims: dict[str, Any], meta: RequestMeta, method: str

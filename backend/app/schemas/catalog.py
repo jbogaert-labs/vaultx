@@ -1,12 +1,14 @@
 import re
 from datetime import datetime
 from typing import Any, Literal
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.i18n import _
 from app.schemas.common import ORMModel
+from app.services import icons
 from app.services.npm_protect import normalize_outpost_url
 from app.services.npm_publish import THEME_URL_RE, valid_theme_template
 
@@ -26,6 +28,24 @@ def _check_url(value: str | None) -> str | None:
         return None
     if not value.startswith(("http://", "https://")):
         raise ValueError(_("URL must start with http:// or https://"))
+    return value
+
+
+def _check_app_url(value: str | None) -> str | None:
+    """The address of a catalogue app: like _check_url, and never loopback or link-local (security review
+    VX-02: VaultX fetches the icon and the readable copy of these addresses)."""
+    value = _check_url(value)
+    if value is None:
+        return value
+    host = (urlsplit(value).hostname or "").lower().rstrip(".")
+    if host == "localhost" or host.endswith(".localhost"):
+        raise ValueError(_("This address points to VaultX itself; use the address of the app"))
+    try:
+        blocked = icons.never_allowed(host.strip("[]"))
+    except ValueError:  # a host name, not an IP address
+        blocked = False
+    if blocked:
+        raise ValueError(_("This address points to VaultX itself; use the address of the app"))
     return value
 
 
@@ -427,7 +447,7 @@ class ApplicationCreate(BaseModel):
     auth_method: AuthMethodLiteral = "unknown"
     tags: list[str] = Field(default_factory=list, max_length=20)
 
-    _url = field_validator("url")(_check_url)
+    _url = field_validator("url")(_check_app_url)
 
 
 class ApplicationUpdate(BaseModel):
@@ -442,7 +462,7 @@ class ApplicationUpdate(BaseModel):
         description="Sync may update name, type, URL and sign-in; turns off on manual change.",
     )
 
-    _url = field_validator("url")(_check_url)
+    _url = field_validator("url")(_check_app_url)
 
 
 class ApplicationHostOut(ORMModel):

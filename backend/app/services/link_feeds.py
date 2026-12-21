@@ -412,10 +412,9 @@ class LinkFeeds:
         self.fetcher = fetcher or fetch_feed
 
     async def _allow(self, user: User) -> Callable[[str], bool]:
-        if user.is_admin:  # een beheerder mag ook een feed op het LAN volgen
-            return lambda host: True
-        hosts = await own_hosts(self.db)
-        return lambda host: host.lower() in hosts
+        if user.is_admin:  # een beheerder mag ook een feed op het LAN volgen (nooit loopback, VX-02)
+            return icons.FetchPolicy(lan=True)
+        return icons.FetchPolicy.own_sites(await own_hosts(self.db))
 
     async def _feed(self, p: Principal, feed_id: UUID) -> LinkFeed:
         feed = await self.db.scalar(

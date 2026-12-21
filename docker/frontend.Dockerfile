@@ -6,7 +6,8 @@ FROM node:26-alpine AS build
 # ../LICENSE erbij).
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+# --ignore-scripts: install scripts of dependencies never run during the build (it needs none).
+RUN npm ci --ignore-scripts
 COPY frontend/ ./
 COPY obsidian-plugin/ /src/obsidian-plugin/
 COPY extension/ /src/extension/

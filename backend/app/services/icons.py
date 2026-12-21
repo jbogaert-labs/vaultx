@@ -30,7 +30,7 @@ import socket
 import ssl
 import time
 from collections import OrderedDict
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from typing import Any
@@ -131,11 +131,65 @@ class BlockedAddress(Exception):
     pass
 
 
-def is_public(ip: str) -> bool:
+# IPv6 prefixes that carry an IPv4 address or reach a cloud metadata service (security review VX-34):
+# never treated as public, and never reachable at all.
+_NEVER_V6 = (
+    ipaddress.ip_network("64:ff9b::/96"),  # NAT64
+    ipaddress.ip_network("64:ff9b:1::/48"),  # local NAT64
+    ipaddress.ip_network("2002::/16"),  # 6to4
+    ipaddress.ip_network("fd00:ec2::/32"),  # AWS metadata over IPv6
+)
+
+
+def _addr(ip: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
     addr = ipaddress.ip_address(ip)
     if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
-        addr = addr.ipv4_mapped
+        return addr.ipv4_mapped
+    return addr
+
+
+def is_public(ip: str) -> bool:
+    addr = _addr(ip)
+    if isinstance(addr, ipaddress.IPv6Address) and any(addr in n for n in _NEVER_V6):
+        return False
     return addr.is_global and not addr.is_multicast
+
+
+def never_allowed(ip: str) -> bool:
+    """Addresses VaultX never fetches from, whatever the caller may reach otherwise (security review
+    VX-02): loopback (VaultX itself), link-local (cloud metadata), unspecified, multicast, reserved,
+    and the IPv6 prefixes above."""
+    addr = _addr(ip)
+    if isinstance(addr, ipaddress.IPv6Address) and any(addr in n for n in _NEVER_V6):
+        return True
+    return (
+        addr.is_loopback or addr.is_link_local or addr.is_unspecified or addr.is_multicast or addr.is_reserved
+    )
+
+
+class FetchPolicy:
+    """Which private (LAN) addresses one fetch may reach (security review VX-02).
+
+    ``targets``: exact (host, port) pairs, for example the domain of one of your own apps on 80/443 or
+    its upstream from NPM. ``lan``: any LAN address (an administrator's own Links). Loopback, link-local
+    and the like stay blocked either way (``never_allowed``). Calling the policy with a host name says
+    whether that host is one of the targets (port-agnostic, only used to recognise an own app)."""
+
+    def __init__(self, targets: Iterable[tuple[str, int]] = (), *, lan: bool = False) -> None:
+        self.targets = frozenset((h.lower(), int(p)) for h, p in targets)
+        self.lan = lan
+        self._hosts = frozenset(h for h, _p in self.targets)
+
+    @classmethod
+    def own_sites(cls, hosts: Iterable[str]) -> FetchPolicy:
+        """Domains of your own apps, as served by the reverse proxy: ports 80 and 443 only."""
+        return cls((h, p) for h in hosts for p in (80, 443))
+
+    def __call__(self, host: str) -> bool:
+        return self.lan or host.lower() in self._hosts
+
+    def allows(self, host: str, port: int) -> bool:
+        return self.lan or (host.lower(), int(port)) in self.targets
 
 
 async def resolve(host: str, port: int) -> list[str]:
@@ -161,8 +215,13 @@ class _PinnedBackend(httpcore.AsyncNetworkBackend):
         ips = await resolve(host, port)
         if not ips:
             raise BlockedAddress(host)
-        if not all(is_public(ip) for ip in ips) and not self._allow_private(host):
+        if any(never_allowed(ip) for ip in ips):
             raise BlockedAddress(host)
+        if not all(is_public(ip) for ip in ips):
+            policy = self._allow_private
+            ok = policy.allows(host, port) if isinstance(policy, FetchPolicy) else policy(host)
+            if not ok:
+                raise BlockedAddress(host)
         return await self._inner.connect_tcp(ips[0], port, timeout, local_address, socket_options)
 
     async def sleep(self, seconds: float) -> None:
@@ -238,6 +297,20 @@ async def _icon_from(client: httpx.AsyncClient, starts: list[str], same_host: bo
     return None
 
 
+def _host_port(url: str) -> tuple[str, int]:
+    parts = urlsplit(url)
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    return (parts.hostname or "").lower(), port
+
+
+def icon_policy(domain: str, known: dict[str, tuple[str, ...]]) -> FetchPolicy:
+    """What the icon fetch for ``domain`` may reach on the LAN: that domain itself on 80/443 when it is one
+    of your own apps, and its own upstreams. Never another app's address (security review VX-02)."""
+    if domain not in known:
+        return FetchPolicy()
+    return FetchPolicy([(domain, 80), (domain, 443), *(_host_port(u) for u in known[domain])])
+
+
 async def fetch_icon(
     domain: str, allow_private: Callable[[str], bool], upstreams: tuple[str, ...] = ()
 ) -> Icon | None:
@@ -246,9 +319,10 @@ async def fetch_icon(
     timeout = TIMEOUT
     headers = {"User-Agent": USER_AGENT, "Accept": "text/html,image/*;q=0.8"}
     if upstreams:
-        hosts = {urlsplit(u).hostname for u in upstreams}
+        # Only the upstreams themselves, on their own port (security review VX-02).
+        targets = FetchPolicy(_host_port(u) for u in upstreams)
         async with httpx.AsyncClient(
-            transport=_PinnedTransport(lambda h: h in hosts or allow_private(h), verify=False),
+            transport=_PinnedTransport(targets, verify=False),
             timeout=timeout,
             follow_redirects=False,
             headers=headers,
@@ -269,6 +343,9 @@ async def fetch_icon(
 class IconCache:
     """Small LRU per process, also for domains without an icon (tried again less often).
 
+    Hits and misses live in separate LRUs of the same size (VX-17): a flood of made-up domains
+    (all misses) only pushes out other misses, never the icons of the sites in use.
+
     A fetch runs as a background task: a caller can wait for it for a limited time (``lookup`` with
     ``wait``) and get "not yet" instead of holding its request open; the result lands in the cache
     for the next request."""
@@ -277,6 +354,7 @@ class IconCache:
         self._fetcher = fetcher
         self._max = max_entries
         self._entries: OrderedDict[str, tuple[float, Icon | None]] = OrderedDict()
+        self._misses: OrderedDict[str, tuple[float, Icon | None]] = OrderedDict()
         self._inflight: dict[str, asyncio.Task[Icon | None]] = {}
         self._limit = asyncio.Semaphore(PARALLEL)
 
@@ -292,9 +370,12 @@ class IconCache:
             log.debug("Fetching icon for %s failed", domain, exc_info=True)
         finally:
             self._inflight.pop(domain, None)
-            self._entries[domain] = (time.monotonic() + (CACHE_SECONDS if icon else MISS_SECONDS), icon)
-            while len(self._entries) > self._max:
-                self._entries.popitem(last=False)
+            self._entries.pop(domain, None)
+            self._misses.pop(domain, None)
+            store = self._entries if icon else self._misses
+            store[domain] = (time.monotonic() + (CACHE_SECONDS if icon else MISS_SECONDS), icon)
+            while len(store) > self._max:
+                store.popitem(last=False)
         return icon
 
     async def lookup(
@@ -306,10 +387,11 @@ class IconCache:
     ) -> tuple[Icon | None, bool]:
         """(icon or None, done). ``done`` is False when the fetch took longer than ``wait`` seconds;
         it goes on in the background."""
-        hit = self._entries.get(domain)
-        if hit is not None and hit[0] > time.monotonic():
-            self._entries.move_to_end(domain)
-            return hit[1], True
+        for store in (self._entries, self._misses):
+            hit = store.get(domain)
+            if hit is not None and hit[0] > time.monotonic():
+                store.move_to_end(domain)
+                return hit[1], True
         task = self._inflight.get(domain)
         if task is None:
             task = asyncio.create_task(self._fetch(domain, allow_private, upstreams))

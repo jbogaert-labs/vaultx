@@ -118,10 +118,12 @@ async def test_change_master_password_to_argon2id(make_client):
     assert new_pw != PASSWORD
 
 
-async def _enable_2fa(c, account) -> tuple[str, str]:
+async def _enable_2fa(c, account, proof: dict | None = None) -> tuple[str, str]:
     from app.services import totp
 
-    r = await c.post_json("/api/v1/me/vault/2fa/setup", {"master_password_hash": account.password_hash})
+    r = await c.post_json(
+        "/api/v1/me/vault/2fa/setup", {"master_password_hash": account.password_hash, **(proof or {})}
+    )
     assert r.status_code == 200, r.text
     secret = r.json()["secret"]
     assert r.json()["otpauth_uri"].startswith("otpauth://totp/VaultX%3A")

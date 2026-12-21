@@ -15,6 +15,7 @@ Flow (zoals de officiële clients het doen):
 from __future__ import annotations
 
 import hmac
+import logging
 import re
 import time
 from dataclasses import dataclass
@@ -64,6 +65,8 @@ UNKNOWN_KDF_PRESETS: tuple[tuple[int, int, int | None, int | None], ...] = (
     (0, DEFAULT_KDF_ITERATIONS, None, None),
     (1, 3, 64, 4),
 )
+
+log = logging.getLogger(__name__)
 
 
 def totp_context(user_id: UUID) -> str:
@@ -440,14 +443,9 @@ class VaultAuthService:
         now = datetime.now(UTC)
 
         if account is None:
-            await self.audit.record(
-                "vault.login",
-                Actor.anonymous(meta),
-                outcome="failure",
-                target_type="vault",
-                details={"reason": _("unknown email address"), "client": device_type_name(device_type)},
-            )
-            await self.db.commit()
+            # Not in the append-only audit log (security review VX-19): anyone could fill it with made-up
+            # addresses. The password login does the same.
+            log.info("Vault login for an unknown email address refused")
             raise IdentityError(
                 "invalid_grant",
                 _("Email address or master password is incorrect."),
@@ -460,6 +458,22 @@ class VaultAuthService:
         assert user is not None
         actor = Actor.for_user(user, meta)
 
+        if account.locked_until is not None and account.locked_until > now and not valid:
+            # Security review VX-10: a wrong master password during the lock gets the usual answer.
+            await self.audit.record(
+                "vault.login",
+                actor,
+                outcome="failure",
+                target_type="vault",
+                target_id=account.user_id,
+                details={"reason": _("wrong master password"), "client": device_type_name(device_type)},
+            )
+            await self.db.commit()
+            raise IdentityError(
+                "invalid_grant",
+                _("Email address or master password is incorrect."),
+                "invalid_username_or_password",
+            )
         if account.locked_until is not None and account.locked_until > now:
             await self.audit.record(
                 "vault.login",

@@ -399,6 +399,7 @@ const ACTIONS: Record<string, Phrase> = {
   "user.created": (d, action) => sum(act(action), str(d.username) ?? str(d.email)),
   "user.create": fixed,
   "user.provisioned": named("email"),
+  "user.login_name_conflict": named("value"),
   "user.updated": fixed,
   "user.update": fixed,
   "user.activated": fixed,

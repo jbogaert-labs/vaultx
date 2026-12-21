@@ -12,6 +12,10 @@ from tests.test_vault_orgs import _person
 BASE = "/api/v1/me/vault/emergency"
 
 
+def _mp(account) -> dict:
+    return {"master_password_hash": account.password_hash}
+
+
 async def _grant(owner, owner_account, grantee_email: str, wait_days: int = 7):
     cand = (await owner.get(f"{BASE}/lookup", params={"email": grantee_email})).json()
     body = {
@@ -19,6 +23,7 @@ async def _grant(owner, owner_account, grantee_email: str, wait_days: int = 7):
         "wait_days": wait_days,
         "key_encrypted": wrap_for(cand["public_key"], owner_account.user_key),
         "fingerprint": cand["fingerprint"],
+        **_mp(owner_account),
     }
     r = await owner.post_json(BASE, body)
     assert r.status_code == 201, r.text
@@ -76,7 +81,9 @@ async def test_emergency_access_flow(make_client):
     await bob.post_json(f"{BASE}/{row_id}/request", {})
     # Enkel de eigenaar beslist.
     assert (await bob.post_json(f"{BASE}/{row_id}/decision", {"approve": True})).status_code == 404
-    assert (await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": True})).status_code == 200
+    assert (
+        await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": True, **_mp(jordan_acc)})
+    ).status_code == 200
 
     r = await bob.get(f"{BASE}/{row_id}/vault")
     assert r.status_code == 200, r.text
@@ -136,7 +143,7 @@ async def test_emergency_takeover(make_client):
     carl, _, _, _ = await _person(make_client, "carl", [])
     row_id, cand = await _grant(jordan, jordan_acc, "bob@example.com", wait_days=1)
     await bob.post_json(f"{BASE}/{row_id}/request", {})
-    await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": True})
+    await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": True, **_mp(jordan_acc)})
 
     # Enkel bekijken toegestaan: overnemen geweigerd.
     assert (await bob.get(BASE)).json()["trusted"][0]["access_type"] == "view"
@@ -151,12 +158,15 @@ async def test_emergency_takeover(make_client):
         "fingerprint": cand["fingerprint"],
         "access_type": "takeover",
     }
-    assert (await jordan.post_json(BASE, body)).status_code == 201
+    assert (await jordan.post_json(BASE, body)).status_code == 403, (
+        "VX-07: takeover needs the master password"
+    )
+    assert (await jordan.post_json(BASE, {**body, **_mp(jordan_acc)})).status_code == 201
     trusted = (await bob.get(BASE)).json()["trusted"][0]
     assert trusted["access_type"] == "takeover" and trusted["status"] == "confirmed"
     assert (await bob.get(f"{BASE}/{row_id}/takeover")).status_code == 403
     await bob.post_json(f"{BASE}/{row_id}/request", {})
-    await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": True})
+    await jordan.post_json(f"{BASE}/{row_id}/decision", {"approve": True, **_mp(jordan_acc)})
 
     # Jordan had tweestapsverificatie op zijn kluis.
     async with get_sessionmaker()() as db:
@@ -202,3 +212,40 @@ async def test_emergency_takeover(make_client):
         assert log is not None and log.details["two_factor_disabled"] is True
     granted = (await jordan.get(BASE)).json()["granted"][0]
     assert granted["taken_over_at"]
+
+
+async def test_shortcuts_need_the_master_password_and_second_step(make_client):
+    """VX-07: approving early, allowing takeover or a shorter wait needs more than the session."""
+    from tests.test_bitwarden_parity import _enable_2fa
+
+    jordan, jordan_acc, _, _ = await _person(make_client, "jordan", [])
+    bob, _, _, _ = await _person(make_client, "bob", [])
+    row_id, cand = await _grant(jordan, jordan_acc, "bob@example.com", wait_days=7)
+    body = {
+        "grantee_id": cand["user_id"],
+        "key_encrypted": wrap_for(cand["public_key"], jordan_acc.user_key),
+        "fingerprint": cand["fingerprint"],
+    }
+    # Longer wait or the same settings: the session is enough (renewing a key stays easy).
+    assert (await jordan.post_json(BASE, {**body, "wait_days": 14})).status_code == 201
+    # Shorter wait or takeover: master password required, and it must be right.
+    assert (await jordan.post_json(BASE, {**body, "wait_days": 1})).status_code == 403
+    wrong = {"master_password_hash": "x" * 44}
+    assert (await jordan.post_json(BASE, {**body, "wait_days": 1, **wrong})).status_code == 422
+    r = await jordan.post_json(BASE, {**body, "wait_days": 14, "access_type": "takeover"})
+    assert r.status_code == 403
+
+    await bob.post_json(f"{BASE}/{row_id}/request", {})
+    decision = f"{BASE}/{row_id}/decision"
+    assert (await jordan.post_json(decision, {"approve": True})).status_code == 403
+    assert (await jordan.post_json(decision, {"approve": True, **wrong})).status_code == 422
+    assert (await bob.get(BASE)).json()["trusted"][0]["status"] == "requested"
+
+    # With two-step login on, the master password alone is not enough either.
+    _, recovery = await _enable_2fa(jordan, jordan_acc)
+    assert (await jordan.post_json(decision, {"approve": True, **_mp(jordan_acc)})).status_code == 422
+    r = await jordan.post_json(decision, {"approve": True, **_mp(jordan_acc), "code": recovery})
+    assert r.status_code == 200, r.text
+    assert (await bob.get(BASE)).json()["trusted"][0]["status"] == "approved"
+    # Refusing or closing access again never needs a proof.
+    assert (await jordan.post_json(decision, {"approve": False})).status_code == 200

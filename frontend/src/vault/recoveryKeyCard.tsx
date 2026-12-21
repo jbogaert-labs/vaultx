@@ -9,7 +9,7 @@ import { useHashScroll } from "../components/pageToc";
 import { Badge, Card, ErrorBox } from "../components/ui";
 import { formatDate } from "../format";
 import { useT } from "../i18n";
-import type { UnlockParams } from "./crypto";
+import { deriveLogin, type UnlockParams } from "./crypto";
 import { createRecoveryKey, RECOVERY_BASE, recoverWithKey, type RecoveryKeyStatus } from "./recoveryKey";
 
 /** Een eenvoudig blad om af te drukken, in een nieuw venster (geen HTML uit tekst: enkel textContent). */
@@ -64,8 +64,15 @@ export function RecoveryKeyCard({ s, params, onChange }: { s: VaultStatus; param
     },
   });
   const remove = useMutation({
-    mutationFn: () => api.delete(RECOVERY_BASE),
-    onSuccess: () => void status.refetch(),
+    // Weghalen vraagt het master password (VX-22), hetzelfde veld als voor aanmaken.
+    mutationFn: async () => {
+      const { loginHash } = await deriveLogin(params(), password);
+      return api.post(`${RECOVERY_BASE}/remove`, { master_password_hash: loginHash });
+    },
+    onSuccess: () => {
+      setPassword("");
+      void status.refetch();
+    },
   });
   const recover = useMutation({
     mutationFn: () => recoverWithKey(params().salt, keyText, newPw),
@@ -149,7 +156,7 @@ export function RecoveryKeyCard({ s, params, onChange }: { s: VaultStatus; param
               <button
                 type="button"
                 className="btn btn-ghost btn-danger-text"
-                disabled={remove.isPending}
+                disabled={!password || remove.isPending}
                 onClick={() => {
                   if (confirm(t("vault.recoveryKey.confirmDelete"))) remove.mutate();
                 }}
@@ -158,7 +165,7 @@ export function RecoveryKeyCard({ s, params, onChange }: { s: VaultStatus; param
               </button>
             )}
           </form>
-          <ErrorBox error={create.error} />
+          <ErrorBox error={create.error ?? remove.error} />
         </>
       )}
       {st?.exists && st.valid && !shown && (

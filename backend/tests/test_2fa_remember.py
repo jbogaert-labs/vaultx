@@ -67,11 +67,11 @@ async def _audit(make_client, action: str) -> list[dict]:
 async def test_adding_a_security_key_forgets_remembered_devices(make_client):
     c = await make_client()
     account = await enroll(c, "jordan")
-    secret, _ = await _enable_2fa(c, account)
+    secret, recovery = await _enable_2fa(c, account)
     remember = await _remember(c, account, secret, "laptop", 30)
     assert await _remembered(c, account, remember, "laptop")
 
-    await add_vault_key(c, account, SoftKey())
+    await add_vault_key(c, account, SoftKey(), proof={"code": recovery})
 
     assert not await _remembered(c, account, remember, "laptop")
     enabled = await _audit(make_client, "vault.2fa.enable")
@@ -84,7 +84,7 @@ async def test_removing_one_method_while_another_stays_forgets_remembered_device
     account = await enroll(c, "jordan")
     key = SoftKey()
     first = await add_vault_key(c, account, key)
-    secret, _ = await _enable_2fa(c, account)
+    secret, _ = await _enable_2fa(c, account, {"code": first["recovery_code"]})
     remember = await _remember(c, account, secret, "laptop", 30)
     other = await _remember_with_key(c, account, key, "gsm")
     assert await _remembered(c, account, other, "gsm")

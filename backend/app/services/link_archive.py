@@ -204,7 +204,11 @@ async def _setting(db: AsyncSession, user_id: UUID) -> Auto:
 
 
 async def queue_new(
-    db: AsyncSession, user_id: UUID, links: list[Link], source: Literal["zelf", "rss"]
+    db: AsyncSession,
+    user_id: UUID,
+    links: list[Link],
+    source: Literal["zelf", "rss"],
+    requested_by: UUID | None = None,
 ) -> int:
     """Nieuwe links in de wachtrij zetten als de gebruiker dat wil (en de plugin aan staat). Gebruikt
     door Links (zelf toegevoegd, ook via de API) en de RSS-feeds; niet door een import."""
@@ -219,7 +223,9 @@ async def queue_new(
     await db.flush()  # de id's van de nieuwe links
     now = datetime.now(UTC)
     for link in todo:
-        db.add(LinkArchiveJob(link_id=link.id, user_id=user_id, due_at=now, attempts=0, created_at=now))
+        # user_id van de taak = wie de link toevoegde (een lid van een gedeelde collectie), voor de rechten.
+        job_user = requested_by or user_id
+        db.add(LinkArchiveJob(link_id=link.id, user_id=job_user, due_at=now, attempts=0, created_at=now))
     return len(todo)
 
 
@@ -249,20 +255,24 @@ class LinkArchiver:
         self.fetcher = fetcher or fetch_page
         self.preview_fetcher = preview_fetcher or fetch_preview
 
-    async def _allow(self, user: User) -> tuple[Callable[[str], bool], set[str]]:
+    async def _allow(self, lan: bool) -> tuple[Callable[[str], bool], set[str]]:
         from app.services.link_feeds import own_hosts  # link_feeds gebruikt deze module ook
 
         hosts = await own_hosts(self.db)
-        if user.is_admin:  # een beheerder mag ook een pagina op het LAN bewaren
-            return (lambda host: True), hosts
-        return (lambda host: host.lower() in hosts), hosts
+        if lan:  # een beheerder mag ook een pagina op het LAN bewaren (nooit loopback, VX-02)
+            return icons.FetchPolicy(lan=True), hosts
+        return icons.FetchPolicy.own_sites(hosts), hosts
 
-    async def capture(self, link: Link, user: User, now: datetime) -> tuple[dict[str, Any], Preview | None]:
+    async def capture(
+        self, link: Link, user: User, now: datetime, requested_by: User | None = None
+    ) -> tuple[dict[str, Any], Preview | None]:
         """Ophalen en lezen; geeft de kopie als JSON-document (of een ArchiveError) en, met de plugin
-        links-kaarten, de afbeelding van de pagina als die er is."""
+        links-kaarten, de afbeelding van de pagina als die er is. ``requested_by``: wie de link toevoegde
+        als dat niet de eigenaar is (een lid van een gedeelde collectie); de rechten zijn dan de kleinste
+        van de twee, zodat een lid geen LAN-adres laat ophalen met de rechten van een beheerder (VX-02)."""
         if urlsplit(link.url).scheme.lower() not in ("http", "https"):
             raise ArchiveError(_("only http or https addresses"))
-        allow, own = await self._allow(user)
+        allow, own = await self._allow(user.is_admin and (requested_by is None or requested_by.is_admin))
         # Geen databaseverbinding vasthouden terwijl de site antwoordt (tot 25 seconden).
         await self.db.commit()
         page = await self.fetcher(link.url, allow)
@@ -440,10 +450,12 @@ class LinkArchiver:
 
     # --- automatisch ----------------------------------------------------------------------------
 
-    async def run_job(self, link: Link, user: User, attempts: int, now: datetime) -> bool:
+    async def run_job(
+        self, link: Link, user: User, attempts: int, now: datetime, requested_by: User | None = None
+    ) -> bool:
         """Eén taak uit de wachtrij; nooit een uitzondering naar buiten. True als het lukte."""
         try:
-            doc, preview = await self.capture(link, user, now)
+            doc, preview = await self.capture(link, user, now, requested_by)
         except ArchiveError as exc:
             message = exc.message
         except Exception:  # noqa: BLE001 - een kapotte pagina mag de andere niet tegenhouden
@@ -478,7 +490,7 @@ async def archive_round(
     async with get_sessionmaker()() as db:
         rows = (
             await db.execute(
-                select(LinkArchiveJob.link_id, LinkArchiveJob.due_at)
+                select(LinkArchiveJob.link_id, LinkArchiveJob.due_at, LinkArchiveJob.user_id)
                 .join(User, User.id == LinkArchiveJob.user_id)
                 .where(User.is_active.is_(True), LinkArchiveJob.due_at <= now)
                 .order_by(LinkArchiveJob.due_at, LinkArchiveJob.created_at)
@@ -486,7 +498,7 @@ async def archive_round(
             )
         ).all()
     saved = 0
-    for link_id, due_at in rows:
+    for link_id, due_at, job_user_id in rows:
         async with get_sessionmaker()() as db:
             claimed = await db.execute(
                 update(LinkArchiveJob)
@@ -503,8 +515,12 @@ async def archive_round(
             user = await db.get(User, link.user_id) if link else None
             if link is None or user is None:
                 continue
+            # Toegevoegd door een lid van een gedeelde collectie: ook diens rechten tellen (VX-02).
+            requested_by = await db.get(User, job_user_id) if job_user_id != user.id else None
             try:
-                saved += await LinkArchiver(db, fetcher, preview_fetcher).run_job(link, user, attempts, now)
+                saved += await LinkArchiver(db, fetcher, preview_fetcher).run_job(
+                    link, user, attempts, now, requested_by
+                )
                 await db.commit()
             except Exception:
                 await db.rollback()

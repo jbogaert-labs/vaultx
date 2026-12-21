@@ -56,7 +56,10 @@ the variable no longer does anything. If you don't want to type a password over 
 ## What counts as the home network
 
 1. The address in the browser is a private IP or loopback (`192.168.x.x`, `10.x`, `127.0.0.1`), a name
-   without a dot, or ends in `.lan`, `.local`, `.home.arpa` or `.internal`.
+   without a dot, or ends in `.lan`, `.local`, `.home.arpa` or `.internal`, **and** the client itself is
+   on the home network: its address (behind `VAULTX_TRUSTED_PROXIES`: the real client from
+   `X-Forwarded-For`) is in `VAULTX_LAN_NETWORKS`. The browser chooses the address it sends, so a
+   port-forward straight to VaultX with `Host: vaultx` still counts as outside.
 2. On any other domain name (also from `VAULTX_EXTRA_ORIGINS`): only if `VAULTX_TRUSTED_PROXIES` is set
    (the IP of NPM, comma-separated) and the client's real IP from `X-Forwarded-For` is in
    `VAULTX_LAN_NETWORKS` (the private networks by default). Without `VAULTX_TRUSTED_PROXIES` a domain
@@ -70,6 +73,14 @@ IP from NPM's `X-Forwarded-For` and only passes that on; then best limit `set_re
 `/etc/vaultx/nginx-realip.conf` to the IP of NPM. Without that setting a login on the domain name
 always counts as "from outside".
 
+!!! warning "Narrow `set_real_ip_from`"
+    The shipped `nginx-realip.conf` and the Docker image trust `X-Forwarded-For` from every private
+    address, so they work behind NPM without setup. A device on the LAN that reaches VaultX's nginx
+    directly can then claim any address in that header: it can dodge the per-address login limits and
+    write invented addresses into the audit log (it can never make itself look like it is on the LAN
+    from outside, and the per-account lockouts still apply). Replace the three lines with only the IP
+    of NPM.
+
 ### Cloudflare in front of NPM
 
 If Cloudflare (proxy, orange cloud) is in front of NPM, every request reaches NPM from a Cloudflare
@@ -77,7 +88,9 @@ address. VaultX then takes the address Cloudflare itself puts in `CF-Connecting-
 the sessions, the rate limits on logins and the notifications (web check 13/12). Only if the request
 really comes from a Cloudflare address (the list from https://www.cloudflare.com/ips/ is built into
 VaultX): whoever connects directly cannot use that header to claim another address. You don't need to
-set anything for that. If you want NPM itself to see the real address too (logs, access lists), set
+set anything for that. Without Cloudflare in front, set `VAULTX_TRUST_CLOUDFLARE=false` so the header
+is never believed; if Cloudflare publishes new ranges before VaultX does, list them in
+`VAULTX_CLOUDFLARE_RANGES` (comma-separated, replaces the built-in list). If you want NPM itself to see the real address too (logs, access lists), set
 `set_real_ip_from` for the Cloudflare addresses with `real_ip_header CF-Connecting-IP` in NPM.
 
 VaultX's nginx only believes `X-Forwarded-Proto` (http or https) if the request came through an address

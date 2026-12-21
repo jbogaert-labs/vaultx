@@ -195,6 +195,7 @@ def main() -> None:
             ).fill(MASTER)
             card.get_by_role("button", name="Koppelen").click()
             expect(card.locator(".recovery-code")).to_be_visible(timeout=60_000)
+            recovery = card.locator(".recovery-code").inner_text().strip()
             expect(card.get_by_role("cell", name="YubiKey 5C NFC")).to_be_visible()
             expect(card.get_by_text("aan", exact=True)).to_be_visible()
             shot(page, "01-sleutel-gekoppeld", card)
@@ -266,7 +267,9 @@ def main() -> None:
             # kiest met twee virtuele sleutels niet zelf, dus de YubiKey gaat zo weg.
             login_hash = master_password_hash(mkey, MASTER)
             r = page.request.post(
-                f"{ui}/api/v1/me/vault/2fa/setup", data={"master_password_hash": login_hash}, headers=CSRF
+                f"{ui}/api/v1/me/vault/2fa/setup",
+                data={"master_password_hash": login_hash, "code": recovery},
+                headers=CSRF,
             )
             assert r.ok, r.text()
             secret = r.json()["secret"]

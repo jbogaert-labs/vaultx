@@ -27,6 +27,11 @@ docker compose start backend web
 `/var/backups/vaultx`; `vaultx-verify-backup.timer` restores the newest dump into a temporary
 database to prove it works. The self-update also makes a backup first.
 
+!!! warning "Encrypt off-site copies"
+    The nightly backup also copies the configuration with the server's secret key. Set
+    `VAULTX_BACKUP_AGE_RECIPIENTS` to an [age](https://age-encryption.org) public key so both are
+    encrypted with a key that is not on the server.
+
 !!! tip "Off-site"
     Copy the dumps to another machine. The optional plugin *Sync with media* also keeps an
     encrypted, read-only snapshot elsewhere.

@@ -66,6 +66,8 @@ interface WebVaultState {
   verifyMasterPassword: (masterPassword: string) => Promise<boolean>;
   /** Noodtoegang: de user key versleutelen voor een publieke sleutel (vraagt het master password). */
   wrapUserKey: (masterPassword: string, publicKeyB64: string) => Promise<string>;
+  /** Het bewijs van het master password voor de server (zoals bij ontgrendelen). */
+  loginHash: (masterPassword: string) => Promise<string>;
   request: <T>(method: string, path: string, body?: unknown) => Promise<T>;
   /** Ruwe request met het access token (bijlagen). */
   fetchRaw: (path: string, init?: RequestInit) => Promise<Response>;
@@ -314,6 +316,12 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
     return wrapUserKeyFor(s.params, masterPassword, s.encUserKey, publicKeyB64);
   }, []);
 
+  const loginHash = useCallback(async (masterPassword: string) => {
+    const s = sessionRef.current;
+    if (!s) throw new Error(t("vault.session.locked"));
+    return (await deriveLogin(s.params, masterPassword)).loginHash;
+  }, []);
+
   const refreshAccess = useCallback(async (): Promise<string | null> => {
     const s = sessionRef.current;
     if (!s?.refresh) return null;
@@ -401,6 +409,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
         lockReason,
         verifyMasterPassword,
         wrapUserKey,
+        loginHash,
         request,
         fetchRaw,
         touch,

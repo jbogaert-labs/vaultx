@@ -16,6 +16,7 @@ import { formatDate } from "../format";
 import { openOrgKey, openPrivateKey, takeoverPayload, type UserKey } from "./crypto";
 import { OwnPhrase, Phrase, phraseKey, usePhrases, WhereOwnPhrase } from "./fingerprint";
 import { decryptCipher, type ItemView, type RawCipher } from "./items";
+import { secondStepProof, SecondStepInput, useVaultStatus } from "./stepUp";
 import { useWebVault } from "./webSession";
 import { t, t as tx, useT } from "../i18n";
 
@@ -83,6 +84,7 @@ export function EmergencyBanner({ onOpen }: { onOpen: () => void }) {
   const t = useT();
   const qc = useQueryClient();
   const overview = useOverview();
+  // Goedkeuren slaat de wachttijd over en vraagt dus het master password: dat gebeurt in het venster.
   const decide = useMutation({
     mutationFn: ({ id, approve }: { id: string; approve: boolean }) => api.post(`${BASE}/${id}/decision`, { approve }),
     onSettled: () => qc.invalidateQueries({ queryKey: EMERGENCY_KEY }),
@@ -109,7 +111,7 @@ export function EmergencyBanner({ onOpen }: { onOpen: () => void }) {
               {r.status === "approved" ? t("sharing.emergencyBanner.closeAccess") : t("sharing.emergencyBanner.refuse")}
             </button>
             {r.status === "requested" && (
-              <button className="btn btn-ghost" disabled={decide.isPending} onClick={() => decide.mutate({ id: r.id, approve: true })}>
+              <button className="btn btn-ghost" disabled={decide.isPending} onClick={onOpen}>
                 {t("sharing.emergencyBanner.approveNow")}
               </button>
             )}
@@ -140,12 +142,13 @@ export function EmergencyDialog({
   const [viewing, setViewing] = useState<EmergencyRow | null>(null);
   const [regrant, setRegrant] = useState<EmergencyRow | null>(null);
   const [takingOver, setTakingOver] = useState<EmergencyRow | null>(null);
+  const [approving, setApproving] = useState<EmergencyRow | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: EMERGENCY_KEY });
   const act = useMutation({
-    mutationFn: async ({ row, what }: { row: EmergencyRow; what: "revoke" | "request" | "approve" | "reject" }) => {
+    mutationFn: async ({ row, what }: { row: EmergencyRow; what: "revoke" | "request" | "reject" }) => {
       if (what === "revoke") return api.delete(`${BASE}/${row.id}`);
       if (what === "request") return api.post(`${BASE}/${row.id}/request`, {});
-      return api.post(`${BASE}/${row.id}/decision`, { approve: what === "approve" });
+      return api.post(`${BASE}/${row.id}/decision`, { approve: false });
     },
     onSettled: refresh,
   });
@@ -201,7 +204,7 @@ export function EmergencyDialog({
                       </span>
                       <span className="row">
                         {r.status === "requested" && (
-                          <button className="btn" onClick={() => act.mutate({ row: r, what: "approve" })}>
+                          <button className="btn" onClick={() => setApproving(approving?.id === r.id ? null : r)}>
                             {t("sharing.emergencyDialog.approveNow")}
                           </button>
                         )}
@@ -225,6 +228,15 @@ export function EmergencyDialog({
                   );
                 })}
               </ul>
+            )}
+            {approving && (
+              <ApproveForm
+                row={approving}
+                onDone={() => {
+                  setApproving(null);
+                  void refresh();
+                }}
+              />
             )}
             <GrantForm again={regrant} onDone={() => setRegrant(null)} />
           </section>
@@ -285,13 +297,16 @@ export function EmergencyDialog({
 function GrantForm({ again, onDone }: { again: EmergencyRow | null; onDone: () => void }) {
   const t = useT();
   const qc = useQueryClient();
-  const { wrapUserKey } = useWebVault();
+  const { wrapUserKey, loginHash } = useWebVault();
+  const status = useVaultStatus();
+  const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [wait, setWait] = useState(7);
   const [kind, setKind] = useState<"view" | "takeover">(again?.access_type ?? "view");
   const [password, setPassword] = useState("");
   const target = again?.email ?? email;
+  const stronger = !again || (kind === "takeover" && again.access_type !== "takeover");
   // De zin uit precies de sleutel waarvoor "Toegang geven" zo meteen versleutelt.
   const phrases = usePhrases(candidate ? [candidate] : []);
   const phrase = candidate ? phrases.data?.[phraseKey(candidate)] : undefined;
@@ -304,7 +319,12 @@ function GrantForm({ again, onDone }: { again: EmergencyRow | null; onDone: () =
     mutationFn: async () => {
       if (!candidate) return;
       const key = await wrapUserKey(password, candidate.public_key);
+      // Toegang geven, overnemen toestaan of de wachttijd verkorten vraagt het master password en de
+      // tweede stap (VX-07); een sleutel opnieuw bevestigen niet.
+      const second = status.data && stronger ? await secondStepProof(status.data, code) : {};
       await api.post(BASE, {
+        master_password_hash: await loginHash(password),
+        ...second,
         grantee_id: candidate.user_id,
         wait_days: again?.wait_days ?? wait,
         key_encrypted: key,
@@ -316,6 +336,7 @@ function GrantForm({ again, onDone }: { again: EmergencyRow | null; onDone: () =
       setCandidate(null);
       setEmail("");
       setPassword("");
+      setCode("");
       onDone();
       await qc.invalidateQueries({ queryKey: EMERGENCY_KEY });
     },
@@ -393,6 +414,7 @@ function GrantForm({ again, onDone }: { again: EmergencyRow | null; onDone: () =
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
+          <SecondStepInput s={stronger ? status.data : undefined} value={code} onChange={setCode} />
           <div className="row">
             <button className="btn btn-primary" disabled={grant.isPending || !password || !phrase}>
               {grant.isPending ? t("common.busy") : t("sharing.grantForm.grant")}
@@ -412,6 +434,59 @@ function GrantForm({ again, onDone }: { again: EmergencyRow | null; onDone: () =
       )}
       <ErrorBox error={lookup.error ?? phrases.error ?? grant.error} />
     </div>
+  );
+}
+
+/** Een aanvraag meteen goedkeuren: slaat de wachttijd over, dus eerst het master password en de
+ * tweede stap (VX-07). Weigeren kan altijd zonder. */
+function ApproveForm({ row, onDone }: { row: EmergencyRow; onDone: () => void }) {
+  const t = useT();
+  const { loginHash } = useWebVault();
+  const status = useVaultStatus();
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const approve = useMutation({
+    mutationFn: async () => {
+      const second = status.data ? await secondStepProof(status.data, code) : {};
+      return api.post(`${BASE}/${row.id}/decision`, {
+        approve: true,
+        master_password_hash: await loginHash(password),
+        ...second,
+      });
+    },
+    onSuccess: onDone,
+  });
+  return (
+    <form
+      className="stack wv-grant"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (password) approve.mutate();
+      }}
+    >
+      <h4>{t("sharing.approveForm.title", { name: row.name })}</h4>
+      <p className="small muted">{t("sharing.approveForm.intro")}</p>
+      <label>
+        {t("sharing.grantForm.yourMaster")}
+        <input
+          type="password"
+          aria-label={t("sharing.grantForm.masterLabel")}
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+      </label>
+      <SecondStepInput s={status.data} value={code} onChange={setCode} />
+      <div className="row">
+        <button className="btn btn-primary" disabled={approve.isPending || !password}>
+          {approve.isPending ? t("common.busy") : t("sharing.emergencyDialog.approveNow")}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onDone}>
+          {t("common.cancel")}
+        </button>
+      </div>
+      <ErrorBox error={approve.error} />
+    </form>
   );
 }
 

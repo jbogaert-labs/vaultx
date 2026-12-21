@@ -96,6 +96,15 @@ def test_seal_and_open_roundtrip_and_wrong_passphrase():
         media_sync.open_blob(tampered, PASSPHRASE)
     with pytest.raises(media_sync.MediaSyncError):
         media_sync.seal(payload, "kort")
+    # VX-24: a huge iteration count in the (unauthenticated) header is refused before deriving.
+    import time
+
+    huge = blob.replace(b'"iterations":600000', b'"iterations":4000000000')
+    assert huge != blob
+    started = time.monotonic()
+    with pytest.raises(media_sync.MediaSyncError):
+        media_sync.open_blob(huge, PASSPHRASE)
+    assert time.monotonic() - started < 1
 
 
 async def test_push_status_and_restore_into_empty_vault(admin, make_client, media):

@@ -81,6 +81,10 @@
     "understand": "I understand that this cannot be undone",
     "submit": "Take over vault"
   },
+  "approveForm": {
+    "title": "Approve the request of {name} now",
+    "intro": "Approving now skips the waiting time: {name} gets access at once. Confirm with your master password (and your second step, if it is on)."
+  },
   "emergencyVault": {
     "noKeyPair": "Your vault has no key pair; sign in once with a Bitwarden app.",
     "empty": "This vault is empty.",

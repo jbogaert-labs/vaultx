@@ -25,6 +25,11 @@ async def _read_capped(request: Request) -> bytes | None:
     return bytes(body)
 
 
+def _line(value: object) -> str:
+    """No control characters in a log line (VX-34): a report must not be able to forge lines."""
+    return "".join(ch if ch.isprintable() else "?" for ch in str(value))
+
+
 @router.post(
     "/csp-report",
     status_code=204,
@@ -49,6 +54,8 @@ async def csp_report(request: Request, db: DbSession, meta: MetaDep) -> Response
                 target_id=v.document[:64],
                 details=v.details(),
             )
-            log.warning("CSP violation: %s blocked %s on %s", v.directive, v.blocked, v.document)
+            log.warning(
+                "CSP violation: %s blocked %s on %s", _line(v.directive), _line(v.blocked), _line(v.document)
+            )
         await db.commit()
     return Response(status_code=204)

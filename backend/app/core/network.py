@@ -29,7 +29,7 @@ from functools import lru_cache
 from fastapi import Request
 from starlette.requests import HTTPConnection
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 
 LAN_SUFFIXES = (".lan", ".local", ".home.arpa", ".internal", ".localdomain")
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
@@ -88,13 +88,17 @@ CLOUDFLARE = (
 )
 
 
-def cloudflare(ip: IPAddress) -> bool:
-    return any(ip in net for net in _networks(CLOUDFLARE))
+def cloudflare(ip: IPAddress, settings: Settings | None = None) -> bool:
+    """Is dit een adres van Cloudflare? Nooit als VAULTX_TRUST_CLOUDFLARE uit staat (VX-06)."""
+    s = settings or get_settings()
+    if not s.trust_cloudflare:
+        return False
+    return any(ip in net for net in _networks(tuple(s.cloudflare_ranges) or CLOUDFLARE))
 
 
-def _behind_cloudflare(conn: HTTPConnection, ip: IPAddress) -> IPAddress:
+def _behind_cloudflare(conn: HTTPConnection, ip: IPAddress, settings: Settings | None = None) -> IPAddress:
     """Komt het verzoek van een adres van Cloudflare, dan het adres dat Cloudflare in CF-Connecting-IP zet."""
-    if cloudflare(ip):
+    if cloudflare(ip, settings):
         visitor = _ip(conn.headers.get("cf-connecting-ip"))
         if visitor is not None:
             return visitor
@@ -122,7 +126,7 @@ def real_client_ip(request: Request, settings: Settings) -> IPAddress | None:
             return None
         if ip.is_loopback or _in(ip, settings.trusted_proxies):
             continue
-        return _behind_cloudflare(request, ip)
+        return _behind_cloudflare(request, ip, settings)
     return None
 
 
@@ -132,10 +136,30 @@ def from_outside(request: Request, settings: Settings) -> bool:
     return settings.password_login_lan_only and is_external(request, settings)
 
 
-def is_external(request: Request, settings: Settings) -> bool:
-    """True als deze request niet van het thuisnetwerk komt."""
-    if lan_host(request.url.hostname):
+def _client_on_lan(request: Request, settings: Settings) -> bool:
+    """Is the client itself on the home network? Behind trusted proxies: the real client address from
+    X-Forwarded-For; otherwise the address that connected (the local nginx passes the visitor's
+    address on, which uvicorn puts in request.client)."""
+    if settings.trusted_proxies:
+        ip = real_client_ip(request, settings)
+        if ip is not None:
+            return _in(ip, settings.lan_networks)
+    peer = _ip(client_ip(request))
+    if peer is None:
         return False
+    if settings.trusted_proxies and _in(peer, settings.trusted_proxies):
+        return False  # forwarded by a proxy, but no client address behind it: assume outside
+    return peer.is_loopback or _in(peer, settings.lan_networks)
+
+
+def is_external(request: Request, settings: Settings) -> bool:
+    """True als deze request niet van het thuisnetwerk komt.
+
+    Security review VX-03: a LAN address or LAN name in the Host header alone is not enough, because the
+    client chooses that header (a port-forward straight to VaultX, or a proxy that rewrites Host). The
+    client must be on the home network as well; the Host header can only make the answer stricter."""
+    if lan_host(request.url.hostname):
+        return not _client_on_lan(request, settings)
     # Bewust niet VAULTX_EXTRA_ORIGINS: daar kan ook een publiek adres in staan.
     ip = real_client_ip(request, settings)
     return ip is None or not _in(ip, settings.lan_networks)

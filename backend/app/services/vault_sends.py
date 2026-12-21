@@ -667,10 +667,13 @@ class SendAccessService:
     async def download(self, send_id: UUID, file_id: UUID, token: str) -> bytes:
         if not SendFileLinks(self.settings).check(file_id, token):
             raise NotFoundError(_("File not found or link expired"))
+        # Locked (VX-34): two downloads of a once-only Send at the same moment can't both get the file.
         send = await self.db.scalar(
             select(VaultSend)
             .options(undefer(VaultSend.file_data))
             .where(VaultSend.id == send_id, VaultSend.file_id == file_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
         # Ook na het laatste toegelaten openen nog downloaden met de URL van die keer.
         if send is None or send.file_data is None or send.disabled or send.deletion_date <= datetime.now(UTC):

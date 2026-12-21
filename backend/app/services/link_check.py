@@ -250,9 +250,9 @@ async def _allow_for(db: AsyncSession, admins: set[UUID]) -> Callable[[UUID], Ca
     hosts = await own_hosts(db)
 
     def allow(user_id: UUID) -> Callable[[str], bool]:
-        if user_id in admins:  # een beheerder mag ook links op het LAN laten nakijken
-            return lambda host: True
-        return lambda host: host.lower() in hosts
+        if user_id in admins:  # een beheerder mag ook links op het LAN laten nakijken (nooit loopback, VX-02)
+            return icons.FetchPolicy(lan=True)
+        return icons.FetchPolicy.own_sites(hosts)
 
     return allow
 
@@ -380,7 +380,7 @@ class LinkChecker:
 
         hosts = await own_hosts(self.db)
         allow: Callable[[str], bool] = (
-            (lambda host: True) if p.user.is_admin else (lambda host: host.lower() in hosts)
+            icons.FetchPolicy(lan=True) if p.user.is_admin else icons.FetchPolicy.own_sites(hosts)
         )
         url, host = link.url, _host(link.url)
         # Geen databaseverbinding vasthouden terwijl de site antwoordt (tot 15 seconden).

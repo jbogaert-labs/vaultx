@@ -459,7 +459,7 @@ class LinkMembersService:
             target_id=link.id,
             details={"url": link.url, "via": "gedeeld", "collection": col.name},
         )
-        await link_archive.queue_new(self.db, col.user_id, [link], "zelf")
+        await link_archive.queue_new(self.db, col.user_id, [link], "zelf", requested_by=p.user.id)
         await self.db.commit()
         return link
 

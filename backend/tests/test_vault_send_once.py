@@ -146,3 +146,21 @@ async def test_once_file_send_is_wiped_after_the_download(make_client, ntfy_box)
     assert (await _row(other["id"])).file_data is None
     await ntfy_box.drain()
     assert ntfy_box.titles().count("Eenmalige link geopend") == 2
+
+
+async def test_once_file_send_two_downloads_at_the_same_moment(make_client):
+    """VX-34: two simultaneous downloads of a once-only Send can't both get the file."""
+    import asyncio
+
+    jordan, _, _, bw = await _person(make_client, "jordan", [])
+    data = _enc_file()
+    up = (
+        await jordan.post("/api/sends/file/v2", json=_file_body(len(data), vaultxOnce=True), headers=bw)
+    ).json()
+    send = up["sendResponse"]
+    assert (await _upload(jordan, bw, up["url"], data)).status_code == 200
+    anon = await make_client()
+    _, r = await _download_url(anon, send["accessId"], send["file"]["id"])
+    path = r.json()["url"].split("://", 1)[-1].split("/", 1)[1]
+    first, second = await asyncio.gather(anon.get(f"/{path}"), anon.get(f"/{path}"))
+    assert sorted([first.status_code, second.status_code]) == [200, 404]

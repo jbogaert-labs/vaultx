@@ -9,6 +9,7 @@ from fastapi import FastAPI
 
 from app import __version__, plugins
 from app.api import auth, bitwarden, health, linkwarden
+from app.api import docs as api_docs
 from app.api.v1 import api_router
 from app.core.compression import VaultGZipMiddleware
 from app.core.config import get_settings
@@ -135,9 +136,10 @@ def create_app() -> FastAPI:
             "affiliated with Bitwarden, Inc."
         ),
         lifespan=lifespan,
-        docs_url="/api/docs",
-        redoc_url="/api/redoc",
-        openapi_url="/api/openapi.json",
+        # Security review VX-04: no public docs pages; app/api/docs.py serves them to administrators.
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
     )
     app.add_middleware(IntegrationRefreshMiddleware)
     app.add_middleware(SchemaGuardMiddleware)
@@ -153,6 +155,7 @@ def create_app() -> FastAPI:
     app.add_middleware(LocaleMiddleware)
     install_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(api_docs.router)
     app.include_router(auth.router)
     app.include_router(api_router)
     # Backlog 262: de Linkwarden-API voor de Linkwarden-extensie (/api/linkwarden/api/v1/...).

@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 
 import pytest
 
+from app.core.db import get_sessionmaker
 from tests.soft_webauthn import SoftKey
 from tests.test_password_login import PW, create, pw_login
 from tests.test_vault import enroll, token
@@ -14,9 +16,11 @@ from tests.test_vault import enroll, token
 VAULT = "/api/v1/me/vault"
 
 
-async def add_vault_key(c, account, key: SoftKey, name: str = "YubiKey 5C") -> dict:
+async def add_vault_key(
+    c, account, key: SoftKey, name: str = "YubiKey 5C", proof: dict | None = None
+) -> dict:
     r = await c.post_json(
-        f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash}
+        f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash, **(proof or {})}
     )
     assert r.status_code == 200, r.text
     options = r.json()["options"]
@@ -48,6 +52,11 @@ async def test_vault_security_key_with_bitwarden_client(make_client):
     # Dezelfde sleutel een tweede keer: geweigerd (excludeCredentials en de server zelf)
     r = await c.post_json(
         f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash}
+    )
+    assert r.status_code == 422, "VX-08: a new factor needs the existing second step"
+    r = await c.post_json(
+        f"{VAULT}/2fa/security-keys/options",
+        {"master_password_hash": account.password_hash, "code": added["recovery_code"]},
     )
     options = r.json()["options"]
     assert [x["id"] for x in options["excludeCredentials"]] == [key.create(options)["id"]]
@@ -130,7 +139,7 @@ async def test_app_and_key_together_and_removal_needs_proof(make_client):
     key = SoftKey()
     first = await add_vault_key(c, account, key)
     # De authenticator-app erbij: geen nieuwe herstelcode, de eerste blijft gelden
-    secret, recovery = await _enable_2fa(c, account)
+    secret, recovery = await _enable_2fa(c, account, {"code": first["recovery_code"]})
     assert recovery is None
     r = await token(c, account.email, account.password_hash)
     assert r.json()["TwoFactorProviders"] == [0, 7]
@@ -256,8 +265,9 @@ def test_challenge_is_bound_to_user_purpose_and_time(monkeypatch):
 # --- Wachtwoordlogin -----------------------------------------------------------------
 
 
-async def add_login_key(c, key: SoftKey, password: str = PW) -> dict:
-    r = await c.post_json("/api/v1/me/security-keys/options", {"password": password})
+async def add_login_key(c, key: SoftKey, password: str = PW, **proof) -> dict:
+    """``proof``: the existing second step (code, recovery_code or security_key), needed once there is one."""
+    r = await c.post_json("/api/v1/me/security-keys/options", {"password": password, **proof})
     assert r.status_code == 200, r.text
     r = await c.post_json(
         "/api/v1/me/security-keys", {"name": "YubiKey", "credential": key.create(r.json()["options"])}
@@ -341,3 +351,31 @@ async def test_authentik_account_without_password_cannot_add_login_key(make_clie
     assert (await c.get("/api/v1/me/security-keys")).json()["has_password"] is False
     r = await c.post_json("/api/v1/me/security-keys/options", {"password": "wat-dan-ook"})
     assert r.status_code == 422
+
+
+async def test_one_answer_cannot_be_used_twice_at_the_same_moment(make_client):
+    """VX-25: two requests with the same key answer race; the row lock lets only one pass."""
+    import asyncio
+
+    from app.core.config import get_settings
+    from app.services.webauthn import SCOPE_VAULT, WebAuthnError, WebAuthnService
+
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    key = SoftKey()
+    await add_vault_key(c, account, key)
+    options = (await c.post_json(f"{VAULT}/2fa/challenge", {})).json()["options"]
+    answer = key.get(options)
+    uid = (await c.get("/api/v1/me")).json()["id"]
+
+    async def use() -> str:
+        async with get_sessionmaker()() as db:
+            try:
+                await WebAuthnService(db, get_settings()).verify(uuid.UUID(uid), SCOPE_VAULT, answer)
+            except WebAuthnError:
+                return "refused"
+            await asyncio.sleep(0.05)  # hold the lock a moment, like a request that still works
+            await db.commit()
+            return "ok"
+
+    assert sorted(await asyncio.gather(use(), use())) == ["ok", "refused"]

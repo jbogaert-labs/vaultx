@@ -225,8 +225,11 @@ async def test_doctor_and_integrations_name_what_does_not_open(admin, make_clien
         await db.commit()
     c = await make_client()
     account = await enroll(c, "jordan")
-    await _enable_2fa(c, account)
-    await c.post_json("/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash})
+    _, recovery = await _enable_2fa(c, account)
+    r = await c.post_json(
+        "/api/v1/me/vault/api-key", {"master_password_hash": account.password_hash, "code": recovery}
+    )
+    assert r.status_code == 200, r.text
     await create(admin)
     carol = await make_client()
     await pw_login(carol, "carol")

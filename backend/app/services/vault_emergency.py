@@ -63,6 +63,15 @@ def key_fingerprint(public_key: str) -> str:
 
 
 @dataclass(slots=True)
+class StepUp:
+    """Bewijs voor een stap die de wachttijd van noodtoegang verkort of overnemen toelaat."""
+
+    master_password_hash: str
+    code: str | None = None
+    security_key: str | None = None
+
+
+@dataclass(slots=True)
 class EmergencyView:
     row: VaultEmergencyAccess
     other: User
@@ -75,6 +84,18 @@ class EmergencyService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.audit = AuditService(db)
+
+    async def _step_up(self, p: Principal, proof: StepUp | None, action: str) -> None:
+        """Master password plus, als die aan staat, de tweede stap van de kluis. Fouten tellen mee voor
+        de vergrendeling, zoals bij inloggen (prove_login commit dan zelf)."""
+        from app.core.config import get_settings
+        from app.services.vault import VaultService
+
+        if proof is None or not proof.master_password_hash:
+            raise PermissionDeniedError(_("Confirm with your master password (and your second step)."))
+        await VaultService(self.db).prove_login(
+            p, proof.master_password_hash, proof.code, proof.security_key, get_settings(), action
+        )
 
     @staticmethod
     def _need_session(p: Principal) -> None:
@@ -144,8 +165,11 @@ class EmergencyService:
         key_encrypted: str,
         fingerprint: str,
         access_type: str | None = None,
+        proof: StepUp | None = None,
     ) -> VaultEmergencyAccess:
-        """Nieuw vertrouwd persoon, of de sleutel/wachttijd van een bestaande bijwerken."""
+        """Nieuw vertrouwd persoon, of de sleutel/wachttijd van een bestaande bijwerken. Wie iemand
+        toegang geeft, overnemen toestaat of de wachttijd korter maakt, bewijst het master password
+        en de tweede stap (VX-07): een open sessie alleen volstaat daarvoor niet."""
         self._need_session(p)
         await self._account(p.user.id)
         if grantee_id == p.user.id:
@@ -177,6 +201,13 @@ class EmergencyService:
             .with_for_update()
         )
         action = "vault.emergency.update"
+        stronger = (
+            row is None
+            or wait_days < row.wait_days
+            or (access_type is not None and access_type != row.access_type and access_type == TAKEOVER)
+        )
+        if stronger:
+            await self._step_up(p, proof, "vault.emergency.grant" if row is None else action)
         if row is None:
             row = VaultEmergencyAccess(grantor_id=p.user.id, grantee_id=grantee_id, created_at=now)
             self.db.add(row)
@@ -245,16 +276,21 @@ class EmergencyService:
         from app.services import ntfy
 
         days = row.wait_days
+        owner = await self.db.get(User, row.grantor_id)
+        who = p.user.display_name or p.user.email or p.user.username
+        whose = (owner.display_name or owner.email or owner.username) if owner else "?"
         ntfy.later(
             get_settings(),
             f"noodtoegang:{row.id}:{int(row.requested_at.timestamp())}",
             _("Emergency access requested"),
             _n(
-                "Someone requested emergency access to a vault. Without a denial they get access after "
-                "{count} day. You can deny in the web vault (Emergency access).",
-                "Someone requested emergency access to a vault. Without a denial they get access after "
-                "{count} days. You can deny in the web vault (Emergency access).",
+                "{who} requested emergency access to the vault of {owner}. Without a denial they get access "
+                "after {count} day. {owner} can deny in the web vault (Emergency access).",
+                "{who} requested emergency access to the vault of {owner}. Without a denial they get access "
+                "after {count} days. {owner} can deny in the web vault (Emergency access).",
                 days,
+                who=who,
+                owner=whose,
             ),
             priority=ntfy.WAARSCHUWING,
             tags=("sos",),
@@ -262,12 +298,19 @@ class EmergencyService:
         )
         return row
 
-    async def decide(self, p: Principal, row_id: UUID, approve: bool) -> VaultEmergencyAccess:
-        """Eigenaar keurt een lopende aanvraag goed of weigert ze (terug naar klaar)."""
+    async def decide(
+        self, p: Principal, row_id: UUID, approve: bool, proof: StepUp | None = None
+    ) -> VaultEmergencyAccess:
+        """Eigenaar keurt een lopende aanvraag goed of weigert ze (terug naar klaar). Goedkeuren
+        slaat de wachttijd over en vraagt dus het master password en de tweede stap (VX-07);
+        weigeren kan altijd met enkel de sessie."""
         self._need_session(p)
-        row = await self._row(row_id)
+        row = await self._row(row_id, lock=False)
         if row.grantor_id != p.user.id:
             raise NotFoundError(_("Emergency access not found"))
+        if approve:
+            await self._step_up(p, proof, "vault.emergency.approve")
+        row = await self._row(row_id)
         now = datetime.now(UTC)
         status, _unused = self.effective_status(row, now)
         if approve:

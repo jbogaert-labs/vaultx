@@ -913,6 +913,7 @@ def main() -> None:
             headers=csrf,
         )
         assert r.status_code == 200, r.text
+        recovery = r.json()["recovery_code"]
         bw.run("logout", check=False)
         bw.session = None
         no_code = bw.run("login", email, new_password, "--raw", check=False)
@@ -927,7 +928,7 @@ def main() -> None:
         step("bw login --apikey: API-sleutel uit VaultX, daarna bw unlock met het master password")
         r = user.post(
             "/api/v1/me/vault/api-key",
-            json={"master_password_hash": now_hash["loginHash"]},
+            json={"master_password_hash": now_hash["loginHash"], "code": recovery},
             headers=csrf,
         )
         assert r.status_code == 200, r.text

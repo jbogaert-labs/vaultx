@@ -194,7 +194,7 @@ async def _api_key_out(
     body: SecretVerificationIn, c: Caller, db: DbSession, settings: SettingsDep, *, rotate: bool
 ) -> dict[str, Any]:
     _unused, secret, created = await VaultService(db).api_key(
-        c, body.master_password_hash, settings, rotate=rotate
+        c, body.master_password_hash, settings, rotate=rotate, second_step=False
     )
     return {"apiKey": secret, "revisionDate": created.isoformat(), "object": "apiKey"}
 

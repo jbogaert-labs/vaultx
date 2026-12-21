@@ -11,6 +11,7 @@ import pytest
 from app.core.config import get_settings
 from app.services import icons, link_feeds
 from app.services.link_feeds import FeedError, feed_links, parse_feed, plain_text
+from tests.fake_lan import LAN_IP, route_lan_to_loopback
 
 RSS = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
@@ -254,9 +255,10 @@ def lan_site(monkeypatch):
     site_port = server.server_address[1]
 
     async def fake_resolve(host: str, port: int) -> list[str]:
-        return ["127.0.0.1"]
+        return [LAN_IP]
 
     monkeypatch.setattr(icons, "resolve", fake_resolve)
+    route_lan_to_loopback(monkeypatch)
     orig = icons._PinnedBackend.connect_tcp
 
     async def connect(self, host, port, **kw):

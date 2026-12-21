@@ -80,3 +80,31 @@ async def test_api_key_lockout(make_client):
         await _apikey_login(bot, key["client_id"], "y" * 30)
     r = await _apikey_login(bot, key["client_id"], key["client_secret"])
     assert r.status_code == 400 and "Te veel" in r.text
+
+
+async def test_api_key_and_new_factors_need_the_vault_second_step(make_client):
+    """VX-08: with the vault's second step on, a web session plus the master password is not enough
+    to read the API key (which signs in without a second step) or to add another factor."""
+    from tests.test_bitwarden_parity import _enable_2fa
+
+    jordan, account, _, bw = await _person(make_client, "jordan", [])
+    _, recovery = await _enable_2fa(jordan, account)
+    mph = {"master_password_hash": account.password_hash}
+
+    for path in ("/api/v1/me/vault/api-key", "/api/v1/me/vault/2fa/security-keys/options"):
+        r = await jordan.post_json(path, mph)
+        assert r.status_code == 422, (path, r.text)
+        r = await jordan.post_json(path, {**mph, "code": "123456"})
+        assert r.status_code == 422, (path, r.text)
+
+    r = await jordan.post_json("/api/v1/me/vault/api-key", {**mph, "code": recovery})
+    assert r.status_code == 200, r.text
+    r = await jordan.post_json("/api/v1/me/vault/2fa/security-keys/options", {**mph, "code": recovery})
+    assert r.status_code == 200, r.text
+    assert r.json()["options"]["challenge"]
+
+    # The Bitwarden apps' own path keeps working: their token was issued after the second step.
+    r = await jordan.post(
+        "/api/accounts/api-key", json={"masterPasswordHash": account.password_hash}, headers=bw
+    )
+    assert r.status_code == 200, r.text

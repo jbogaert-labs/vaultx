@@ -110,10 +110,15 @@ class RecoveryKeyService:
         )
         return await self.status(p)
 
-    async def delete(self, p: Principal) -> None:
+    async def delete(self, p: Principal, master_password_hash: str) -> None:
+        """Weghalen vraagt het master password (VX-22): wie enkel je sessie heeft, haalt zo niet
+        stilletjes je vangnet weg."""
         row = await self.db.get(VaultRecoveryKey, p.user.id)
         if row is None:
             raise NotFoundError(_("There is no recovery key"))
+        await self.vault._verify_master(  # noqa: SLF001
+            p, master_password_hash, self.settings, "vault.recovery_key.delete"
+        )
         await self.db.delete(row)
         await self.audit.record(
             "vault.recovery_key.delete", p.actor, target_type="vault", target_id=p.user.id

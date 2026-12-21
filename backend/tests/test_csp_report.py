@@ -126,3 +126,10 @@ async def test_endpoint_rejects_large_and_ignores_garbage(make_client):
     r = await c.post("/api/v1/csp-report", content=b"[1,2]", headers=REPORTS)
     assert r.status_code == 204
     assert await rows() == []
+
+
+def test_log_line_has_no_control_characters():
+    """VX-34: a report can't forge extra lines in a text log."""
+    from app.api.v1.csp_report import _line
+
+    assert _line("https://x.example/\r\nWARNING forged") == "https://x.example/??WARNING forged"

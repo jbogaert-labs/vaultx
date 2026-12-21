@@ -83,8 +83,21 @@
   // --- parameters, as the Bitwarden clients pass them (v1 or v2) ---
   var webauthnJson = null;
   var callbackUri = null;
+  // Only known client origins receive the answer (security review VX-31): this page itself, or a
+  // browser extension. nginx forbids framing anyway; this keeps it safe if that header is ever lost.
+  function safeParent(raw) {
+    var u;
+    try {
+      u = new URL(raw);
+    } catch (e) {
+      return null;
+    }
+    if (u.origin === window.location.origin) return u.origin;
+    if (/^(chrome|moz|safari-web|ms-browser)-extension:$/.test(u.protocol) && u.host) return u.protocol + "//" + u.host;
+    return null;
+  }
   var parentUrl = params.get("parent");
-  if (parentUrl) parentUrl = decodeURIComponent(parentUrl);
+  if (parentUrl) parentUrl = safeParent(decodeURIComponent(parentUrl));
   try {
     var data = params.get("data");
     if (params.get("v") === "1") {

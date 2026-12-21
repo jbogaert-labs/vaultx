@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
@@ -18,6 +19,7 @@ from app.services.vault_emergency import (
     MIN_WAIT_DAYS,
     EmergencyService,
     EmergencyView,
+    StepUp,
     key_fingerprint,
 )
 
@@ -56,7 +58,21 @@ class CandidateOut(BaseModel):
     fingerprint: str
 
 
-class GrantIn(BaseModel):
+class StepUpIn(BaseModel):
+    """Master password plus, als die aan staat, de tweede stap van de kluis (VX-07)."""
+
+    master_password_hash: str | None = Field(default=None, max_length=128)
+    code: str | None = Field(default=None, min_length=6, max_length=64)
+    security_key: dict[str, Any] | None = None
+
+    def proof(self) -> StepUp | None:
+        if not self.master_password_hash:
+            return None
+        key = json.dumps(self.security_key) if self.security_key else None
+        return StepUp(self.master_password_hash, self.code, key)
+
+
+class GrantIn(StepUpIn):
     grantee_id: UUID
     wait_days: int = Field(ge=MIN_WAIT_DAYS, le=MAX_WAIT_DAYS)
     key_encrypted: str = Field(min_length=10, max_length=4096)
@@ -82,7 +98,7 @@ class TakeoverIn(BaseModel):
         return v
 
 
-class DecisionIn(BaseModel):
+class DecisionIn(StepUpIn):
     approve: bool
 
 
@@ -129,7 +145,13 @@ async def lookup(email: str, p: CurrentPrincipal, db: DbSession) -> CandidateOut
 async def grant(body: GrantIn, p: CurrentPrincipal, db: DbSession) -> dict[str, Any]:
     svc = EmergencyService(db)
     row = await svc.grant(
-        p, body.grantee_id, body.wait_days, body.key_encrypted, body.fingerprint, body.access_type
+        p,
+        body.grantee_id,
+        body.wait_days,
+        body.key_encrypted,
+        body.fingerprint,
+        body.access_type,
+        body.proof(),
     )
     return {"id": str(row.id)}
 
@@ -148,7 +170,7 @@ async def request_access(row_id: UUID, p: CurrentPrincipal, db: DbSession) -> di
 
 @router.post("/{row_id}/decision", summary="Approve or deny a request (owner)")
 async def decide(row_id: UUID, body: DecisionIn, p: CurrentPrincipal, db: DbSession) -> dict[str, Any]:
-    row = await EmergencyService(db).decide(p, row_id, body.approve)
+    row = await EmergencyService(db).decide(p, row_id, body.approve, body.proof())
     return {"status": row.status}
 
 

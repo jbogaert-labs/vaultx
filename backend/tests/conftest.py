@@ -75,7 +75,8 @@ from app.services.npm_client import NPMClient  # noqa: E402
 from app.services.oidc import OIDCProvider  # noqa: E402
 
 TABLES = (
-    "access_requests, crash_reports, config_exports, ldap_setups, sso_migrations, app_logins, "
+    "access_requests, account_reset_requests, crash_reports, config_exports, ldap_setups, sso_migrations, "
+    "app_logins, "
     "authentik_protections, "
     "npm_changes, inventory_apps, user_identities, integration_settings, plugin_states, sso_plugin_targets, "
     "vault_ciphers, vault_folders, vault_devices, vault_accounts, "

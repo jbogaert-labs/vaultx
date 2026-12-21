@@ -542,12 +542,25 @@ class VaultService:
         return via
 
     async def api_key(
-        self, p: Principal | VaultCaller, master_password_hash: str, settings: Settings, *, rotate: bool
+        self,
+        p: Principal | VaultCaller,
+        master_password_hash: str,
+        settings: Settings,
+        *,
+        rotate: bool,
+        code: str | None = None,
+        security_key: str | None = None,
+        second_step: bool = True,
     ) -> tuple[str, str, datetime]:
         """API-sleutel voor `bw login --apikey` tonen (aangemaakt als er nog geen is) of vernieuwen.
-        Geeft (client_id, client_secret, aangemaakt op)."""
+        Geeft (client_id, client_secret, aangemaakt op). Met die sleutel log je in zonder tweede stap
+        (zoals bij Bitwarden), dus vraagt VaultX in de webinterface de tweede stap als die aan staat.
+        Een Bitwarden-app (second_step=False) heeft die al gegeven bij het inloggen van zijn token."""
         action = "vault.api_key.rotate" if rotate else "vault.api_key.view"
-        account = await self._verify_master(p, master_password_hash, settings, action)
+        if second_step:
+            account = await self.prove_login(p, master_password_hash, code, security_key, settings, action)
+        else:
+            account = await self._verify_master(p, master_password_hash, settings, action)
         master = settings.secret_key.get_secret_value()
         context = api_key_context(account.user_id)
         if rotate or account.api_key is None:
@@ -581,9 +594,18 @@ class VaultService:
         await self.db.commit()
 
     async def setup_two_factor(
-        self, p: Principal, master_password_hash: str, settings: Settings
+        self,
+        p: Principal,
+        master_password_hash: str,
+        settings: Settings,
+        code: str | None = None,
+        security_key: str | None = None,
     ) -> tuple[str, str]:
-        account = await self._verify_master(p, master_password_hash, settings, "vault.2fa.setup")
+        # Staat er al een tweede stap (een sleutel), dan eerst die: anders zet wie je sessie en master
+        # password heeft er een eigen app bij en komt hij voortaan zonder jouw sleutel binnen.
+        account = await self.prove_login(
+            p, master_password_hash, code, security_key, settings, "vault.2fa.setup"
+        )
         if account.totp_secret is not None:
             raise ConflictError(_("An authenticator app is already linked. Remove it first."))
         secret = totp.new_secret()
@@ -668,8 +690,17 @@ class VaultService:
         svc = WebAuthnService(self.db, settings)
         return svc.assertion_options(p.user.id, SCOPE_VAULT, await svc.credentials(p.user.id, SCOPE_VAULT))
 
-    async def security_key_options(self, p: Principal, master_password_hash: str, settings: Settings) -> dict:
-        account = await self._verify_master(p, master_password_hash, settings, "vault.2fa.setup")
+    async def security_key_options(
+        self,
+        p: Principal,
+        master_password_hash: str,
+        settings: Settings,
+        code: str | None = None,
+        security_key: str | None = None,
+    ) -> dict:
+        account = await self.prove_login(
+            p, master_password_hash, code, security_key, settings, "vault.2fa.setup"
+        )
         await self.db.commit()
         try:
             return await WebAuthnService(self.db, settings).registration_options(

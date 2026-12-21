@@ -236,9 +236,21 @@ class OIDCProvider:
         return claims
 
     async def validate_access_token(self, access_token: str) -> dict[str, Any]:
+        """Bearer token van een API-client. Enkel als VAULTX_OIDC_API_AUDIENCE uitdrukkelijk gezet is
+        (VX-09): met de client-ID als audience zou elk ID-token van de webinterface ook een
+        API-sleutel zijn. Een token met een nonce is een ID-token en telt nooit."""
+        if not self.settings.oidc_api_audience:
+            raise OIDCError(
+                _(
+                    "Tokens from the identity provider are not accepted for the API. Use an API key, "
+                    "or set VAULTX_OIDC_API_AUDIENCE."
+                )
+            )
         token = await self._decode(access_token)
         claims = dict(token.claims)
-        self._validate_claims(claims, self.settings.api_audience, exp={"essential": True})
+        self._validate_claims(claims, self.settings.oidc_api_audience, exp={"essential": True})
+        if "nonce" in claims or str(token.header.get("typ", "")).lower() == "id_token":
+            raise OIDCError(_("That is an ID token, not an access token"))
         return claims
 
     async def validate_logout_token(self, logout_token: str) -> dict[str, Any]:

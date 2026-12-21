@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     # Een taal toevoegen = een vertaalbestand in frontend/src/i18n/locales/.
     default_locale: str = Field("en", pattern=r"^[a-z]{2}(-[A-Z]{2})?$")
     log_level: str = "INFO"
+    # Swagger UI and ReDoc at /api/docs and /api/redoc (administrators only; they load scripts from a CDN).
+    api_docs: bool = False
     # Publieke basis-URL zoals de browser VaultX ziet (achter NPM/nginx), zonder slash op het einde.
     public_url: str = "http://localhost:8080"
     # Extra adressen (origins) waarop de webapp ook geopend wordt, bv. https://vaultx.lan of
@@ -77,7 +79,8 @@ class Settings(BaseSettings):
     oidc_client_id: str = ""
     oidc_client_secret: SecretStr = SecretStr("")
     oidc_scopes: str = "openid email profile"
-    # Verwachte audience van bearer tokens voor API-clients. Leeg = client_id.
+    # Audience van bearer tokens voor API-clients. Leeg = geen tokens van Authentik op de API
+    # (enkel API-sleutels); de client-ID zelf zou ook ID-tokens aanvaarden (VX-09).
     oidc_api_audience: str | None = None
     # Authentik-groepen die VaultX-instantiebeheerder maken.
     oidc_admin_groups: Annotated[list[str], NoDecode] = ["vaultx-admins"]
@@ -217,6 +220,10 @@ class Settings(BaseSettings):
     # Proxies (NPM, de nginx op de node) waarvan VaultX X-Forwarded-For gelooft, kommagescheiden
     # IP's of netwerken. Leeg = een domeinnaam geldt altijd als "van buitenaf".
     trusted_proxies: Annotated[list[str], NoDecode] = []
+    # CF-Connecting-IP geloven van verzoeken die van een Cloudflare-adres komen (VX-06). Uit als
+    # VaultX niet achter Cloudflare staat; eigen lijst met VAULTX_CLOUDFLARE_RANGES (leeg = ingebouwd).
+    trust_cloudflare: bool = True
+    cloudflare_ranges: Annotated[list[str], NoDecode] = []
     # Wat als thuisnetwerk telt (voor de IP-controle achter trusted_proxies).
     lan_networks: Annotated[list[str], NoDecode] = [
         "10.0.0.0/8",
@@ -351,7 +358,7 @@ class Settings(BaseSettings):
             return [v.strip() for v in value.split(",") if v.strip()]
         return value
 
-    @field_validator("trusted_proxies", "lan_networks", mode="before")
+    @field_validator("trusted_proxies", "lan_networks", "cloudflare_ranges", mode="before")
     @classmethod
     def _split_networks(cls, value: object, info: ValidationInfo) -> object:
         if isinstance(value, str):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, Path
@@ -151,7 +152,12 @@ async def restore(body: RestoreIn, p: CurrentPrincipal, db: DbSession, settings:
     if body.confirm != "TERUGZETTEN":
         raise InvalidOperationError(_("Type TERUGZETTEN to confirm"))
     blob = await media_sync.client_from(settings).get_snapshot(body.snapshot)
-    payload = media_sync.open_blob(blob, settings.media_sync_passphrase.get_secret_value())  # type: ignore[union-attr]
+    # Deriving the key takes a while: off the event loop (VX-24).
+    payload = await asyncio.to_thread(
+        media_sync.open_blob,
+        blob,
+        settings.media_sync_passphrase.get_secret_value(),  # type: ignore[union-attr]
+    )
     return {"restored": await media_sync.restore(db, settings, payload, p.actor)}
 
 

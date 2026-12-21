@@ -109,7 +109,14 @@ async def test_mutation_with_cookie_requires_csrf_header(admin):
     assert r.status_code == 201
 
 
-async def test_bearer_token_auth(make_client, fake_oidc):
+@pytest.fixture
+def api_audience(monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "oidc_api_audience", "vaultx")
+
+
+async def test_bearer_token_auth(make_client, fake_oidc, api_audience):
     c = await make_client()
     await c.login("frank")
     api = await make_client()
@@ -119,7 +126,7 @@ async def test_bearer_token_auth(make_client, fake_oidc):
     assert r.json()["auth_method"] == "bearer"
 
 
-async def test_bearer_token_wrong_audience_or_issuer_rejected(make_client, fake_oidc):
+async def test_bearer_token_wrong_audience_or_issuer_rejected(make_client, fake_oidc, api_audience):
     c = await make_client()
     await c.login("gina")
     bad_aud = fake_oidc.access_token("gina", aud="other-client")
@@ -129,7 +136,7 @@ async def test_bearer_token_wrong_audience_or_issuer_rejected(make_client, fake_
         assert r.status_code == 401, token
 
 
-async def test_bearer_token_signed_by_unknown_key_rejected(make_client, fake_oidc):
+async def test_bearer_token_signed_by_unknown_key_rejected(make_client, fake_oidc, api_audience):
     from joserfc.jwk import RSAKey
 
     c = await make_client()
@@ -143,6 +150,47 @@ async def test_bearer_token_signed_by_unknown_key_rejected(make_client, fake_oid
     )
     r = await c.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401
+
+
+async def test_id_tokens_are_no_api_credentials(make_client, fake_oidc, monkeypatch):
+    """VX-09: without an explicit API audience no identity-provider token opens the API, and an
+    ID token (it carries a nonce) never does."""
+    from app.core.config import get_settings
+
+    c = await make_client()
+    await c.login("jules")
+    api = await make_client()
+    token = fake_oidc.access_token("jules")
+    r = await api.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 401 and "VAULTX_OIDC_API_AUDIENCE" in r.text
+
+    monkeypatch.setattr(get_settings(), "oidc_api_audience", "vaultx")
+    id_token = fake_oidc.access_token("jules", nonce="n-123")
+    r = await api.get("/api/v1/me", headers={"Authorization": f"Bearer {id_token}"})
+    assert r.status_code == 401
+    assert (await api.get("/api/v1/me", headers={"Authorization": f"Bearer {token}"})).status_code == 200
+
+
+async def test_id_token_is_stored_sealed(make_client, fake_oidc):
+    from sqlalchemy import select
+
+    from app.core.config import get_settings
+    from app.core.db import get_sessionmaker
+    from app.models import UserSession
+    from app.services.sessions import ID_TOKEN_PREFIX, open_id_token
+
+    c = await make_client()
+    await c.login("kim")
+    async with get_sessionmaker()() as db:
+        rows = (await db.scalars(select(UserSession).where(UserSession.id_token.is_not(None)))).all()
+    assert rows
+    for row in rows:
+        assert row.id_token.startswith(ID_TOKEN_PREFIX) and "." not in row.id_token
+        opened = open_id_token(get_settings(), row)
+        assert opened and opened.count(".") == 2
+    # Sessions from before this change keep working: a plain token is used as is.
+    rows[0].id_token = "a.b.c"
+    assert open_id_token(get_settings(), rows[0]) == "a.b.c"
 
 
 async def test_backchannel_logout_by_sid(make_client, fake_oidc):

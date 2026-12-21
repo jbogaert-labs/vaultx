@@ -209,10 +209,13 @@ have unlocked once with your master password or PIN; the device then shows up in
 
 ## API clients
 
-Besides the browser session, the API accepts `Authorization: Bearer <access token>`
-with an access token from the same provider (audience = client ID, or
-`VAULTX_OIDC_API_AUDIENCE`). The user must have signed in through the
-browser at least once. Service accounts (client credentials) follow in a
+For scripts and dashboards, use an API key (user menu > API keys). The API
+accepts `Authorization: Bearer <access token>` from the same provider only when
+`VAULTX_OIDC_API_AUDIENCE` is set to an audience that is not the client ID of the
+web login (for example a separate Authentik provider for API clients). Without it,
+identity-provider tokens are refused, and an ID token (it carries a `nonce`) is
+never accepted, so a leaked ID token is not an API credential. The user must have
+signed in through the browser at least once. Service accounts (client credentials) follow in a
 later phase.
 
 ## Never forward auth for VaultX itself

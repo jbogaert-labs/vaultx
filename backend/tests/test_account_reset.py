@@ -203,15 +203,14 @@ async def test_reset_with_code(admin, make_client):
     assert details["via"] == "herstelcode" and details["request_id"]
 
 
-async def test_reset_code_expires_and_is_replaced(admin, make_client):
+async def test_reset_code_expires(admin, make_client):
     from app.models import AccountResetRequest
 
     await create(admin)
     c = await make_client()
-    old = (await request_code(c, "carol")).json()["code"]
+    (await request_code(c, "carol")).json()["code"]
     new = (await request_code(c, "carol")).json()["code"]
-    with pytest.raises(VaultXError):
-        await cli.reset_account(code=old)  # vervangen door de nieuwe
+    # Both codes stay valid (VX-12); they expire after REQUEST_HOURS.
     async with get_sessionmaker()() as db:
         await db.execute(
             update(AccountResetRequest).values(expires_at=datetime.now(UTC) - timedelta(seconds=1))
@@ -238,10 +237,33 @@ async def test_reset_requests_are_capped(monkeypatch, make_client):
 
     monkeypatch.setattr(account_reset, "MAX_OPEN_REQUESTS", 3)
     c = await make_client()
-    for i in range(6):
-        assert (await request_code(c, f"spam{i}")).status_code == 200
+    answers = [(await request_code(c, f"spam{i}")).status_code for i in range(6)]
+    # VX-12: above the cap the answer says so, instead of showing a code that never works.
+    assert answers == [200, 200, 200, 429, 429, 429]
     async with get_sessionmaker()() as db:
         assert await db.scalar(select(func.count()).select_from(AccountResetRequest)) == 3
+
+
+async def test_a_new_request_does_not_cancel_an_earlier_code(admin, make_client, monkeypatch):
+    """VX-12: someone asking a code for your login doesn't invalidate the code you gave the admin,
+    and one address or one login can't fill the table."""
+    from app.services import account_reset
+
+    await create(admin)
+    mine = (await request_code(await make_client(), "carol")).json()["code"]
+    other = await make_client()
+    answers = [(await request_code(other, "carol")).status_code for _ in range(3)]
+    assert answers == [200, 200, 429], "at most three open codes per login"
+    out = await cli.reset_account(code=mine)
+    assert out  # the first code still works
+    # After the reset the other open codes for carol are gone.
+    assert (await request_code(other, "carol")).status_code == 200
+
+    monkeypatch.setattr(account_reset, "MAX_PER_ADDRESS", 2)
+    flood = await make_client()
+    answers = [(await request_code(flood, f"x{i}")).status_code for i in range(4)]
+    # The test client always has the same address, so earlier requests count too.
+    assert answers.count(200) <= 2 and answers[-1] == 429
 
 
 def test_cli_requires_code_or_login(capsys):

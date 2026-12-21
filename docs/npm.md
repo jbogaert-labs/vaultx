@@ -410,7 +410,7 @@ VaultX does in Authentik, the journal in `authentik` what it did.
 Publishing and unpublishing an app: see the API table in
 [publish.md](publish.md).
 
-Full schemas at `/api/docs`.
+Full schemas at `/api/docs` (administrators, with `VAULTX_API_DOCS=true`).
 
 ## See also
 

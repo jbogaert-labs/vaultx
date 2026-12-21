@@ -48,7 +48,7 @@ from app.core.context import RequestMeta
 from app.core.errors import NotFoundError, TooManyAttemptsError, VaultXError
 from app.core.i18n import N_, _
 from app.core.security import hash_token
-from app.models import User, VaultAuthRequest, VaultDevice
+from app.models import AuditLog, User, VaultAuthRequest, VaultDevice
 from app.repositories import VaultAccountRepository, VaultDeviceRepository
 from app.schemas.bitwarden import iso
 from app.services.audit import AuditService
@@ -61,6 +61,9 @@ LIFETIME = timedelta(minutes=15)
 # Daarna verdwijnen oude aanvragen (bij de volgende aanvraag van dezelfde kluis).
 KEEP = timedelta(days=1)
 MAX_OPEN = 5
+# Per vault per day (security review VX-34): whoever knows an e-mail address and a device identifier
+# can't keep pushing approval prompts to the user's devices.
+MAX_PER_DAY = 30
 # De apps maken een toegangscode van 25 tekens; korter is te raden.
 ACCESS_CODE_MIN, ACCESS_CODE_MAX = 16, 128
 PUBLIC_KEY_MAX = 2048
@@ -276,6 +279,23 @@ class AuthRequestService:
                     MAX_OPEN=MAX_OPEN,
                 ),
                 retry_after=int(LIFETIME.total_seconds()),
+            )
+        # Counted from the audit log: a re-sent request replaces (deletes) the previous one.
+        today = await self.db.scalar(
+            select(func.count())
+            .select_from(AuditLog)
+            .where(
+                AuditLog.action == "vault.auth_request.create",
+                AuditLog.outcome == "success",
+                AuditLog.target_id == str(account.user_id),
+                AuditLog.occurred_at > now - KEEP,
+            )
+        )
+        if (today or 0) >= MAX_PER_DAY:
+            await self.db.rollback()
+            raise TooManyAttemptsError(
+                _("Too many sign-in requests for this vault today. Try again tomorrow."),
+                retry_after=int(KEEP.total_seconds()),
             )
         row = VaultAuthRequest(
             user_id=account.user_id,

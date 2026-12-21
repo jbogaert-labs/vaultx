@@ -16,7 +16,7 @@ from app.core.config import Settings
 from app.core.db import get_sessionmaker
 from app.models import Application, DiscoveredHost
 from app.services.authentik_icons import IconFor
-from app.services.icons import IconCache, normalize_domain
+from app.services.icons import IconCache, icon_policy, normalize_domain
 
 router = APIRouter(prefix="/icons", tags=["bitwarden-icons"])
 
@@ -124,7 +124,7 @@ async def icon(domain: str, request: Request, settings: SettingsDep) -> Response
     async with get_sessionmaker()() as db:
         known = await known_domains(request, db)
     found, done = await _cache(request).lookup(
-        name, lambda host: host.lower() in known, known.get(name, ()), wait=ROUTE_WAIT
+        name, icon_policy(name, known), known.get(name, ()), wait=ROUTE_WAIT
     )
     if not done:
         return _fallback(PENDING_MAX_AGE, "pending")
@@ -149,7 +149,7 @@ def icon_resolver(request: Request, db: AsyncSession, settings: Settings) -> Ico
         if name is None:
             return None
         known = await known_domains(request, db)
-        found = await _cache(request).get(name, lambda host: host.lower() in known, known.get(name, ()))
+        found = await _cache(request).get(name, icon_policy(name, known), known.get(name, ()))
         return f"{base}/icons/{name}/icon.png" if found else None
 
     return resolve

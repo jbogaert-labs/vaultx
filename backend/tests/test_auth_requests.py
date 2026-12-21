@@ -339,6 +339,17 @@ async def test_limits(admin, make_client):
     assert r.status_code == 429
 
 
+async def test_daily_cap_per_vault(admin, make_client, monkeypatch):
+    """VX-34: re-sending from one device replaces the request, but still counts toward a daily cap."""
+    from app.services import vault_auth_requests
+
+    monkeypatch.setattr(vault_auth_requests, "MAX_PER_DAY", 3)
+    c, account, laptop, phone = await _setup(admin, make_client)
+    anon = await make_client()
+    answers = [(await phone.ask(anon, account.email)).status_code for _ in range(4)]
+    assert answers == [200, 200, 200, 429]
+
+
 async def test_other_devices_hear_it(admin, make_client):
     from app.core.config import get_settings
     from app.services.vault_push import NotificationHub
