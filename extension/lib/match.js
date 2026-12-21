@@ -18,6 +18,21 @@
   const DEFAULT_PORTS = { "http:": "80", "https:": "443" };
   const MATCH = { DOMAIN: 0, HOST: 1, STARTS_WITH: 2, EXACT: 3, REGEX: 4, NEVER: 5 };
 
+  // Reguliere expressies komen uit (gedeelde) kluisitems: een lid van een gedeelde kluis kan er een
+  // bewaren die bij elke pagina blijft hangen (security review VX-26). Daarom een maximale lengte,
+  // een afgekapte URL en geen herhaalde groep met een herhaling of keuze erin, zoals (a+)+ of (a|aa)*.
+  const REGEX_MAX = 256;
+  const URL_MAX = 2048;
+  const NESTED_REPEAT = /\([^()]*[+*}|][^()]*\)\s*[+*{]/;
+  function regexMatches(pattern, url) {
+    if (typeof pattern !== "string" || pattern.length > REGEX_MAX || NESTED_REPEAT.test(pattern)) return false;
+    try {
+      return new RegExp(pattern).test(String(url).slice(0, URL_MAX));
+    } catch {
+      return false;
+    }
+  }
+
   /** URL ontleden; zonder schema geldt https. Enkel http(s). */
   function parse(raw) {
     if (typeof raw !== "string") return null;
@@ -87,13 +102,7 @@
     if (item.port !== page.port && !upgraded) return false;
     if (matchType === MATCH.STARTS_WITH) return page.url.href.startsWith(item.url.href);
     if (matchType === MATCH.EXACT) return page.url.href === item.url.href;
-    if (matchType === MATCH.REGEX) {
-      try {
-        return new RegExp(itemUri).test(pageUrl);
-      } catch {
-        return false;
-      }
-    }
+    if (matchType === MATCH.REGEX) return regexMatches(itemUri, pageUrl);
     return true;
   }
 

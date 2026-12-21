@@ -98,6 +98,9 @@ const isNotePath = (p: string) => /\.(md|canvas)$/i.test(p);
 
 /** Welke bestanden synchroniseren. Nooit: de prullenbak, de eigen plugindata en werkruimtes. */
 export function syncable(path: string, opt: Pick<SyncOptions, "syncConfig" | "pluginDir">): boolean {
+  // Nooit buiten de vault of via een omweg (security review VX-33), zoals de CLI (nodefs.full).
+  if (!path || path.includes("\0") || path.includes("\\") || path.startsWith("/")) return false;
+  if (path.split("/").some((part) => part === "" || part === "." || part === "..")) return false;
   if (path.startsWith(".trash/")) return false;
   if (path === opt.pluginDir || path.startsWith(`${opt.pluginDir}/`)) return false;
   if (path.startsWith(".obsidian/")) {

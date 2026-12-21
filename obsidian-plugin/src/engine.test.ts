@@ -290,6 +290,13 @@ describe("syncable", () => {
     expect(syncable(".obsidian/workspace.json", c)).toBe(false);
   });
 
+  it("never a path that leaves the vault (VX-33)", () => {
+    const c = { syncConfig: true, pluginDir: ".obsidian/plugins/vaultx-sync" };
+    for (const p of [".obsidian/../../x.md", ".obsidian/plugins/../../../etc/x", "../x.md", "/etc/x.md", "a//b.md", "a/./b.md", "a\\..\\b.md", ""]) {
+      expect(syncable(p, c)).toBe(false);
+    }
+  });
+
   it("docPath", () => {
     expect(docPath({ title: "A", folder: "" })).toBe("A.md");
     expect(docPath({ title: "B", folder: "X/Y", kind: "canvas" })).toBe("X/Y/B.canvas");
