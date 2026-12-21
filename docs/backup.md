@@ -39,6 +39,35 @@ ls -l /var/backups/vaultx
 
 `deploy/debian/update.sh` also makes a backup in the same folder before every update.
 
+### Encrypting the backups
+
+Without encryption the dump and the copy of `vaultx.env` lie side by side. The env file holds
+`VAULTX_SECRET_KEY`, so whoever gets one backup set (an off-site copy, a NAS share, a snapshot) can
+open every secret the server keeps sealed: the Authentik and NPM tokens, the LDAP password and the
+second-step secrets of the VaultX login. Vault items stay end-to-end encrypted. The script warns on
+every run while this is the case.
+
+Encrypt with [age](https://age-encryption.org) to a key whose private half is **not** on the server:
+
+```bash
+apt install age
+age-keygen -o vaultx-backup.key      # on your own machine; keep this file safe (password manager)
+# copy only the public key (age1...) to the server:
+systemctl edit vaultx-backup.service
+#   [Service]
+#   Environment=VAULTX_BACKUP_AGE_RECIPIENTS=age1...
+```
+
+The backups are then `vaultx-<time>.dump.age` and `vaultx-<time>.env.age`; no plain copy is
+written. `vaultx-verify-backup.timer` cannot open them without the key and reports *skipped*; check a
+backup on your own machine instead, or point `VAULTX_BACKUP_AGE_IDENTITY` at a key file if you accept
+the key on the server. To restore: `age -d -i vaultx-backup.key vaultx-<time>.dump.age > vaultx.dump`
+(the same for the env file), then follow the steps below.
+
+The backup the self-update makes just before an update stays unencrypted on the server, because it
+is the way back if the update fails; it is not part of the nightly rotation and can be removed once
+the new version runs.
+
 ### Restoring
 
 ```bash

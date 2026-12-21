@@ -27,6 +27,11 @@ docker compose start backend web
 `/var/backups/vaultx`; `vaultx-verify-backup.timer` zet de nieuwste dump terug in een tijdelijke
 database om te bewijzen dat hij werkt. De zelfupdate maakt eerst ook een back-up.
 
+!!! warning "Versleutel kopieën buiten de server"
+    De nachtelijke back-up kopieert ook de configuratie met de geheime sleutel van de server. Zet
+    `VAULTX_BACKUP_AGE_RECIPIENTS` op een publieke [age](https://age-encryption.org)-sleutel, zodat beide
+    versleuteld zijn met een sleutel die niet op de server staat.
+
 !!! tip "Buiten de server"
     Kopieer de dumps naar een andere machine. De optionele plugin *Sync met media* bewaart ook een
     versleutelde, alleen-lezen snapshot elders.

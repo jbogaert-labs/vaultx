@@ -206,7 +206,8 @@ sure. Notifications stay in ntfy's cache for 72 hours. See
   homelab config are readable in it; the secrets from above only with `VAULTX_SECRET_KEY`.
   `deploy/debian/backup.sh` puts the env file in the same folder as the dump: whoever has that folder also
   has the NPM password, the tokens and the second-step secrets, although your vault stays closed.
-  Treat them as secret ([backup.md](backup.md)).
+  Set `VAULTX_BACKUP_AGE_RECIPIENTS` to encrypt both with a key that is not on the server
+  ([backup.md](backup.md#encrypting-the-backups)).
 - **The config export** of NPM and Authentik (every night, in the database) leaves out every field with a secret
   ([config-export.md](config-export.md)).
 - **Sync with media**: vaults, notes and the Configs vault (end-to-end encrypted), together with what
