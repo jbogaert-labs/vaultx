@@ -104,6 +104,25 @@ async def test_cache_deduplicates_and_remembers_misses():
     assert calls == ["ok.example", "none.example"]
 
 
+async def test_made_up_domains_do_not_push_out_real_icons():
+    """VX-17: misses have their own LRU, so a flood of random domains keeps the real icons."""
+    calls: list[str] = []
+
+    async def fetcher(domain, allow):
+        calls.append(domain)
+        return Icon(PNG, "image/png") if domain.startswith("real") else None
+
+    cache = IconCache(fetcher, max_entries=3)
+    for d in ("real1.example", "real2.example"):
+        assert await cache.get(d, lambda h: False)
+    for i in range(50):
+        assert await cache.get(f"random{i}.example", lambda h: False) is None
+    calls.clear()
+    assert await cache.get("real1.example", lambda h: False)
+    assert await cache.get("real2.example", lambda h: False)
+    assert calls == [], "real icons stayed in the cache"
+
+
 async def test_icon_route(app, make_client, admin):
     seen: dict[str, bool] = {}
 

@@ -343,6 +343,9 @@ async def fetch_icon(
 class IconCache:
     """Small LRU per process, also for domains without an icon (tried again less often).
 
+    Hits and misses live in separate LRUs of the same size (VX-17): a flood of made-up domains
+    (all misses) only pushes out other misses, never the icons of the sites in use.
+
     A fetch runs as a background task: a caller can wait for it for a limited time (``lookup`` with
     ``wait``) and get "not yet" instead of holding its request open; the result lands in the cache
     for the next request."""
@@ -351,6 +354,7 @@ class IconCache:
         self._fetcher = fetcher
         self._max = max_entries
         self._entries: OrderedDict[str, tuple[float, Icon | None]] = OrderedDict()
+        self._misses: OrderedDict[str, tuple[float, Icon | None]] = OrderedDict()
         self._inflight: dict[str, asyncio.Task[Icon | None]] = {}
         self._limit = asyncio.Semaphore(PARALLEL)
 
@@ -366,9 +370,12 @@ class IconCache:
             log.debug("Fetching icon for %s failed", domain, exc_info=True)
         finally:
             self._inflight.pop(domain, None)
-            self._entries[domain] = (time.monotonic() + (CACHE_SECONDS if icon else MISS_SECONDS), icon)
-            while len(self._entries) > self._max:
-                self._entries.popitem(last=False)
+            self._entries.pop(domain, None)
+            self._misses.pop(domain, None)
+            store = self._entries if icon else self._misses
+            store[domain] = (time.monotonic() + (CACHE_SECONDS if icon else MISS_SECONDS), icon)
+            while len(store) > self._max:
+                store.popitem(last=False)
         return icon
 
     async def lookup(
@@ -380,10 +387,11 @@ class IconCache:
     ) -> tuple[Icon | None, bool]:
         """(icon or None, done). ``done`` is False when the fetch took longer than ``wait`` seconds;
         it goes on in the background."""
-        hit = self._entries.get(domain)
-        if hit is not None and hit[0] > time.monotonic():
-            self._entries.move_to_end(domain)
-            return hit[1], True
+        for store in (self._entries, self._misses):
+            hit = store.get(domain)
+            if hit is not None and hit[0] > time.monotonic():
+                store.move_to_end(domain)
+                return hit[1], True
         task = self._inflight.get(domain)
         if task is None:
             task = asyncio.create_task(self._fetch(domain, allow_private, upstreams))
