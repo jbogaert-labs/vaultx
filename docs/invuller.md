@@ -98,10 +98,13 @@ key rotation it still unlocked with the previous key.
   the vault opens by itself, without the master password. After the
   first unlock with your master password the extension registers
   itself for this; the popup then says "Unlock with Authentik
-  is on in this browser". If your VaultX session expired, the
-  extension silently signs in again through Authentik in a tab in the
-  background, which closes again at once; the Authentik sign-in screen
-  never appears there. If you sign out of Authentik, or the device is
+  is on in this browser". The extension never starts an Authentik sign-in by itself: it only
+  uses a VaultX session that already exists in the browser. The popup always shows the unlock
+  screen at once and tries Authentik below it (at most 5 seconds). Without a session, or when
+  Authentik or VaultX can't be reached, it says so with **Click here to sign in to Authentik
+  yourself**: that opens VaultX's sign-in page in a tab, which goes to your Authentik, and the
+  vault opens by itself once you are back on VaultX. The master password always works, also
+  without Authentik (since 0.9.20). If you sign out of Authentik, or the device is
   revoked, the extension locks. Clicking **Lock** yourself
   keeps the vault closed until you use **Unlock with Authentik** or your master
   password. See [Authentik](authentik.md#opening-the-vault-with-authentik-vaultx-invuller)

@@ -136,15 +136,53 @@
   function lockedView(status, withPassword = false) {
     const err = errorBox();
     const usePin = Boolean(status.pin?.usable) && !withPassword;
+    // Ontgrendelen met Authentik: het scherm staat er meteen, de poging loopt eronder (enkel met
+    // een bestaande VaultX-sessie; de extensie start zelf nooit een login bij Authentik).
+    const auto = Boolean(status.authentik.canTry) && !status.manualLock;
+    const authLine = h("p", { class: "small muted authentik-line", role: "status" }, auto ? t("Ontgrendelen via Authentik…") : null);
+    const signIn = () =>
+      h(
+        "a",
+        {
+          href: "#",
+          class: "authentik-login",
+          onclick: (e) => {
+            e.preventDefault();
+            call("vx-authentik-login").then(() => window.close(), (ex) => showError(err, ex));
+          },
+        },
+        t("Klik hier om zelf aan te melden bij Authentik"),
+      );
+    const failed = (res) => {
+      authLine.className = "small authentik-line";
+      const why =
+        res?.reason === "no-session"
+          ? t("Je bent niet aangemeld bij Authentik.")
+          : res?.reason === "unreachable"
+            ? t("Authentik of VaultX is niet bereikbaar.")
+            : res?.message || status.authentik.message || "";
+      authLine.replaceChildren(
+        t("Ontgrendelen met Authentik lukte nu niet."),
+        " ",
+        why ? h("span", { class: "muted" }, why, " ") : null,
+        h("br"),
+        signIn(),
+        h("span", { class: "muted" }, " ", t("(daarna opent de kluis vanzelf)")),
+      );
+    };
+    const tryAuthentik = async (type) => {
+      authLine.className = "small muted authentik-line";
+      authLine.replaceChildren(t("Ontgrendelen via Authentik…"));
+      const res = await call(type).catch((ex) => ({ ok: false, reason: "other", message: ex.message }));
+      if (res?.ok) return refresh();
+      if (form.isConnected) failed(res);
+    };
     const form = h(
       "form",
       {},
       h("p", { class: "lead" }, icon("lock"), " ", t("Kluis vergrendeld.")),
       status.lockReason ? h("p", { class: "warn small" }, status.lockReason) : null,
       h("p", { class: "muted small" }, t("{email} op {server}", { email: status.email, server: status.server })),
-      status.authentik.registered && !status.manualLock
-        ? h("p", { class: "small" }, t("Ontgrendelen met Authentik lukte nu niet."), " ", status.authentik.message ? h("span", { class: "muted" }, status.authentik.message) : null)
-        : null,
       usePin
         ? field(t("Pincode"), h("input", { name: "pin", type: "password", inputmode: "numeric", required: true, autofocus: true, autocomplete: "off" }))
         : field(t("Master password"), h("input", { name: "password", type: "password", required: true, autofocus: true, autocomplete: "current-password" })),
@@ -164,11 +202,13 @@
           ? h("button", { type: "button", onclick: () => call("vx-bio-open", { mode: "unlock" }).then(() => window.close()) }, icon("key", 14), " ", t("Vingerafdruk of Windows Hello"))
           : null,
         status.authentik.registered
-          ? h("button", { type: "button", onclick: () => call("vx-unlock-authentik").then(refresh) }, status.manualLock ? t("Ontgrendelen met Authentik") : t("Opnieuw met Authentik"))
+          ? h("button", { type: "button", onclick: () => tryAuthentik("vx-unlock-authentik") }, status.manualLock ? t("Ontgrendelen met Authentik") : t("Opnieuw met Authentik"))
           : null,
         h("button", { type: "button", onclick: () => call("vx-logout").then(refresh) }, t("Afmelden")),
       ),
+      authLine,
     );
+    if (auto) tryAuthentik("vx-try-authentik");
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = form.querySelector("button[type=submit]");

@@ -491,18 +491,27 @@ async function forgetDevice() {
   await ext.storage.session.remove("deviceKey");
 }
 
-/** Request naar VaultX met de browsersessie (cookie), niet met het Bitwarden-token. */
-async function webRequest(method, path, body) {
-  const res = await fetch(`${await serverUrl()}${path}`, {
-    method,
-    credentials: "include",
-    headers: {
-      Accept: "application/json",
-      "X-VaultX-CSRF": "1",
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+/**
+ * Request naar VaultX met de browsersessie (cookie), niet met het Bitwarden-token. Met timeout
+ * (ms) geeft een trage of onbereikbare server een ApiError met status 0 in plaats van te wachten.
+ */
+async function webRequest(method, path, body, { timeout } = {}) {
+  let res;
+  try {
+    res = await fetch(`${await serverUrl()}${path}`, {
+      method,
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "X-VaultX-CSRF": "1",
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: timeout ? AbortSignal.timeout(timeout) : undefined,
+    });
+  } catch (err) {
+    throw new ApiError(0, err?.name === "TimeoutError" ? t("VaultX antwoordt niet.") : err?.message || String(err));
+  }
   const text = await res.text();
   let data = null;
   try {
@@ -515,51 +524,17 @@ async function webRequest(method, path, body) {
 }
 
 /**
- * Stil aanmelden bij VaultX via Authentik (prompt=none) in een tabblad op de achtergrond. Een
- * gewone fetch kan dat niet: de cookies van een login over twee sites heen (VaultX -> Authentik ->
- * VaultX) bewaart de browser enkel bij een echte navigatie. Het tabblad toont nooit het
- * aanmeldscherm van Authentik (silent=only) en sluit vanzelf.
+ * Hoe lang ontgrendelen met Authentik op VaultX wacht. De extensie start zelf nooit een login bij
+ * Authentik (ook niet stil in een tabblad): enkel met een bestaande VaultX-sessie in de browser
+ * opent Authentik de kluis. Zonder sessie meldt de gebruiker zich zelf aan (openAuthentikLogin).
  */
-async function silentLogin() {
-  const server = await serverUrl();
-  const url = `${server}/auth/login?silent=only&next=${encodeURIComponent("/api/v1/me")}`;
-  const tab = await ext.tabs.create({ url, active: false });
-  try {
-    await new Promise((resolve) => {
-      const done = () => {
-        ext.tabs.onUpdated.removeListener(listener);
-        clearTimeout(timer);
-        resolve();
-      };
-      const listener = (id, info, t) => {
-        if (id !== tab.id || !t.url || info.status !== "complete") return;
-        const u = new URL(t.url);
-        if (u.origin === new URL(server).origin && !u.pathname.startsWith("/auth/")) done();
-      };
-      const timer = setTimeout(done, 20_000);
-      ext.tabs.onUpdated.addListener(listener);
-    });
-  } finally {
-    await ext.tabs.remove(tab.id).catch(() => undefined);
-  }
-}
-
-/** Zelfde als webRequest, maar zonder sessie eerst stil aanmelden via Authentik. */
-async function withWebSession(method, path, body) {
-  try {
-    return await webRequest(method, path, body);
-  } catch (err) {
-    if (err.status !== 401) throw err;
-  }
-  await silentLogin();
-  return webRequest(method, path, body);
-}
+const AUTHENTIK_TIMEOUT = 5000;
 
 async function registerDevice(userKey) {
   try {
     const existing = await local.get("deviceUnlock");
     if (existing && (await hasDeviceKey())) return;
-    const st = await withWebSession("GET", UNLOCK_API);
+    const st = await webRequest("GET", UNLOCK_API, undefined, { timeout: AUTHENTIK_TIMEOUT });
     if (!st?.eligible) {
       await local.set("deviceUnlockInfo", { reason: st?.reason, message: st?.message, at: Date.now() });
       return;
@@ -591,6 +566,8 @@ async function registerDevice(userKey) {
  * force: niet wachten op de pauze van 60 s; explicit: ook na zelf vergrendelen (de knop).
  */
 let authentikUnlocking = null;
+// Waarom de laatste poging mislukte: "no-session" (niet aangemeld), "unreachable" of een melding.
+let authentikFailure = null;
 function unlockWithAuthentik(opts = {}) {
   if (!authentikUnlocking) {
     authentikUnlocking = tryAuthentikUnlock(opts).finally(() => {
@@ -601,6 +578,7 @@ function unlockWithAuthentik(opts = {}) {
 }
 
 async function tryAuthentikUnlock({ force = false, explicit = false } = {}) {
+  authentikFailure = null;
   const du = await local.get("deviceUnlock");
   if (!du || (await session.get("unlock"))) return Boolean(du && (await session.get("unlock")));
   // Na een herstart van de browser: eerst het master password of de pincode (nieuwe D).
@@ -610,8 +588,9 @@ async function tryAuthentikUnlock({ force = false, explicit = false } = {}) {
   lastAuthentikTry = Date.now();
   let res;
   try {
-    res = await withWebSession("POST", `${UNLOCK_API}/${du.id}/open`, {});
+    res = await webRequest("POST", `${UNLOCK_API}/${du.id}/open`, {}, { timeout: AUTHENTIK_TIMEOUT });
   } catch (err) {
+    authentikFailure = err.status === 401 ? "no-session" : !err.status || err.status >= 500 ? "unreachable" : err.message;
     if (err.status === 403 || err.status === 404) {
       await local.set("deviceUnlockInfo", { message: err.message, at: Date.now() });
       // Ingetrokken of weg: de apparaatsleutel is waardeloos geworden.
@@ -647,7 +626,7 @@ async function checkAuthentikUnlock() {
   const du = await local.get("deviceUnlock");
   if (!u || u.via !== "authentik" || !du) return;
   try {
-    const st = await withWebSession("GET", `${UNLOCK_API}/${du.id}`);
+    const st = await webRequest("GET", `${UNLOCK_API}/${du.id}`, undefined, { timeout: AUTHENTIK_TIMEOUT });
     if (!st.active || !st.eligible) await lock(st.message || nl("Ontgrendelen met Authentik geldt niet meer."));
   } catch (err) {
     if (err.status === 401) await lock(nl("Je bent afgemeld bij Authentik."));
@@ -1339,13 +1318,50 @@ function newer(a, b) {
   return false;
 }
 
+/** Antwoord voor het venster na een poging met Authentik: gelukt, of waarom niet. */
+function authentikAnswer(ok) {
+  if (ok) return { ok: true };
+  const reason = authentikFailure;
+  return { ok: false, reason: reason === "no-session" || reason === "unreachable" ? reason : "other", message: reason };
+}
+
+/**
+ * "Klik hier om zelf aan te melden": de aanmeldpagina van VaultX in een gewoon tabblad (die stuurt
+ * door naar de ingestelde Authentik). Komt dat tabblad daarna terug op VaultX, dan probeert de
+ * extensie de kluis meteen via Authentik te openen. Enkel na een klik van de gebruiker.
+ */
+async function openAuthentikLogin() {
+  const server = await serverUrl();
+  const origin = new URL(server).origin;
+  const tab = await ext.tabs.create({ url: `${server}/auth/login?next=${encodeURIComponent("/")}`, active: true });
+  const stop = () => {
+    ext.tabs.onUpdated.removeListener(listener);
+    clearTimeout(timer);
+  };
+  const listener = (id, info, changed) => {
+    if (id !== tab.id || info.status !== "complete" || !changed.url) return;
+    let u;
+    try {
+      u = new URL(changed.url);
+    } catch {
+      return;
+    }
+    if (u.origin !== origin || u.pathname.startsWith("/auth/")) return;
+    stop();
+    unlockWithAuthentik({ force: true, explicit: true }).catch(() => undefined);
+  };
+  const timer = setTimeout(stop, 10 * 60_000);
+  ext.tabs.onUpdated.addListener(listener);
+}
+
 async function status() {
   const managed = await managedConfig();
   const cfg = { server: managed.server || "", email: managed.email || "", ...((await local.get("cfg")) || {}) };
   const auth = await local.get("auth");
   const vault = await local.get("vault");
-  let unlocked = Boolean(await userKey());
-  if (!unlocked && auth) unlocked = await unlockWithAuthentik({ force: true });
+  // Nooit wachten op Authentik: het venster toont meteen het aanmeld- of ontgrendelscherm en
+  // probeert Authentik daarna zelf (vx-try-authentik).
+  const unlocked = Boolean(await userKey());
   const du = await local.get("deviceUnlock");
   const keyHere = Boolean(du) && (await hasDeviceKey());
   const info = await local.get("deviceUnlockInfo");
@@ -1357,6 +1373,8 @@ async function status() {
       afterRestart: Boolean(du) && !keyHere,
       message: info?.code === "no-session" ? t("niet aangemeld bij VaultX via Authentik. Meld je aan en ontgrendel opnieuw.") : unlockReason(info),
       via: u?.via || null,
+      // Kan de kluis nu via Authentik open (zonder master password)? Dan probeert het venster het.
+      canTry: keyHere && !(await session.get("unlock")),
     },
     lockReason: unlocked ? null : known((await session.get("lockReason")) || null),
     // Afgemeld door VaultX (bv. na een sleutelrotatie): het aanmeldscherm zegt waarom.
@@ -1741,7 +1759,9 @@ const handlers = {
   "vx-lock": () => lock(null, { manual: true }).then(() => ({ ok: true })),
   "vx-logout": () => logout().then(() => ({ ok: true })),
   "vx-sync": () => sync(),
-  "vx-unlock-authentik": () => unlockWithAuthentik({ force: true, explicit: true }).then((ok) => ({ ok })),
+  "vx-unlock-authentik": () => unlockWithAuthentik({ force: true, explicit: true }).then(authentikAnswer),
+  "vx-try-authentik": () => unlockWithAuthentik({ force: true }).then(authentikAnswer),
+  "vx-authentik-login": () => openAuthentikLogin().then(() => ({ ok: true })),
   "vx-check-authentik": () => checkAuthentikUnlock().then(() => ({ ok: true })),
   "vx-tab-items": (m) => tabItems(m.tabId),
   "vx-fill-tab": (m) => fillTab(m.tabId, m.itemId, m.password),
@@ -1760,7 +1780,7 @@ const handlers = {
   "vx-forget-site-mode": (m) => forgetSiteMode(m),
 };
 // Meer berichten van het popupvenster in bg/kluis.js (die voegt ze hier toe).
-const POPUP_ONLY = new Set(["vx-unlock-authentik", "vx-check-authentik", "vx-status", "vx-login", "vx-unlock", "vx-lock", "vx-logout", "vx-sync", "vx-tab-items", "vx-fill-tab", "vx-settings", "vx-set-settings", "vx-forget-site", "vx-site-mode", "vx-set-site-mode", "vx-site-modes", "vx-forget-site-mode", "vx-profile", "vx-profile-sync", "vx-profile-versions", "vx-profile-restore"]);
+const POPUP_ONLY = new Set(["vx-unlock-authentik", "vx-try-authentik", "vx-authentik-login", "vx-check-authentik", "vx-status", "vx-login", "vx-unlock", "vx-lock", "vx-logout", "vx-sync", "vx-tab-items", "vx-fill-tab", "vx-settings", "vx-set-settings", "vx-forget-site", "vx-site-mode", "vx-set-site-mode", "vx-site-modes", "vx-forget-site-mode", "vx-profile", "vx-profile-sync", "vx-profile-versions", "vx-profile-restore"]);
 
 // Eerst de taal zetten, dan pas berichten beantwoorden.
 const ready = applyLanguage().catch(() => undefined);

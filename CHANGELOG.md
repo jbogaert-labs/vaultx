@@ -3,6 +3,73 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which VaultX itself reads for *What's new* and the update check.
 
+## [0.9.6] - 2026-12-21
+
+A security release. It fixes the findings of an external security review (VX-01 to VX-34) and of our own
+scans with CodeQL, Semgrep, Trivy, ZAP and others, and finishes the English documentation.
+
+### Security
+
+- **Server-side fetches** (icons, link previews, readable copies, feeds, broken-link checks) only reach
+  the address they are meant for; loopback and link-local addresses are never fetched, redirects are
+  checked again, and app addresses in the catalogue can no longer point at VaultX itself (VX-02).
+- **Second step everywhere it matters**: adding or replacing a second factor, creating a vault API key,
+  and the emergency-access shortcuts (grant, takeover, approve) now ask for the master password and the
+  current second step (VX-05, VX-07, VX-08).
+- **Authentik access tokens** are only accepted on the API with `VAULTX_OIDC_API_AUDIENCE` set; the
+  stored ID token is sealed in the session (VX-09).
+- **Login answers** no longer reveal whether an account or password exists (VX-10, VX-19); account
+  recovery requests are rate limited per login and per address (VX-12); names from the identity provider
+  can no longer take over another account's login name or e-mail address (VX-11).
+- **Session cookie** with the `__Host-` prefix on https (VX-16); the Host header and the home-network
+  check need a matching client address (VX-03); API docs for administrators only and a restrictive
+  Content-Security-Policy on every API response (VX-04).
+- **VaultX Invuller 0.9.20**: suggestions from the server never fill by themselves, each site needs
+  approval once (VX-01); URI regular expressions are bounded (VX-26).
+- **Supply chain**: optional signed-tag check for self-updates, `npm ci --ignore-scripts`, the shared
+  release workflow and all GitHub Actions pinned to a commit SHA, CodeQL code scanning, Alpine security
+  updates in the web image (VX-14, VX-15).
+- Smaller fixes: a daily cap of 30 sign-in requests per vault, removing the recovery key needs the master
+  password, bounded KDF settings on media sync, row locks for WebAuthn counters and Send downloads,
+  control characters stripped from CSP reports, nginx logs without query strings, an icon cache that
+  can't be flushed with made-up domains, an open redirect after a new Authentik identity, a quadratic
+  regular expression in crash-report scrubbing (VX-17, VX-22 to VX-25, VX-31, VX-33, VX-34).
+
+### Added
+
+- Optional encryption of the nightly backup with age (`VAULTX_BACKUP_AGE_RECIPIENTS`); `verify-backup`
+  reads encrypted dumps with `VAULTX_BACKUP_AGE_IDENTITY` (VX-13).
+- `VAULTX_TRUST_CLOUDFLARE` to stop trusting Cloudflare's client-IP header when VaultX is not behind
+  Cloudflare (VX-06).
+
+### Changed
+
+- All documentation, the CHANGELOG and the GitHub surface are in English; the app stays fully bilingual.
+- jbogaert-labs/vaultx is the source repository.
+
+### Fixed
+
+- Website icons no longer block the rest of the app (short timeouts, no database connection held).
+- App health messages, the shared Links page and the Bitwarden connector pages follow the reader's
+  language; the last hard-coded Dutch texts are translated.
+- *My apps* hides apps whose hosts are gone.
+- Bitwarden clients setting collections on a personal item, and a NUL character in a request, no longer
+  cause a server error.
+- Merging duplicate items no longer loses an undecryptable passkey.
+- VaultX Invuller 0.9.19 no longer floods the server after *Sign out everywhere*.
+- VaultX Invuller 0.9.20 shows the unlock screen at once after the vault locks or signs out, instead of
+  a blank popup for up to a minute when Authentik is not signed in or unreachable. It tries Authentik
+  below the screen with only an existing VaultX session, offers *Click here to sign in to Authentik
+  yourself*, and never starts an Authentik sign-in by itself.
+
+### Upgrading
+
+No migrations and no new Python packages. Everyone signs in once more on https (new cookie name).
+Scripts that call the API with an Authentik access token need a vault API key, or set
+`VAULTX_OIDC_API_AUDIENCE`. Install VaultX Invuller 0.9.20 from *Browser extensions*. An install with its
+own nginx configuration can copy the WebSocket `map` blocks and the log format from
+`deploy/debian/nginx-vaultx.conf`.
+
 ## [0.9.5] - 2026-12-19
 
 Everything released as 0.9.1 to 0.9.5 (16 to 19 December), in one place.
@@ -126,6 +193,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #532 | **Invuller: unlock screen at once, Authentik never signs in by itself**. After the vault locks (idle, browser restart) the popup could stay blank for up to a minute while the extension tried a silent Authentik sign-in in a hidden tab, for example when Authentik was not signed in or unreachable. The popup now shows the unlock screen at once and tries Authentik below it with only an existing VaultX session (5 seconds at most). Without one it offers *Click here to sign in to Authentik yourself*, which opens VaultX's sign-in page and opens the vault once you are back. The extension never starts an Authentik sign-in by itself; the master password always works (Invuller 0.9.20) | - | install Invuller 0.9.20 (Browser extensions) |
 | #531 | **Daily cap on sign-in requests per vault**. Sign in with another device: at most 30 requests per vault per day, also when an app re-sends a request (which replaces the previous one). Whoever knows an e-mail address and a device identifier can no longer keep pushing approval prompts to the user's devices (VX-34) | - | nothing |
 | #530 | **nginx access log without query strings**. The nginx configurations of VaultX (Debian site and web image) log requests without the query string and referer, so signed download links and one-time codes no longer end up in log files. A reverse proxy in front (such as NPM) keeps its own log format (VX-23) | - | nothing |
 | #529 | **Client hardening: Invuller regex, connector page, Obsidian paths**. The Invuller refuses URI regular expressions that are longer than 256 characters or repeat a group with a repetition or choice inside (such as (a+)+), and tests at most 2,048 characters of the address, so an item in a shared vault can't stall it. The security-key connector page only answers a parent page on its own origin or a browser extension. The Obsidian plugin never syncs a path with .. or other detours, like the CLI already did (VX-26, VX-31, VX-33) | - | nothing |
