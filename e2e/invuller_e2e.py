@@ -1192,6 +1192,98 @@ def page_steps(
     assert [(c["username"], c["password"]) for c in saved] == [("spanieuw-user", GOOD["spanieuw"])], saved
     site.close()
 
+    step("Bewaren mislukt: de vraag zegt het en blijft staan; na 10 minuten verlopen: '!' en uitleg op Tab")
+    site = visit(sites.url("later"))
+    site.locator("input[name=username]").fill("later-user")
+    site.locator("input[name=password]").fill(GOOD["later"])
+    site.locator("input[name=password]").press("Enter")
+    expect(site.locator("#ok")).to_have_text("Ingelogd op later", timeout=15000)
+    vraag = site.locator("vaultx-invuller[role=dialog]")
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: login opslaan?", timeout=15000)
+    worker.evaluate(
+        "() => { self.savedSaveItem = saveItem; saveItem = async () => { throw new Error('server weg'); }; }"
+    )
+    prompt_click(ctx, site, "Opslaan")
+    wait_until(lambda: "Niet opgeslagen: server weg" in prompt_text(ctx, site), "Niet opgeslagen")
+    shot(site, "13-opslaan-mislukt")
+    worker.evaluate("() => { saveItem = self.savedSaveItem; }")
+    info = prompt(ctx, site)
+    assert info and "Opslaan" in info["buttons"], info
+    worker.evaluate(
+        """async () => {
+            const all = await session.get('proposals');
+            for (const p of Object.values(all)) p.at -= 11 * 60_000;
+            await session.set('proposals', all);
+            await expireProposals();
+        }"""
+    )
+    assert GOOD["later"] not in json.dumps(worker.evaluate("session.get('proposals')")), "wachtwoord weg"
+    wait_until(lambda: badge(sites.url("later")) == "!", "badge: verlopen")
+    prompt_click(ctx, site, "Opslaan")
+    wait_until(lambda: "Er is niets opgeslagen." in prompt_text(ctx, site), "verlopen in de pagina")
+    popup = open_popup()
+    nav(popup, "Tab")
+    card = popup.get_by_role("region", name="Niet opgeslagen")
+    expect(card).to_contain_text("na 10 minuten verlopen", timeout=15000)
+    shot(popup, "13-verlopen")
+
+    step("Bewaren zonder webadres: waarschuwing met het adres van de open pagina")
+    card.get_by_role("button", name="Zelf toevoegen").click()
+    expect(popup.get_by_label("Gebruikersnaam", exact=True)).to_have_value("later-user")
+    expect(popup.get_by_label("Wachtwoord", exact=True)).to_have_value("")
+    popup.get_by_label("Wachtwoord", exact=True).fill(GOOD["later"])
+    popup.get_by_label("Website 1").fill("")
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog = popup.get_by_role("dialog", name="Bewaren zonder webadres?")
+    expect(dialog).to_contain_text(f"http://later.localhost:{sites.port}")
+    shot(popup, "13-zonder-webadres")
+    dialog.get_by_role("button", name="Annuleren").click()
+    assert not [c for c in mine(api, headers, account) if c["name"] == "later.localhost"]
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog.get_by_role("button", name="Bewaren met dit adres").click()
+    expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
+    saved = [c for c in mine(api, headers, account) if c["name"] == "later.localhost"]
+    assert [c["uri"] for c in saved] == [f"http://later.localhost:{sites.port}"], saved
+    wait_until(lambda: badge(sites.url("later")) == "1", "melding weg na het bewaren")
+
+    step("Een bestaande verificatiecode vervangen: eerst een vraag, Enter annuleert")
+    totp_field = popup.get_by_label("Verificatiecode (TOTP)")
+
+    def stored_totp() -> str:
+        return worker.evaluate(
+            "async () => (await items()).find((i) => i.name === 'later.localhost').totp"
+        )
+
+    popup.get_by_role("button", name="Bewerken").click()
+    totp_field.fill("JBSWY3DPEHPK3PXP")
+    popup.get_by_role("button", name="Opslaan").click()  # de eerste code: geen vraag
+    expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
+    popup.get_by_role("button", name="Bewerken").click()
+    totp_field.fill("GEZDGNBVGY3TQOJQ")
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog = popup.get_by_role("dialog", name="Verificatiecode vervangen?")
+    expect(dialog.get_by_role("button", name="Annuleren")).to_be_focused()
+    shot(popup, "13-code-vervangen")
+    popup.keyboard.press("Enter")
+    expect(dialog).to_have_count(0)
+    assert stored_totp() == "JBSWY3DPEHPK3PXP"
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog.get_by_role("button", name="Vervangen").click()
+    expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
+    assert stored_totp() == "GEZDGNBVGY3TQOJQ"
+
+    step("Kluis: laatst toegevoegd bovenaan")
+    nav(popup, "Kluis")
+    popup.get_by_label("Sorteren").select_option(label="Laatst toegevoegd")
+    expect(popup.locator(".item-row .name").first).to_have_text("later.localhost")
+    width = popup.evaluate("document.documentElement.scrollWidth")
+    trash = popup.get_by_role("button", name="Prullenbak").bounding_box()
+    assert trash and trash["x"] + trash["width"] <= 380 >= width, (trash, width)
+    shot(popup, "13-laatst-toegevoegd")
+    popup.get_by_label("Sorteren").select_option(label="Op naam")
+    popup.close()
+    site.close()
+
     step("Sneltoets 'login invullen' (ook voor een item dat niet automatisch invult)")
     site = visit(sites.url("change"))
     expect(site.locator("input[name=password]")).to_be_visible()

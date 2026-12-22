@@ -140,8 +140,9 @@ input.num { width: 64px; }
 .search-row { display: flex; align-items: center; gap: 6px; position: relative; }
 .search-row .search { padding-left: 30px; }
 .search-icon { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); display: inline-flex; pointer-events: none; }
-.filter-row { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
 select.mini { width: auto; max-width: 116px; padding: 4px 6px; font-size: 12px; }
+select.mini.sort { max-width: none; }
 .filter-row > span { display: contents; }
 
 /* item */

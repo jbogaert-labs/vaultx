@@ -239,11 +239,21 @@ successful login (see [Save in Vault-X? in the page](#save-in-vault-x-in-the-pag
 Rules:
 
 - only if the vault is unlocked and you clicked the button or pressed Enter yourself;
-- the suggestion stays for 10 minutes, only in the browser's memory;
+- the suggestion stays for 10 minutes, only in the browser's memory. No answer by then? The password is
+  dropped, the icon shows a red **!** and the popup says *Not saved*, with a button to add the login
+  yourself;
+- *Edit* keeps the suggestion until the form is saved, so closing the popup by accident loses nothing;
 - if several items match, the extension does not guess: no suggestion to update;
 - not on Vault-X itself, not for LDAP apps (ESSO), not for items you may not edit;
 - *Settings > Filling in*: both questions can be turned off separately, and the list *Never ask to
   save* (a site also covers its subdomains).
+
+When you save a login in the popup:
+
+- **without a web address**, the extension warns and offers the address of the open page. Such a login
+  is never filled in and is not listed with the logins of a page. Look for it in *Vault* with the order
+  *Last added*;
+- **with another verification code (TOTP)** than the item had, or none, it asks first. *Cancel* is the default.
 
 Without a suggestion the icon (blue) shows how many logins match the page (can be turned off in
 *Settings > Appearance*).
@@ -383,6 +393,8 @@ answer in the popup, the question disappears from the page, and vice versa.
   password history). Then *Saved in Vault-X* or *Updated in Vault-X*.
 - **Not now** (or ×, or Escape) drops the suggestion, also on the icon. **Never for this site**
   puts the site on the list *Never ask to save* (*Settings > Filling in*).
+- If saving fails (vault locked, server unreachable) the question says *Not saved* with the reason and
+  stays, so you can try again.
 - An item with *master password re-prompt* is updated via the icon: the page says so.
 - **Only after a successful login.** If the login form of the same site comes back (wrong
   password), the page asks nothing; if you then sign in correctly, it does. A two-step code first?

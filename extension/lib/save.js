@@ -63,6 +63,21 @@
     });
   }
 
+  // Zo lang blijft het wachtwoord van een voorstel in het geheugen van de browser.
+  const PROPOSAL_TTL_MS = 10 * 60_000;
+
+  /**
+   * Een voorstel zoals het nu geldt. Te oud: het wachtwoord gaat weg, wat er gevraagd werd blijft
+   * staan, zodat het popupvenster kan zeggen dat er niets opgeslagen is.
+   */
+  function settle(p, now) {
+    if (!p) return null;
+    const age = now - Number(p.at || 0);
+    if (p.expired || (age >= 0 && age < PROPOSAL_TTL_MS)) return p;
+    const { password: _gone, ...rest } = p;
+    return { ...rest, expired: true };
+  }
+
   // De vraag in de pagina ("Opslaan in VaultX?") komt enkel kort na de login: op de volgende
   // pagina('s), of in een app zonder nieuwe pagina zodra het loginformulier weg is.
   const PROMPT_WINDOW_MS = 2 * 60_000;
@@ -76,7 +91,7 @@
    * van dezelfde site staat er weer: de login lukte niet) of "no".
    */
   function promptState(p, page, now, opts = {}) {
-    if (!p || opts.askInPage === false || p.quiet) return "no";
+    if (!p || p.expired || opts.askInPage === false || p.quiet) return "no";
     const age = now - Number(p.at || 0);
     if (!(age >= 0 && age <= PROMPT_WINDOW_MS)) return "no";
     if (page && page.login && page.origin === p.origin) return "failed";
@@ -99,7 +114,7 @@
     };
   }
 
-  const api = { propose, isNever, promptState, promptView, PROMPT_WINDOW_MS };
+  const api = { propose, isNever, settle, promptState, promptView, PROMPT_WINDOW_MS, PROPOSAL_TTL_MS };
   root.VXSave = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : self);

@@ -203,6 +203,7 @@
       // Backlog 165: gearchiveerd in een Bitwarden-app = niet in de lijst en niet invullen.
       archived: Boolean(raw.archivedDate) && !raw.deletedDate,
       revisionDate: raw.revisionDate || null,
+      creationDate: raw.creationDate || null,
       broken: false,
       name: "",
       sub: "",

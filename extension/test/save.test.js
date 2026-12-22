@@ -1,7 +1,7 @@
 // Login opslaan of bijwerken na een login die je zelf typte (lib/save.js): wanneer wel, wanneer niet.
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { propose, isNever, promptState, promptView, PROMPT_WINDOW_MS } = require("../lib/save.js");
+const { propose, isNever, promptState, promptView, settle, PROMPT_WINDOW_MS, PROPOSAL_TTL_MS } = require("../lib/save.js");
 
 const item = (id, username, password, extra = {}) => ({ id, username, password, editable: true, ...extra });
 
@@ -79,4 +79,15 @@ test("vraag in de pagina: nooit het wachtwoord, op een andere site enkel de host
   assert.deepEqual(promptView(p, "https://app.example"), { id: "v1", kind: "update", host: "a.example", username: "", itemName: "" });
   assert.ok(!JSON.stringify(promptView(p, "https://a.example")).includes("geheim"));
   assert.equal(promptView({ ...p, id: undefined }, null).id, "5", "oud voorstel zonder id");
+});
+
+test("verlopen voorstel: het wachtwoord gaat weg, wat er gevraagd werd blijft", () => {
+  const at = 1_000_000;
+  const p = { id: "v1", kind: "add", origin: "https://a.example", host: "a.example", username: "jordan", password: "geheim", at };
+  assert.equal(settle(p, at + PROPOSAL_TTL_MS - 1), p);
+  const old = settle(p, at + PROPOSAL_TTL_MS);
+  assert.deepEqual(old, { id: "v1", kind: "add", origin: "https://a.example", host: "a.example", username: "jordan", at, expired: true });
+  assert.equal(settle(old, at + 1), old, "blijft verlopen");
+  assert.equal(settle(null, at), null);
+  assert.equal(promptState(old, { origin: "https://a.example" }, at + 500), "no", "geen vraag meer in de pagina");
 });

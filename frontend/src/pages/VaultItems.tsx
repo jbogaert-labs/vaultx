@@ -75,6 +75,7 @@ import { DuplicatesPanel } from "../vault/duplicatesPanel";
 import { getAssertion, webAuthnSupported } from "../webauthn";
 import { EmergencyBanner, EmergencyDialog } from "../vault/emergency";
 import { LoginRequestsBanner } from "../vault/loginRequests";
+import { addedAt, readSort, saveSort, sortItems, type ItemSort } from "../vault/sortItems";
 import { SshKeyEditor, SshLinks, isSshLinkField } from "../vault/sshItem";
 import { SHORTCUT_HELP, isTyping, shortcutFor, step } from "../vault/shortcuts";
 import { ItemSwitcher } from "../vault/itemSwitcher";
@@ -368,6 +369,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
 
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ItemSort>(readSort);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<ItemView | null>(null);
   // Klonen (backlog 181): de uitleg hoort bij precies dat nieuwe item; elke kloon een eigen editor.
@@ -460,7 +462,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   );
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter((i) => {
+    const found = items.filter((i) => {
       if (filter.kind === "trash") {
         if (!i.deletedDate) return false;
       } else if (i.deletedDate) return false;
@@ -490,7 +492,8 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         s.toLowerCase().includes(q),
       );
     });
-  }, [items, filter, search, health, pwned, twofa, unsecured, totpIds, duplicateIds]);
+    return sortItems(found, sort);
+  }, [items, filter, search, sort, health, pwned, twofa, unsecured, totpIds, duplicateIds]);
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const counts = useMemo(() => {
     const live = items.filter((i) => !i.deletedDate && !i.archivedDate);
@@ -518,7 +521,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   // Een ander filter of een nieuwe zoekterm begint bovenaan (vóór een item tonen, hieronder).
   useLayoutEffect(() => {
     listHandle.current?.toTop();
-  }, [filterKey, search]);
+  }, [filterKey, search, sort]);
   useLayoutEffect(() => {
     const id = revealAfter.current;
     if (!id) return;
@@ -874,6 +877,20 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
           </button>
           <NewItemMenu onPick={newItem} />
         </div>
+        <label className="wv-sort small">
+          <span className="muted">{t("items.vaultBrowser.sort")}</span>
+          <select
+            value={sort}
+            onChange={(e) => {
+              const next = e.target.value as ItemSort;
+              setSort(next);
+              saveSort(next);
+            }}
+          >
+            <option value="name">{t("items.vaultBrowser.sortName")}</option>
+            <option value="added">{t("items.vaultBrowser.sortAdded")}</option>
+          </select>
+        </label>
         {picking && (
           <BulkBar
             items={visible.filter((i) => picked.has(i.id))}
@@ -1027,7 +1044,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       )}
                     </span>
                     <span className="muted small">
-                      {subtitle(i)}
+                      {[subtitle(i), sort === "added" && addedAt(i) > 0 && formatDate(i.creationDate)].filter(Boolean).join(" · ")}
                       {filter.kind === "health" && health.reused.has(i.id) && t("items.vaultBrowser.usedTimes", { times: health.reused.get(i.id) ?? 0 })}
                       {filter.kind === "health" && pwned?.has(i.id) && ` · ${leakLabel(pwned.get(i.id))}`}
                       {filter.kind === "health" && filter.which === "duplicates" && t("items.vaultBrowser.duplicateHint")}
@@ -2351,12 +2368,18 @@ function ItemEditor({
     onSuccess: onSaved,
   });
 
+  // An item that already has a verification code: ask before saving another one or none.
+  const totpBefore = isNew ? "" : initial.login.totp.trim();
+  const totpAfter = v.login.totp.trim();
+  const [askTotp, setAskTotp] = useState(false);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate();
+    if (v.type === 1 && totpBefore && totpAfter !== totpBefore) setAskTotp(true);
+    else save.mutate();
   };
 
   return (
+    <>
     <form className="form wv-editor" onSubmit={submit}>
       <div className="wv-view-head">
         <h2>
@@ -2643,6 +2666,29 @@ function ItemEditor({
         </button>
       </div>
     </form>
+    <Modal
+      title={totpAfter ? t("items.itemEditor.totpReplaceTitle") : t("items.itemEditor.totpRemoveTitle")}
+      open={askTotp}
+      onClose={() => setAskTotp(false)}
+    >
+      <p>{totpAfter ? t("items.itemEditor.totpReplaceText") : t("items.itemEditor.totpRemoveText")}</p>
+      <div className="form-actions row">
+        <button type="button" className="btn" onClick={() => setAskTotp(false)}>
+          {t("common.cancel")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => {
+            setAskTotp(false);
+            save.mutate();
+          }}
+        >
+          {totpAfter ? t("items.itemEditor.totpReplace") : t("items.itemEditor.totpRemove")}
+        </button>
+      </div>
+    </Modal>
+    </>
   );
 }
 

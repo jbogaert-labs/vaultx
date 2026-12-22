@@ -42,6 +42,34 @@
     else VXP.toast(VXI18n.tn(r.filled, "{n} veld ingevuld", "{n} velden ingevuld"));
   };
 
+  /** De vraag verliep zonder antwoord: zeggen dat er niets opgeslagen is, en hoe het wel kan. */
+  function expiredCard(tab, p) {
+    const user = p.username || t("(geen gebruikersnaam)");
+    const add = p.kind === "add";
+    const err = errorBox();
+    const next = async () => {
+      try {
+        if (add) return VXP.go({ view: "edit", type: 1, prefill: await call("vx-proposal-draft", { tabId: tab.id }) });
+        return VXP.go({ view: "item", id: p.itemId });
+      } catch (ex) {
+        return showError(err, ex);
+      }
+    };
+    return h("section", { class: "card proposal expired", role: "region", "aria-label": t("Niet opgeslagen") },
+      h("h2", { class: "card-title" }, t("Niet opgeslagen")),
+      h("p", { class: "small" },
+        add
+          ? t("De vraag om je login op {host} ({user}) op te slaan is na 10 minuten verlopen. Er is niets opgeslagen.", { host: p.host, user })
+          : t("De vraag om het wachtwoord van \"{name}\" ({user}) bij te werken is na 10 minuten verlopen. Het oude wachtwoord staat er nog.", { name: p.itemName || p.host, user })),
+      err,
+      h("div", { class: "row" },
+        h("button", { type: "button", class: "primary", onclick: next }, add ? t("Zelf toevoegen") : t("Item openen")),
+        h("button", { type: "button", onclick: async () => {
+          await call("vx-proposal-dismiss", { tabId: tab.id });
+          await VXP.show({ view: "tab" });
+        } }, t("Sluiten"))));
+  }
+
   /** "Login opslaan?" of "Wachtwoord bijwerken?" na een login die je zelf typte. */
   async function proposalCard(tab) {
     let p = null;
@@ -51,6 +79,7 @@
       p = null;
     }
     if (!p) return null;
+    if (p.expired) return expiredCard(tab, p);
     const err = errorBox();
     const done = async (msg) => {
       VXP.toast(msg);

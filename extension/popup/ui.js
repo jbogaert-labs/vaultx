@@ -225,12 +225,13 @@
       box.append(build(close));
       back.append(box);
       document.body.append(back);
-      const first = box.querySelector("input, textarea, select, button.primary");
+      const first = box.querySelector("[data-autofocus]") || box.querySelector("input, textarea, select, button.primary");
       if (first) first.focus();
     });
   }
 
-  function confirmBox({ title, text, ok, danger = false }) {
+  /** safe: de focus begint op Annuleren, zodat Enter niets verandert. */
+  function confirmBox({ title, text, ok, danger = false, safe = false }) {
     return modal(
       (close) =>
         h(
@@ -241,7 +242,7 @@
           h(
             "div",
             { class: "row end" },
-            h("button", { type: "button", onclick: () => close(false) }, t("Annuleren")),
+            h("button", { type: "button", "data-autofocus": safe ? "" : null, onclick: () => close(false) }, t("Annuleren")),
             h("button", { type: "button", class: danger ? "primary danger" : "primary", onclick: () => close(true) }, ok || t("OK")),
           ),
         ),
