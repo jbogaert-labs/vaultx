@@ -71,7 +71,8 @@
     "typeWord": {
       "one": "Type {word} to wipe your vault with 1 item.",
       "other": "Type {word} to wipe your vault with {count} items."
-    }
+    },
+    "secondStep": "Without the master password: code from the app or recovery code (or leave empty for your key)"
   },
   "apiKeyCard": {
     "title": "API key for the Bitwarden CLI",
@@ -189,7 +190,9 @@
     "addGroup": "+ Group",
     "saving": "Saving…",
     "save": "Save",
-    "saved": "Saved. The apps pick it up at their next sync."
+    "saved": "Saved. The apps pick it up at their next sync.",
+    "confirm": "To save, confirm with your master password (and your second step): these groups decide on which sites your logins are offered.",
+    "masterPassword": "Master password"
   },
   "rotateKeyOption": {
     "label": "Also replace my vault's encryption key",

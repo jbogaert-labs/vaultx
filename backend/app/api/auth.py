@@ -8,6 +8,7 @@ import ipaddress
 import json
 import logging
 import re
+import time
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlencode, urlsplit
@@ -22,10 +23,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.background import BackgroundTask
 
 from app import plugins
-from app.api.deps import CSRF_HEADER, DbSession, MetaDep, OIDCDep, SettingsDep
+from app.api.deps import CSRF_HEADER, CurrentPrincipal, DbSession, MetaDep, OIDCDep, SettingsDep
 from app.core.config import Settings
 from app.core.context import RequestMeta
-from app.core.cookies import HOST_PREFIX, session_cookie_name, session_token
+from app.core.cookies import (
+    HOST_PREFIX,
+    drop_flow_cookie,
+    flow_cookie,
+    session_cookie_name,
+    session_token,
+    set_flow_cookie,
+)
 from app.core.errors import (
     InvalidOperationError,
     NotFoundError,
@@ -34,7 +42,7 @@ from app.core.errors import (
 )
 from app.core.i18n import N_, _
 from app.core.network import from_outside, is_external, lan_host
-from app.core.security import new_token, pkce_challenge
+from app.core.security import hash_token, new_token, pkce_challenge
 from app.models import AuditLog, User
 from app.repositories import UserRepository
 from app.services import account_reset, bitwarden_sso, ntfy
@@ -45,6 +53,7 @@ from app.services.ldap_probe import default_connection
 from app.services.oidc import CLOCK_LEEWAY_SECONDS, LOGOUT_TOKEN_MAX_AGE, OIDCError
 from app.services.password_login import (
     MAX_PASSWORD_LENGTH,
+    LoginSecurityKeyService,
     PasswordChangeRequired,
     PasswordLoginService,
     SecondStep,
@@ -86,6 +95,20 @@ def _serializer(settings: Settings) -> URLSafeTimedSerializer:
     return URLSafeTimedSerializer(settings.secret_key.get_secret_value(), salt="vaultx-oidc-state")
 
 
+# Linking an Authentik account needs a confirmation (password and second step)
+# from the session that starts it, and the sign-in at Authentik stays bound to that session.
+LINK_TICKET_MAX_AGE = 300
+
+
+def _link_tickets(settings: Settings) -> URLSafeTimedSerializer:
+    return URLSafeTimedSerializer(settings.secret_key.get_secret_value(), salt="vaultx-oidc-link")
+
+
+def _session_hash(request: Request, settings: Settings) -> str | None:
+    token = session_token(request, settings)
+    return hash_token(token)[:32] if token else None
+
+
 # Relatief pad binnen VaultX: begint met één "/", geen backslash, spaties of
 # stuurtekens (browsers strippen tabs, waardoor "/\t/evil" anders "//evil" wordt).
 _SAFE_NEXT_RE = re.compile(r"^/(?![/\\])[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#]*$")
@@ -104,7 +127,7 @@ def _error_redirect(code: str, next: str | None = None) -> RedirectResponse:
     if next and next != "/":
         query["next"] = next
     resp = RedirectResponse(f"/login?{urlencode(query)}", status_code=303)
-    resp.delete_cookie(STATE_COOKIE, path="/auth")
+    drop_flow_cookie(resp, STATE_COOKIE)
     return resp
 
 
@@ -156,12 +179,21 @@ async def login(
     next: str | None = None,
     silent: str | None = None,
     link: str | None = None,
+    ticket: str | None = None,
 ) -> Response:
     """Naar Authentik. Met ``silent=1`` eerst stil (prompt=none): wie daar al aangemeld is, komt
     zonder klik terug; anders volgt het echte aanmelden of de loginpagina (zie callback).
     ``silent=only`` (Vault-X Invuller): enkel stil, nooit het aanmeldscherm van Authentik."""
     next = safe_next(next)
     linking = link in ("1", "true")
+    session_hash = _session_hash(request, settings) if linking else None
+    if linking:
+        try:
+            confirmed = _link_tickets(settings).loads(ticket or "", max_age=LINK_TICKET_MAX_AGE)
+        except BadSignature:
+            confirmed = None
+        if not session_hash or not confirmed or not hmac.compare_digest(str(confirmed), session_hash):
+            return _error_redirect("link_no_session", next)
     only = silent == "only" and not linking
     silent = only or (silent in ("1", "true") and settings.oidc_silent_login and not linking)
     if not settings.oidc_configured:
@@ -186,7 +218,10 @@ async def login(
     except OIDCError:
         return _error_redirect("idp_unreachable", next)
     resp = RedirectResponse(url, status_code=303)
-    resp.set_cookie(
+    set_flow_cookie(
+        resp,
+        request,
+        settings,
         STATE_COOKIE,
         _serializer(settings).dumps(
             {
@@ -197,13 +232,11 @@ async def login(
                 "r": redirect_uri,
                 "q": "only" if only else silent,
                 "l": linking,
+                # Linking belongs to the session that started it.
+                "u": session_hash if linking else None,
             }
         ),
-        max_age=STATE_MAX_AGE,
-        path="/auth",
-        httponly=True,
-        secure=_cookie_secure(request, settings),
-        samesite="lax",
+        STATE_MAX_AGE,
     )
     return resp
 
@@ -226,7 +259,7 @@ async def callback(
             # Bitwarden-app via Authentik (backlog 177): de app toont de reden bij het inruilen.
             target = await bitwarden_sso.fail(db, settings, meta, saved["bw"], reason, detail)
             resp = RedirectResponse(target, status_code=303)
-            resp.delete_cookie(STATE_COOKIE, path="/auth")
+            drop_flow_cookie(resp, STATE_COOKIE)
             return resp
         await audit.record(
             "auth.login",
@@ -237,7 +270,7 @@ async def callback(
         await db.commit()
         return _error_redirect(reason, saved["next"] if saved else None)
 
-    raw = request.cookies.get(STATE_COOKIE)
+    raw = flow_cookie(request, settings, STATE_COOKIE)
     try:
         saved = _serializer(settings).loads(raw, max_age=STATE_MAX_AGE) if raw else None
     except BadSignature:
@@ -260,7 +293,7 @@ async def callback(
             if saved["next"] != "/":
                 query["next"] = saved["next"]
             resp = RedirectResponse(f"/login?{urlencode(query)}", status_code=303)
-        resp.delete_cookie(STATE_COOKIE, path="/auth")
+        drop_flow_cookie(resp, STATE_COOKIE)
         return resp
     if error:
         # Enkel een OAuth-foutcode (bv. access_denied) bewaren, geen vrije tekst van de aanroeper.
@@ -287,13 +320,13 @@ async def callback(
         # webinterface, wel een eenmalige code voor de app (of de reden waarom niet).
         target = await bitwarden_sso.finish(db, settings, meta, claims, saved["bw"], idp_mfa=used_mfa(claims))
         resp = RedirectResponse(target, status_code=303)
-        resp.delete_cookie(STATE_COOKIE, path="/auth")
+        drop_flow_cookie(resp, STATE_COOKIE)
         return resp
 
     if saved.get("l"):
         # "Authentik-account koppelen" vanuit Mijn account: de identiteit hangt daarna aan het
         # account van de huidige sessie; er komt geen nieuwe sessie.
-        return await _link_current(request, db, settings, meta, claims, saved["next"])
+        return await _link_current(request, db, settings, meta, claims, saved["next"], saved.get("u"))
 
     # Twee gelijktijdige eerste logins van dezelfde gebruiker (of nieuwe organisaties uit de
     # groepen) botsen op een unieke sleutel: dan één keer opnieuw, nu bestaat de rij al.
@@ -322,7 +355,7 @@ async def callback(
 
     # Terug naar de pagina waar de gebruiker stond, op hetzelfde adres (relatief).
     resp = RedirectResponse(safe_next(saved["next"]), status_code=303)
-    resp.delete_cookie(STATE_COOKIE, path="/auth")
+    drop_flow_cookie(resp, STATE_COOKIE)
     _session_cookie(resp, request, settings, token)
     return resp
 
@@ -334,26 +367,25 @@ def _pending_redirect(
     if saved.get("q") == "only":
         # Stil, op de achtergrond (Invuller): geen keuzescherm, gewoon niet aangemeld.
         resp = RedirectResponse("/login?stil=1", status_code=303)
-        resp.delete_cookie(STATE_COOKIE, path="/auth")
+        drop_flow_cookie(resp, STATE_COOKIE)
         return resp
     query = {"next": saved["next"]} if saved["next"] != "/" else {}
     resp = RedirectResponse("/login/nieuw" + (f"?{urlencode(query)}" if query else ""), status_code=303)
-    resp.delete_cookie(STATE_COOKIE, path="/auth")
+    drop_flow_cookie(resp, STATE_COOKIE)
     pending = {k: claims[k] for k in PENDING_CLAIMS if k in claims}
-    resp.set_cookie(
+    set_flow_cookie(
+        resp,
+        request,
+        settings,
         PENDING_COOKIE,
-        _serializer(settings).dumps(pending),
-        max_age=PENDING_MAX_AGE,
-        path="/auth",
-        httponly=True,
-        secure=_cookie_secure(request, settings),
-        samesite="lax",
+        _serializer(settings).dumps({**pending, "t": int(time.time())}),
+        PENDING_MAX_AGE,
     )
     return resp
 
 
 def _pending_claims(request: Request, settings: Settings) -> dict[str, Any]:
-    raw = request.cookies.get(PENDING_COOKIE)
+    raw = flow_cookie(request, settings, PENDING_COOKIE)
     try:
         claims = _serializer(settings).loads(raw, max_age=PENDING_MAX_AGE) if raw else None
     except BadSignature:
@@ -376,9 +408,12 @@ async def _link_current(
     meta: RequestMeta,
     claims: dict[str, Any],
     next: str,
+    saved_session: object = None,
 ) -> RedirectResponse:
     user = await _session_user(request, db, settings)
-    if user is None:
+    started_by = saved_session if isinstance(saved_session, str) else None
+    current = _session_hash(request, settings)
+    if user is None or not started_by or not current or not hmac.compare_digest(started_by, current):
         return _error_redirect("link_no_session", next)
     try:
         added = await IdentityService(db, settings).link(user, claims, meta)
@@ -390,13 +425,39 @@ async def _link_current(
     # "eigen": je meldde bij Authentik aan met het account dat al bij dit VaultX-account hoort.
     flag = "1" if added is not None else "eigen"
     resp = RedirectResponse(target + ("&" if "?" in target else "?") + f"gekoppeld={flag}", status_code=303)
-    resp.delete_cookie(STATE_COOKIE, path="/auth")
+    drop_flow_cookie(resp, STATE_COOKIE)
     return resp
 
 
 def _require_csrf(request: Request) -> None:
     if request.headers.get(CSRF_HEADER) != "1":
         raise PermissionDeniedError(_("CSRF header missing"))
+
+
+class LinkStartIn(BaseModel):
+    password: str | None = Field(default=None, max_length=1024)
+    code: str | None = Field(default=None, max_length=64)
+    recovery_code: str | None = Field(default=None, max_length=64)
+    security_key: str | None = Field(default=None, max_length=20000)
+    next: str | None = Field(default=None, max_length=2048)
+
+
+@router.post("/link/start", summary="Confirm, then start linking another Authentik account")
+async def link_start(
+    body: LinkStartIn, request: Request, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
+) -> dict:
+    """The Vault-X password and the existing second step first; the answer is
+    the address of the Authentik sign-in, bound to this session for a few minutes."""
+    _require_csrf(request)
+    await LoginSecurityKeyService(db, settings).confirm_identity_link(
+        p, body.password, security_key=body.security_key, recovery_code=body.recovery_code, code=body.code
+    )
+    session_hash = _session_hash(request, settings)
+    if not session_hash:
+        raise PermissionDeniedError(_("Log in with your existing Vault-X account first."))
+    ticket = _link_tickets(settings).dumps(session_hash)
+    query = {"link": "1", "next": safe_next(body.next), "ticket": ticket}
+    return {"url": f"/auth/login?{urlencode(query)}"}
 
 
 @router.get("/pending", summary="The Authentik identity waiting for a choice (link or new account)")
@@ -430,7 +491,7 @@ async def pending_create(
     )
     await db.commit()
     resp = JSONResponse({"redirect_url": safe_next(next)})
-    resp.delete_cookie(PENDING_COOKIE, path="/auth")
+    drop_flow_cookie(resp, PENDING_COOKIE)
     _session_cookie(resp, request, settings, token)
     return resp
 
@@ -442,13 +503,18 @@ async def pending_create(
 async def pending_link(request: Request, db: DbSession, settings: SettingsDep, meta: MetaDep) -> Response:
     _require_csrf(request)
     claims = _pending_claims(request, settings)
-    user = await _session_user(request, db, settings)
-    if user is None:
+    token = session_token(request, settings)
+    resolved = await SessionService(db, settings).resolve(token) if token else None
+    # Only a session that signed in after this Authentik sign-in (with its own
+    # password and second step) may take the waiting identity, not an older session in the browser.
+    started = claims.get("t")
+    if resolved is None or not isinstance(started, int) or resolved.session.created_at.timestamp() < started:
         raise PermissionDeniedError(_("Log in with your existing Vault-X account first."))
+    user = resolved.user
     await IdentityService(db, settings).link(user, claims, meta)
     await db.commit()
     resp = JSONResponse({"linked": claims.get("preferred_username") or claims.get("email")})
-    resp.delete_cookie(PENDING_COOKIE, path="/auth")
+    drop_flow_cookie(resp, PENDING_COOKIE)
     return resp
 
 
@@ -456,7 +522,7 @@ async def pending_link(request: Request, db: DbSession, settings: SettingsDep, m
 async def pending_cancel(request: Request) -> Response:
     _require_csrf(request)
     resp = Response(status_code=204)
-    resp.delete_cookie(PENDING_COOKIE, path="/auth")
+    drop_flow_cookie(resp, PENDING_COOKIE)
     return resp
 
 
@@ -941,7 +1007,8 @@ async def logout_everywhere(
     resolved = await sessions.resolve(token) if token else None
     if resolved is None:
         return JSONResponse({"detail": _("Not logged in")}, status_code=401)
-    id_token = resolved.session.id_token
+    # The stored ID token is sealed: open it, as logout() does, before it goes to Authentik.
+    id_token = open_id_token(settings, resolved.session)
     password_session = resolved.session.auth_method in ("password", "ldap")
     counts = await sessions.logout_everywhere(resolved.user.id, "logout_everywhere")
     await AuditService(db).record(

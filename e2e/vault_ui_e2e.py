@@ -277,6 +277,15 @@ def main() -> None:
             assert re.fullmatch(r"[A-Z2-7]{32}", secret), secret
             shot(page, "01-tweestap-qr", card)
             card.get_by_label("Code uit de app").fill(totp.code_at(secret))
+            used_step = [int(time.time() // 30)]
+
+            def fresh_code() -> str:
+                # A code works once: wait for the next 30-second step after the last one used.
+                while int(time.time() // 30) <= used_step[0]:
+                    time.sleep(1)
+                used_step[0] = int(time.time() // 30)
+                return totp.code_at(secret)
+
             card.get_by_role("button", name="Aanzetten").click()
             recovery = card.locator(".recovery-code")
             expect(recovery).to_be_visible()
@@ -288,6 +297,10 @@ def main() -> None:
             dom = page.locator(".card", has=page.get_by_role("heading", name="Equivalente domeinen"))
             dom.get_by_role("button", name="+ Groep").click()
             dom.get_by_label("Groep 1", exact=True).fill("Example.com, https://192.168.1.10:8443/")
+            expect(dom.get_by_role("button", name="Bewaren")).to_be_disabled()
+            # Saving asks for the master password and the second step.
+            dom.get_by_label("Master password", exact=True).fill(OLD_PW)
+            dom.get_by_label("Code uit de app of herstelcode").fill(fresh_code())
             dom.get_by_role("button", name="Bewaren").click()
             expect(dom.get_by_text("Bewaard.")).to_be_visible()
             # De server schoont op: kleine letters, zonder schema, pad of poort.
@@ -296,6 +309,9 @@ def main() -> None:
             dom.get_by_role("button", name="+ Groep").click()
             dom.get_by_role("button", name="+ Groep").click()
             dom.get_by_label("Groep 3", exact=True).fill("alleen.example")
+            dom.get_by_label("Master password", exact=True).fill(OLD_PW)
+            # The groups are checked first, so this code isn't used up.
+            dom.get_by_label("Code uit de app of herstelcode").fill(totp.code_at(secret))
             dom.get_by_role("button", name="Bewaren").click()
             # Ook met een lege rij ertussen noemt de fout dezelfde groep als het scherm.
             expect(dom.get_by_text("Groep 3 heeft maar één domein (alleen.example)")).to_be_visible()
@@ -340,7 +356,7 @@ def main() -> None:
         }
         r = httpx.post(f"{api}/identity/connect/token", data=form)
         assert r.status_code == 400 and "TwoFactorProviders2" in r.json(), r.text
-        code = totp.code_at(secret, time.time() + 30)
+        code = fresh_code()
         r = httpx.post(
             f"{api}/identity/connect/token", data={**form, "twoFactorToken": code, "twoFactorProvider": "0"}
         )

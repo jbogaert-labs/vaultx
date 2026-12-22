@@ -150,3 +150,27 @@ async def test_relinking_the_app_needs_the_current_second_step(admin, make_clien
     assert r.status_code == 200, r.text
     failures = (await admin.get("/api/v1/audit", params={"action": "auth.2fa.enable"})).json()["items"]
     assert sum(e["outcome"] == "failure" for e in failures) == 2
+
+
+async def test_a_started_app_waits_at_most_ten_minutes(admin, make_client, monkeypatch):
+    """A setup started with the password expires; the vault setup too."""
+    from tests.test_vault import PASSWORD, enroll
+
+    await create(admin)
+    c = await make_client()
+    assert (await pw_login(c, "carol")).status_code == 200
+    started = (await c.post_json("/api/v1/me/login-totp/start", {"password": PW})).json()
+    monkeypatch.setattr(totp, "PENDING_TTL", -1)
+    r = await c.post_json("/api/v1/me/login-totp/confirm", {"code": _next_code(started["secret"])})
+    assert r.status_code == 422 and "10 minuten" in r.json()["detail"], r.text
+    r = await c.post_json("/api/v1/me/login-totp/confirm", {"code": _next_code(started["secret"])})
+    assert r.status_code == 422 and "10 minuten" not in r.json()["detail"]  # gone, start again
+    assert (await c.get("/api/v1/me/security-keys")).json()["totp"] is False
+
+    v = await make_client()
+    account = await enroll(v, "jordan")
+    assert PASSWORD
+    r = await v.post_json("/api/v1/me/vault/2fa/setup", {"master_password_hash": account.password_hash})
+    assert r.status_code == 200, r.text
+    r = await v.post_json("/api/v1/me/vault/2fa/enable", {"code": totp.code_at(r.json()["secret"])})
+    assert r.status_code == 422 and "10 minuten" in r.json()["detail"], r.text

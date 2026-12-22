@@ -275,3 +275,25 @@ async def test_weekly_round_filter_and_check_again(app, make_client, admin):
     off = (await c.get("/api/v1/links", params={"broken": "true"})).json()
     assert (off["items"], off["total"]) == ([], 0)
     assert lan in await _checks() and (await _checks())[ids["https://c.example/"]].status == "kapot"
+
+
+async def test_an_address_set_by_a_member_is_checked_without_lan_rights(app, make_client, admin):
+    """The admin's link, but a member chose the address: no LAN."""
+    from uuid import UUID
+
+    from app.models import Link
+
+    settings = get_settings()
+    fake = FakeProber()
+    await _plugins(admin, links_controle=True)
+    c = await make_client()
+    await c.login("jordan")
+    member = UUID((await c.get("/api/v1/me")).json()["id"])
+    lan = (await admin.post_json("/api/v1/links", {"url": "http://nas.lan/"})).json()["id"]
+    other = (await admin.post_json("/api/v1/links", {"url": "http://printer.lan/"})).json()["id"]
+    async with get_sessionmaker()() as db:
+        (await db.get(Link, UUID(other))).url_set_by = member
+        await db.commit()
+    assert await link_check.check_round(settings, fake, T0) == 2
+    assert dict(fake.calls) == {"http://nas.lan/": True, "http://printer.lan/": False}
+    assert lan != other

@@ -98,13 +98,28 @@ async def test_web_vault_api_and_plugin_off(make_client, admin):
     h = await bearer(c, account)
 
     assert (await c.get("/api/v1/me/vault/domains")).json() == {"groups": []}
+    # A web session alone can't change the list.
+    for proof in ({}, {"master_password_hash": "fout"}):
+        r = await c.request(
+            "PUT",
+            "/api/v1/me/vault/domains",
+            json={"groups": [["vault.example.com", "192.168.1.10"]], **proof},
+            headers=c.mutating_headers(),
+        )
+        assert r.status_code in (400, 403, 422), r.text
+    assert (await c.get("/api/v1/me/vault/domains")).json() == {"groups": []}
     r = await c.request(
         "PUT",
         "/api/v1/me/vault/domains",
-        json={"groups": [["vault.example.com", "192.168.1.10"]]},
+        json={
+            "groups": [["vault.example.com", "192.168.1.10"]],
+            "master_password_hash": account.password_hash,
+        },
         headers=c.mutating_headers(),
     )
     assert r.status_code == 200, r.text
+    notices = (await c.get("/api/v1/me/vault/notices")).json()["notices"]
+    assert [n["title"] for n in notices if n["kind"] == "domains"] == ["Equivalente domeinen gewijzigd"]
     assert r.json() == {"groups": [["vault.example.com", "192.168.1.10"]]}
     assert (await c.request("PUT", "/api/v1/me/vault/domains", json={"groups": []})).status_code == 403
     r = await c.request(

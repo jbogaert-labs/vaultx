@@ -355,7 +355,9 @@ class LinksService:
             link.collection_id = data.collection_id
         if data.url is not None and data.url != link.url:
             link.url = data.url
+            link.url_set_by = None  # the owner chose this address
             await link_check.reset(self.db, link.id)  # plugin links-controle: opnieuw nakijken
+            await link_archive.restart(self.db, link)
         if data.name is not None:
             link.name = data.name.strip()
         if data.description is not None:

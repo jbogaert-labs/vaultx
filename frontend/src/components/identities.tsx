@@ -1,10 +1,14 @@
 // Mijn account > Authentik-accounts: meerdere Authentik-identiteiten (bv. alex en akadmin) komen
-// in hetzelfde VaultX-account. Koppelen gaat via een gewone Authentik-login met ?link=1.
+// in hetzelfde VaultX-account. Koppelen gaat via een gewone Authentik-login met ?link=1, na een
+// bevestiging met het VaultX-wachtwoord en de tweede stap.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { api } from "../api/client";
+import type { LoginKeyStatus } from "../api/types";
 import { formatDate, relative } from "../format";
 import { useT } from "../i18n";
+import { secondStepProof } from "./loginProof";
 import { Badge, Card, Empty, ErrorBox } from "./ui";
 
 interface Identities {
@@ -31,21 +35,88 @@ export function AuthentikIdentities({ justLinked }: { justLinked: string | null 
     mutationFn: (id: string) => api.delete(`/api/v1/me/identities/${id}`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["me", "identities"] }),
   });
+  const keys = useQuery({
+    queryKey: ["me", "security-keys"],
+    queryFn: () => api.get<LoginKeyStatus>("/api/v1/me/security-keys"),
+  });
+  const [confirming, setConfirming] = useState(false);
+  const [password, setPassword] = useState("");
+  const [proof, setProof] = useState("");
+  const hasPassword = !!keys.data?.has_password;
+  const hasSecondStep = !!keys.data && (!!keys.data.totp || keys.data.keys.length > 0);
   const here = window.location.pathname;
-  const linkHref = `/auth/login?${new URLSearchParams({ link: "1", next: here })}`;
+  const start = useMutation({
+    mutationFn: async () =>
+      api.post<{ url: string }>("/auth/link/start", {
+        next: here,
+        ...(hasPassword ? { password } : {}),
+        ...(hasPassword && hasSecondStep ? await secondStepProof(proof) : {}),
+      }),
+    onSuccess: (res) => window.location.assign(res.url),
+  });
   const data = q.data;
   return (
     <Card
       title={t("users.identities.title")}
       actions={
         authentik && (
-          <a className="btn" href={linkHref}>
+          <button
+            className="btn"
+            disabled={start.isPending}
+            onClick={() => (hasPassword ? setConfirming(true) : start.mutate())}
+          >
             {t("users.identities.link")}
-          </a>
+          </button>
         )
       }
     >
-      <ErrorBox error={q.error ?? unlink.error} />
+      <ErrorBox error={q.error ?? unlink.error ?? (confirming ? null : start.error)} />
+      {confirming && (
+        <form
+          className="form"
+          style={{ maxWidth: 520 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            start.mutate();
+          }}
+        >
+          <p className="small">{t("users.identities.confirmIntro")}</p>
+          <label className="field">
+            <span>{t("users.totp.password")}</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              required
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          {hasSecondStep && (
+            <label className="field">
+              <span>{t("users.keys.proof")}</span>
+              <input autoComplete="one-time-code" value={proof} onChange={(e) => setProof(e.target.value)} />
+            </label>
+          )}
+          <ErrorBox error={start.error} />
+          <div className="form-actions">
+            <button className="btn btn-primary" disabled={start.isPending || !password}>
+              {t("users.identities.continue")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setConfirming(false);
+                setPassword("");
+                setProof("");
+              }}
+            >
+              {t("common.cancel")}
+            </button>
+          </div>
+        </form>
+      )}
       {methods.data && !authentik && (
         <div className="info-box small">{t("users.identities.onlyThere")}</div>
       )}

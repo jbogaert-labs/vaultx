@@ -51,6 +51,7 @@ from app.core.i18n import _
 from app.models import Link, LinkCheck, User
 from app.services import icons, job_runs
 from app.services.audit import AuditService
+from app.services.link_fetch import FetchPolicies, policy_for
 from app.services.principal import Principal
 
 log = logging.getLogger(__name__)
@@ -244,19 +245,6 @@ async def states(db: AsyncSession, link_ids: list[UUID]) -> dict[UUID, tuple[str
     return {link_id: (reason, since) for link_id, reason, since in rows}
 
 
-async def _allow_for(db: AsyncSession, admins: set[UUID]) -> Callable[[UUID], Callable[[str], bool]]:
-    from app.services.link_feeds import own_hosts
-
-    hosts = await own_hosts(db)
-
-    def allow(user_id: UUID) -> Callable[[str], bool]:
-        if user_id in admins:  # een beheerder mag ook links op het LAN laten nakijken (nooit loopback, VX-02)
-            return icons.FetchPolicy(lan=True)
-        return icons.FetchPolicy.own_sites(hosts)
-
-    return allow
-
-
 async def check_round(settings: Settings, prober: Prober | None = None, now: datetime | None = None) -> int:
     """Kijkt de links na die aan de beurt zijn; geeft het aantal nagekeken links."""
     if await plugins.skip_round(PLUGIN, settings):
@@ -266,7 +254,7 @@ async def check_round(settings: Settings, prober: Prober | None = None, now: dat
     async with get_sessionmaker()() as db:
         rows = (
             await db.execute(
-                select(Link.id, Link.url, Link.user_id, User.is_admin)
+                select(Link.id, Link.url, Link.user_id, Link.url_set_by)
                 .join(User, User.id == Link.user_id)
                 .outerjoin(LinkCheck, LinkCheck.link_id == Link.id)
                 .where(
@@ -297,7 +285,8 @@ async def check_round(settings: Settings, prober: Prober | None = None, now: dat
                 )
             ).scalars()
         )
-        allow = await _allow_for(db, {r.user_id for r in picked if r.is_admin})
+        # The rights of the owner and of the member who set the address together.
+        policies = await FetchPolicies.load(db, [i for r in picked for i in (r.user_id, r.url_set_by)])
         await db.commit()
     mine = [r for r in picked if r.id in claimed]  # de rest nam een andere node
     if not mine:
@@ -307,7 +296,7 @@ async def check_round(settings: Settings, prober: Prober | None = None, now: dat
     async def one(r: Any) -> Outcome:
         async with gate:
             try:
-                return await prober(r.url, allow(r.user_id))
+                return await prober(r.url, policies.allow(r.user_id, r.url_set_by))
             except Exception:  # noqa: BLE001 - één link mag de ronde niet stoppen
                 log.exception("Link check: %s failed", _host(r.url))
                 return Outcome("onbereikbaar", reason=_("internal error while checking"))
@@ -376,12 +365,7 @@ class LinkChecker:
             and timedelta(0) <= now - row.checked_at < MANUAL_GAP
         ):
             raise TooManyAttemptsError(_("This link was just checked; try again in a moment"))
-        from app.services.link_feeds import own_hosts
-
-        hosts = await own_hosts(self.db)
-        allow: Callable[[str], bool] = (
-            icons.FetchPolicy(lan=True) if p.user.is_admin else icons.FetchPolicy.own_sites(hosts)
-        )
+        allow, _hosts = await policy_for(self.db, link.user_id, link.url_set_by)
         url, host = link.url, _host(link.url)
         # Geen databaseverbinding vasthouden terwijl de site antwoordt (tot 15 seconden).
         await self.db.commit()

@@ -15,7 +15,7 @@ machine). Gecontroleerd:
 - een nagemaakt domein (p1ain.localhost), dezelfde pagina in een iframe van een vreemd domein
   en http bij een https-item: niets ingevuld;
 - equivalente domeinen (plugin domeinen): tweeling.localhost in een groep met plain.localhost vult
-  de login van plain in; neef.localhost, net als plain onder "localhost" uit een groep, niet;
+  de login van plain in (pas na je keuze op die site); neef.localhost, net als plain onder "localhost" uit een groep, niet;
 - fout wachtwoord: precies één poging en de melding "wachtwoord klopt niet meer?";
 - de kluis in het popupvenster (zoals de Bitwarden-extensie): zoeken, item bekijken, master
   password opnieuw vragen, login toevoegen voor de open site (en die daarna invullen), bewerken
@@ -2282,6 +2282,21 @@ def main() -> None:
             assert r.status_code == 200, r.text
             worker.evaluate("sync()")
             assert worker.evaluate("local.get('domains')") == groups
+            # A match only through a group is a suggestion until chosen on that site.
+            p = visit(sites.url("tweeling"))
+            expect(p.locator("vaultx-invuller")).to_have_count(1, timeout=15000)
+            p.wait_for_timeout(2500)
+            assert p.locator("input[name=password]").input_value() == ""
+            assert not sites.posted("tweeling"), sites.posts
+            rows = worker.evaluate(
+                f"(async () => {{ const t = await ext.tabs.query({{}}); "
+                f"const tab = t.find((x) => (x.url || '').startsWith({sites.url('tweeling')!r})); "
+                f"return tabItems(tab.id); }})()"
+            )
+            assert [r["hint"] for r in rows] == [True], rows
+            assert rows[0]["group"] == "plain.localhost, tweeling.localhost", rows
+            worker.evaluate(f"approveHint({sites.url('tweeling')!r}, {rows[0]['id']!r})")
+            p.close()
             p = visit(sites.url("tweeling"))
             expect(p.locator("#ok")).to_have_text("Ingelogd op tweeling", timeout=15000)
             assert sites.posted("tweeling") == [{"username": "plain-user", "password": GOOD["plain"]}]

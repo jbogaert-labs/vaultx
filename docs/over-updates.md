@@ -92,6 +92,10 @@ safeguards:
   without a valid signature from one of those keys. For GPG-signed tags set
   `VAULTX_UPDATE_GPG_VERIFY=1` and import the public key into root's keyring. Releases made in the
   GitHub web interface are not signed; sign the tag first (`git tag -s`) before you turn this on.
+  `deploy/debian/update.sh` honours the same two variables: it follows a branch, so it runs
+  `git verify-commit` on the new commit and puts the previous code back when the signature is
+  missing or not allowed. Merge commits made on GitHub are signed with GitHub's GPG key; import it
+  into root's keyring if you use `VAULTX_UPDATE_GPG_VERIFY=1` with them.
 - **No install scripts.** The frontend is built with `npm ci --ignore-scripts`, so a compromised npm
   package cannot run code at install time. Python packages are only installed when
   `backend/requirements.txt` changes.

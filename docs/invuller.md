@@ -671,8 +671,11 @@ the number of browsers that unlock with Authentik and the fills of the last
   the rule above still apply: `https://192.168.1.10:8006` is not included (put such an address as
   a second URI in the item). An IP address in a group only counts exactly, a name also for what is
   below it. Two hosts under the same domain of a group remain different sites:
-  `vault.example.com` therefore never fills in on `evil.example.com`. See
-  [bitwarden.md](bitwarden.md#equivalent-domains).
+  `vault.example.com` therefore never fills in on `evil.example.com`. Since 0.9.21 a match
+  that only comes from a group is a suggestion: the menu names the group, and only after you
+  choose the item on that site does the extension fill there as usual (the list is stored on the
+  server, unencrypted). Changing the groups on *My vault* asks for your master password and
+  second step. See [bitwarden.md](bitwarden.md#equivalent-domains).
 - Never in an iframe of another domain, and never on a page that is itself in
   a foreign iframe. The extension's background checks that with the addresses
   the browser itself gives, not with what the page says.

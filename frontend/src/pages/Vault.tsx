@@ -334,7 +334,15 @@ function Enrolled({ s, onChange }: { s: VaultStatus; onChange: () => void }) {
       <LogoutEverywhereCard />
       <ApiKeyCard s={s} />
       {sshOn && <SshAgentCard s={s} />}
-      {domainsOn && <DomainRulesCard />}
+      {domainsOn && (
+        <DomainRulesCard
+          twoFactor={s.two_factor_enabled}
+          prove={async (password, code) => ({
+            master_password_hash: (await deriveLogin(unlockParams(s), password)).loginHash,
+            ...(s.two_factor_enabled ? await proof(code) : {}),
+          })}
+        />
+      )}
       {invullerOn && <FillInsightCard />}
       <Card title={t("myvault.enrolled.details")}>
         <dl className="kv">
@@ -358,14 +366,22 @@ function Enrolled({ s, onChange }: { s: VaultStatus; onChange: () => void }) {
 function ResetVault({ s, onDone }: { s: VaultStatus; onDone: () => void }) {
   const t = useT();
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const proof = useProof(s);
   const reset = useMutation({
     mutationFn: async () => {
-      // Met master password, of leeg als je het kwijt bent: dan moet je net opnieuw ingelogd zijn.
-      const body = password ? { master_password_hash: (await deriveLogin(unlockParams(s), password)).loginHash } : {};
+      // Met master password, of leeg als je het kwijt bent: dan moet je net opnieuw ingelogd zijn en,
+      // als de kluis een tweede stap heeft, die stap geven.
+      const body = password
+        ? { master_password_hash: (await deriveLogin(unlockParams(s), password)).loginHash }
+        : s.two_factor_enabled
+          ? await proof(code)
+          : {};
       return api.post(`${BASE}/reset`, body);
     },
     onSuccess: () => {
       setPassword("");
+      setCode("");
       onDone();
     },
   });
@@ -396,6 +412,12 @@ function ResetVault({ s, onDone }: { s: VaultStatus; onDone: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        {!password && s.two_factor_enabled && (
+          <label className="field">
+            <span>{t("myvault.resetVault.secondStep")}</span>
+            <input autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+        )}
         <button className="btn btn-danger" type="submit" disabled={reset.isPending}>
           {t("myvault.resetVault.delete")}
         </button>

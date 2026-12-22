@@ -124,7 +124,9 @@
       "actions": "Actions"
     },
     "ownBadge": "own",
-    "unlink": "Unlink"
+    "unlink": "Unlink",
+    "confirmIntro": "Confirm with your Vault-X password (and your second step) before you link another Authentik account.",
+    "continue": "Continue to Authentik"
   },
   "totp": {
     "title": "Authenticator app for password sign-in",

@@ -396,6 +396,24 @@ async def test_reset_needs_master_password_or_fresh_login(make_client):
     assert (await c.get("/api/v1/me/vault")).json()["enrolled"] is False
 
 
+async def test_reset_without_master_password_needs_the_second_step(make_client):
+    """A fresh session alone can't delete a vault that has a second step."""
+    import time
+
+    from app.services import totp
+    from tests.test_bitwarden_parity import _enable_2fa
+
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    secret, _recovery = await _enable_2fa(c, account)
+    r = await c.post_json("/api/v1/me/vault/reset", {})
+    assert r.status_code in (403, 422), r.text
+    assert (await c.get("/api/v1/me/vault")).json()["enrolled"] is True
+    code = totp.code_at(secret, time.time() + 30)
+    assert (await c.post_json("/api/v1/me/vault/reset", {"code": code})).status_code == 204
+    assert (await c.get("/api/v1/me/vault")).json()["enrolled"] is False
+
+
 async def test_lockout_after_failed_logins(make_client, monkeypatch):
     from app.core.config import get_settings
 

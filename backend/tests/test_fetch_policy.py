@@ -5,10 +5,12 @@ from __future__ import annotations
 import contextlib
 from datetime import UTC, datetime
 from types import SimpleNamespace
+from uuid import UUID
 
 import pytest
 
 from app.core.db import get_sessionmaker
+from app.models import User
 from app.services import icons
 from app.services.icons import BlockedAddress, FetchPolicy, icon_policy, never_allowed
 from app.services.link_archive import FetchedPage, LinkArchiver
@@ -82,7 +84,7 @@ async def test_catalogue_url_may_not_point_at_vaultx_itself(admin):
     assert r.status_code == 201, r.text
 
 
-async def test_link_added_by_a_member_is_fetched_with_the_lesser_rights():
+async def test_link_added_by_a_member_is_fetched_with_the_lesser_rights(admin, make_client):
     seen = []
 
     async def fetcher(url, allow):
@@ -94,14 +96,25 @@ async def test_link_added_by_a_member_is_fetched_with_the_lesser_rights():
             truncated=False,
         )
 
-    link = SimpleNamespace(url="http://192.168.1.50/")
-    admin = SimpleNamespace(is_admin=True)
-    member = SimpleNamespace(is_admin=False)
+    member_client = await make_client()
+    await member_client.login("bob")
+    admin_id = UUID((await admin.get("/api/v1/me")).json()["id"])
+    member_id = UUID((await member_client.get("/api/v1/me")).json()["id"])
     async with get_sessionmaker()() as db:
+        owner = await db.get(User, admin_id)
+        member = await db.get(User, member_id)
+        assert owner.is_admin and not member.is_admin
         archiver = LinkArchiver(db, fetcher)
-        for requested_by in (None, member):
+        cases = (
+            (SimpleNamespace(url="http://192.168.1.50/", url_set_by=None), None),
+            (SimpleNamespace(url="http://192.168.1.50/", url_set_by=None), member),
+            # A member changed the address of the admin's link.
+            (SimpleNamespace(url="http://192.168.1.50/", url_set_by=member_id), None),
+        )
+        for link, requested_by in cases:
             with contextlib.suppress(Exception):  # only the policy matters here
-                await archiver.capture(link, admin, datetime.now(UTC), requested_by)
-    own, shared = seen
+                await archiver.capture(link, owner, datetime.now(UTC), requested_by)
+    own, shared, changed = seen
     assert own.lan is True, "the administrator's own link may reach the LAN"
     assert shared.lan is False and not shared("192.168.1.50"), "a member's link may not"
+    assert changed.lan is False and not changed("192.168.1.50"), "nor an address a member set"

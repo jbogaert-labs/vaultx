@@ -643,14 +643,8 @@ class VaultAuthService:
         account = await self.accounts.lock(user_id)
         now = datetime.now(UTC)
         if account is None or account.api_key is None:
-            await self.audit.record(
-                "vault.login",
-                Actor.anonymous(meta),
-                outcome="failure",
-                target_type="vault",
-                details={"reason": _("unknown API key"), "client": device_type_name(device_type)},
-            )
-            await self.db.commit()
+            # Not in the append-only audit log, anyone can make up a key.
+            log.info("Vault login with an unknown API key refused")
             raise bad
         user = await self.users.get(account.user_id)
         assert user is not None
@@ -977,14 +971,7 @@ class VaultAuthService:
         details: dict[str, Any] = {"via": _("other device"), "client": device_type_name(device_type)}
         account = await self.accounts.by_email(normalize_email(username))
         if account is None:
-            await self.audit.record(
-                "vault.login",
-                Actor.anonymous(meta),
-                outcome="failure",
-                target_type="vault",
-                details={**details, "reason": _("unknown email address")},
-            )
-            await self.db.commit()
+            log.info("Vault login via another device for an unknown email address refused")
             raise invalid
         account = await self.accounts.lock(account.user_id)
         assert account is not None
@@ -1095,18 +1082,7 @@ class VaultAuthService:
         refused = IdentityError("invalid_grant", _("This passkey was not accepted."), "invalid_passkey")
         account = await self.accounts.by_email(normalize_email(username))
         if account is None:
-            await self.audit.record(
-                "vault.login",
-                Actor.anonymous(meta),
-                outcome="failure",
-                target_type="vault",
-                details={
-                    "reason": _("unknown email address"),
-                    "via": "passkey",
-                    "client": device_type_name(device_type),
-                },
-            )
-            await self.db.commit()
+            log.info("Vault passkey login for an unknown email address refused")
             raise refused
         account = await self.accounts.lock(account.user_id)
         assert account is not None

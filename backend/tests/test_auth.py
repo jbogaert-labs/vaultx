@@ -383,3 +383,19 @@ async def test_without_authentik_only_local_login(make_client, monkeypatch):
     r = await c.get("/auth/login", follow_redirects=False)
     assert r.status_code in (302, 303, 307)
     assert "authentik_not_configured" in r.headers["location"]
+
+
+async def test_logout_everywhere_sends_the_plain_id_token_as_hint(make_client, fake_oidc):
+    """The ID token is stored sealed; Authentik needs the token itself as id_token_hint."""
+    import base64
+    import json
+    from urllib.parse import parse_qs, urlsplit
+
+    c = await make_client()
+    await c.login("dave")
+    r = await c.post("/auth/logout-everywhere", headers={"X-VaultX-CSRF": "1"})
+    assert r.status_code == 200, r.text
+    hint = parse_qs(urlsplit(r.json()["redirect_url"]).query)["id_token_hint"][0]
+    head = hint.split(".")[0]
+    assert len(hint.split(".")) == 3
+    assert "alg" in json.loads(base64.urlsafe_b64decode(head + "=" * (-len(head) % 4)))

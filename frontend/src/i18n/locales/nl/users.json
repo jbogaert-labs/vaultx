@@ -124,7 +124,9 @@
       "actions": "Acties"
     },
     "ownBadge": "eigen",
-    "unlink": "Loskoppelen"
+    "unlink": "Loskoppelen",
+    "confirmIntro": "Bevestig met je Vault-X-wachtwoord (en je tweede stap) voor je een ander Authentik-account koppelt.",
+    "continue": "Verder naar Authentik"
   },
   "totp": {
     "title": "Authenticator-app voor het wachtwoordlogin",

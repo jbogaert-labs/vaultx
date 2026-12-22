@@ -3,6 +3,62 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which Vault-X itself reads for *What's new* and the update check.
 
+## [0.9.8] - 2026-12-22
+
+A shorter first start, better on a phone, and clearer guides. The name is now written Vault-X everywhere.
+
+### Added
+
+- **One unlock per tab** for *My vault*, *Notes* and the *Configs vault*: open one and the others are open,
+  lock one and all are locked. A vault you just activated is open at once.
+- **Language**: without a choice of your own Vault-X follows the browser, and the login page has a language
+  picker.
+- **Phone layout**: the menu behind one button, tables that scroll inside their card, the vault filters in
+  one list, and fields that do not make a phone zoom in.
+- The login page of an installation without accounts shows the command that creates the first
+  administrator. An unknown address gets a page that says so.
+- A guide to uninstall Vault-X, for Docker and for Debian without Docker.
+
+### Changed
+
+- **On a new installation** the plugins for Authentik, Nginx Proxy Manager and HomeCloud-X start by
+  themselves once that connection is set up. Existing installations keep every plugin as it was.
+- The dashboard of someone who is not an administrator starts with *My vault*.
+- **Vault-X** is written with a hyphen in the app, the browser extension, the Obsidian plugin and the docs.
+  Repository, images, paths, settings, API and extension IDs keep their names. *Sync with media* is now
+  *Sync with HomeCloud-X*.
+- README and guides: measured memory use instead of estimates, optional Authentik, and what a minimal
+  Debian needs first.
+- The nginx on Debian serves HTTPS over HTTP/2.
+
+### Fixed
+
+- Website icons on a server without outgoing internet no longer slow down the web vault.
+- A long menu on a laptop hid *Sign out* and the language picker.
+- The last Dutch texts on English screens.
+- A double click on *Create* made several API keys. An API key on an address it cannot read answers `403`
+  with the reason, and text with broken characters gets `422` instead of an error `500`.
+- A blocked sign-in also shows a notice to an account without a vault.
+
+### Security
+
+- Linking another Authentik account, changing the equivalent domains and deleting a vault without the
+  master password ask for a confirmation or second step first. The first two also show a notice in *My vault*.
+- Shared links are fetched with the permissions of both the owner and the member who set the address.
+- *Sign out everywhere* also ends the Authentik session. Setup steps for an authenticator app or security
+  key expire or work once.
+- With backup encryption on, the backup made before an update is encrypted too. `update.sh` can check commit
+  signatures, like the one-click update.
+- Vault-X Invuller 0.9.21 is stricter about which logins fit a page.
+
+### Upgrading
+
+Three migrations, `0085` to `0087`, run by themselves. No new Python packages. Update Vault-X Invuller to
+0.9.21 and Vault-X Sync for Obsidian to 0.2.6.
+
+On Debian, `update.sh` renews the nginx site; behind Nginx Proxy Manager, turn on *HTTP/2 Support* on the
+host.
+
 ## [0.9.7] - 2026-12-22
 
 A small security release.
@@ -217,6 +273,18 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 | #548 | **Clearer first steps in the README and docs**. The README and the docs site open with the same sentence; the install chapter says what the installer asks on Linux and Windows, that the apps and passkeys need HTTPS, and what a minimal Debian needs first. Requirements are measured on v0.9.7 instead of estimated. New chapter *Uninstalling* for Docker and for Debian without Docker. The guide for Debian without Docker makes Authentik optional and gets a last step for the first administrator, the nightly backup and one-click updates. *Getting started* in the vault links to the guide, and fields use 16px text on touch screens so phones do not zoom in | - | nothing |
 | #547 | **The browser's language, and the last Dutch texts on English screens**. Without a choice of your own Vault-X follows the language of your browser, then the default of the installation. The login page has a language picker; what you pick there becomes your choice after signing in if you had none. Translated: the Tasks view and *Restore* in Notes and the Configs vault, *Not enough rights*, *Imported bookmarks*, plugin names on *System status* and in the audit log, states of Authentik and NPM; English shows a decimal point. A vault item may also use the field `vx:expires` for its expiry date, next to `vx:verloopt` | - | nothing |
 | #546 | **Shorter first start**. On a new installation the plugins for Authentik, Nginx Proxy Manager and media (`authentik`, `npm`, `ldap`, `sso-migratie`, `sso-beheer`, `sso-plugins`, `config-backup`, `media-sync`) start by themselves once that connection is set up under *Integrations*, so the menu is not full of pages that cannot work yet. An installation that already has accounts keeps all of them on. The dashboard of someone who is not an administrator starts with their vault (items, connected devices, last change, *Getting started*). A login page without any account shows the command that creates the first administrator | 0085 | nothing |
+| #545 | **Stricter regular-expression check in Vault-X Invuller**. Vault-X Invuller 0.9.21 checks URI regular expressions at every group depth, refuses back-references and more than three open-ended repetitions, and matches them against at most 512 characters of the address | - | nothing |
+| #544 | **Fewer anonymous audit rows**. Sign-in attempts with an unknown API key or e-mail address go to the server log instead of the audit log, and a Send that anyone can open many times records its first 20 openings and then every 100th | - | nothing |
+| #543 | **Deleting a vault without the master password asks for the second step**. When you forgot the master password, deleting the vault still needs a fresh sign-in and, if the vault has a second step, that step too | - | nothing |
+| #542 | **Optional signature check for update.sh**. update.sh can refuse code without a valid commit signature, with the same VAULTX_UPDATE_ALLOWED_SIGNERS or VAULTX_UPDATE_GPG_VERIFY settings as the self-update | - | nothing |
+| #541 | **Recovery requests counted per network**. The open account-recovery requests per login are counted per network (an IPv6 /64 counts as one address), with a total per login, so someone else can't use up your requests from one place | - | nothing |
+| #540 | **Security key registration works once**. The options to link a security key or passkey can only be used for one key | - | nothing |
+| #539 | **Update backups encrypted, tighter update files**. With backup encryption on, the backup that update.sh and the self-update make is encrypted once the update succeeded or was rolled back, and the nightly rotation cleans up every kind of backup file. The self-update reads its request file without following links and keeps its log and status readable for the Vault-X service only | - | nothing |
+| #538 | **Authenticator setup expires**. A new authenticator app for sign-in or for the vault must be confirmed within 10 minutes of the password check that started it; after that you start again | - | nothing |
+| #537 | **Sign out everywhere ends the Authentik session**. Sign out everywhere now passes the ID token to Authentik the same way as a normal sign-out, so Authentik can end its session too | - | nothing |
+| #536 | **Shared links fetched with the right permissions**. A shared link is checked and saved with the network permissions of both its owner and the member who set its address; changing the address restarts a queued readable copy. | 0087 | the migration adds `links.url_set_by` and fills it for links that members added |
+| #535 | **Equivalent domains hardened**. Changing the equivalent domains in the web vault asks for the master password and second step and shows a notice in My vault. Vault-X Invuller 0.9.21 treats a login that only matches through a group as a suggestion that shows the group and needs your choice on that site | - | nothing |
+| #534 | **Linking Authentik accounts hardened**. Linking another Authentik account first asks for your Vault-X password and second step, stays bound to the session that started it, uses __Host- cookies on https, and shows a notice in My vault | - | nothing |
 | #533 | **Sign-in hardening**. Password and master-password sign-in answer uniformly while sign-in is temporarily blocked, failed attempts keep counting, and the account owner sees a notice in My vault | - | nothing |
 | #532 | **Invuller: unlock screen at once, Authentik never signs in by itself**. After the vault locks (idle, browser restart) the popup could stay blank for up to a minute while the extension tried a silent Authentik sign-in in a hidden tab, for example when Authentik was not signed in or unreachable. The popup now shows the unlock screen at once and tries Authentik below it with only an existing Vault-X session (5 seconds at most). Without one it offers *Click here to sign in to Authentik yourself*, which opens Vault-X's sign-in page and opens the vault once you are back. The extension never starts an Authentik sign-in by itself; the master password always works (Invuller 0.9.20) | - | install Invuller 0.9.20 (Browser extensions) |
 | #531 | **Daily cap on sign-in requests per vault**. Sign in with another device: at most 30 requests per vault per day, also when an app re-sends a request (which replaces the previous one). Whoever knows an e-mail address and a device identifier can no longer keep pushing approval prompts to the user's devices (VX-34) | - | nothing |

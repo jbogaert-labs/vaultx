@@ -48,3 +48,14 @@ async def test_plain_http_on_the_lan_keeps_the_plain_name(admin, make_client, mo
     assert r.status_code == 200, r.text
     assert f"{name}=" in _set_cookie(r) and "__Host-" not in _set_cookie(r)
     assert (await c.get("/api/v1/me")).status_code == 200
+
+
+async def test_https_sign_in_flow_cookies_have_host_prefix(make_client, monkeypatch):
+    """The Authentik state cookie is __Host- with Path=/ on https too."""
+    monkeypatch.setattr(get_settings(), "cookie_secure", True)
+    monkeypatch.setattr(get_settings(), "public_url", LAN_HTTPS)
+    c = await make_client(LAN_HTTPS)
+    r = await c.get("/auth/login")
+    assert r.status_code == 303, r.text
+    cookie = next(line for line in _set_cookie(r).splitlines() if line.startswith("__Host-vaultx_oidc="))
+    assert "Secure" in cookie and "Path=/" in cookie and "Domain" not in cookie

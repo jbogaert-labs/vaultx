@@ -707,13 +707,16 @@ class SendAccessService:
         opened = Opened.of(send, account)
         if consumed(send) and send.type == TEXT:
             send.text = None  # eenmalig: de tekst is opgehaald, de server vergeet ze meteen
-        await self.audit.record(
-            "vault.send.access",
-            Actor.anonymous(meta),
-            target_type="vault_send",
-            target_id=send.id,
-            details={"access_count": send.access_count},
-        )
+        # A Send without a limit can be opened endlessly by anyone with the
+        # link; the audit log gets the first 20 openings and then every 100th, the count stays exact.
+        if send.access_count <= 20 or send.access_count % 100 == 0:
+            await self.audit.record(
+                "vault.send.access",
+                Actor.anonymous(meta),
+                target_type="vault_send",
+                target_id=send.id,
+                details={"access_count": send.access_count},
+            )
         await publish(self.db, send.user_id, PushType.SYNC_SEND_UPDATE, item_id=send.id)
         await self.db.commit()
         if send.once:

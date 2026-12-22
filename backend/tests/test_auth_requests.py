@@ -257,9 +257,9 @@ async def test_login_with_another_device(admin, make_client):
     assert ok.details["device"] == "Pixel" and ok.details["client"] == "Android"
     # De geweigerde: onbekend adres, onbekend toestel, ander soort toestel (zonder te zeggen welke).
     reasons = sorted(a.details["reason"] for a in created if a.outcome == "failure")
+    # An unknown address leaves no anonymous row.
     assert reasons == [
         "ander soort toestel dan bij de vorige aanmelding",
-        "onbekend e-mailadres",
         "onbekend of ingetrokken toestel",
     ]
     [approved] = await _audit("vault.auth_request.approve")

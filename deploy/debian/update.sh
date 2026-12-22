@@ -3,6 +3,7 @@
 #
 #   sudo /opt/vaultx/deploy/debian/update.sh                 # huidige branch bijwerken
 #   sudo /opt/vaultx/deploy/debian/update.sh phase-7/notes-ts9df7   # naar een andere branch
+#   VAULTX_UPDATE_ALLOWED_SIGNERS=/etc/vaultx/allowed_signers ...  # enkel ondertekende commits
 #
 # Stappen: back-up van database en config, code ophalen, Python- en frontend-build,
 # systemd-unit en nginx-config vernieuwen (oude versie blijft als .bak), eenmalig een
@@ -43,6 +44,29 @@ main() {
     die "$APP_DIR staat niet op een branch (losse commit); geef de branch mee, bv.: $0 main"
   fi
 
+  # With VAULTX_BACKUP_AGE_RECIPIENTS (as in backup.sh) the backup of this update ends up encrypted
+  # with age too. The plain dump is only needed while a rollback is still possible.
+  # Looked up like the nightly backup: this environment, vaultx-backup.service, then the env file.
+  AGE_RCP=${VAULTX_BACKUP_AGE_RECIPIENTS:-}
+  [ -n "$AGE_RCP" ] || AGE_RCP=$(systemctl show -p Environment --value vaultx-backup.service 2>/dev/null |
+    tr ' ' '\n' | sed -n 's/^VAULTX_BACKUP_AGE_RECIPIENTS=//p' | tail -n 1 || true)
+  [ -n "$AGE_RCP" ] || AGE_RCP=$(sed -n 's/^VAULTX_BACKUP_AGE_RECIPIENTS=//p' "$ENV_FILE" 2>/dev/null |
+    tail -n 1 | tr -d "\"'" || true)
+  seal_backup() { # seal_backup <file>...: encrypt with age, then remove the plain file
+    [ -n "$AGE_RCP" ] || return 0
+    local args f
+    if [ -f "$AGE_RCP" ]; then args=(-R "$AGE_RCP"); else args=(-r "$AGE_RCP"); fi
+    for f in "$@"; do
+      [ -f "$f" ] || continue
+      if (umask 077 && age "${args[@]}" -o "$f.age.part" "$f") && mv "$f.age.part" "$f.age"; then
+        rm -f "$f"
+      else
+        rm -f "$f.age.part"
+        echo "WARNING: could not encrypt $f; it stays unencrypted" >&2
+      fi
+    done
+  }
+  [ -z "$AGE_RCP" ] || command -v age >/dev/null || die "VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)."
   log "Back-up naar $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
   # Eerst als .part: een afgebroken dump telt anders als echte back-up.
@@ -73,6 +97,16 @@ main() {
     git pull --ff-only
   fi
   echo "code is nu: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
+  # Optional, like the self-update: only run code whose commit carries a valid signature. An ssh
+  # allowed_signers file (VAULTX_UPDATE_ALLOWED_SIGNERS) or GPG keys in root's keyring
+  # (VAULTX_UPDATE_GPG_VERIFY=1). Without a valid signature the previous code comes back.
+  if [ -n "${VAULTX_UPDATE_ALLOWED_SIGNERS:-}" ]; then
+    git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$VAULTX_UPDATE_ALLOWED_SIGNERS" verify-commit HEAD ||
+      { echo "FOUT: the signature of $(git rev-parse --short HEAD) is missing or not allowed" >&2; false; }
+  elif [ "${VAULTX_UPDATE_GPG_VERIFY:-0}" = 1 ]; then
+    git verify-commit HEAD ||
+      { echo "FOUT: the GPG signature of $(git rev-parse --short HEAD) is missing or wrong" >&2; false; }
+  fi
 
   log "Python-afhankelijkheden"
   "$APP_DIR/venv/bin/pip" install --quiet -r backend/requirements.txt
@@ -133,6 +167,7 @@ main() {
   systemctl restart vaultx
   for _ in $(seq 1 30); do
     if curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1; then
+      seal_backup "$BACKUP_DIR/vaultx-$STAMP.dump" "$BACKUP_DIR/vaultx-$STAMP.env"
       log "Klaar: VaultX draait op $(git rev-parse --short HEAD)"
       exit 0
     fi

@@ -71,7 +71,8 @@
     "typeWord": {
       "one": "Typ {word} om je kluis met 1 item te wissen.",
       "other": "Typ {word} om je kluis met {count} items te wissen."
-    }
+    },
+    "secondStep": "Zonder master password: code uit de app of herstelcode (of leeg voor je sleutel)"
   },
   "apiKeyCard": {
     "title": "API-sleutel voor de Bitwarden-CLI",
@@ -189,7 +190,9 @@
     "addGroup": "+ Groep",
     "saving": "Bewaren…",
     "save": "Bewaren",
-    "saved": "Bewaard. De apps halen het op bij hun volgende sync."
+    "saved": "Bewaard. De apps halen het op bij hun volgende sync.",
+    "confirm": "Bevestig met je master password (en je tweede stap) om te bewaren: deze groepen bepalen op welke sites je logins aangeboden worden.",
+    "masterPassword": "Master password"
   },
   "rotateKeyOption": {
     "label": "Ook de encryptiesleutel van mijn kluis vervangen",

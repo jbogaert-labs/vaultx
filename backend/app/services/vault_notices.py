@@ -38,7 +38,7 @@ EMERGENCY = {
 
 @dataclass(slots=True)
 class Notice:
-    kind: str  # device | failed_logins | account_locked | emergency | passkey
+    kind: str  # device | failed_logins | account_locked | identity | domains | emergency | passkey
     level: str  # info | warn | bad
     at: datetime
     title: str
@@ -181,6 +181,69 @@ class VaultNotices:
             for at, ip in rows
         ]
 
+    async def _identities(self, user_id: UUID, since: datetime) -> list[Notice]:
+        """A newly linked Authentik account signs in to this VaultX account."""
+        rows = (
+            await self.db.execute(
+                select(AuditLog.occurred_at, AuditLog.ip_address, AuditLog.details)
+                .where(
+                    AuditLog.action == "user.identity_linked",
+                    AuditLog.outcome == "success",
+                    AuditLog.target_id == str(user_id),
+                    AuditLog.occurred_at > since,
+                )
+                .order_by(AuditLog.occurred_at.desc())
+                .limit(MAX_DEVICES)
+            )
+        ).all()
+        return [
+            Notice(
+                "identity",
+                "warn",
+                at,
+                _(
+                    "Authentik account linked: {value}",
+                    value=(details or {}).get("identity") or (details or {}).get("email") or "?",
+                ),
+                _(
+                    "{where}It can now sign in to your Vault-X account. Wasn't that you? Remove it under My "
+                    "account > Authentik accounts and change your password.",
+                    where=_("From {ip}. ", ip=ip) if ip else "",
+                ),
+            )
+            for at, ip, details in rows
+        ]
+
+    async def _domains(self, user_id: UUID, since: datetime) -> list[Notice]:
+        """The equivalent domains decide where logins are offered."""
+        rows = (
+            await self.db.execute(
+                select(AuditLog.occurred_at, AuditLog.ip_address)
+                .where(
+                    AuditLog.action == "vault.domains.update",
+                    AuditLog.outcome == "success",
+                    AuditLog.target_id == str(user_id),
+                    AuditLog.occurred_at > since,
+                )
+                .order_by(AuditLog.occurred_at.desc())
+                .limit(1)
+            )
+        ).all()
+        return [
+            Notice(
+                "domains",
+                "info",
+                at,
+                _("Equivalent domains changed"),
+                _(
+                    "{where}Logins are now also offered on the sites in these groups. Wasn't that you? Check "
+                    "the list under My vault > Equivalent domains and change your master password.",
+                    where=_("From {ip}. ", ip=ip) if ip else "",
+                ),
+            )
+            for at, ip in rows
+        ]
+
     async def _emergency(self, user_id: UUID, since: datetime) -> list[Notice]:
         rows = (
             await self.db.execute(
@@ -272,14 +335,18 @@ class VaultNotices:
     async def list(
         self, user: User, account: VaultAccount | None, now: datetime | None = None
     ) -> dict[str, Any]:
-        """Without a vault only what concerns the VaultX account itself: a blocked sign-in."""
+        """Without a vault only what concerns the VaultX account itself: blocked sign-in, linked identity."""
         now = now or datetime.now(UTC)
         since = self.since(user, account, now)
-        notices = await self._account_locked(user.id, since)
+        notices = [
+            *await self._account_locked(user.id, since),
+            *await self._identities(user.id, since),
+        ]
         if account:
             notices += [
                 *await self._emergency(user.id, since),
                 *await self._failed(user.id, since),
+                *await self._domains(user.id, since),
                 *await self._unlock_passkeys(user.id, since),
                 *await self._devices(user.id, since),
             ]

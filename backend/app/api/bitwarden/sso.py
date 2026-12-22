@@ -18,9 +18,10 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from app import plugins
-from app.api.auth import STATE_COOKIE, STATE_MAX_AGE, _authentik_origin, _cookie_secure, _serializer
+from app.api.auth import STATE_COOKIE, STATE_MAX_AGE, _authentik_origin, _serializer
 from app.api.bitwarden.deps import vault_enabled
 from app.api.deps import OIDCDep, SettingsDep
+from app.core.cookies import set_flow_cookie
 from app.core.i18n import _
 from app.core.security import new_token, pkce_challenge
 from app.schemas.bitwarden import api_error_json
@@ -97,7 +98,10 @@ async def authorize(
     resp = RedirectResponse(url, status_code=303)
     # Dezelfde ondertekende cookie als de gewone Authentik-login, met de vraag van de app erbij
     # ("bw"). Ze bindt de terugkeer ook aan deze browser.
-    resp.set_cookie(
+    set_flow_cookie(
+        resp,
+        request,
+        settings,
         STATE_COOKIE,
         _serializer(settings).dumps(
             {
@@ -111,11 +115,7 @@ async def authorize(
                 "bw": pending,
             }
         ),
-        max_age=STATE_MAX_AGE,
-        path="/auth",
-        httponly=True,
-        secure=_cookie_secure(request, settings),
-        samesite="lax",
+        STATE_MAX_AGE,
     )
     return resp
 

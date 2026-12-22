@@ -363,6 +363,9 @@ class VaultReset(BaseModel):
     """Kluis verwijderen. Zonder master password (vergeten) moet de sessie net ingelogd zijn."""
 
     master_password_hash: str | None = Field(default=None, max_length=128)
+    # Without the master password and with a second step on the vault: that second step too.
+    code: str | None = Field(default=None, min_length=6, max_length=64)
+    security_key: dict[str, Any] | None = None
 
     @field_validator("master_password_hash")
     @classmethod

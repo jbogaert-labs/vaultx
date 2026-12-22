@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import secrets
 from dataclasses import dataclass
@@ -31,7 +32,11 @@ REQUEST_HOURS = 24
 # Nooit meer openstaande verzoeken dan dit: de pagina is zonder login bereikbaar. Daarbinnen ook
 # per login en per adres een grens (VX-12), zodat één bron de tabel niet voor iedereen vult.
 MAX_OPEN_REQUESTS = 500
+# Per login from one network (an IPv4 address or an IPv6 /64), and per login in total: someone else
+# can't use up the requests of your login from one place, and rotating IPv6 addresses within one /64
+# counts as one place.
 MAX_PER_LOGIN = 3
+MAX_PER_LOGIN_TOTAL = 20
 MAX_PER_ADDRESS = 10
 MAX_LOGIN_LENGTH = 320
 # Hoofdletters en cijfers zonder 0/O en 1/I: wordt soms voorgelezen of overgetypt.
@@ -61,6 +66,21 @@ def split_code(code: str) -> tuple[str, str]:
     return _normalize(login), secret
 
 
+def network_of(ip: str | None) -> str | None:
+    """The place a request comes from: the IPv4 address, or the /64 network of an IPv6 address."""
+    if not ip:
+        return None
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.IPv6Network((addr, 64), strict=False))
+    return str(addr)
+
+
 async def create_request(db: AsyncSession, login: str, meta: RequestMeta) -> ResetCode:
     """Nieuwe code voor deze login. Een vorige openstaande code voor dezelfde login blijft geldig
     (VX-12): wie een code voor andermans login vraagt, maakt de code die die persoon net aan de
@@ -78,23 +98,21 @@ async def create_request(db: AsyncSession, login: str, meta: RequestMeta) -> Res
     )
     await db.commit()
     total = await db.scalar(select(func.count()).select_from(AccountResetRequest)) or 0
-    same_login = (
-        await db.scalar(
-            select(func.count()).select_from(AccountResetRequest).where(AccountResetRequest.login == name)
+    here = network_of(meta.ip_address)
+    open_rows = (
+        await db.execute(
+            select(AccountResetRequest.login, AccountResetRequest.ip_address).limit(MAX_OPEN_REQUESTS + 1)
         )
-        or 0
-    )
-    same_address = 0
-    if meta.ip_address:
-        same_address = (
-            await db.scalar(
-                select(func.count())
-                .select_from(AccountResetRequest)
-                .where(AccountResetRequest.ip_address == meta.ip_address)
-            )
-            or 0
-        )
-    if total >= MAX_OPEN_REQUESTS or same_login >= MAX_PER_LOGIN or same_address >= MAX_PER_ADDRESS:
+    ).all()
+    login_total = sum(1 for row in open_rows if row.login == name)
+    same_login = sum(1 for row in open_rows if row.login == name and network_of(row.ip_address) == here)
+    same_address = sum(1 for row in open_rows if here is not None and network_of(row.ip_address) == here)
+    if (
+        total >= MAX_OPEN_REQUESTS
+        or same_login >= MAX_PER_LOGIN
+        or login_total >= MAX_PER_LOGIN_TOTAL
+        or same_address >= MAX_PER_ADDRESS
+    ):
         log.warning(
             "Recovery request refused: %s open in total, %s for this login, %s from this address",
             total,
