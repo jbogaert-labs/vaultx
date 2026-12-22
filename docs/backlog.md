@@ -24,7 +24,7 @@ mentioned too (those numbers collide with older rows and therefore cannot go in 
 312. [x] **Fixes of 20/12 from the former development repository** (#477-#480, labs PR 8): last hard-coded Dutch texts,
      duplicate items with a passkey, raw translation keys, changelog 0.9.5.
 313. [x] **CI, leak scan, dependabot and this work list moved to jbogaert-labs** (#481): `ci.yml` and the other workflows,
-     `.github/scripts/leak-scan.sh` instead of the export check, `.release-allow`, `dependabot.yml`, `BACKLOG.md`.
+     `.github/scripts/leak-scan.sh` instead of the export check, `.release-allow`, `dependabot.yml`, this list.
 314. [x] (#481, #483) **Four red e2e tests from the 0.9.1-0.9.5 code**: Invuller (*Unlock with fingerprint* in
      English in headless Chromium), notes-e2e vault (choice screen for an unknown Authentik account: the page
      did not follow the default language), notes-e2e notes (vaultx-notes is bilingual now: the test sets LC_ALL), sso-e2e

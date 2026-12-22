@@ -1,4 +1,4 @@
-"""Gedeelde kluizen: een VaultX-organisatie als Bitwarden-organisatie (idee 1, BACKLOG.md).
+"""Gedeelde kluizen: een VaultX-organisatie als Bitwarden-organisatie (idea 1, docs/backlog.md).
 
 - ``VaultOrg``: de gedeelde kluis van een organisatie staat aan.
 - ``VaultOrgKey``: de organisatiesleutel (64 willekeurige bytes, in de browser gemaakt), per lid

@@ -14,7 +14,7 @@ FILES = [
     ROOT / "SECURITY.md",
     ROOT / "CONTRIBUTING.md",
     ROOT / "CHANGELOG.md",
-    ROOT / "BACKLOG.md",
+    ROOT / "docs" / "backlog.md",
 ]
 FILES = [f for f in FILES if f.exists()]
 LINK = re.compile(r"\]\(([^)\s]+)\)")

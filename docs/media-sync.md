@@ -87,8 +87,8 @@ items (show/copy password, TOTP code), notes, configs (copy or download text) an
 
 The viewer is a single HTML file that VaultX sends along with every push; you can also download it
 under *Integrations* (*Download viewer*) and open it locally with a snapshot file. It shows notes
-with the same formatting as *Notes* in VaultX (callouts, tasks, footnotes, links between notes,
-```` ```tasks ```` and ```` ```dataview ````), read-only; *Source* shows the plain text. Images from
+with the same formatting as *Notes* in VaultX (callouts, tasks, footnotes, links between
+notes, ```` ```tasks ```` and ```` ```dataview ````), read-only; *Source* shows the plain text. Images from
 the attachments (`![[schema.png]]`) are shown in the note (decrypted in your browser), a link to
 another attachment downloads it. Math and code colors stay source (KaTeX and highlight.js are too
 large for every snapshot).

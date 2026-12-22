@@ -98,4 +98,5 @@ site next to the pages, for the commands
 | [afhankelijkheden.md](afhankelijkheden.md) | The weekly audit of Python and npm packages for known vulnerabilities |
 | [vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md) | Vaultwarden's security advisories in 2026, each checked against VaultX |
 | [bitwarden-meldingen-2026.md](bitwarden-meldingen-2026.md) | Bitwarden's own security advisories (server, clients, CLI) in 2025 and 2026, plus clickjacking and a malicious server |
+| [backlog.md](backlog.md) | The work list: what was built, per item, with the PR number |
 | [contract/](contract/) | JSON schemas of `doctor --json`, `verify-backup --json` and the health endpoints |

@@ -1,0 +1,2 @@
+# ClusterForge has a Dutch interface: its button names stand between brackets.
+frontend/src/i18n/locales/en\.json:\d+:.*\((Wijzigen|Toepassen)\)
