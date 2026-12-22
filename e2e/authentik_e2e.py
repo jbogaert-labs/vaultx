@@ -15,6 +15,11 @@ from playwright.async_api import async_playwright
 
 BASE = os.environ.get("VAULTX_URL", "http://localhost:8080")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
+# A Dutch choice made on the login page: Authentik stays in the browser language (English).
+DUTCH = """try {
+  localStorage.setItem("vaultx.locale", "nl");
+  sessionStorage.setItem("vaultx.locale.loginPick", "nl");
+} catch {}"""
 os.makedirs(OUT, exist_ok=True)
 
 
@@ -44,7 +49,9 @@ async def main():
         b = await p.chromium.launch(
             executable_path=os.environ.get("CHROMIUM_PATH") or None
         )
-        ctx = await b.new_context(viewport={"width": 1400, "height": 900}, locale="nl-BE")
+        ctx = await b.new_context(viewport={"width": 1400, "height": 900}, locale="en-US")
+        # Authentik in English ("Not you?"), VaultX in Dutch, as if picked on the login page.
+        await ctx.add_init_script(DUTCH)
         page = await ctx.new_page()
         errors = []
         page.on(
@@ -76,7 +83,8 @@ async def main():
         print("alice logout ->", page.url)
 
         # bob in nieuwe context
-        ctx2 = await b.new_context(viewport={"width": 1400, "height": 900}, locale="nl-BE")
+        ctx2 = await b.new_context(viewport={"width": 1400, "height": 900}, locale="en-US")
+        await ctx2.add_init_script(DUTCH)
         page2 = await ctx2.new_page()
         await page2.goto(f"{BASE}/")
         await page2.get_by_text("Inloggen met Authentik").click()
