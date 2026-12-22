@@ -7,7 +7,7 @@ import { ErrorBox } from "./ui";
 import { useT } from "../i18n";
 
 export interface VaultNotice {
-  kind: "device" | "failed_logins" | "emergency" | "passkey";
+  kind: "device" | "failed_logins" | "account_locked" | "emergency" | "passkey";
   level: "info" | "warn" | "bad";
   at: string;
   title: string;

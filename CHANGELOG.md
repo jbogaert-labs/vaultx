@@ -3,6 +3,21 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which VaultX itself reads for *What's new* and the update check.
 
+## [0.9.7] - 2026-12-22
+
+A small security release.
+
+### Security
+
+- **Sign-in while temporarily blocked**: after too many wrong passwords, password sign-in and vault
+  sign-in give the same general answer whatever is entered, wrong passwords during the block keep
+  counting, and the owner sees a notice in *My vault* that sign-in was blocked.
+
+### Upgrading
+
+No migrations and no new Python packages. A blocked sign-in now answers `401` with the general
+"incorrect or temporarily blocked" message instead of `429`.
+
 ## [0.9.6] - 2026-12-21
 
 A security release. It fixes the findings of an external security review (VX-01 to VX-34) and of our own
@@ -193,6 +208,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #533 | **Sign-in hardening**. Password and master-password sign-in answer uniformly while sign-in is temporarily blocked, failed attempts keep counting, and the account owner sees a notice in My vault | - | nothing |
 | #532 | **Invuller: unlock screen at once, Authentik never signs in by itself**. After the vault locks (idle, browser restart) the popup could stay blank for up to a minute while the extension tried a silent Authentik sign-in in a hidden tab, for example when Authentik was not signed in or unreachable. The popup now shows the unlock screen at once and tries Authentik below it with only an existing VaultX session (5 seconds at most). Without one it offers *Click here to sign in to Authentik yourself*, which opens VaultX's sign-in page and opens the vault once you are back. The extension never starts an Authentik sign-in by itself; the master password always works (Invuller 0.9.20) | - | install Invuller 0.9.20 (Browser extensions) |
 | #531 | **Daily cap on sign-in requests per vault**. Sign in with another device: at most 30 requests per vault per day, also when an app re-sends a request (which replaces the previous one). Whoever knows an e-mail address and a device identifier can no longer keep pushing approval prompts to the user's devices (VX-34) | - | nothing |
 | #530 | **nginx access log without query strings**. The nginx configurations of VaultX (Debian site and web image) log requests without the query string and referer, so signed download links and one-time codes no longer end up in log files. A reverse proxy in front (such as NPM) keeps its own log format (VX-23) | - | nothing |

@@ -7,7 +7,10 @@ import json
 
 import httpx
 import pytest
+from sqlalchemy import select
 
+from app.core.db import get_sessionmaker
+from app.models import VaultAccount
 from tests.bw_crypto import Account, new_enrollment, unwrap_user_key
 
 PASSWORD = "correct horse battery staple"
@@ -396,9 +399,22 @@ async def test_lockout_after_failed_logins(make_client, monkeypatch):
     account = await enroll(c, "jordan")
     for _ in range(3):
         assert (await token(c, account.email, "d3Jvbmc=")).status_code == 400
-    r = await token(c, account.email, account.password_hash)
-    assert r.status_code == 400
-    assert r.json()["error_description"] == "account_locked"
+    wrong = await token(c, account.email, "d3Jvbmc=")
+    unknown = await token(c, "nobody@example.com", account.password_hash)
+    right = await token(c, account.email, account.password_hash)
+    # Security review VX-35: during the lock the right master password gets the very same answer as a
+    # wrong one or an unknown address, so the lock never confirms a guess.
+    assert wrong.status_code == unknown.status_code == right.status_code == 400
+    assert wrong.json() == unknown.json() == right.json()
+    assert right.json()["error_description"] == "invalid_username_or_password"
+    # Wrong master passwords during the lock keep counting (and extend the lock).
+    async with get_sessionmaker()() as db:
+        before = await db.scalar(select(VaultAccount.locked_until).where(VaultAccount.email == account.email))
+    for _ in range(3):
+        await token(c, account.email, "d3Jvbmc=")
+    async with get_sessionmaker()() as db:
+        after = await db.scalar(select(VaultAccount.locked_until).where(VaultAccount.email == account.email))
+    assert before and after and after > before
 
 
 async def test_config_and_registration(make_client):

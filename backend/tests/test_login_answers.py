@@ -15,9 +15,26 @@ async def test_a_locked_account_answers_like_an_unknown_name(admin, make_client)
     unknown = await pw_login(c, "niemand", "fout-wachtwoord")
     assert wrong.status_code == unknown.status_code == 401
     assert wrong.json()["detail"] == unknown.json()["detail"]
-    # Only the right password learns about the lock.
+    # Security review VX-35: the right password gets the very same answer during the lock, so the
+    # lock never confirms a guessed password.
     right = await pw_login(c, "carol", PW)
-    assert right.status_code == 429, right.text
+    assert (right.status_code, right.json()["detail"]) == (401, unknown.json()["detail"]), right.text
+
+
+async def test_wrong_passwords_during_a_lock_keep_counting(admin, make_client):
+    await create(admin)
+    c = await make_client()
+    for _ in range(5):
+        await pw_login(c, "carol", "fout-wachtwoord")
+    carol = (await admin.get("/api/v1/users", params={"q": "carol"})).json()["items"][0]
+    first = (await admin.get(f"/api/v1/users/{carol['id']}")).json()["locked_until"]
+    # Five more wrong passwords during the lock reach the limit again: the lock is extended.
+    for _ in range(5):
+        await pw_login(c, "carol", "fout-wachtwoord")
+    later = (await admin.get(f"/api/v1/users/{carol['id']}")).json()["locked_until"]
+    assert first and later and later > first
+    audit = (await admin.get("/api/v1/audit", params={"action": "auth.login", "limit": 50})).json()["items"]
+    assert sum(1 for a in audit if a["outcome"] == "failure") >= 10
 
 
 async def test_unknown_vault_email_is_not_written_to_the_audit_log(admin, make_client):
