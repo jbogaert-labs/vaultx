@@ -155,6 +155,11 @@ class VaultStatusOut(BaseModel):
     kdf_parallelism: int | None = None
     # Salt voor de sleutelafleiding bij het ontgrendelen in de browser (fase 7).
     kdf_salt: str | None = None
+    # Generation of the user key and a fingerprint of its encrypted form (sha256, not the key itself):
+    # a tab with the web vault open checks that its key is the current one before Notes and Configs
+    # write with it.
+    key_generation: int | None = None
+    key_fingerprint: str | None = None
     enrolled_at: datetime | None = None
     revision_date: datetime | None = None
     item_count: int = 0

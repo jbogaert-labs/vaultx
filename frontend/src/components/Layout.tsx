@@ -107,13 +107,13 @@ export function Layout() {
       </aside>
       <main className="content">
         {me && <MfaNudge me={me} />}
-        <VaultKeyProvider>
-          <WebVaultProvider>
+        <WebVaultProvider>
+          <VaultKeyProvider>
             <Suspense fallback={<Loading />}>
               <Outlet />
             </Suspense>
-          </WebVaultProvider>
-        </VaultKeyProvider>
+          </VaultKeyProvider>
+        </WebVaultProvider>
       </main>
     </div>
   );

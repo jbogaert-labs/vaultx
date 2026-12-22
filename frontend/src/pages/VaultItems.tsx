@@ -447,10 +447,12 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   const autoChecked = useRef(false);
   useEffect(() => {
     if (!healthOn || autoChecked.current || !sync.data || !leaks.data?.due || pwnedBusy !== null) return;
+    // Nothing to check yet (a vault that was just activated): wait, so the daily check is not used up.
+    if (health.checked === 0) return;
     autoChecked.current = true;
     runPwned();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runPwned is een gewone functie van deze render; autoChecked laat dit maar eens lopen
-  }, [healthOn, sync.data, leaks.data, pwnedBusy]);
+  }, [healthOn, sync.data, leaks.data, pwnedBusy, health.checked]);
   // Items met een leesbare TOTP-sleutel: ⏱ in de lijst en `t` (backlog 169).
   const totpIds = useMemo(
     () => new Set(items.filter((i) => i.type === 1 && i.login.totp && parseTotp(i.login.totp)).map((i) => i.id)),

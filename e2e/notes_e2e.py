@@ -271,9 +271,13 @@ def main() -> None:
             tabs = page.get_by_role("link", name="Apps, apparaten en beveiliging")
             expect(tabs).to_be_visible(timeout=30_000)
 
-            step("Notities: fout wachtwoord geweigerd, juist wachtwoord ontgrendelt")
+            step("Notities: open met dezelfde ontgrendeling als de kluis (meteen na activeren)")
             page.get_by_role("link", name="Notities").click()
             expect(page.get_by_role("heading", name="Notities")).to_be_visible()
+            expect(page.get_by_text("Nog geen notities")).to_be_visible(timeout=30_000)
+            page.locator(".notes-side-foot").get_by_role("button", name="Vergrendelen").click()
+
+            step("Notities: fout wachtwoord geweigerd, juist wachtwoord ontgrendelt")
             expect(page.get_by_role("heading", name="Kluis ontgrendelen")).to_be_visible()
             page.locator("input[type=password]").fill("verkeerd wachtwoord")
             page.get_by_role("button", name="Ontgrendelen").click()

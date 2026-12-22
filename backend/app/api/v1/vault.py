@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import UTC, datetime
 from typing import Literal
@@ -87,6 +88,8 @@ async def _status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> 
         kdf_memory=a.kdf_memory if a else None,
         kdf_parallelism=a.kdf_parallelism if a else None,
         kdf_salt=a.kdf_salt if a else None,
+        key_generation=a.key_generation if a else None,
+        key_fingerprint=hashlib.sha256(a.user_key.encode()).hexdigest() if a else None,
         enrolled_at=a.created_at if a else None,
         revision_date=a.revision_date if a else None,
         item_count=st.item_count,

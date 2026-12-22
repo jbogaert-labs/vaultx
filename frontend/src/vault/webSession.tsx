@@ -56,6 +56,8 @@ interface WebVaultState {
   email: string | null;
   /** deviceIdentifier van deze webkluis bij de server (null als vergrendeld). */
   deviceId: string | null;
+  /** The user key as the server keeps it (encrypted with the master key), to check it is the current one. */
+  encUserKey: string | null;
   unlock: (status: VaultStatus, masterPassword: string, twoFactor?: TwoFactorAnswer) => Promise<void>;
   /** Ontgrendelen met een passkey (plugin kluis-passkey, backlog 264): geen master password, geen tweede stap. */
   unlockWithPasskey: (status: VaultStatus) => Promise<void>;
@@ -190,8 +192,11 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
     lastActivity.current = Date.now();
   }, []);
   sessionRef.current = session;
+  // Counts the locks: an unlock that was still under way when the vault was locked must not open it again.
+  const locks = useRef(0);
 
   const lock = useCallback((reason?: string) => {
+    locks.current += 1;
     sessionRef.current = null;
     setSession(null);
     setLockReason(reason ?? null);
@@ -202,6 +207,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
 
   const unlock = useCallback(async (status: VaultStatus, masterPassword: string, twoFactor?: TwoFactorAnswer) => {
     const { email, ...params } = paramsOf(status);
+    const locksBefore = locks.current;
     const { masterKey, loginHash } = await deriveLogin(params, masterPassword);
     try {
       const device = browserDevice();
@@ -244,6 +250,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
       if (typeof data.TwoFactorToken === "string") setRememberedToken(email, data.TwoFactorToken);
       const encUserKey = String(data.Key ?? data.key ?? "");
       const key = await openUserKey(masterKey, encUserKey);
+      if (locks.current !== locksBefore) throw new Error(t("vault.session.locked"));
       lastActivity.current = Date.now();
       setLockReason(null);
       setSession({
@@ -264,6 +271,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
     const { email, ...params } = paramsOf(status);
     // Pas laden als iemand het gebruikt: houdt de eerste download klein.
     const { askUnlockPasskey } = await import("./passkeyUnlock");
+    const locksBefore = locks.current;
     const { assertion, prf } = await askUnlockPasskey();
     try {
       const device = browserDevice();
@@ -279,6 +287,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
         deviceName: t("vault.session.deviceName", { browser: device.name }),
       });
       const key = await openUserKeyWithPrf(String(data.VaultxPasskeyKey ?? ""), prf);
+      if (locks.current !== locksBefore) throw new Error(t("vault.session.locked"));
       lastActivity.current = Date.now();
       setLockReason(null);
       setSession({
@@ -403,6 +412,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
         key: session?.key ?? null,
         email: session?.email ?? null,
         deviceId: session?.deviceId ?? null,
+        encUserKey: session?.encUserKey ?? null,
         unlock,
         unlockWithPasskey,
         lock,

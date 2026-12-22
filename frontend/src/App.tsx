@@ -3,7 +3,6 @@ import { Link, Navigate, Outlet, createBrowserRouter } from "react-router";
 import { ApiError, loginUrl } from "./api/client";
 import { useMe } from "./api/hooks";
 import { Layout } from "./components/Layout";
-import { SsoTabsLayout } from "./components/ssoTabs";
 import { ErrorBox, Loading } from "./components/ui";
 import { loadNamespaces, t, useT } from "./i18n";
 import { DashboardPage } from "./pages/Dashboard";
@@ -42,6 +41,7 @@ function page<K extends string>(load: () => Promise<Record<K, ComponentType<any>
 }
 const RELOAD_KEY = "vx-chunk-reload";
 
+const SsoTabsLayout = page(() => import("./components/ssoTabs"), "SsoTabsLayout");
 const NotesPage = page(() => import("./pages/Notes"), "NotesPage", ["notesUi"]);
 const ConfigsPage = page(() => import("./pages/Configs"), "ConfigsPage", ["configsUi"]);
 const LinksPage = page(() => import("./pages/Links"), "LinksPage", ["linksUi"]);

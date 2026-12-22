@@ -770,6 +770,9 @@ export interface VaultStatus {
   kdf_memory: number | null;
   kdf_parallelism: number | null;
   kdf_salt: string | null;
+  /** Generation of the user key and the sha256 of its encrypted form (see notes/session.tsx). */
+  key_generation?: number | null;
+  key_fingerprint?: string | null;
   enrolled_at: string | null;
   revision_date: string | null;
   item_count: number;
