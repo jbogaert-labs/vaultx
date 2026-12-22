@@ -394,7 +394,7 @@ async def expire_due(settings: Settings, client_factory=None) -> int:  # type: i
                 if await end_access(db, req_id, factory, "expired", Actor.system("access-expiry")):
                     done += 1
             except Exception:
-                log.exception("Ending temporary access %s failed", req.id)
+                log.exception("Ending temporary access %s failed", req_id)
                 await db.rollback()
     return done
 
