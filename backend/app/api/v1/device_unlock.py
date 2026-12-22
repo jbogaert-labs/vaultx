@@ -1,6 +1,6 @@
-"""Ontgrendelen met Authentik op een apparaat (VaultX Invuller). Zie services/device_unlock.py.
+"""Ontgrendelen met Authentik op een apparaat (Vault-X Invuller). Zie services/device_unlock.py.
 
-Alles hier vraagt een VaultX-sessie in de browser (cookie). Een Bitwarden-token, een Authentik
+Alles hier vraagt een Vault-X-sessie in de browser (cookie). Een Bitwarden-token, een Authentik
 access token of een API-sleutel volstaat nooit; openen vraagt bovendien een sessie die via
 Authentik begon, met MFA en niet te oud.
 """

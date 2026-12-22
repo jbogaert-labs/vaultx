@@ -8,7 +8,7 @@
 
   var t = window.vaultxConnectorI18n({
     en: {
-      title: "VaultX: sign in with Authentik",
+      title: "Vault-X: sign in with Authentik",
       heading: "Sign in with Authentik",
       wait: "One moment: the sign-in goes back to your Bitwarden extension.",
       about: "This page is part of signing in to the Bitwarden extension with Authentik.",
@@ -19,7 +19,7 @@
         "The Bitwarden extension finishes the sign-in and closes this tab. If it does not, close it yourself and open the extension.",
     },
     nl: {
-      title: "VaultX: aanmelden via Authentik",
+      title: "Vault-X: aanmelden via Authentik",
       heading: "Aanmelden via Authentik",
       wait: "Even geduld: de aanmelding gaat terug naar je Bitwarden-extensie.",
       about: "Deze pagina hoort bij het aanmelden van de Bitwarden-extensie via Authentik.",

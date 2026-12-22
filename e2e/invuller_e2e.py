@@ -658,9 +658,9 @@ def vault_steps(ctx, sites: Sites, api: str, account, headers: dict, open_popup,
         page.keyboard.press("Control+V")
         if n < 3:
             what = ("wachtwoord", "verificatiecode")[n - 1]
-            expect(toast).to_have_attribute("aria-label", f"VaultX: {what} klaar om te plakken ({n + 1}/3)")
+            expect(toast).to_have_attribute("aria-label", f"Vault-X: {what} klaar om te plakken ({n + 1}/3)")
             page.wait_for_timeout(400)  # een tweede plak binnen 300 ms telt niet (toets ingedrukt)
-    expect(toast).to_have_attribute("aria-label", "VaultX: alles geplakt, klembord leeggemaakt")
+    expect(toast).to_have_attribute("aria-label", "Vault-X: alles geplakt, klembord leeggemaakt")
     assert page.get_by_label("Veld 1").input_value() == "mfa-user"
     assert page.get_by_label("Veld 2").input_value() == GOOD["mfa"]
     code = page.get_by_label("Veld 3").input_value()
@@ -1026,9 +1026,9 @@ def page_steps(
     site.locator("input[name=password]").press("Enter")
     expect(site.locator("#ok")).to_have_text("Ingelogd op newsite", timeout=15000)
     vraag = site.locator("vaultx-invuller[role=dialog]")
-    expect(vraag).to_have_attribute("aria-label", "VaultX: login opslaan?", timeout=15000)
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: login opslaan?", timeout=15000)
     info = prompt(ctx, site)
-    assert info and "Opslaan in VaultX?" in info["text"], info
+    assert info and "Opslaan in Vault-X?" in info["text"], info
     assert f"new-user op newsite.localhost:{sites.port}" in info["text"], info
     assert set(info["buttons"]) == {"×", "Opslaan", "Niet nu", "Nooit voor deze site"}, info
     assert GOOD["newsite"] not in info["text"]
@@ -1044,7 +1044,7 @@ def page_steps(
     shot(popup, "13-login-opslaan")
     popup.close()
     prompt_click(ctx, site, "Opslaan")
-    wait_until(lambda: "Opgeslagen in VaultX" in prompt_text(ctx, site), "Opgeslagen in VaultX")
+    wait_until(lambda: "Opgeslagen in Vault-X" in prompt_text(ctx, site), "Opgeslagen in Vault-X")
     saved = [c for c in mine(api, headers, account) if c["name"] == "newsite.localhost"]
     assert saved == [
         {
@@ -1087,9 +1087,9 @@ def page_steps(
     site.locator("input[name=password]").press("Enter")
     expect(site.locator("#ok")).to_have_text("Ingelogd op change", timeout=15000)
     vraag = site.locator("vaultx-invuller[role=dialog]")
-    expect(vraag).to_have_attribute("aria-label", "VaultX: wachtwoord bijwerken?", timeout=15000)
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: wachtwoord bijwerken?", timeout=15000)
     info = prompt(ctx, site)
-    assert info and "Wachtwoord bijwerken in VaultX?" in info["text"], info
+    assert info and "Wachtwoord bijwerken in Vault-X?" in info["text"], info
     assert 'Nieuw wachtwoord voor "Wijzigen" (change-user)' in info["text"], info
     assert set(info["buttons"]) == {"×", "Bijwerken", "Niet nu"}, info
     popup = open_popup()
@@ -1125,10 +1125,10 @@ def page_steps(
     site.locator("input[name=password]").press("Enter")
     expect(site.locator("#ok")).to_have_text("Ingelogd op wissel", timeout=15000)
     vraag = site.locator("vaultx-invuller[role=dialog]")
-    expect(vraag).to_have_attribute("aria-label", "VaultX: wachtwoord bijwerken?", timeout=15000)
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: wachtwoord bijwerken?", timeout=15000)
     shot(site, "14-bijwerken-in-de-pagina")
     prompt_click(ctx, site, "Bijwerken")
-    wait_until(lambda: "Bijgewerkt in VaultX" in prompt_text(ctx, site), "Bijgewerkt in VaultX")
+    wait_until(lambda: "Bijgewerkt in Vault-X" in prompt_text(ctx, site), "Bijgewerkt in Vault-X")
     changed = [c for c in mine(api, headers, account) if c["name"] == "Wissel"]
     assert changed[0]["password"] == GOOD["wissel"] and changed[0]["history"] == "wissel-oud", changed
     site.close()
@@ -1140,7 +1140,7 @@ def page_steps(
     site.locator("input[name=password]").press("Enter")
     expect(site.locator("#ok")).to_have_text("Ingelogd op nooit", timeout=15000)
     vraag = site.locator("vaultx-invuller[role=dialog]")
-    expect(vraag).to_have_attribute("aria-label", "VaultX: login opslaan?", timeout=15000)
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: login opslaan?", timeout=15000)
     prompt_click(ctx, site, "Nooit voor deze site")
     expect(vraag).to_have_count(0, timeout=10000)
     assert "nooit.localhost" in worker.evaluate("neverDomains()")
@@ -1168,7 +1168,7 @@ def page_steps(
     site.locator("input[name=password]").press("Enter")
     expect(site.locator("#ok")).to_have_text("Ingelogd op later", timeout=15000)
     vraag = site.locator("vaultx-invuller[role=dialog]")
-    expect(vraag).to_have_attribute("aria-label", "VaultX: login opslaan?", timeout=15000)
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: login opslaan?", timeout=15000)
     wait_until(lambda: badge(sites.url("later")) == "+", "badge met een voorstel")
     prompt_click(ctx, site, "Niet nu")
     expect(vraag).to_have_count(0, timeout=10000)
@@ -1184,10 +1184,10 @@ def page_steps(
     site.locator("input[type=password]").press("Enter")
     expect(site.locator("#ok")).to_have_text("Ingelogd in de app", timeout=15000)
     vraag = site.locator("vaultx-invuller[role=dialog]")
-    expect(vraag).to_have_attribute("aria-label", "VaultX: login opslaan?", timeout=15000)
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: login opslaan?", timeout=15000)
     assert f"spanieuw-user op spanieuw.localhost:{sites.port}" in prompt_text(ctx, site)
     prompt_click(ctx, site, "Opslaan")
-    wait_until(lambda: "Opgeslagen in VaultX" in prompt_text(ctx, site), "Opgeslagen in VaultX")
+    wait_until(lambda: "Opgeslagen in Vault-X" in prompt_text(ctx, site), "Opgeslagen in Vault-X")
     saved = [c for c in mine(api, headers, account) if c["name"] == "spanieuw.localhost"]
     assert [(c["username"], c["password"]) for c in saved] == [("spanieuw-user", GOOD["spanieuw"])], saved
     site.close()
@@ -1549,7 +1549,7 @@ def links_steps(ctx, worker, sites: Sites, web: httpx.Client, open_popup, nav, v
         expect(popup.get_by_role("button", name="Bewaren in Links")).to_have_count(0)
         popup.close()
         reply = worker.evaluate("(url) => linksLookup({ url })", site.url)
-        assert reply == {"enabled": False, "message": "Links staat uit in VaultX (Instellingen > Plugins)."}, reply
+        assert reply == {"enabled": False, "message": "Links staat uit in Vault-X (Instellingen > Plugins)."}, reply
         site.close()
     finally:
         web.put("/api/v1/plugins", json={"changes": {"links": True}}).raise_for_status()
@@ -1860,7 +1860,7 @@ def update_steps(ctx, worker, sites: Sites, api: str, account, headers: dict, vi
     expect(win.get_by_role("heading", name="Passkey bewaren")).to_be_visible()
     expect(win.get_by_text(f"pkmaak.localhost:{sites.port} wil een passkey maken voor pk-nieuw.")).to_be_visible()
     shot(win, "32-passkey-maken")
-    win.get_by_role("button", name="Bewaren in VaultX").click()
+    win.get_by_role("button", name="Bewaren in Vault-X").click()
     expect(site.locator("#created")).to_be_visible(timeout=15000)
     sync = httpx.get(f"{api}/api/sync", headers=headers).json()
     made = [c for c in sync["ciphers"] if (c.get("login") or {}).get("fido2Credentials") and not c.get("deletedDate")]
@@ -2025,13 +2025,13 @@ def main() -> None:
             popup = open_popup(520)
             # Invuller ronde 2 (14/12, punt 2): een http-adres (niet deze computer) weigert ze meteen,
             # nog voor er iets over het netwerk gaat.
-            popup.get_by_label("Adres van VaultX").fill("http://192.0.2.10")
+            popup.get_by_label("Adres van Vault-X").fill("http://192.0.2.10")
             popup.get_by_label("E-mail").fill(EMAIL)
             popup.get_by_label("Master password").fill(MASTER)
             popup.get_by_role("button", name="Aanmelden").click()
             # to_contain_text toont bij een fout de tekst die er wél staat.
-            expect(popup.get_by_role("alert")).to_contain_text("VaultX moet via https bereikbaar zijn.", timeout=15000)
-            popup.get_by_label("Adres van VaultX").fill(api)
+            expect(popup.get_by_role("alert")).to_contain_text("Vault-X moet via https bereikbaar zijn.", timeout=15000)
+            popup.get_by_label("Adres van Vault-X").fill(api)
             popup.get_by_label("E-mail").fill(EMAIL)
             popup.get_by_label("Master password").fill(MASTER)
             shot(popup, "01-instellen")
@@ -2303,7 +2303,7 @@ def main() -> None:
             banner = p.locator("vaultx-invuller")
             expect(banner).to_have_count(1, timeout=15000)
             expect(banner).to_have_attribute(
-                "aria-label", "VaultX: inloggen lukte niet. Wachtwoord klopt niet meer?"
+                "aria-label", "Vault-X: inloggen lukte niet. Wachtwoord klopt niet meer?"
             )
             p.wait_for_timeout(3000)
             assert len(sites.posted("wrong")) == 1, sites.posted("wrong")
@@ -2379,7 +2379,7 @@ def main() -> None:
             popup = open_popup()
             bar = popup.get_by_role("status").filter(has_text="Nieuwe versie")
             expect(bar).to_contain_text(f"Nieuwe versie 9.9.9 beschikbaar (je hebt {version}).", timeout=15000)
-            expect(bar.get_by_role("link", name="Naar Browserextensies in VaultX")).to_have_attribute(
+            expect(bar.get_by_role("link", name="Naar Browserextensies in Vault-X")).to_have_attribute(
                 "href", f"{api}/browserextensies"
             )
             shot(popup, "07b-nieuwe-versie")
@@ -2430,7 +2430,7 @@ def main() -> None:
             worker.evaluate(
                 """(async () => {
                     const bar = VXProfile.pickRoots(await ext.bookmarks.getTree()).balk;
-                    const f = await ext.bookmarks.create({ parentId: bar.id, title: 'VaultX e2e' });
+                    const f = await ext.bookmarks.create({ parentId: bar.id, title: 'Vault-X e2e' });
                     await ext.bookmarks.create({ parentId: f.id, title: 'Grafana', url: 'https://grafana.example.com/' });
                 })()"""
             )
@@ -2453,7 +2453,7 @@ def main() -> None:
             tree = worker.evaluate("ext.bookmarks.getTree().then((t) => VXProfile.readTree(t))")
             assert tree["balk"] == [
                 {
-                    "t": "VaultX e2e",
+                    "t": "Vault-X e2e",
                     "c": [{"t": "Grafana", "u": "https://grafana.example.com/"}],
                 }
             ], tree
@@ -2492,11 +2492,11 @@ def main() -> None:
                 worker.evaluate("sync().catch(() => null)")
             wait_until(lambda: worker.evaluate("status()")["configured"] is False, "de extensie meldt af")
             st = worker.evaluate("status()")
-            assert st["signedOut"] and st["signedOut"].startswith("Je bent afgemeld bij VaultX"), st
+            assert st["signedOut"] and st["signedOut"].startswith("Je bent afgemeld bij Vault-X"), st
             assert worker.evaluate("local.get('vault')") is None  # de kopie met de vorige sleutel is weg
             assert worker.evaluate("local.get('twoFactorRemember')") is None
             popup = open_popup(520)
-            expect(popup.get_by_text("Je bent afgemeld bij VaultX")).to_be_visible()
+            expect(popup.get_by_text("Je bent afgemeld bij Vault-X")).to_be_visible()
             expect(popup.get_by_role("button", name="Aanmelden")).to_be_visible()
             shot(popup, "09-afgemeld-door-vaultx")
             popup.close()

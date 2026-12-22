@@ -26,7 +26,7 @@ describe("summaryText (backlog 215)", () => {
 
   it("zegt hoeveel er nagekeken is", () => {
     expect(summaryText(base)).toBe(
-      "5 van 6 links nagekeken. VaultX kijkt elke link eens per week na; er wordt niets vanzelf verwijderd.",
+      "5 van 6 links nagekeken. Vault-X kijkt elke link eens per week na; er wordt niets vanzelf verwijderd.",
     );
   });
 
@@ -38,6 +38,6 @@ describe("summaryText (backlog 215)", () => {
   });
 
   it("zonder stand enkel de uitleg", () => {
-    expect(summaryText(undefined)).toBe("VaultX kijkt elke link eens per week na; er wordt niets vanzelf verwijderd.");
+    expect(summaryText(undefined)).toBe("Vault-X kijkt elke link eens per week na; er wordt niets vanzelf verwijderd.");
   });
 });

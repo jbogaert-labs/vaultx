@@ -322,7 +322,7 @@ def browser_check(authentik: str, app: TestApp, slug: str, shots: Path | None) -
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "--authentik", default="http://localhost:9000", help="Authentik, voor VaultX én de browser"
+        "--authentik", default="http://localhost:9000", help="Authentik, voor Vault-X én de browser"
     )
     ap.add_argument("--authentik-token", required=True, help="beheertoken (enkel voor de voorbereiding)")
     ap.add_argument("--browser", action="store_true", help="ook aanmelden in Chromium (playwright)")

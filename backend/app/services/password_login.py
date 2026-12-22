@@ -67,7 +67,7 @@ _TEMP_ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
 MFA_REQUIRED_OUTSIDE = N_(
-    "From outside VaultX always asks for a second step after your password. Set up an "
+    "From outside Vault-X always asks for a second step after your password. Set up an "
     "authenticator app or security key on your account page (at home, or after a login through "
     "Authentik)."
 )
@@ -270,8 +270,8 @@ class PasswordLoginService:
                 )
             )
         if not user.is_active:
-            await self._deny(user, actor, "denied", _("account deactivated in VaultX"))
-            raise AuthenticationError(_("This account is deactivated in VaultX"))
+            await self._deny(user, actor, "denied", _("account deactivated in Vault-X"))
+            raise AuthenticationError(_("This account is deactivated in Vault-X"))
         webauthn = WebAuthnService(self.db, self.settings)
         via: str | None = None
         if security_key:
@@ -337,8 +337,8 @@ class PasswordLoginService:
             await self._deny(user, actor, "denied", _("temporary password expired"))
             raise AuthenticationError(_(TEMPORARY_EXPIRED))
         if not user.is_active:
-            await self._deny(user, actor, "denied", _("account deactivated in VaultX"))
-            raise AuthenticationError(_("This account is deactivated in VaultX"))
+            await self._deny(user, actor, "denied", _("account deactivated in Vault-X"))
+            raise AuthenticationError(_("This account is deactivated in Vault-X"))
         check_password_policy(self.settings, new_password, user)
         if await run_in_threadpool(verify_password, new_password, user.password_hash):
             raise InvalidOperationError(_("Choose a password other than the temporary one"))
@@ -392,8 +392,8 @@ class PasswordLoginService:
             await self._deny(user, actor, "failure", _("wrong password"), locked=locked)
             raise AuthenticationError(_(WRONG_CREDENTIALS))
         if not user.is_active:
-            await self._deny(user, actor, "denied", _("account deactivated in VaultX"))
-            raise AuthenticationError(_("This account is deactivated in VaultX"))
+            await self._deny(user, actor, "denied", _("account deactivated in Vault-X"))
+            raise AuthenticationError(_("This account is deactivated in Vault-X"))
         if user.password_temporary_until is not None and user.password_temporary_until <= now:
             # Wie dit ziet, kende het tijdelijke wachtwoord al: geen lek.
             await self._deny(user, actor, "denied", _("temporary password expired"))
@@ -457,7 +457,7 @@ class LoginSecurityKeyService:
         if user.password_hash is None:
             raise InvalidOperationError(
                 _(
-                    "Your account has no VaultX password. Whoever logs in through Authentik sets up "
+                    "Your account has no Vault-X password. Whoever logs in through Authentik sets up "
                     "their security key in Authentik."
                 )
             )
@@ -552,7 +552,7 @@ class LoginSecurityKeyService:
         user = await self.db.get(User, p.user.id, with_for_update=True)
         assert user is not None
         if user.password_hash is None:
-            raise InvalidOperationError(_("Your account has no VaultX password"))
+            raise InvalidOperationError(_("Your account has no Vault-X password"))
         try:
             cred = await self.webauthn.register(user.id, SCOPE_LOGIN, name, credential)
         except WebAuthnError as exc:

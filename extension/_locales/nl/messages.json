@@ -1,12 +1,12 @@
 {
   "extDescription": {
-    "message": "Je VaultX-kluis in de browser: invullen, opslaan, zoeken, bewerken, Send en generator. Synct bladwijzers versleuteld via VaultX."
+    "message": "Je Vault-X-kluis in de browser: invullen, opslaan, zoeken, bewerken, Send en generator. Synct bladwijzers versleuteld via Vault-X."
   },
   "actionTitle": {
-    "message": "VaultX Invuller"
+    "message": "Vault-X Invuller"
   },
   "cmdOpen": {
-    "message": "VaultX Invuller openen"
+    "message": "Vault-X Invuller openen"
   },
   "cmdAutofill": {
     "message": "Login invullen op deze pagina"

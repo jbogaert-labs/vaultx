@@ -34,14 +34,14 @@ api_router = APIRouter(prefix="/api", tags=["bitwarden-api"], dependencies=[Depe
 
 
 def _to_login(code: str) -> RedirectResponse:
-    """Een fout vóór Authentik: de loginpagina van VaultX legt uit wat er mis is (relatief adres)."""
+    """Een fout vóór Authentik: de loginpagina van Vault-X legt uit wat er mis is (relatief adres)."""
     return RedirectResponse(f"/login?{urlencode({'error': code})}", status_code=303)
 
 
 @router.get("/sso/prevalidate", summary="Bitwarden apps via Authentik: is single sign-on possible here?")
 async def prevalidate(settings: SettingsDep, domainHint: Annotated[str, Query(max_length=256)] = "") -> Any:  # noqa: N803
     """De apps vragen dit vóór ze de browser openen. De SSO-identificatie (``domainHint``) maakt
-    niet uit: VaultX kent één identity provider. Het token gaat als ``ssoToken`` mee naar
+    niet uit: Vault-X kent één identity provider. Het token gaat als ``ssoToken`` mee naar
     authorize en wordt daar niet gebruikt (zoals bij Vaultwarden)."""
     if not plugins.is_enabled(bitwarden_sso.PLUGIN, settings):
         return JSONResponse(api_error_json(_(bitwarden_sso.OFF)), status_code=400)
@@ -65,7 +65,7 @@ async def authorize(
     code_challenge: Annotated[str, Query(max_length=128)] = "",
     code_challenge_method: Annotated[str, Query(max_length=16)] = "",
 ) -> Response:
-    """``scope``, ``response_mode``, ``domain_hint`` en ``ssoToken`` sturen de apps ook mee; VaultX
+    """``scope``, ``response_mode``, ``domain_hint`` en ``ssoToken`` sturen de apps ook mee; Vault-X
     heeft ze niet nodig."""
     if not plugins.is_enabled(bitwarden_sso.PLUGIN, settings):
         return _to_login("bitwarden_sso_off")
@@ -142,7 +142,7 @@ async def verified_domains(settings: SettingsDep, body: SsoEmailIn | None = None
         "object": "list",
         "data": [
             {
-                "organizationName": "VaultX",
+                "organizationName": "Vault-X",
                 "organizationIdentifier": bitwarden_sso.IDENTIFIER,
                 "domainName": domain,
                 "object": "verifiedOrganizationDomainSsoDetails",

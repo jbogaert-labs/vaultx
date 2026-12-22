@@ -5,11 +5,11 @@ controleert login, groepmapping, organisatie- en teambeheer, de auditketen,
 uitloggen (RP-initiated logout) en back-channel logout.
 
 ```bash
-# 1. Authentik met de VaultX-blueprint (alice = beheerder, bob = lid)
+# 1. Authentik met de Vault-X-blueprint (alice = beheerder, bob = lid)
 docker compose -f docker/authentik/compose.yml up -d
 #    wacht tot http://localhost:9000/application/o/vaultx/.well-known/openid-configuration 200 geeft
 
-# 2. VaultX-backend en UI op http://localhost:8080, met deze instellingen:
+# 2. Vault-X-backend en UI op http://localhost:8080, met deze instellingen:
 #    VAULTX_PUBLIC_URL=http://localhost:8080
 #    VAULTX_OIDC_ISSUER=http://localhost:9000/application/o/vaultx/
 #    VAULTX_OIDC_CLIENT_ID=vaultx-dev
@@ -18,7 +18,7 @@ docker compose -f docker/authentik/compose.yml up -d
 #    De backend moet op poort 8000 van de host luisteren (back-channel logout vanuit Authentik).
 #    Bijvoorbeeld: backend met uvicorn op de host en `npm run dev -- --port 8080` voor de UI.
 
-# 3. Test draaien (lege VaultX-database)
+# 3. Test draaien (lege Vault-X-database)
 pip install playwright && playwright install chromium
 python e2e/authentik_e2e.py ./e2e-shots
 ```
@@ -27,7 +27,7 @@ python e2e/authentik_e2e.py ./e2e-shots
 
 `npm_e2e.py` maakt in NPM een reeks proxy hosts onder `.vaultx-e2e.test` aan
 (officieel Authentik-patroon, access list met "Satisfy Any", labels, een host
-met een nginx-fout) en controleert wat de VaultX-connector eruit afleidt. Op
+met een nginx-fout) en controleert wat de Vault-X-connector eruit afleidt. Op
 een verse NPM maakt het script eerst de eerste gebruiker aan. CI draait dit
 tegen NPM 2.16.0.
 
@@ -40,9 +40,9 @@ cd backend && python ../e2e/npm_e2e.py http://localhost:81 admin@example.com een
 python ../e2e/npm_e2e.py http://localhost:81 admin@example.com een-lang-wachtwoord --seed-only
 ```
 
-`npm_write_e2e.py` test het zetten van Authentik-bescherming via VaultX. Het
+`npm_write_e2e.py` test het zetten van Authentik-bescherming via Vault-X. Het
 start een nep-outpost (die ook de applicatie achter NPM speelt), een
-nep-Authentik (OIDC) en de VaultX-backend, maakt hosts aan onder
+nep-Authentik (OIDC) en de Vault-X-backend, maakt hosts aan onder
 `.vaultx-write-e2e.test` (HTTP, HTTPS met eigen certificaat, een extra custom
 location, een access list op "Satisfy Any") en controleert via NPM's
 proxypoorten: bescherming zetten (zonder sessie naar Authentik, met sessie de
@@ -66,8 +66,8 @@ VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
 
 `authentik_npm_e2e.py` test "Beschermen met Authentik" in één stap. Het maakt
 met het beheertoken van Authentik een serviceaccount met enkel de rechten uit
-docs/npm.md (sectie 6) en start VaultX met dát token. Dan: outposts opvragen,
-een host beschermen met toegang voor de organisatie (VaultX maakt provider,
+docs/npm.md (sectie 6) en start Vault-X met dát token. Dan: outposts opvragen,
+een host beschermen met toegang voor de organisatie (Vault-X maakt provider,
 applicatie, groepsbinding en outpost-toewijzing aan en controleert met de
 echte ingebouwde outpost), met `--browser` aanmelden in Chromium (alice, lid
 van `vaultx:<org>`, komt bij de app; eve wordt door Authentik geweigerd), een
@@ -93,12 +93,12 @@ VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
   --authentik http://localhost:9000 --authentik-token <beheertoken> --http-port 8080 --browser
 ```
 
-# End-to-end test: de rechten van VaultX in Authentik
+# End-to-end test: de rechten van Vault-X in Authentik
 
 `authentik_rechten_e2e.py` importeert de blueprint `deploy/authentik/vaultx-rechten.yaml` zoals
 in docs/toegang.md (Blueprints > Import) en kijkt na dat elke rol precies de rechten uit het
 bestand heeft (een naam die deze Authentik-versie niet kent, laat de import falen). Met een
-token van het serviceaccount `vaultx-serviceaccount` (enkel de rol VaultX) leest het daarna de
+token van het serviceaccount `vaultx-serviceaccount` (enkel de rol Vault-X) leest het daarna de
 kaarten op Toegang en de opruimlijst zonder ontbrekende rechten, zet het iemand in een groep en
 weer eruit (Teams naar Authentik) en past het een app aan (SSO-beheer). Een herstellink lukt pas
 met de rol "VaultX herstellink" erbij. Geen NPM of database nodig.
@@ -111,12 +111,12 @@ python ../e2e/authentik_rechten_e2e.py --authentik http://localhost:9000 --authe
 # End-to-end test: iemand uitnodigen via Authentik
 
 `authentik_invite_e2e.py` importeert de blueprint `deploy/authentik/vaultx-uitnodiging.yaml` (de
-inschrijvingsflow) zoals in docs/teams-authentik.md en start VaultX met een serviceaccount dat enkel de
-rechten van de rol "VaultX uitnodigen" heeft. Zonder groep van het team maakt VaultX geen uitnodiging;
+inschrijvingsflow) zoals in docs/teams-authentik.md en start Vault-X met een serviceaccount dat enkel de
+rechten van de rol "VaultX uitnodigen" heeft. Zonder groep van het team maakt Vault-X geen uitnodiging;
 met de groep erbij wel, en het token van de link staat in geen lijst of auditregel. Chromium opent de
 link: e-mail en naam staan al ingevuld, na het inschrijven zit de nieuwe gebruiker in de groep van het
 team en is de uitnodiging weg; dezelfde link een tweede keer weigert Authentik. Daarna een uitnodiging
-intrekken en de blueprint met Nederlandse teksten uit VaultX importeren. Nodig: een database
+intrekken en de blueprint met Nederlandse teksten uit Vault-X importeren. Nodig: een database
 (`VAULTX_DATABASE_URL`) en Playwright met Chromium, geen NPM.
 
 ```bash
@@ -126,7 +126,7 @@ python ../e2e/authentik_invite_e2e.py --authentik http://localhost:9000 --authen
 
 # End-to-end test met de officiële Bitwarden CLI
 
-`bitwarden_e2e.py` start zelf een nep-Authentik (OIDC) en de VaultX-backend met
+`bitwarden_e2e.py` start zelf een nep-Authentik (OIDC) en de Vault-X-backend met
 een zelfondertekend TLS-certificaat (de clients weigeren `http://`). Het
 activeert een kluis met exact de browsercode van de webinterface
 (`frontend/src/vault/crypto.ts`, via Node) en doet daarna met `bw`: login, sync,
@@ -152,9 +152,9 @@ Vereist Node 22 of nieuwer en een lege database.
 
 `autologin_e2e.py` test de automatische login. Het maakt in Authentik een
 serviceaccount met enkel de rechten uit docs/autologin.md, groepen en drie
-gebruikers, start VaultX met dat token en richt via de VaultX-API de login in:
+gebruikers, start Vault-X met dat token en richt via de Vault-X-API de login in:
 provider, applicatie en groepsbinding in Authentik. De test speelt zelf de app:
-een kleine OIDC-client op localhost die de instellingen uit VaultX krijgt,
+een kleine OIDC-client op localhost die de instellingen uit Vault-X krijgt,
 bezoekers zonder sessie meteen naar Authentik stuurt en het ID-token
 controleert. Met `--browser`: carol meldt zich eerst bij Authentik aan en zit
 daarna meteen in de app (geen aanmeldstap), alice komt via de
@@ -170,7 +170,7 @@ VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
 
 `publish_e2e.py` gebruikt dezelfde opstelling als `authentik_npm_e2e.py`, maar
 NPM moet ook https aanbieden (in CI op 8443: `--https-port 8443`). Het zet in NPM enkel een self-signed
-wildcardcertificaat `*.vaultx-pub-e2e.test`; de hosts maakt VaultX zelf aan.
+wildcardcertificaat `*.vaultx-pub-e2e.test`; de hosts maakt Vault-X zelf aan.
 Het test: certificaten zonder sleutels opvragen, een app publiceren over https
 met Authentik, thema en headers (met `--browser`: alice komt binnen en ziet het
 thema, eve wordt geweigerd), een app zonder Authentik over http (thema en
@@ -222,7 +222,7 @@ VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
 # Meteen ingelogd via Authentik (echte Authentik, Chromium)
 
 `sso_e2e.py` maakt in Authentik (met het beheertoken) een OAuth2/OpenID-provider
-en applicatie voor VaultX zelf en start de backend met de gebouwde
+en applicatie voor Vault-X zelf en start de backend met de gebouwde
 webinterface. Het controleert: zonder Authentik-sessie een stille poging
 (`prompt=none`) en dan de loginpagina (geen lus, geen mislukte login in de
 auditlog); aangemeld bij Authentik meteen binnen zonder klik en zonder
@@ -236,15 +236,15 @@ VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
   python e2e/sso_e2e.py --authentik http://localhost:9000 --authentik-token <beheertoken> ./sso-shots
 ```
 
-# Kluis openen met Authentik (VaultX Invuller, echte Authentik)
+# Kluis openen met Authentik (Vault-X Invuller, echte Authentik)
 
 `device_unlock_e2e.py` geeft een Authentik-gebruiker een authenticator-app
 (via `docker exec` in de container van de Authentik-server, `--ak-container`,
-standaard `ak-server`), meldt die met MFA aan bij VaultX en stelt de extensie
+standaard `ak-server`), meldt die met MFA aan bij Vault-X en stelt de extensie
 in. Het controleert: na het ontgrendelen met het master password registreert
 de extensie zich; zelf vergrendeld blijft dicht; na het slot van 12 uur en
-zonder VaultX-sessie opent de extensie de kluis stil via Authentik en vult in;
-zonder MFA weigert VaultX en zegt de extensie waarom; een ingetrokken apparaat
+zonder Vault-X-sessie opent de extensie de kluis stil via Authentik en vult in;
+zonder MFA weigert Vault-X en zegt de extensie waarom; een ingetrokken apparaat
 vraagt het master password; en met Authentik gestopt werkt het master password
 gewoon. Het script stopt en start de Authentik-server zelf.
 

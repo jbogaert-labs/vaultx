@@ -68,7 +68,7 @@ def _unreachable(reason: str) -> LeakcheckUnreachable:
 def _message(reason: str) -> str:
     return _(
         (
-            "Leak check not reachable: VaultX can't reach Have I Been Pwned (api.pwnedpasswords.com) "
+            "Leak check not reachable: Vault-X can't reach Have I Been Pwned (api.pwnedpasswords.com) "
             "({reason}). Let the nodes reach that address, or turn off the leak check at Settings > "
             "Integrations."
         ),

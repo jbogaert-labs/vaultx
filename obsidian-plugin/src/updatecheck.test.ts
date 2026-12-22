@@ -37,7 +37,7 @@ describe("latestRelease", () => {
     expect(notes[0].url).toBe("https://vaultx.example/obsidian/vaultx-sync/versie.json");
   });
 
-  it("zegt niets bij een fout, een oudere VaultX (index.html) of een rare versie", async () => {
+  it("zegt niets bij een fout, een oudere Vault-X (index.html) of een rare versie", async () => {
     const server = "https://vaultx.example";
     expect(await latestRelease(fake(404, "niet gevonden"), server, "vaultx-notes")).toBeNull();
     expect(await latestRelease(fake(200, "<!doctype html><html>"), server, "vaultx-notes")).toBeNull();
@@ -66,7 +66,7 @@ describe("melding", () => {
     expect(updateNotice("vaultx-ssh-agent", "0.2.0", server, release("0.3.0"))).toBe(
       `Nieuwe versie 0.3.0 van vaultx-ssh-agent (je hebt 0.2.0): download https://vaultx.example/ssh/vaultx-ssh-agent.mjs (sha256 ${SHA}) en start opnieuw.`,
     );
-    const notes = { name: "VaultX Sync", version: "0.3.0", files: {} };
+    const notes = { name: "Vault-X Sync", version: "0.3.0", files: {} };
     expect(updateNotice("vaultx-notes", "0.2.4", server, notes)).toBe(
       "Nieuwe versie 0.3.0 van vaultx-notes (je hebt 0.2.4): download https://vaultx.example/obsidian/vaultx-sync/vaultx-notes.mjs en start opnieuw.",
     );

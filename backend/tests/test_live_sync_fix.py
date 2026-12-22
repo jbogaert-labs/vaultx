@@ -117,7 +117,7 @@ async def test_fix_from_the_system_page(admin, make_client, fake_npm):
 
     # Enkel de host van VaultX zelf.
     r = await admin.post_json(f"/api/v1/system/live-sync/npm/{conn['id']}/61/preview", {})
-    assert r.status_code == 422 and "bedient VaultX niet" in r.json()["detail"]
+    assert r.status_code == 422 and "bedient Vault-X niet" in r.json()["detail"]
 
     # NPM beheren mag het blok daarna aanpassen of weghalen (geen beschermd VaultX-blok).
     org_base = f"/api/v1/organizations/{conn['organization_id']}/npm-connections/{conn['id']}"

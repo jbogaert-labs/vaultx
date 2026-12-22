@@ -136,4 +136,4 @@ async def test_notice_when_password_sign_in_was_locked(make_client):
     await _locked(me)
     r = (await c.get(NOTICES)).json()
     [n] = [n for n in r["notices"] if n["kind"] == "account_locked"]
-    assert n["title"] == "Aanmelden met je VaultX-wachtwoord werd vergrendeld"
+    assert n["title"] == "Aanmelden met je Vault-X-wachtwoord werd vergrendeld"

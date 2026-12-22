@@ -65,7 +65,7 @@ RELEASES = [
     {"tag_name": "v99.1.0-rc.1", "name": "RC", "body": "rc", "prerelease": True, "draft": False},
     {
         "tag_name": "v99.0.0",
-        "name": "VaultX 99",
+        "name": "Vault-X 99",
         "body": "## Nieuw\n- alles",
         "prerelease": False,
         "draft": False,

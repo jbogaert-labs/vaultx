@@ -442,7 +442,7 @@ class Settings(BaseSettings):
             found.append(_("VAULTX_COOKIE_SECURE=false: the session cookie also goes over http"))
         if self.public_url.startswith("http://"):
             found.append(
-                _("VAULTX_PUBLIC_URL starts with http://: VaultX should only be reachable over HTTPS")
+                _("VAULTX_PUBLIC_URL starts with http://: Vault-X should only be reachable over HTTPS")
             )
         if not self.oidc_verify_tls:
             found.append(_("VAULTX_OIDC_VERIFY_TLS=false: the TLS certificate of Authentik is not verified"))

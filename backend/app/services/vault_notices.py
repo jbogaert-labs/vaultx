@@ -171,7 +171,7 @@ class VaultNotices:
                 "account_locked",
                 "warn",
                 at,
-                _("Password sign-in to your VaultX account was locked"),
+                _("Password sign-in to your Vault-X account was locked"),
                 _(
                     "Too many wrong passwords{where}; sign-in with your password was blocked for a while. If "
                     "it wasn't you, change your password and turn on a second step.",

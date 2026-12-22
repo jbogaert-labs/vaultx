@@ -363,7 +363,7 @@ def make_plan(
     elif action == "renew":
         assert current is not None
         if current.get("provider") != "letsencrypt":
-            plan.block("not_letsencrypt", _("VaultX can only have Let's Encrypt certificates renewed."))
+            plan.block("not_letsencrypt", _("Vault-X can only have Let's Encrypt certificates renewed."))
         plan.steps.append(
             _("Have certificate {label} renewed at Let's Encrypt through NPM", label=plan.label)
         )
@@ -491,7 +491,7 @@ def _plan_update(
         plan.warn(
             "protected_domain_change",
             _(
-                "VaultX put Authentik protection on this host with the old domain name. Remove the "
+                "Vault-X put Authentik protection on this host with the old domain name. Remove the "
                 "protection and set it again, so the Authentik provider knows the new domain name."
             ),
         )
@@ -528,7 +528,7 @@ def _plan_delete(plan: ManagePlan, inv: Inventory, current: dict[str, Any]) -> N
             plan.block(
                 "published_by_vaultx",
                 _(
-                    "VaultX published this host as an app. Use 'Unpublish' on the app, so VaultX also "
+                    "Vault-X published this host as an app. Use 'Unpublish' on the app, so Vault-X also "
                     "cleans up Authentik and the catalog."
                 ),
             )
@@ -536,8 +536,8 @@ def _plan_delete(plan: ManagePlan, inv: Inventory, current: dict[str, Any]) -> N
             plan.block(
                 "protected_by_vaultx",
                 _(
-                    "VaultX put Authentik protection on this host. Remove that first on the host, so "
-                    "VaultX also cleans up the provider and application in Authentik."
+                    "Vault-X put Authentik protection on this host. Remove that first on the host, so "
+                    "Vault-X also cleans up the provider and application in Authentik."
                 ),
             )
     if kind == "certificate":
@@ -608,7 +608,7 @@ def expect_maintenance(plan: ManagePlan, maintenance: MaintenanceExpect) -> None
         "the maintenance page (503 with Retry-After {retry_after})", retry_after=maintenance.retry_after
     )
     if not maintenance.strict:
-        plan.expect += _(", or the app itself if VaultX is on your LAN")
+        plan.expect += _(", or the app itself if Vault-X is on your LAN")
 
 
 def _set_expect(plan: ManagePlan, after: dict[str, Any]) -> None:
@@ -937,7 +937,7 @@ def _plan_certificate_create(plan: ManagePlan, inv: Inventory, data: dict[str, A
         plan.label = nice or _("own certificate")
         plan.steps += [
             _("Create own certificate '{nice}' in NPM", nice=nice),
-            _("Upload certificate and key; if that fails, VaultX removes the empty certificate again"),
+            _("Upload certificate and key; if that fails, Vault-X removes the empty certificate again"),
         ]
     else:
         plan.block("bad_provider", _("Choose Let's Encrypt or your own certificate."))
@@ -987,7 +987,7 @@ def guard_config(plan: ManagePlan, before: str, after: str, where: str, confirm:
             "managed_block_changed",
             _(
                 (
-                    "The VaultX block 'vaultx:{label}' in {where} was changed or removed. VaultX manages "
+                    "The Vault-X block 'vaultx:{label}' in {where} was changed or removed. Vault-X manages "
                     "that block itself (Authentik protection or publishing an app); change it there."
                 ),
                 label=label,

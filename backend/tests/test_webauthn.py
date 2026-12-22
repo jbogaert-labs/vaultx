@@ -24,7 +24,7 @@ async def add_vault_key(
     )
     assert r.status_code == 200, r.text
     options = r.json()["options"]
-    assert options["rp"] == {"name": "VaultX", "id": "testserver"}
+    assert options["rp"] == {"name": "Vault-X", "id": "testserver"}
     assert options["authenticatorSelection"]["residentKey"] == "discouraged"
     r = await c.post_json(f"{VAULT}/2fa/security-keys", {"name": name, "credential": key.create(options)})
     assert r.status_code == 201, r.text

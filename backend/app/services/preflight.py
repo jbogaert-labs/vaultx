@@ -71,7 +71,7 @@ def _backend(root: Path) -> Path:
     if not (backend / "alembic" / "versions").is_dir() or not (backend / "requirements.txt").is_file():
         raise PreflightError(
             _(
-                "{root} is not a VaultX checkout (backend/alembic and backend/requirements.txt are missing)",
+                "{root} is not a Vault-X checkout (backend/alembic and backend/requirements.txt are missing)",
                 root=root,
             )
         )
@@ -223,7 +223,7 @@ def unpack_bundle(data: bytes) -> Iterator[Path]:
             dest.write_bytes(src.read())
         if len(prefixes) != 1:
             raise PreflightError(
-                _("Bundle must contain exactly one VaultX checkout (backend/requirements.txt)")
+                _("Bundle must contain exactly one Vault-X checkout (backend/requirements.txt)")
             )
         root = out.joinpath(*Path(prefixes.pop()).parts)
         if not (root / "backend" / "alembic" / "versions").is_dir():
@@ -378,7 +378,7 @@ def compare(
     if removed:
         notes.append(
             _(
-                "Back to older code: the database stays at the newer migration. VaultX then reads, but "
+                "Back to older code: the database stays at the newer migration. Vault-X then reads, but "
                 "refuses writes (schema guard) until the newer code is back. No downgrade without a "
                 "backup."
             )
@@ -554,12 +554,12 @@ def scan_text(scan: dict[str, Any]) -> str:
 def render(r: dict[str, Any]) -> str:
     lines = [
         _(
-            "Now:    VaultX {version}, migration {value}",
+            "Now:    Vault-X {version}, migration {value}",
             version=r["current"]["version"],
             value=", ".join(r["current"]["migrations"]),
         ),
         _(
-            "Later:  VaultX {version}, migration {value}",
+            "Later:  Vault-X {version}, migration {value}",
             version=r["target"]["version"],
             value=", ".join(r["target"]["migrations"]),
         ),

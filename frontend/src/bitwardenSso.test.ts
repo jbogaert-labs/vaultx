@@ -69,13 +69,13 @@ describe("startBitwardenSso", () => {
   it("toont waarom het niet kan (plugin uit)", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => new Response(JSON.stringify({ message: "Inloggen ... staat uit in VaultX." }), { status: 400 })),
+      vi.fn(async () => new Response(JSON.stringify({ message: "Inloggen ... staat uit in Vault-X." }), { status: 400 })),
     );
     const root = document.createElement("div");
     const go = vi.fn();
     await startBitwardenSso(CLI_HASH, root, go);
     expect(go).not.toHaveBeenCalled();
-    expect(root.querySelector("[role=alert]")?.textContent).toBe("Inloggen ... staat uit in VaultX.");
+    expect(root.querySelector("[role=alert]")?.textContent).toBe("Inloggen ... staat uit in Vault-X.");
   });
 
   it("onvolledige vraag: uitleg, geen aanvraag", async () => {

@@ -263,11 +263,11 @@ def main() -> None:
                 "groups": [],
             }
             ak.goto(f"{ui}/auth/login?next=/")
-            expect(ak.get_by_text("VaultX kent dat account nog niet")).to_be_visible()
+            expect(ak.get_by_text("Vault-X kent dat account nog niet")).to_be_visible()
             assert ak.request.get(f"{ui}/api/v1/me").status == 401
             shot(ak, "12-onbekend-authentik-account")
             # Standaard geen nieuwe accounts via Authentik: enkel koppelen (backlog 1/12).
-            expect(ak.get_by_role("button", name="Nieuw VaultX-account maken")).to_have_count(0)
+            expect(ak.get_by_role("button", name="Nieuw Vault-X-account maken")).to_have_count(0)
             ak.get_by_role("link", name="Koppelen aan mijn bestaande account").click()
             ak.get_by_label("Gebruikersnaam of e-mail").fill("jordan")
             ak.get_by_label("Wachtwoord", exact=True).fill(JORDAN_PW)

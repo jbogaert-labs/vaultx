@@ -1,12 +1,12 @@
 {
   "extDescription": {
-    "message": "Your VaultX vault in the browser: fill, save, search, edit, Send and generator. Syncs bookmarks via VaultX, encrypted."
+    "message": "Your Vault-X vault in the browser: fill, save, search, edit, Send and generator. Syncs bookmarks via Vault-X, encrypted."
   },
   "actionTitle": {
-    "message": "VaultX Invuller"
+    "message": "Vault-X Invuller"
   },
   "cmdOpen": {
-    "message": "Open VaultX Invuller"
+    "message": "Open Vault-X Invuller"
   },
   "cmdAutofill": {
     "message": "Fill a login on this page"

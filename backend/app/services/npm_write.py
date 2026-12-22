@@ -221,7 +221,7 @@ class NpmWriteService:
             plan.block(
                 "write_disabled",
                 _(
-                    "Writing to this NPM is off. Turn on 'VaultX may change' on the connection; the "
+                    "Writing to this NPM is off. Turn on 'Vault-X may change' on the connection; the "
                     "NPM account then needs 'Proxy Hosts: Manage'."
                 ),
             )
@@ -288,7 +288,7 @@ class NpmWriteService:
         if target is None and not plan.blocked:
             plan.warn(
                 "no_probe",
-                _("The host only has wildcard domains; VaultX can't check the result itself."),
+                _("The host only has wildcard domains; Vault-X can't check the result itself."),
             )
         view = PlanView(plan=plan, domain=host.primary_domain, probe=target)
         if action == "protect":
@@ -303,7 +303,7 @@ class NpmWriteService:
                         "authentik_api_missing",
                         _(
                             (
-                                "The Authentik API is not set up (Integrations > Authentik API); VaultX "
+                                "The Authentik API is not set up (Integrations > Authentik API); Vault-X "
                                 "can't clean up the Authentik objects: {value}."
                             ),
                             value=previous.leftovers(),
@@ -322,9 +322,9 @@ class NpmWriteService:
             plan.info(
                 "authentik_manual",
                 _(
-                    "VaultX creates nothing in Authentik: provide a proxy provider in forward-auth "
+                    "Vault-X creates nothing in Authentik: provide a proxy provider in forward-auth "
                     "mode on your outpost yourself, or choose an outpost on the connection to let "
-                    "VaultX do it."
+                    "Vault-X do it."
                 ),
             )
             return
@@ -333,7 +333,7 @@ class NpmWriteService:
                 "authentik_api_missing",
                 _(
                     "The connection has an Authentik outpost, but the Authentik API is not set up on "
-                    "the VaultX server (Integrations > Authentik API)."
+                    "the Vault-X server (Integrations > Authentik API)."
                 ),
             )
             return
@@ -366,7 +366,7 @@ class NpmWriteService:
         ctx = await self._ak_context(org_id, host)
         use_authentik = action == "protect" and bool(conn.authentik_outpost_pk)
         if use_authentik and not self.settings.authentik_api_enabled:
-            raise InvalidOperationError(_("The Authentik API is not set up on the VaultX server"))
+            raise InvalidOperationError(_("The Authentik API is not set up on the Vault-X server"))
         ctx["use_authentik"] = use_authentik
         ctx["access"] = access
         if not conn.write_enabled:
@@ -376,7 +376,7 @@ class NpmWriteService:
         for stale in await self.changes.stale_running(conn.id, host.npm_id, now - STALE_AFTER):
             stale.status = NpmChangeStatus.interrupted.value
             stale.finished_at = now
-            stale.message = _("Interrupted (did VaultX restart during the change?). Check the host in NPM.")
+            stale.message = _("Interrupted (did Vault-X restart during the change?). Check the host in NPM.")
         change = self.changes.add(
             NpmChange(
                 organization_id=org_id,
@@ -451,14 +451,14 @@ class NpmWriteService:
         before_probe: ProbeResult | None = None
         if verify:
             if target is None:
-                raise _Abort(_("VaultX can't check this host (only wildcard domains). Run without a check."))
+                raise _Abort(_("Vault-X can't check this host (only wildcard domains). Run without a check."))
             before_probe = await self.prober(target)
             result["probe_before"] = before_probe.as_dict()
             if before_probe.error:
                 raise _Abort(
                     _(
                         (
-                            "VaultX can't reach the host to check the result ({url}: {error}). Set the "
+                            "Vault-X can't reach the host to check the result ({url}: {error}). Set the "
                             "check address on the connection, or run without a check."
                         ),
                         url=before_probe.url,
@@ -548,7 +548,7 @@ class NpmWriteService:
                 ) from exc
             raise _Abort(
                 _(
-                    "Authentik: {message} What VaultX already created is gone again; NPM was not changed.",
+                    "Authentik: {message} What Vault-X already created is gone again; NPM was not changed.",
                     message=exc.message,
                 )
             ) from exc
@@ -575,7 +575,7 @@ class NpmWriteService:
             ak["undone"] = True
             if result.get("status") == NpmChangeStatus.rolled_back.value:
                 result["message"] += _(
-                    " What VaultX created in Authentik is gone again too ({leftovers}).", leftovers=leftovers
+                    " What Vault-X created in Authentik is gone again too ({leftovers}).", leftovers=leftovers
                 )
 
     async def _cleanup_authentik(self, ctx: dict[str, Any], result: dict[str, Any]) -> None:
@@ -651,10 +651,10 @@ class NpmWriteService:
         else:
             result["message"] = _("Authentik protection was removed.")
         if not verify:
-            result["message"] += _(" Not checked: VaultX didn't reach the host afterwards.")
+            result["message"] += _(" Not checked: Vault-X didn't reach the host afterwards.")
         if drift:
             result["message"] += _(
-                " Note: NPM doesn't show exactly what VaultX wrote; check the host in NPM."
+                " Note: NPM doesn't show exactly what Vault-X wrote; check the host in NPM."
             )
         return current
 
@@ -814,7 +814,7 @@ class NpmWriteService:
         conn, host = await self._load(p, org_id, conn_id, host_id, "access")
         row = await self.protections.for_host(conn.id, host.npm_id)
         if row is None:
-            raise InvalidOperationError(_("VaultX didn't protect this host with Authentik"))
+            raise InvalidOperationError(_("Vault-X didn't protect this host with Authentik"))
         ctx = await self._ak_context(org_id, host)
         state = AkState.from_row(row)
         access = access or state.access  # zonder keuze: de huidige toegang nalezen (en herstellen)
@@ -830,7 +830,7 @@ class NpmWriteService:
             view.plan.block(
                 "authentik_api_missing",
                 _(
-                    "The Authentik API is not set up (Integrations > Authentik API); VaultX can't "
+                    "The Authentik API is not set up (Integrations > Authentik API); Vault-X can't "
                     "change the access."
                 ),
             )

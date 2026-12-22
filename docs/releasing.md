@@ -15,7 +15,7 @@ The owner publishes the release in GitHub's web interface; no workflow creates o
    description.
 3. **Check**: `.github/scripts/leak-scan.sh --release` (CI runs it on every PR and on `main`): the
    changelog section of the current version and the leak scan below.
-4. **Release**: *Releases > Draft a new release*, new tag `v0.9.0` on `main`, title `VaultX v0.9.0`,
+4. **Release**: *Releases > Draft a new release*, new tag `v0.9.0` on `main`, title `Vault-X v0.9.0`,
    the section from `CHANGELOG.md` as description, and *Publish release*. A pre-release
    (`1.0.0-rc.1`, or the *Set as a pre-release* box) does not get `:latest`.
 5. **Images and docs**: `.github/workflows/release.yml` checks that the tag equals `__version__`,
@@ -72,7 +72,7 @@ without published images: build them, push them to your own registry and pass
 
 ## Screenshots and demo GIF
 
-`e2e/demo_media.py` starts VaultX with an empty test database and made-up demo data (user *Alex
+`e2e/demo_media.py` starts Vault-X with an empty test database and made-up demo data (user *Alex
 Demo*, items for `example.com`, sample notes, links) and writes `docs/assets/screenshots/{en,nl}/*.png`
 and with `--gif` also `demo.gif` (needs ffmpeg). The README uses `dashboard`, `my-apps`, `vault`,
 `sso-overview` and `browser-extensions`, the docs site also `demo.gif`. The SSO overview and My apps

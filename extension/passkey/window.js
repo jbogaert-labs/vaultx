@@ -76,7 +76,7 @@
     const other = h("button", { type: "button", onclick: () => answer("fallback") }, t("Andere sleutel of dit apparaat"));
     const cancel = h("button", { type: "button", onclick: () => answer("cancel") }, t("Annuleren"));
     shell(form, h("div", { class: "row" }, other, cancel),
-      h("p", { class: "muted small" }, t("De sleutel blijft in je kluis; VaultX Invuller ondertekent enkel deze aanmelding.")));
+      h("p", { class: "muted small" }, t("De sleutel blijft in je kluis; Vault-X Invuller ondertekent enkel deze aanmelding.")));
     syncPw();
     (pw.required ? pw : useBtn).focus();
   }
@@ -100,7 +100,7 @@
       ...req.targets.map((x) => option(String(x.n), x.username || x.name, [x.username ? x.name : null, x.hasPasskey ? t("vervangt de passkey voor deze site") : null].filter(Boolean).join(" · "))),
       option("new", t("Nieuwe login"), req.userName ? t("{user} op {host}", { user: req.userName, host: req.rpId }) : req.rpId),
     ];
-    const saveBtn = h("button", { type: "submit", class: "primary wide" }, icon("key", 16), t("Bewaren in VaultX"));
+    const saveBtn = h("button", { type: "submit", class: "primary wide" }, icon("key", 16), t("Bewaren in Vault-X"));
     const form = h("form", {},
       h("p", {}, req.userName
         ? t("{host} wil een passkey maken voor {user}.", { host: req.host, user: req.userName })
@@ -131,7 +131,7 @@
     const other = h("button", { type: "button", onclick: () => answer("fallback") }, t("Andere sleutel of dit apparaat"));
     const cancel = h("button", { type: "button", onclick: () => answer("cancel") }, t("Annuleren"));
     shell(form, h("div", { class: "row" }, other, cancel),
-      h("p", { class: "muted small" }, t("De nieuwe sleutel komt versleuteld in je kluis, zoals een wachtwoord. Je meldt je er later mee aan vanuit elke browser met VaultX Invuller of de Bitwarden-apps.")));
+      h("p", { class: "muted small" }, t("De nieuwe sleutel komt versleuteld in je kluis, zoals een wachtwoord. Je meldt je er later mee aan vanuit elke browser met Vault-X Invuller of de Bitwarden-apps.")));
     syncPw();
     saveBtn.focus();
   }

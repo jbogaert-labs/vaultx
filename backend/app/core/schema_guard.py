@@ -66,7 +66,7 @@ class SchemaGuardMiddleware:
         ):
             await self.app(scope, receive, send)
             return
-        message = _("VaultX is being updated. Try again in half a minute.")
+        message = _("Vault-X is being updated. Try again in half a minute.")
         # Zowel het formaat van de Bitwarden-clients (message) als dat van de VaultX-API (detail).
         body = json.dumps(
             {"error": "updating", "message": message, "detail": message, "object": "error"}

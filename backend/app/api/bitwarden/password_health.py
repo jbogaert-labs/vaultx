@@ -1,4 +1,4 @@
-"""VaultX Invuller: welke items gelekt zijn, met het kluis-token van de extensie
+"""Vault-X Invuller: welke items gelekt zijn, met het kluis-token van de extensie
 (plugin wachtwoordgezondheid).
 
 De webkluis controleert de wachtwoorden bij Have I Been Pwned en geeft enkel door *welke items* gelekt
@@ -24,7 +24,7 @@ router = APIRouter(
 )
 
 
-@router.get("/leaks", summary="VaultX Invuller: which vault items were leaked at the last check (only ids)")
+@router.get("/leaks", summary="Vault-X Invuller: which vault items were leaked at the last check (only ids)")
 async def leaked_items(c: Caller, db: DbSession, settings: SettingsDep) -> dict:
     state = await leaks.current(db, settings, c.user.id)
     return {

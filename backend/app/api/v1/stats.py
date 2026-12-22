@@ -1,4 +1,4 @@
-"""Lees-API voor dashboards: statistieken over VaultX, met een persoonlijke API-sleutel."""
+"""Lees-API voor dashboards: statistieken over Vault-X, met een persoonlijke API-sleutel."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ StatsPrincipal = Annotated[Principal, Depends(stats_principal)]
     summary="Statistics for a dashboard (only counts, never content)",
     description=(
         "Works with an API key (`Authorization: Bearer vxk_...`) or the normal login. An instance "
-        "administrator gets figures about all of VaultX (`scope: instance`), a normal user only "
+        "administrator gets figures about all of Vault-X (`scope: instance`), a normal user only "
         "about themselves (`scope: user`)."
     ),
 )
@@ -163,7 +163,7 @@ async def health_details(
         "archive <commit> CHANGELOG.md backend/requirements.txt backend/app/__init__.py "
         "backend/alembic/versions` (without CHANGELOG.md no `changelog` in the answer). Migrations "
         "are read, not run. The answer follows `docs/contract/preflight.schema.json`; 422 if it's "
-        "not a VaultX bundle. Changes nothing."
+        "not a Vault-X bundle. Changes nothing."
     ),
 )
 async def health_preflight(p: StatsPrincipal, db: DbSession, request: Request) -> JSONResponse:

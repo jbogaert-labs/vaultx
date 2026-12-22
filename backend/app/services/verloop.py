@@ -58,7 +58,7 @@ SOURCES = ("veld", "kaart")
 LABELS = {
     "npm-certificaat": N_("Certificate (NPM)"),
     "authentik-certificaat": N_("Certificate in Authentik"),
-    "authentik-token": N_("VaultX's Authentik token"),
+    "authentik-token": N_("Vault-X's Authentik token"),
     "api-sleutel": N_("API key"),
     "kluisitem": N_("Vault item"),
     "noodtoegang": N_("Emergency access"),

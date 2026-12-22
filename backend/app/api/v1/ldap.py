@@ -65,7 +65,7 @@ async def get_state(org_id: UUID, p: CurrentPrincipal, svc: LdapDep):
     return await svc.state(p, org_id)
 
 
-@router.post("/preview", response_model=LdapPlanOut, summary="Dry run: what VaultX would do in Authentik")
+@router.post("/preview", response_model=LdapPlanOut, summary="Dry run: what Vault-X would do in Authentik")
 async def preview(org_id: UUID, data: LdapIn, p: CurrentPrincipal, svc: LdapDep):
     return _plan_out(await svc.preview(p, org_id, _req(data)))
 
@@ -128,10 +128,10 @@ class LdapMfaOut(BaseModel):
     mfa_support: bool
     code: bool = Field(description="Code after the password (password;123456)")
     push: bool = Field(description="Duo-push")
-    managed: bool = Field(description="The VaultX bind flow is on the provider")
+    managed: bool = Field(description="The Vault-X bind flow is on the provider")
     leftover: bool = Field(
         False,
-        description="VaultX created a flow, but the provider was set by hand to another one: clean up",
+        description="Vault-X created a flow, but the provider was set by hand to another one: clean up",
     )
     messages: list[str]
     plan: list[str] = []
@@ -149,7 +149,7 @@ async def mfa_status(org_id: UUID, p: CurrentPrincipal, svc: LdapDep):
 
 
 @router.post(
-    "/mfa", response_model=LdapMfaOut, summary="Make MFA required: VaultX's own bind flow on the provider"
+    "/mfa", response_model=LdapMfaOut, summary="Make MFA required: Vault-X's own bind flow on the provider"
 )
 async def mfa_enforce(org_id: UUID, p: CurrentPrincipal, svc: LdapDep):
     return await _mfa_out(svc, p, org_id, await LdapMfaService(svc).enforce(p, org_id))

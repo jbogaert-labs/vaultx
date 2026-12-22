@@ -1,31 +1,31 @@
 # Read API for your dashboard
 
 With `GET /api/v1/stats` another program, for example your own dashboard, reads statistics from
-VaultX: how many vault items, on how many devices you are logged in, active sessions, apps from NPM,
+Vault-X: how many vault items, on how many devices you are logged in, active sessions, apps from NPM,
 links and logins of the last 24 hours.
 
 What the API does **not** give: passwords, names or URLs of vault items, the content of notes or
-links. The vault and notes are end-to-end encrypted; VaultX itself only knows their type and count,
+links. The vault and notes are end-to-end encrypted; Vault-X itself only knows their type and count,
 and this API gives no more. With an API key you can also change nothing and ask for nothing other than
 `/api/v1/stats`.
 
 ## 1. Create a key
 
-1. Open your own account in VaultX (click your name at the top right).
+1. Open your own account in Vault-X (click your name at the top right).
 2. At **API keys for your dashboard**: **Create key**, give it a name (e.g. "Dashboard") and choose how
    long it is valid: 7, 30 or 90 days (default) or a year. A key that never expires is no longer
    possible; through the API `expires_in_days` is 1 to 365 (default 90).
-3. Copy the key (`vxk_...`). You see it only once; VaultX only keeps a hash.
+3. Copy the key (`vxk_...`). You see it only once; Vault-X only keeps a hash.
 
 The list shows for each key when and from which IP it was last used. **Revoke** makes it invalid at
 once. Creating and revoking are in the audit log.
 
-VaultX marks a key with **no expiry date** (from before this rule), **expired**, **never used** (a
+Vault-X marks a key with **no expiry date** (from before this rule), **expired**, **never used** (a
 week after creating it) or **not used for … days** (after 90 days). Such a key keeps working until it
 expires or you revoke it; you do that yourself. `python -m app.cli doctor` shows the same remarks as
 *LET OP*.
 
-If you are an instance administrator, you get the figures of all of VaultX (`"scope": "instance"`,
+If you are an instance administrator, you get the figures of all of Vault-X (`"scope": "instance"`,
 with a block `users`). A regular user only gets their own figures (`"scope": "user"`).
 
 ## 2. Reading it
@@ -34,9 +34,9 @@ with a block `users`). A regular user only gets their own figures (`"scope": "us
 curl -s -H "Authorization: Bearer vxk_..." https://vaultx.example.com/api/v1/stats
 ```
 
-From a backend (Node, Python, ...) that always works. If you want to call VaultX directly from your
+From a backend (Node, Python, ...) that always works. If you want to call Vault-X directly from your
 dashboard's browser (fetch in the frontend), put your dashboard's address in `/etc/vaultx/vaultx.env`
-and restart VaultX:
+and restart Vault-X:
 
 ```bash
 VAULTX_DASHBOARD_ORIGINS=https://dashboard.example.com
@@ -53,7 +53,7 @@ console.log(stats.vault.items.total, stats.vault.devices.total);
 Watch out: anyone who opens your dashboard can read a key in the frontend. Rather fetch the figures in
 your dashboard's backend, or create a key on an account without administrator rights if your dashboard
 is publicly reachable. Cookies are never sent along (CORS without credentials), so another website
-cannot read with your VaultX session.
+cannot read with your Vault-X session.
 
 The local nginx allows 60 requests per minute per IP (with some slack); above that comes `429`.
 Refreshing once every 30 to 60 seconds is plenty.
@@ -113,12 +113,12 @@ Refreshing once every 30 to 60 seconds is plenty.
 
 | Field | Meaning |
 | --- | --- |
-| `sessions` | Active sessions in VaultX's web interface and how many different users |
+| `sessions` | Active sessions in Vault-X's web interface and how many different users |
 | `vault.devices` | Bitwarden apps, extensions and the web vault that are logged in (not revoked); "active" = seen in the last 30 days |
 | `vault.items` | Vault items per kind, without the trash; `in_trash` separately |
 | `catalog.by_status` | As in the catalog: `protected` (Authentik), `restricted`, `unprotected`, `offline`, `removed`, `unknown` |
-| `invuller` | VaultX Invuller: browsers that open the vault with Authentik (not revoked), and fills and failed logins after filling in the last 24 hours |
-| `activity_last_24h` | From the audit log: logins on VaultX and on the vault, succeeded and failed |
+| `invuller` | Vault-X Invuller: browsers that open the vault with Authentik (not revoked), and fills and failed logins after filling in the last 24 hours |
+| `activity_last_24h` | From the audit log: logins on Vault-X and on the vault, succeeded and failed |
 
 Times are in UTC (ISO 8601). `/api/v1/stats` also works when logged in to the web interface (without a
 key), handy to look at the response. The full description is in the OpenAPI documentation at

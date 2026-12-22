@@ -8,7 +8,7 @@
   },
   "enroll": {
     "activate": "Activate vault",
-    "intro": "Choose a master password. Your browser derives your keys from it; VaultX never sees the password and therefore cannot recover it. If you lose it, the only option is to empty the vault and start over.",
+    "intro": "Choose a master password. Your browser derives your keys from it; Vault-X never sees the password and therefore cannot recover it. If you lose it, the only option is to empty the vault and start over.",
     "email": "Email address (your login in the Bitwarden apps)",
     "masterPassword": "Master password",
     "repeat": "Repeat master password",
@@ -25,14 +25,14 @@
     "devices": "Devices",
     "lastChange": "Last change",
     "connectTitle": "Connect a Bitwarden app",
-    "noHttps": "VaultX runs here without HTTPS. The Bitwarden apps refuse that; put Nginx Proxy Manager with a certificate in front of VaultX and set VAULTX_PUBLIC_URL to the https address.",
+    "noHttps": "Vault-X runs here without HTTPS. The Bitwarden apps refuse that; put Nginx Proxy Manager with a certificate in front of Vault-X and set VAULTX_PUBLIC_URL to the https address.",
     "step1Before": "When logging in, choose in the app or extension",
     "step1After": "(or \"Logging in on: self-hosted\") and enter as server URL:",
     "step2Before": "Log in with",
     "step2After": "and your master password.",
     "cli": "CLI:",
     "cliThen": "and then",
-    "activeOnly": "Logging in only works while your VaultX account is active. Anyone deactivated in VaultX also loses access to the vault on all their devices.",
+    "activeOnly": "Logging in only works while your Vault-X account is active. Anyone deactivated in Vault-X also loses access to the vault on all their devices.",
     "noDevices": "No app logged in yet.",
     "device": "Device",
     "type": "Type",
@@ -48,7 +48,7 @@
     "viaPasskey": "via passkey",
     "pushHint": "This app hears about changes through push notifications (Bitwarden relay, plugin Push notifications on phone).",
     "push": "push",
-    "olderHint": "VaultX is tested with Bitwarden {tested_version}. Update this app if something does not work.",
+    "olderHint": "Vault-X is tested with Bitwarden {tested_version}. Update this app if something does not work.",
     "older": "older than tested",
     "signedOut": "signed out",
     "signOut": "Sign out",
@@ -64,7 +64,7 @@
   "resetVault": {
     "title": "Empty vault",
     "intro": "Forgot your master password? Nobody can recover it. You can delete the vault and activate it again; all your items, notes and configs are then lost for good and all devices are signed out.",
-    "confirm": "Enter your master password to confirm. If you forgot it, leave the field empty: that only works within 10 minutes after signing in to VaultX again.",
+    "confirm": "Enter your master password to confirm. If you forgot it, leave the field empty: that only works within 10 minutes after signing in to Vault-X again.",
     "passwordOrEmpty": "Master password (empty if you forgot it)",
     "delete": "Delete vault",
     "word": "DELETE",
@@ -109,8 +109,8 @@
     "title": "Security keys and passkeys",
     "introBefore": "YubiKey or another FIDO2 key, or a passkey (Windows Hello, your phone). Only works on",
     "aDomain": "a domain name",
-    "introAfter": ", not when you open VaultX via an IP address; there you use the authenticator app or your recovery code.",
-    "noDomain": "VaultX has no domain name (VAULTX_PUBLIC_URL is an IP address), so keys cannot be used here.",
+    "introAfter": ", not when you open Vault-X via an IP address; there you use the authenticator app or your recovery code.",
+    "noDomain": "Vault-X has no domain name (VAULTX_PUBLIC_URL is an IP address), so keys cannot be used here.",
     "name": "Name",
     "linked": "Linked",
     "lastUsed": "Last used",
@@ -180,7 +180,7 @@
     "introMiddle": ": a login for",
     "introAfter": "is then also offered on",
     "howBefore": "The Bitwarden apps compare the base domain (",
-    "howMiddle": ") or the IP address and pick up a change at their next sync. VaultX Invuller (0.9.3) also looks at the port, never fills an https login into an http page and also knows a full host name (",
+    "howMiddle": ") or the IP address and pick up a change at their next sync. Vault-X Invuller (0.9.3) also looks at the port, never fills an https login into an http page and also knows a full host name (",
     "howAfter": ") for a narrower match.",
     "empty": "No groups yet.",
     "group": "Group {i}",
@@ -194,7 +194,7 @@
   "rotateKeyOption": {
     "label": "Also replace my vault's encryption key",
     "when": "For when you fear someone has a copy of your vault and your master password (an old backup, a stolen device).",
-    "how": "Your browser decrypts everything, encrypts it with a new key and checks the result; only then does VaultX replace everything at once. Shared vaults and emergency access keep working. Keep this tab open until it is done."
+    "how": "Your browser decrypts everything, encrypts it with a new key and checks the result; only then does Vault-X replace everything at once. Shared vaults and emergency access keep working. Keep this tab open until it is done."
   },
   "rotationProgressView": {
     "progress": "Progress"
@@ -202,8 +202,8 @@
   "rotationDone": {
     "title": "Vault key replaced",
     "rows": {
-      "one": "(1 row re-encrypted). All your devices have been signed out: unlock the web vault again and sign in again in the Bitwarden apps, the Invuller and VaultX Sync for Obsidian.",
-      "other": "({number} rows re-encrypted). All your devices have been signed out: unlock the web vault again and sign in again in the Bitwarden apps, the Invuller and VaultX Sync for Obsidian."
+      "one": "(1 row re-encrypted). All your devices have been signed out: unlock the web vault again and sign in again in the Bitwarden apps, the Invuller and Vault-X Sync for Obsidian.",
+      "other": "({number} rows re-encrypted). All your devices have been signed out: unlock the web vault again and sign in again in the Bitwarden apps, the Invuller and Vault-X Sync for Obsidian."
     },
     "undoUntil": "You can undo this until {date} (card below).",
     "unreadable": "Already unreadable before the replacement and therefore left unchanged: {join}."
@@ -214,7 +214,7 @@
     "restored": "Restored: your previous key and your previous master password apply again. All your devices have been signed out.",
     "pending": "A key rotation is prepared but not finished (started {date}). If it is still running in another tab, let it run. Otherwise you can abort it; after 2 hours it disappears on its own.",
     "abort": "Abort",
-    "backup": "Your vault key ({email}) was replaced {date}. Until {date2} VaultX keeps the previous version. You can undo as long as nothing has changed since, and that also restores your previous master password. After that every device is signed out.",
+    "backup": "Your vault key ({email}) was replaced {date}. Until {date2} Vault-X keeps the previous version. You can undo as long as nothing has changed since, and that also restores your previous master password. After that every device is signed out.",
     "current": "Current master password",
     "restoring": "Restoring…",
     "undo": "Undo",
@@ -270,9 +270,9 @@
   "deviceUnlockCard": {
     "title": "Unlock with Authentik",
     "allow": "Allow",
-    "introBefore": "With the VaultX Invuller extension your vault opens by itself when you are signed in to Authentik",
+    "introBefore": "With the Vault-X Invuller extension your vault opens by itself when you are signed in to Authentik",
     "withMfa": " with a second step (MFA)",
-    "introAfter": ", in a browser where you entered your master password once. That browser keeps half of the key, VaultX the other half. Turning it off revokes all devices; so does a new master password.",
+    "introAfter": ", in a browser where you entered your master password once. That browser keeps half of the key, Vault-X the other half. Turning it off revokes all devices; so does a new master password.",
     "unavailable": "Not possible right now: {message}",
     "empty": "No device yet.",
     "device": "Device",
@@ -283,17 +283,17 @@
     "revoke": "Revoke"
   },
   "fillInsightCard": {
-    "vaultxInvuller": "VaultX Invuller",
+    "vaultxInvuller": "Vault-X Invuller",
     "fills": "fills ({days} days)",
     "failedLogins": "failed logins",
     "itemsFilled": "items filled",
     "passkeySignIns": "signed in with a passkey",
-    "privacy": "VaultX only sees an item's id and the host: the names and addresses are encrypted.",
+    "privacy": "Vault-X only sees an item's id and the host: the names and addresses are encrypted.",
     "openVault": "Open the web vault",
     "openVaultAfter": "to see the names and items without an address here.",
     "failedTitle": "Login failed after filling",
     "failedQuestion": ": password no longer correct?",
-    "failedAfter": ". VaultX Invuller does not try there again until you change the item.",
+    "failedAfter": ". Vault-X Invuller does not try there again until you change the item.",
     "nothing": "The extension has not filled anything in the last {days} days.",
     "item": "Item",
     "host": "Host",

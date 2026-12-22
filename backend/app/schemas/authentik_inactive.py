@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 class InactiveAccountOut(BaseModel):
     id: UUID
     label: str
-    active: bool = Field(description="The VaultX account is active")
+    active: bool = Field(description="The Vault-X account is active")
 
 
 class InactiveUserOut(BaseModel):
@@ -24,7 +24,7 @@ class InactiveUserOut(BaseModel):
     default_admin: bool = Field(
         description=("The authentik Default Admin (akadmin): often deliberately unused")
     )
-    vaultx: InactiveAccountOut | None = Field(None, description="The VaultX account of this Authentik user")
+    vaultx: InactiveAccountOut | None = Field(None, description="The Vault-X account of this Authentik user")
     link: str | None = Field(None, description="The user in the Authentik admin interface")
 
 

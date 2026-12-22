@@ -6,20 +6,20 @@ also when Authentik is down.
 
 **Which apps work?**
 The official Bitwarden browser extensions, desktop and mobile apps, and the Bitwarden CLI. Point
-them to your VaultX address (*self-hosted*).
+them to your Vault-X address (*self-hosted*).
 
 **Can the server read my passwords?**
 No. Vault items are encrypted and decrypted in the app with a key derived from your master
 password. See `docs/wat-ziet-de-server.md` for exactly what the server stores.
 
 **What can I do with passkeys and security keys?**
-Four things, each set up on its own: a second step after your VaultX password, a second step for
+Four things, each set up on its own: a second step after your Vault-X password, a second step for
 your vault (web vault and Bitwarden extension), unlocking the web vault without your master
 password (plugin `kluis-passkey`, off by default), and passkeys for other websites stored in your
 vault by the Bitwarden apps. They work on the domain name over HTTPS, not on an IP address. See
 `docs/passkeys.md` (Dutch).
 
-**Does VaultX phone home?**
+**Does Vault-X phone home?**
 No telemetry. See [Privacy](privacy.md).
 
 **I lost my master password.**

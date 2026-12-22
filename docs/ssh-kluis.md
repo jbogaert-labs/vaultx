@@ -2,7 +2,7 @@
 
 SSH keys belong in the vault, not loose in `~/.ssh`. The Bitwarden apps already store them as an
 item of the kind **SSH key**; with the *SSH vault* plugin you also create, read and link them in the
-VaultX web vault. Like every vault item, an SSH key is encrypted in your browser: VaultX only sees
+Vault-X web vault. Like every vault item, an SSH key is encrypted in your browser: Vault-X only sees
 encrypted text.
 
 ## Creating a new key
@@ -19,7 +19,7 @@ passphrase: the vault already encrypts it). The public key gets the item's name 
 
 ## Storing an existing key
 
-Paste the private key under **Private key**. VaultX reads:
+Paste the private key under **Private key**. Vault-X reads:
 
 | Format | The first line contains |
 |---|---|
@@ -28,7 +28,7 @@ Paste the private key under **Private key**. VaultX reads:
 | PKCS#1 (old RSA keys, `ssh-keygen -m PEM`) | `BEGIN RSA PRIVATE KEY` |
 | SEC1 (old ECDSA keys) | `BEGIN EC PRIVATE KEY` |
 
-Kinds: Ed25519, RSA and ECDSA (P-256, P-384, P-521). VaultX fills in the **public key** and the
+Kinds: Ed25519, RSA and ECDSA (P-256, P-384, P-521). Vault-X fills in the **public key** and the
 **fingerprint** (`SHA256:…`, the same as `ssh-keygen -l` shows) by itself; they are then fixed, so
 they always match the private key.
 
@@ -62,7 +62,7 @@ for Node.js 20 or newer, without installation.
 1. Download `vaultx-ssh-agent.mjs`: *My vault* > *Apps, devices and security* > **SSH agent**
    (served at `/ssh/vaultx-ssh-agent.mjs`), or build it: `cd obsidian-plugin && npm ci && npm run build`.
 2. `node vaultx-ssh-agent.mjs start --server https://vaultx.example.com --email <you>`. It asks for
-   your master password (and the code of your authenticator app; VaultX then remembers the device
+   your master password (and the code of your authenticator app; Vault-X then remembers the device
    for 30 days) and shows the keys:
 
    ```
@@ -82,9 +82,9 @@ for Node.js 20 or newer, without installation.
 
 **Verifying and updating.** The download shows the version and the **SHA-256** (from
 `/ssh/versie.json`); compare with `sha256sum vaultx-ssh-agent.mjs` (macOS `shasum -a 256`, Windows
-`Get-FileHash`). If your VaultX has a newer agent, it says so at start and then every day, with the
+`Get-FileHash`). If your Vault-X has a newer agent, it says so at start and then every day, with the
 download and the sha256. `node vaultx-ssh-agent.mjs --version` shows the version and whether your
-VaultX (the remembered server, or `--server`) has a newer one; without an answer within 5 s,
+Vault-X (the remembered server, or `--server`) has a newer one; without an answer within 5 s,
 everything simply continues.
 
 Every signature appears as a line in the window, e.g. `Signed with "Proxmox key": SSH login as
@@ -94,7 +94,7 @@ reason.
 **Keys with a passphrase.** If a key in the vault has a passphrase, the agent asks for it at start
 in the terminal: `Passphrase for "<item>":`, without showing what you type. After a wrong
 passphrase it asks again (three times); Enter skips the key. The passphrase stays in memory only and
-never goes to VaultX; the agent keeps the opened key until it stops, even if the vault changes in
+never goes to Vault-X; the agent keeps the opened key until it stops, even if the vault changes in
 the meantime. Without a terminal (systemd, `nohup`) it asks nothing, and neither for a key with a
 passphrase that only arrives later (a prompt would block fetching): those are listed under
 *Skipped* with what to do. It reads OpenSSH (`ssh-keygen -N`, also with `-Z aes256-cbc` or
@@ -116,7 +116,7 @@ address, device id and the remember token of the second step. No ssh_config want
 
 **Changes** in your vault (a new key, another login) arrive every 5 minutes (`--interval`). If the
 agent runs in the background, `kill -HUP <pid>` fetches right away; in a terminal it stops when you
-close the window. If VaultX is briefly unreachable, the agent keeps working with the keys in memory.
+close the window. If Vault-X is briefly unreachable, the agent keeps working with the keys in memory.
 
 **Stopping and locking.** Ctrl+C wipes the keys. After 8 hours without a signature the agent locks
 itself (`--lock-after <hours>`, `0` = never). The agent also stops when *SSH vault* is turned off in

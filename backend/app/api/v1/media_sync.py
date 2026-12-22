@@ -23,10 +23,10 @@ router = APIRouter(prefix="/media-sync", tags=["media-sync"])
 
 def _admin(p: Principal) -> None:
     if not p.is_admin:
-        raise PermissionDeniedError(_("Only an instance administrator manages the sync with media"))
+        raise PermissionDeniedError(_("Only an instance administrator manages the sync with HomeCloud-X"))
 
 
-@router.get("/status", summary="Set up?, last push and the snapshots on media")
+@router.get("/status", summary="Set up?, last push and the snapshots on HomeCloud-X")
 async def status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep, remote: bool = True) -> dict:
     from sqlalchemy import select
 
@@ -78,7 +78,7 @@ async def status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep, remo
     return out
 
 
-@router.post("/push", summary="Send a snapshot to media now")
+@router.post("/push", summary="Send a snapshot to HomeCloud-X now")
 async def push(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> dict:
     """Met de knop, of meteen na Opslaan bij Integraties. Een mislukte poging komt net als bij de
     geplande push in de status (audit ``media_sync.push`` met de fout), zodat *Snapshots op media*
@@ -96,7 +96,7 @@ async def push(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> dic
             raise  # "niet ingesteld": geen poging, geen fout in de status
         error = str(exc)[:300] or type(exc).__name__
         if isinstance(exc, httpx.HTTPError):
-            error = _("Media not reachable: {error}", error=error)
+            error = _("HomeCloud-X not reachable: {error}", error=error)
         await db.rollback()
         await AuditService(db).record(
             "media_sync.push",
@@ -111,7 +111,7 @@ async def push(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> dic
         raise
 
 
-@router.post("/verify", summary="Check the newest snapshot on media now (like media-verify)")
+@router.post("/verify", summary="Check the newest snapshot on HomeCloud-X now (like media-verify)")
 async def verify(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> dict:
     """Backlog 125: haalt de nieuwste snapshot van media, opent hem met de wachtzin en legt hem naast
     de live database, zoals ``python -m app.cli media-verify``. Wijzigt niets aan de data; de uitkomst
@@ -121,13 +121,13 @@ async def verify(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> d
 
     _admin(p)
     if not media_sync.configured(settings):
-        raise InvalidOperationError(_("Sync with media is not set up"))
+        raise InvalidOperationError(_("Sync with HomeCloud-X is not set up"))
     return report(await media_sync.verify(db, settings, p.actor, "latest"))
 
 
 @router.get(
     "/snapshots/{snap_id}/header",
-    summary="Header of a snapshot on media (date, instance, schema, counts) before restoring",
+    summary="Header of a snapshot on HomeCloud-X (date, instance, schema, counts) before restoring",
 )
 async def snapshot_header(
     snap_id: Annotated[str, Path(pattern=r"^[A-Za-z0-9._-]{1,64}$")],
@@ -136,17 +136,19 @@ async def snapshot_header(
 ) -> dict:
     _admin(p)
     if not media_sync.configured(settings):
-        raise InvalidOperationError(_("Sync with media is not set up"))
+        raise InvalidOperationError(_("Sync with HomeCloud-X is not set up"))
     client = media_sync.client_from(settings)
     return media_sync.describe(await within(client.get_snapshot(snap_id), client.url))
 
 
 class RestoreIn(BaseModel):
-    snapshot: str = Field("latest", max_length=64, description="Id of the snapshot on media, or 'latest'")
+    snapshot: str = Field(
+        "latest", max_length=64, description="Id of the snapshot on HomeCloud-X, or 'latest'"
+    )
     confirm: str = Field(description="Type TERUGZETTEN")
 
 
-@router.post("/restore", summary="Restore a snapshot from media into this (empty) VaultX")
+@router.post("/restore", summary="Restore a snapshot from HomeCloud-X into this (empty) Vault-X")
 async def restore(body: RestoreIn, p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> dict:
     _admin(p)
     if body.confirm != "TERUGZETTEN":
@@ -161,7 +163,7 @@ async def restore(body: RestoreIn, p: CurrentPrincipal, db: DbSession, settings:
     return {"restored": await media_sync.restore(db, settings, payload, p.actor)}
 
 
-@router.get("/viewer", response_class=HTMLResponse, summary="The viewer that's on media (to test)")
+@router.get("/viewer", response_class=HTMLResponse, summary="The viewer that's on HomeCloud-X (to test)")
 async def viewer(p: CurrentPrincipal) -> HTMLResponse:
     _admin(p)
     return HTMLResponse(

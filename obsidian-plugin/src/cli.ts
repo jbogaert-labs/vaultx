@@ -227,7 +227,7 @@ async function syncFolder(folder: string, cfg: FolderConfig, o: CliOptions, rele
       await once();
       if (Date.now() - checkedAt >= DAY) await checkUpdate();
     } catch (err) {
-      process.stderr.write(`VaultX: ${err instanceof Error ? err.message : String(err)}\n`);
+      process.stderr.write(`Vault-X: ${err instanceof Error ? err.message : String(err)}\n`);
       if ((err as { status?: number }).status === 401) {
         await release();
         process.exit(1);
@@ -308,7 +308,7 @@ export async function main(argv: string[]): Promise<number> {
     if (o.command === "sync" && o.watch) await new Promise<never>(() => undefined);
     return 0;
   } catch (err) {
-    process.stderr.write(`VaultX: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.stderr.write(`Vault-X: ${err instanceof Error ? err.message : String(err)}\n`);
     return 1;
   }
 }

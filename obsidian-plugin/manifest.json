@@ -1,9 +1,10 @@
 {
   "id": "vaultx-sync",
-  "name": "VaultX Sync",
-  "version": "0.2.5",
+  "name": "Vault-X Sync",
+  "version": "0.2.6",
   "minAppVersion": "1.5.0",
-  "description": "Syncs this Obsidian vault, end-to-end encrypted, with the notes on your own VaultX server.",
-  "author": "VaultX",
+  "description": "Syncs this Obsidian vault, end-to-end encrypted, with the notes on your own Vault-X server.",
+  "author": "jbogaert-labs",
+  "authorUrl": "https://github.com/jbogaert-labs/vaultx",
   "isDesktopOnly": false
 }

@@ -336,7 +336,7 @@ def main() -> None:
                 ".card", has=carol.get_by_role("heading", name="Beveiligingssleutels voor het wachtwoordlogin")
             )
             keys.get_by_role("button", name="Sleutel of passkey toevoegen").click()
-            keys.get_by_label("Je VaultX-wachtwoord").fill(CAROL_PW)
+            keys.get_by_label("Je Vault-X-wachtwoord").fill(CAROL_PW)
             keys.get_by_role("button", name="Koppelen").click()
             expect(keys.locator(".recovery-code")).to_be_visible(timeout=60_000)
             expect(keys.get_by_role("cell", name="YubiKey")).to_be_visible()

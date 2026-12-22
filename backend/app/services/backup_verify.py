@@ -218,7 +218,7 @@ class BackupVerifier:
             current = set()
         heads, known = known_migrations()
         if not current:
-            self._add("schema", FAIL, _("No VaultX schema in the dump (alembic_version is missing)"))
+            self._add("schema", FAIL, _("No Vault-X schema in the dump (alembic_version is missing)"))
         elif current == heads:
             self._add(
                 "schema", OK, _("At this code's newest migration ({value})", value=", ".join(sorted(heads)))
@@ -241,7 +241,7 @@ class BackupVerifier:
                 "schema",
                 WARN,
                 _(
-                    "At {value}, newer than this code. Restore it with the same or a newer VaultX version.",
+                    "At {value}, newer than this code. Restore it with the same or a newer Vault-X version.",
                     value=", ".join(sorted(current)),
                 ),
             )
@@ -306,7 +306,7 @@ class BackupVerifier:
                 _(
                     (
                         "Everything that should be end-to-end encrypted is encrypted ({value} parts: "
-                        "vault, notes, Configs vault, Sends, VaultX profile, emergency access, shared "
+                        "vault, notes, Configs vault, Sends, Vault-X profile, emergency access, shared "
                         "vaults, unlock with Authentik and files)"
                     ),
                     value=len(bad),

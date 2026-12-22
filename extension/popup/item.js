@@ -183,7 +183,7 @@
         item.broken ? h("p", { class: "warn small" }, t("Een deel van dit item is niet te ontsleutelen.")) : null),
     );
     if (deleted) sections.push(h("p", { class: "warn small" }, t("In de prullenbak sinds {date}.", { date: fmtDate(item.deletedDate) })));
-    else if (item.archivedDate) sections.push(h("p", { class: "muted small" }, t("Gearchiveerd sinds {date}: VaultX vult het niet in.", { date: fmtDate(item.archivedDate) })));
+    else if (item.archivedDate) sections.push(h("p", { class: "muted small" }, t("Gearchiveerd sinds {date}: Vault-X vult het niet in.", { date: fmtDate(item.archivedDate) })));
     if (hidden) sections.push(h("p", { class: "muted small" }, t("Je mag het wachtwoord van dit item niet zien (gedeelde kluis), wel invullen.")));
     // Wachtwoordgezondheid (bg/gezondheid.js): gelekt, zwak of hergebruikt, met Wachtwoord wijzigen.
     if (item.type === 1 && !deleted && !hidden) {
@@ -302,7 +302,7 @@
           await VXP.afterChange({ view: "item", id: item.id });
         } }, icon("restore", 16), " ", t("Terugzetten")));
         buttons.push(h("button", { type: "button", class: "danger", onclick: async () => {
-          if (!(await confirmBox({ title: t("Definitief verwijderen?"), text: t("\"{name}\" is daarna echt weg, ook in VaultX en je andere apps.", { name: item.name }), ok: t("Definitief verwijderen"), danger: true }))) return;
+          if (!(await confirmBox({ title: t("Definitief verwijderen?"), text: t("\"{name}\" is daarna echt weg, ook in Vault-X en je andere apps.", { name: item.name }), ok: t("Definitief verwijderen"), danger: true }))) return;
           await call("vx-item-delete", { id: item.id, permanent: true });
           VXP.toast(t("Definitief verwijderd"));
           await VXP.afterChange();

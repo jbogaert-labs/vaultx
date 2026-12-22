@@ -143,7 +143,7 @@ test("login-item met itemsleutel en vx-velden", async () => {
   assert.equal(await bw.decryptLogin({ ...raw, archivedDate: "2026-12-01T00:00:00Z" }, uk), null);
 });
 
-test("ESSO: LDAP-hosts van VaultX, exact dezelfde host en poort", () => {
+test("ESSO: LDAP-hosts van Vault-X, exact dezelfde host en poort", () => {
   const { onLdapHost, ldapPassword } = require("../lib/match.js");
   const hosts = ["fw.example.com", "nas.lan:8443"];
   assert.ok(onLdapHost(hosts, "https://fw.example.com/index.php"));
@@ -195,7 +195,7 @@ test("SSO-beheer: autofill-account per app op host (en poort)", () => {
   assert.equal(accountFor(null, "https://npm.example.com/"), null);
 });
 
-test("VaultX enkel via https; http enkel naar deze computer zelf (Invuller ronde 2, punt 2)", () => {
+test("Vault-X enkel via https; http enkel naar deze computer zelf (Invuller ronde 2, punt 2)", () => {
   for (const ok of [
     "https://vaultx.example.com",
     "https://192.0.2.10:8443/vaultx",

@@ -90,7 +90,7 @@ JOBS: tuple[Job, ...] = (
     Job("ntfy", N_("Send notifications (ntfy)"), "ntfy", _if(_ntfy_ready, 60)),
     Job("verloop", N_("Expiry reminders"), "verloopoverzicht", _every(3600)),
     Job("config-export", N_("Config export"), "config-backup", _if(lambda s: s.config_export_enabled, 900)),
-    Job("media-sync", N_("Snapshot to media"), "media-sync", _every(900)),
+    Job("media-sync", N_("Snapshot to HomeCloud-X"), "media-sync", _every(900)),
     Job("links-rss", N_("Fetch RSS feeds"), "links-rss", _every(300)),
     Job("links-archief", N_("Save readable copies"), "links-archief", _every(60)),
     Job("links-controle", N_("Check links"), "links-controle", _every(60)),

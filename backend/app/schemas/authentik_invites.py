@@ -37,7 +37,7 @@ class InviteCreated(BaseModel):
     name: str
     group: str
     expires: datetime
-    link: str = Field(description="Only in this answer: VaultX never stores, logs or reports the link")
+    link: str = Field(description="Only in this answer: Vault-X never stores, logs or reports the link")
 
 
 class OpenInvite(BaseModel):

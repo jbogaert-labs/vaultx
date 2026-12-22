@@ -25,8 +25,8 @@ describe("zinnen van de server vertalen (serverText)", () => {
     expect(serverText("Niet nagekeken: geen API-token (Integraties > Authentik-API)", checks)).toBe(
       "Not checked: no API token (Integrations > Authentik API)",
     );
-    expect(serverText("Niet nagekeken: De Authentik-API is niet ingesteld op de VaultX-server", checks)).toBe(
-      "Not checked: The Authentik API is not set up on the VaultX server",
+    expect(serverText("Niet nagekeken: De Authentik-API is niet ingesteld op de Vault-X-server", checks)).toBe(
+      "Not checked: The Authentik API is not set up on the Vault-X server",
     );
     // Het meest specifieke sjabloon wint van een algemener.
     expect(serverText("12 taken liepen op tijd, 3 nog niet aan de beurt na het starten", checks)).toBe(

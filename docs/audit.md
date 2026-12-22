@@ -3,7 +3,7 @@
 Every sign-in, change and refusal is in the **audit log** (page *Audit*). The log is append-only:
 every row holds the SHA-256 hash of the previous row in the same chain (one chain per organization
 and one for the instance). A database trigger forbids changing and deleting rows; **Verify chain**
-recomputes the whole chain and shows the first row that does not match. VaultX also does this by
+recomputes the whole chain and shows the first row that does not match. Vault-X also does this by
 itself, [every day](#verified-every-day).
 
 ## Column *What*
@@ -55,7 +55,7 @@ API (session or browser): `GET /api/v1/audit/export.csv?action=auth.&outcome=den
 ## CSP violations
 
 The web app sends a strict Content-Security-Policy: only scripts, styles and connections from
-VaultX itself. If the browser still blocks something, it reports that to VaultX (`report-uri` and
+Vault-X itself. If the browser still blocks something, it reports that to Vault-X (`report-uri` and
 `report-to` in the CSP, `POST /api/v1/csp-report`, without sign-in). In the audit log it shows up
 as **`security.csp_violation`** (outcome *denied*), with:
 
@@ -64,12 +64,12 @@ as **`security.csp_violation`** (outcome *denied*), with:
 - the path of the page, without query or `#` part (a token or Send key could be in there).
 
 Anyone can send such a report. That is why the same report reaches the audit log at most once an
-hour, and at most 30 reports an hour per VaultX process; the rest is not stored. VaultX refuses
+hour, and at most 30 reports an hour per Vault-X process; the rest is not stored. Vault-X refuses
 reports larger than 64 KiB.
 
 What does a report mean?
 
-- **After an update, for everyone**: probably a bug in VaultX (a script or style the CSP does not
+- **After an update, for everyone**: probably a bug in Vault-X (a script or style the CSP does not
   allow). Report it, with the directive and the page.
 - **A foreign host as source**: a browser extension writing into pages, or an attempt to inject a
   script. Look at the IP and user agent of the row.
@@ -81,14 +81,14 @@ CSP) is checked by `doctor` with the `proxy` check ([bewaking.md](bewaking.md#af
 
 ## Verified every day
 
-Changing or deleting a row is only possible outside VaultX, with access to the database and the
-trigger disabled. To notice that even when nobody clicks **Verify chain**, VaultX recomputes every
+Changing or deleting a row is only possible outside Vault-X, with access to the database and the
+trigger disabled. To notice that even when nobody clicks **Verify chain**, Vault-X recomputes every
 chain every day (backlog 198):
 
 - Every node checks every hour, the first time 10 minutes after start, whether the last check is
   older than 24 hours. Only one computes at a time; the others skip.
 - The check reads everything in one snapshot, so new rows or a cleanup during the check give no
-  false alarm. If a chain looks broken, VaultX recomputes it once more while holding that chain's
+  false alarm. If a chain looks broken, Vault-X recomputes it once more while holding that chain's
   lock before it reports anything.
 - `doctor` and *System status* show the result as the `audit` check. They give **ATTENTION** when a
   chain is broken (with the first row number and why), or when the last check is older than 48
@@ -109,16 +109,16 @@ dump and an export of the audit log, then find out since when.
 
 ## Retention
 
-By default VaultX keeps everything. With a retention period it cleans up older rows every night:
+By default Vault-X keeps everything. With a retention period it cleans up older rows every night:
 
 ```bash
 # /etc/vaultx/vaultx.env (in ClusterForge: extra environment variable)
 VAULTX_AUDIT_RETENTION_DAYS=365
 ```
 
-- At least **90 days**: VaultX does not start with a shorter period, and the database trigger
+- At least **90 days**: Vault-X does not start with a shorter period, and the database trigger
   refuses to delete younger rows regardless. Changing rows stays forbidden at all times.
-- Per chain, VaultX first verifies the part that may go. If the chain is broken there, it deletes
+- Per chain, Vault-X first verifies the part that may go. If the chain is broken there, it deletes
   **nothing** (a cleanup must not erase the evidence of a change) and writes `audit.prune` with
   outcome *failure*.
 - It keeps the hash of the last deleted row as a **checkpoint**. **Verify chain** starts there,

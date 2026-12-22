@@ -1,10 +1,10 @@
 # Contributing
 
-Thanks for helping! A few rules keep VaultX safe and maintainable.
+Thanks for helping! A few rules keep Vault-X safe and maintainable.
 
 - **Every new feature is a plugin** (`backend/app/plugins.py`): it can be switched off, and when it
   is off nothing of it runs in the core. See `docs/plugins.md`.
-- **Standalone**: every setting can be made in VaultX itself (Settings > Integrations, encrypted in
+- **Standalone**: every setting can be made in Vault-X itself (Settings > Integrations, encrypted in
   the database); environment variables are only a fallback. Never depend on one specific deployment.
 - **Local login always works** (e-mail + master password + second factor), also when Authentik or
   the proxy is down.
@@ -43,5 +43,5 @@ on update.
 
 ## License
 
-VaultX is licensed under the [GNU AGPL v3.0](LICENSE) (AGPL-3.0-only). By contributing you agree
+Vault-X is licensed under the [GNU AGPL v3.0](LICENSE) (AGPL-3.0-only). By contributing you agree
 that your contribution is released under the same license.

@@ -194,7 +194,7 @@ class LinkwardenApi:
         if ref.id is not None:
             found = [c for c in by_id.values() if num(c.id) == ref.id]
             if len(found) != 1:
-                raise InvalidOperationError(_("This collection doesn't exist (any more) in VaultX"))
+                raise InvalidOperationError(_("This collection doesn't exist (any more) in Vault-X"))
             return found[0].id
         name = " ".join(ref.name.split())[:255]
         if not name:
@@ -312,7 +312,7 @@ class LinkwardenApi:
                 raise InvalidOperationError(_("Expected a PDF"))
             kind, media_type = "pdf", "application/pdf"
         else:
-            raise InvalidOperationError(_("Through the extension VaultX only keeps a screenshot or a PDF"))
+            raise InvalidOperationError(_("Through the extension Vault-X only keeps a screenshot or a PDF"))
         link = await self._link(p, link_num)
         now = datetime.now(UTC)
         put_archive(link, kind, media_type, data, now)

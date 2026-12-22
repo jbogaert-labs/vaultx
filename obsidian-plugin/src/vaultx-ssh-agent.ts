@@ -7,7 +7,7 @@ chooseLanguage(languageFromEnv(process.env));
 main(process.argv.slice(2)).then(
   (code) => process.exit(code),
   (err) => {
-    process.stderr.write(`VaultX: ${String(err)}\n`);
+    process.stderr.write(`Vault-X: ${String(err)}\n`);
     process.exit(1);
   },
 );

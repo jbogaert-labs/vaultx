@@ -1,6 +1,6 @@
 // Connector page for the official Bitwarden clients (second step with a security key, provider 7).
 // Does what the connectors of the Bitwarden web vault do, so the extensions and apps also work
-// with VaultX:
+// with Vault-X:
 // - webauthn-fallback-connector.html: the browser extension opens this page in a new tab; the
 //   result goes to the extension via window.postMessage (the extension recognises the tab).
 // - webauthn-connector.html / webauthn-mobile-connector.html: the mobile apps (back via a
@@ -10,9 +10,9 @@
 
   var t = window.vaultxConnectorI18n({
     en: {
-      title: "VaultX: security key",
+      title: "Vault-X: security key",
       heading: "Confirm with your security key",
-      intro: "Your Bitwarden app or extension asks for the second step for your VaultX vault.",
+      intro: "Your Bitwarden app or extension asks for the second step for your Vault-X vault.",
       button: "Use security key",
       remember: "Remember this device for 30 days",
       done: "Done. The Bitwarden extension continues; you can close this tab.",
@@ -22,13 +22,13 @@
       incomplete: "This link is incomplete. Start the login again in the Bitwarden extension or app.",
       touch: "Insert your security key and touch it when it blinks, or use your passkey.",
       cancelled: "Cancelled or waited too long. Try again.",
-      domain: "Security keys only work on VaultX's domain name over https, not on an IP address.",
+      domain: "Security keys only work on Vault-X's domain name over https, not on an IP address.",
       direct: "The Bitwarden extension or app opens this page itself when you sign in with a security key.",
     },
     nl: {
-      title: "VaultX: beveiligingssleutel",
+      title: "Vault-X: beveiligingssleutel",
       heading: "Bevestig met je beveiligingssleutel",
-      intro: "Je Bitwarden-app of -extensie vraagt de tweede stap voor je VaultX-kluis.",
+      intro: "Je Bitwarden-app of -extensie vraagt de tweede stap voor je Vault-X-kluis.",
       button: "Beveiligingssleutel gebruiken",
       remember: "Dit apparaat 30 dagen onthouden",
       done: "Gelukt. De Bitwarden-extensie gaat verder; je kan dit tabblad sluiten.",
@@ -38,7 +38,7 @@
       incomplete: "Deze link is onvolledig. Start de login opnieuw in de Bitwarden-extensie of app.",
       touch: "Steek je beveiligingssleutel in en raak hem aan als hij knippert, of gebruik je passkey.",
       cancelled: "Geannuleerd of te lang gewacht. Probeer opnieuw.",
-      domain: "Beveiligingssleutels werken enkel op de domeinnaam van VaultX met https, niet op een IP-adres.",
+      domain: "Beveiligingssleutels werken enkel op de domeinnaam van Vault-X met https, niet op een IP-adres.",
       direct: "Deze pagina opent de Bitwarden-extensie of app zelf bij het inloggen met een beveiligingssleutel.",
     },
   });

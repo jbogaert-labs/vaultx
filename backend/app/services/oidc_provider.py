@@ -162,7 +162,7 @@ def check(provider: dict[str, Any], mappings: list[dict[str, Any]] | None, setti
             )
         elif lacking:
             effects = "; ".join(
-                f"{s}: {_(SCOPE_EFFECT.get(s, 'VaultX asks for it (VAULTX_OIDC_SCOPES)'))}" for s in lacking
+                f"{s}: {_(SCOPE_EFFECT.get(s, 'Vault-X asks for it (VAULTX_OIDC_SCOPES)'))}" for s in lacking
             )
             res.add(
                 WARN,
@@ -180,7 +180,7 @@ def check(provider: dict[str, Any], mappings: list[dict[str, Any]] | None, setti
         res.add(
             WARN,
             _(
-                "No signing key: Authentik then signs the id_token with HS256 and VaultX refuses that. "
+                "No signing key: Authentik then signs the id_token with HS256 and Vault-X refuses that. "
                 "Choose a certificate, e.g. 'authentik Self-signed Certificate'."
             ),
         )
@@ -188,7 +188,7 @@ def check(provider: dict[str, Any], mappings: list[dict[str, Any]] | None, setti
         res.add(
             WARN,
             _(
-                "'Include claims in id_token' is off: VaultX reads email, name and username from the "
+                "'Include claims in id_token' is off: Vault-X reads email, name and username from the "
                 "id_token. Turn it on."
             ),
         )
@@ -211,7 +211,7 @@ def check(provider: dict[str, Any], mappings: list[dict[str, Any]] | None, setti
                     (
                         "The email mapping ({names}) returns email_verified: false, like the Authentik "
                         "default. Activating a vault then only works for administrators and accounts with "
-                        "a VaultX password. If your users can't change their email address themselves, see "
+                        "a Vault-X password. If your users can't change their email address themselves, see "
                         "{DOCS} (Report email address as verified)."
                     ),
                     names=names,
@@ -235,8 +235,8 @@ def check(provider: dict[str, Any], mappings: list[dict[str, Any]] | None, setti
             INFO,
             _(
                 (
-                    "Back-channel logout is not set to <VaultX>{BACKCHANNEL}: signing out in Authentik "
-                    "doesn't close your VaultX session right away."
+                    "Back-channel logout is not set to <Vault-X>{BACKCHANNEL}: signing out in Authentik "
+                    "doesn't close your Vault-X session right away."
                 ),
                 BACKCHANNEL=BACKCHANNEL,
             ),

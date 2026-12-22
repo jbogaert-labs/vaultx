@@ -45,7 +45,7 @@ async def _me(c) -> dict:
 async def test_first_user_is_created_then_unknown_identities_wait(make_client):
     jordan = await make_client()
     r = await _flow(jordan, "jordan", email="jordan@example.com")
-    assert r.headers["location"] == "/vault"  # lege VaultX: de eerste gebruiker meteen
+    assert r.headers["location"] == "/vault"  # lege Vault-X: de eerste gebruiker meteen
     me = await _me(jordan)
     assert me["email"] == "jordan@example.com"
 
@@ -188,7 +188,7 @@ async def test_no_new_accounts_via_authentik_by_default(make_client, monkeypatch
     monkeypatch.setattr(get_settings(), "oidc_new_accounts", False)
     monkeypatch.setattr(get_settings(), "oidc_auto_create", True)  # doet zonder new_accounts niets
     jordan = await make_client()
-    await _flow(jordan, "jordan", email="jordan@example.com")  # lege VaultX: de eerste gebruiker wel
+    await _flow(jordan, "jordan", email="jordan@example.com")  # lege Vault-X: de eerste gebruiker wel
     users_before = len((await jordan.get("/api/v1/users")).json()["items"])
 
     c = await make_client()

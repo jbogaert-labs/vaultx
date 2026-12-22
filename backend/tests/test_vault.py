@@ -425,7 +425,7 @@ async def test_lockout_after_failed_logins(make_client, monkeypatch):
 async def test_config_and_registration(make_client):
     c = await make_client()
     cfg = (await c.get("/api/config")).json()
-    assert cfg["server"]["name"] == "VaultX"
+    assert cfg["server"]["name"] == "Vault-X"
     assert cfg["environment"]["identity"].endswith("/identity")
     assert cfg["settings"]["disableUserRegistration"] is True
     r = await c.post("/identity/accounts/register/send-verification-email", json={"email": "x@example.com"})
@@ -612,7 +612,7 @@ async def test_old_bitwarden_client_is_flagged(make_client):
     assert bitwarden_outdated("2025.1.0", "browser") and bitwarden_outdated("2026.9.0-beta", "cli")
     assert not bitwarden_outdated(BITWARDEN_TESTED, "browser")
     assert not bitwarden_outdated("2027.1.0", "browser") and not bitwarden_outdated(None, "browser")
-    assert not bitwarden_outdated("0.1.0", "vaultx-sync")  # VaultX Sync heeft eigen versies
+    assert not bitwarden_outdated("0.1.0", "vaultx-sync")  # Vault-X Sync heeft eigen versies
 
     c = await make_client()
     account = await enroll(c, "oud")

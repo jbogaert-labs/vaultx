@@ -253,9 +253,9 @@ async def test_manual_push_failure_shows_in_status(admin, media):
 
     media.handler = unreachable
     r = await admin.post_json("/api/v1/media-sync/push", {})
-    assert r.status_code == 422 and "Media niet bereikbaar" in r.text
+    assert r.status_code == 422 and "HomeCloud-X niet bereikbaar" in r.text
     status = (await admin.get("/api/v1/media-sync/status?remote=false")).json()
-    assert "Media niet bereikbaar" in status["health"]["last_error"]
+    assert "HomeCloud-X niet bereikbaar" in status["health"]["last_error"]
 
     media.handler = good
     assert (await admin.post_json("/api/v1/media-sync/push", {})).status_code == 200
@@ -538,5 +538,5 @@ async def test_wrong_token_gives_a_readable_sentence(admin, media):
     r = await admin.post_json("/api/v1/media-sync/push", {})
     assert r.status_code == 422
     assert r.json()["detail"] == (
-        "Media weigert het token. Kijk het token na bij Integraties > Sync met media."
+        "HomeCloud-X weigert het token. Kijk het token na bij Integraties > Sync met HomeCloud-X."
     )

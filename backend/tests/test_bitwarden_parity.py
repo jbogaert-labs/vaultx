@@ -126,7 +126,7 @@ async def _enable_2fa(c, account, proof: dict | None = None) -> tuple[str, str]:
     )
     assert r.status_code == 200, r.text
     secret = r.json()["secret"]
-    assert r.json()["otpauth_uri"].startswith("otpauth://totp/VaultX%3A")
+    assert r.json()["otpauth_uri"].startswith("otpauth://totp/Vault-X%3A")
     assert (await c.post_json("/api/v1/me/vault/2fa/enable", {"code": "000000"})).status_code == 422
     r = await c.post_json("/api/v1/me/vault/2fa/enable", {"code": totp.code_at(secret)})
     assert r.status_code == 200, r.text

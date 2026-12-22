@@ -97,7 +97,9 @@ async def create(
 async def admin_request() -> None:
     # Goedkeuring door een beheerder hoort bij Trusted Device Encryption, dat VaultX niet kent
     # (CVE-2026-60104 zat net daar).
-    raise NotFoundError(_("VaultX doesn't support approval by an administrator (Trusted Device Encryption)."))
+    raise NotFoundError(
+        _("Vault-X doesn't support approval by an administrator (Trusted Device Encryption).")
+    )
 
 
 @router.get("/auth-requests", summary="Open sign-in requests from your other devices")

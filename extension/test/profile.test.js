@@ -56,11 +56,11 @@ test("drieweg: toevoegen en weghalen aan beide kanten", () => {
 });
 
 test("eerste keer (geen basis): alles van beide kanten, dubbele niet twee keer", () => {
-  const m = P.mergeList(null, [L("A"), L("Enkel lokaal")], [L("A"), L("Enkel VaultX")], chrome);
-  assert.deepEqual(titles(m), ["A", "Enkel lokaal", "Enkel VaultX"]);
+  const m = P.mergeList(null, [L("A"), L("Enkel lokaal")], [L("A"), L("Enkel Vault-X")], chrome);
+  assert.deepEqual(titles(m), ["A", "Enkel lokaal", "Enkel Vault-X"]);
 });
 
-test("volgorde: van deze browser als VaultX niets veranderde, anders die van VaultX", () => {
+test("volgorde: van deze browser als Vault-X niets veranderde, anders die van Vault-X", () => {
   const base = [L("A"), L("B"), L("C")];
   assert.deepEqual(titles(P.mergeList(base, [L("C"), L("A"), L("B")], base, chrome)), ["C", "A", "B"]);
   assert.deepEqual(titles(P.mergeList(base, base, [L("B"), L("C"), L("A")], chrome)), ["B", "C", "A"]);
@@ -69,7 +69,7 @@ test("volgorde: van deze browser als VaultX niets veranderde, anders die van Vau
   assert.deepEqual(titles(P.mergeList(base, [L("X"), L("A"), L("B"), L("C")], [L("C"), L("B"), L("A")], chrome)), ["C", "B", "X", "A"]);
 });
 
-test("wat Chrome niet kan tonen (scheidingslijn, place:) blijft in VaultX staan", () => {
+test("wat Chrome niet kan tonen (scheidingslijn, place:) blijft in Vault-X staan", () => {
   const smart = L("Meest bezocht", "place:sort=8&maxResults=10");
   const remote = [L("A"), S, smart, L("B")];
   const base = remote;
@@ -83,7 +83,7 @@ test("wat Chrome niet kan tonen (scheidingslijn, place:) blijft in VaultX staan"
   assert.equal(P.supported("firefox", ["https://kapot/"])(L("K", "https://kapot/")), false);
 });
 
-test("hoofdmap die deze browser niet heeft (menu in Chrome) blijft zoals in VaultX", () => {
+test("hoofdmap die deze browser niet heeft (menu in Chrome) blijft zoals in Vault-X", () => {
   const remote = { balk: [L("A")], menu: [L("M")] };
   const m = P.mergeTree(remote, { balk: [L("A"), L("B")], andere: [] }, remote, chrome);
   assert.deepEqual(titles(m.balk), ["A", "B"]);

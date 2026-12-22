@@ -3,20 +3,20 @@
 The main scenario of the assignment: a user who is already signed in to Authentik opens an app behind
 NPM (e.g. `https://grafana.example.com`) and is in at once. No second login, no password for the app.
 
-VaultX does that with method 4 of the design (02b, "Authentik integration flows"): the app itself
+Vault-X does that with method 4 of the design (02b, "Authentik integration flows"): the app itself
 becomes an OpenID Connect client of Authentik. No shared password that can leak, MFA and removing users
-apply automatically, the app sees real users, and VaultX is not in the login path (the app keeps working
-if VaultX fails).
+apply automatically, the app sees real users, and Vault-X is not in the login path (the app keeps working
+if Vault-X fails).
 
-For this VaultX only connects to **Authentik** (and to NPM, where the app and its URL come from). It
+For this Vault-X only connects to **Authentik** (and to NPM, where the app and its URL come from). It
 does not talk to the app itself: you fill in the issuer, client ID and secret in the app.
 
-## 1. What VaultX does
+## 1. What Vault-X does
 
 The page of an app in the catalog has the card **Automatic login**. After *Set up automatic login* →
 *View preview* → *Set up*:
 
-1. **In Authentik** VaultX creates:
+1. **In Authentik** Vault-X creates:
    - an OAuth2/OpenID provider `VaultX login: <domain>` (confidential client, refresh tokens, ID tokens
      signed with Authentik's default certificate), with exactly the redirect URIs you gave;
    - an application `vaultx-login-<domain>`, with the app URL as start page;
@@ -28,7 +28,7 @@ The page of an app in the catalog has the card **Automatic login**. After *Set u
    that organization; otherwise the preview blocks. An instance administrator only gets a warning
    there.
 
-   VaultX chooses the client secret itself (64 characters) and keeps it encrypted.
+   Vault-X chooses the client secret itself (64 characters) and keeps it encrypted.
 2. **Show settings** gives what you fill in in the app: issuer, discovery URL, client ID, client
    secret, scopes, authorization, token, userinfo and logout URL. Usually the discovery URL (or
    issuer), client ID and secret are enough.
@@ -36,7 +36,7 @@ The page of an app in the catalog has the card **Automatic login**. After *Set u
    automatically (many apps have an option like "auto login"), then whoever is already signed in to
    Authentik gets in at once.
 
-If a step in Authentik fails, VaultX removes what it already created. In the preview VaultX refuses in
+If a step in Authentik fails, Vault-X removes what it already created. In the preview Vault-X refuses in
 advance if:
 
 - there is no valid redirect URI (absolute http(s) URL);
@@ -69,9 +69,9 @@ What the app does with the user (roles, new accounts) you set in the app. Authen
    | `authentik_providers_oauth2.view_scopemapping` | Find the default scopes (openid, email, profile, offline_access) |
    | `authentik_crypto.view_certificatekeypair` | Find the certificate for the ID tokens |
 
-   `change_oauth2provider` is not needed: VaultX passes the client secret itself and does not need to
+   `change_oauth2provider` is not needed: Vault-X passes the client secret itself and does not need to
    read it back (Authentik does not show the secret to an account without that permission).
-2. **On the VaultX server**:
+2. **On the Vault-X server**:
    - `VAULTX_AUTHENTIK_API_TOKEN` as in [npm.md](npm.md#6-creating-the-authentik-side-automatically);
    - `VAULTX_AUTHENTIK_PUBLIC_URL`: the URL of Authentik as browsers and apps use it (goes into the
      settings for the app). Empty = scheme and host of `VAULTX_OIDC_ISSUER`, which is usually right;
@@ -94,7 +94,7 @@ consent). Forward auth is then not strictly needed anymore: the app asks for the
 - The redirect URIs are *strict* in Authentik: a code only goes to those URLs.
 - Members see that there is an automatic login, but not the secret, and cannot change anything.
   Refused attempts are in the audit log.
-- It works over http, but codes and tokens then travel unencrypted over the network; VaultX warns in
+- It works over http, but codes and tokens then travel unencrypted over the network; Vault-X warns in
   the preview.
 
 ## 6. API

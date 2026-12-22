@@ -71,7 +71,7 @@ describe("Sends maken in de webkluis", () => {
     expect(await sendPasswordProof("pw", link.seed)).toBe(body.password);
   });
 
-  it("eenmalig: hoogstens één keer en het VaultX-veld; een uur geldig kan ook", async () => {
+  it("eenmalig: hoogstens één keer en het Vault-X-veld; een uur geldig kan ook", async () => {
     const { encryptNewSend } = await import("./send");
     const { importSymmetricKey } = await import("./crypto");
     const userKey = await importSymmetricKey(globalThis.crypto.getRandomValues(new Uint8Array(64)));

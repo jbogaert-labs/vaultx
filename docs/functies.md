@@ -1,9 +1,9 @@
-# All features of VaultX
+# All features of Vault-X
 
-An overview of what VaultX can do, with a link to the guide for each part. This used to be in
+An overview of what Vault-X can do, with a link to the guide for each part. This used to be in
 README.nl.md; the README is short now (same structure as the English one).
 
-VaultX is a self-hosted password and secrets platform with Authentik as the identity source and
+Vault-X is a self-hosted password and secrets platform with Authentik as the identity source and
 Nginx Proxy Manager integration: a vault for the official Bitwarden® apps (with shared vaults,
 Sends and emergency access), encrypted notes, configs and links, and management of NPM and Authentik
 for your homelab from one place.
@@ -13,7 +13,7 @@ All guides: [README.md](README.md). New? Start with
 
 **Plugins**
 
-- A small core (vault, local login, Bitwarden API, users, organisations, audit, integrations) that is always on, and every other feature as a plugin you turn on or off under *Settings > Plugins*: NPM, Authentik, LDAP, SSO migration, SSO plugins, shared vaults, Send, emergency access, notes, Obsidian, Dataview-lite, Obsidian Bases, links, sync with media, ...
+- A small core (vault, local login, Bitwarden API, users, organisations, audit, integrations) that is always on, and every other feature as a plugin you turn on or off under *Settings > Plugins*: NPM, Authentik, LDAP, SSO migration, SSO plugins, shared vaults, Send, emergency access, notes, Obsidian, Dataview-lite, Obsidian Bases, links, sync with HomeCloud-X, ...
 - A plugin that is off disappears from the menu, returns 404 on its routes and skips its background task; nothing is deleted. `doctor` and the config export show which plugins are off. See [plugins.md](plugins.md)
 
 ![Settings > Plugins](img/plugins.png)
@@ -25,27 +25,27 @@ All guides: [README.md](README.md). New? Start with
 
 **Notifications, expiry and health**
 
-- Notifications to your phone via ntfy (plugin `ntfy`): what VaultX itself sees, such as a local login from outside, a full export or a one-time link that was opened. Every notification has a fixed problem ID and closes with *Resolved*; ClusterForge reports the infrastructure. Never secrets or content in a notification ([ntfy.md](ntfy.md))
+- Notifications to your phone via ntfy (plugin `ntfy`): what Vault-X itself sees, such as a local login from outside, a full export or a one-time link that was opened. Every notification has a fixed problem ID and closes with *Resolved*; ClusterForge reports the infrastructure. Never secrets or content in a notification ([ntfy.md](ntfy.md))
 - *Expiry overview*: everything that expires (certificates, tokens, API keys, vault items) on one page, with reminders ([verloopoverzicht.md](verloopoverzicht.md))
-- *Password health*: weak, reused and leaked passwords. The leak check uses k-anonymity, so neither VaultX nor Have I Been Pwned ever sees a password; VaultX never refuses a password either. Per item a *Change password* button (the site's change page) and merging duplicate items ([bitwarden.md](bitwarden.md#password-health))
-- Recovery key to print: set a new master password if you forget it, without VaultX being able to open your vault ([bitwarden.md](bitwarden.md#forgotten-master-password))
-- One-time links: share a Send or a vault item through a link that works once, after which VaultX deletes the content ([bitwarden.md](bitwarden.md#one-time-link-and-sharing-a-vault-item))
+- *Password health*: weak, reused and leaked passwords. The leak check uses k-anonymity, so neither Vault-X nor Have I Been Pwned ever sees a password; Vault-X never refuses a password either. Per item a *Change password* button (the site's change page) and merging duplicate items ([bitwarden.md](bitwarden.md#password-health))
+- Recovery key to print: set a new master password if you forget it, without Vault-X being able to open your vault ([bitwarden.md](bitwarden.md#forgotten-master-password))
+- One-time links: share a Send or a vault item through a link that works once, after which Vault-X deletes the content ([bitwarden.md](bitwarden.md#one-time-link-and-sharing-a-vault-item))
 
 **Administration and security**
 
 - *System status* (plugin `systeemstatus`, instance administrators only): the `doctor` checks in the web interface (database, migrations, Authentik, NPM, ...) and every node of the cluster with its commit. A node that lags behind stands out, without SSH ([bewaking.md](bewaking.md#in-the-web-interface-system-status))
-- Audit log in plain language: every action a short sentence with the details summarised; a test demands a sentence for every action the backend can write. VaultX recomputes the chain itself every day and reports a changed row ([audit.md](audit.md))
-- The 2026 Vaultwarden security advisories, each checked against VaultX: none of them affects VaultX directly ([vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md))
+- Audit log in plain language: every action a short sentence with the details summarised; a test demands a sentence for every action the backend can write. Vault-X recomputes the chain itself every day and reports a changed row ([audit.md](audit.md))
+- The 2026 Vaultwarden security advisories, each checked against Vault-X: none of them affects Vault-X directly ([vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md))
 - Runbook for when the server is compromised: how you notice, what still protects your clients and what to do in which order, from shutting down to restoring from a dump ([runbook-server-overgenomen.md](runbook-server-overgenomen.md))
 - Updates via ClusterForge with a preflight first (which migrations, what you must do and what is good to know) ([clusterforge.md](clusterforge.md))
-- *About & updates* (Administration): the version running here and the newest one, the release notes per version, the self-update with **live output** while it runs, an explanation for ClusterForge users (so you do not damage the cluster) and the buttons to support VaultX ([over-updates.md](over-updates.md))
+- *About & updates* (Administration): the version running here and the newest one, the release notes per version, the self-update with **live output** while it runs, an explanation for ClusterForge users (so you do not damage the cluster) and the buttons to support Vault-X ([over-updates.md](over-updates.md))
 - *Crash reports* (plugin `crashrapporten`, off by default): collect errors from the server and the web interface, without passwords, tokens or vault content; export as JSON and open a pre-filled bug report on GitHub per error ([crashrapporten.md](crashrapporten.md))
 
-**Obsidian and sync with media**
+**Obsidian and sync with HomeCloud-X**
 
-- Obsidian plugin *VaultX Sync*: your Obsidian vault synchronised end-to-end encrypted with your VaultX notes, so all your Obsidian plugins work; download via *Notes* > ⋯ ([obsidian.md](obsidian.md))
-- In VaultX itself: block references `^id`, inline footnotes, task states, ```` ```dataview ```` blocks (Dataview-lite), Bases (```` ```base ```` and `![[X.base]]`, as a table), Kanban boards (drag and tick off, add, rename, move and delete columns, the same Markdown as the Kanban plugin) and Excalidraw drawings (read-only, the export from Obsidian or a simple own rendering) as in Obsidian ([notes.md](notes.md))
-- Sync with media: now and then an encrypted, read-only snapshot of vaults and notes to your media server, with a viewer in the browser, monitoring (dashboard, ntfy, `doctor`, metrics) and restoring into an empty VaultX from the web interface ([media-sync.md](media-sync.md))
+- Obsidian plugin *Vault-X Sync*: your Obsidian vault synchronised end-to-end encrypted with your Vault-X notes, so all your Obsidian plugins work; download via *Notes* > ⋯ ([obsidian.md](obsidian.md))
+- In Vault-X itself: block references `^id`, inline footnotes, task states, ```` ```dataview ```` blocks (Dataview-lite), Bases (```` ```base ```` and `![[X.base]]`, as a table), Kanban boards (drag and tick off, add, rename, move and delete columns, the same Markdown as the Kanban plugin) and Excalidraw drawings (read-only, the export from Obsidian or a simple own rendering) as in Obsidian ([notes.md](notes.md))
+- Sync with HomeCloud-X: now and then an encrypted, read-only snapshot of vaults and notes to HomeCloud-X, with a viewer in the browser, monitoring (dashboard, ntfy, `doctor`, metrics) and restoring into an empty Vault-X from the web interface ([media-sync.md](media-sync.md))
 - Emergency kit: an encrypted Bitwarden export, optionally with your notes, plus a sheet to print ([bitwarden.md](bitwarden.md#emergency-kit))
 - Export as `.zip` with attachments (like Bitwarden) or as `.json`, with or without a password, and import such an export (also from Bitwarden) back into the web vault, attachments included (plugin `kluis-export`, [bitwarden.md](bitwarden.md#exporting-and-importing-with-attachments))
 
@@ -58,31 +58,31 @@ All guides: [README.md](README.md). New? Start with
 - "SSO migration" in the menu: per app from the catalogue how it signs in now (local, OIDC, LDAP, forward auth), the recommended method and the status (local, SSO active, local turned off)
 - One break-glass account per app: the browser creates the password and stores it encrypted in your vault; the server never sees it
 - Convert with a dry run first: OIDC provider and application in Authentik, or forward auth via NPM; never without a tested break-glass account, OPNsense always last
-- Authentik LDAP outpost from VaultX: provider, application, bind account with search permission only and outpost in one go, with a compose fragment, settings for OPNsense/TrueNAS and a test button for an LDAP bind
-- Sign in to VaultX with your Authentik account via LDAP (FR-606), next to OIDC, with the same group sync
+- Authentik LDAP outpost from Vault-X: provider, application, bind account with search permission only and outpost in one go, with a compose fragment, settings for OPNsense/TrueNAS and a test button for an LDAP bind
+- Sign in to Vault-X with your Authentik account via LDAP (FR-606), next to OIDC, with the same group sync
 - From outside (vaultx.example.com via NPM) Authentik only; password and LDAP login only on the home network, `?lokaal=1` on the LAN keeps working ([lan-login.md](lan-login.md))
 - Clean-up list for Authentik: applications whose host is gone from NPM, applications without a sign-in in 90 days and providers without an application, with a link to Authentik (read-only)
 - See [sso-migratie.md](sso-migratie.md) and [ldap-outpost.md](ldap-outpost.md)
 - Network change: forward addresses in NPM moved to a new subnet in one go, with a preview and rollback ([netwerkwissel.md](netwerkwissel.md))
 - My apps: a start page per user with only the apps Authentik lets you into ([toegang.md](toegang.md))
 - Sign in via a header (`Remote-User`, `X-WEBAUTH-USER`, ...) on hosts behind Authentik, refusing the same header from outside ([header-login.md](header-login.md))
-- Monitoring: reachability per proxy host and Authentik protection that disappeared outside VaultX, on the dashboard ([bewaking.md](bewaking.md)); certificates that expire within 14 days; failed logins and denied access from Authentik
-- Teams to Authentik: create and fill `vaultx:<org>/<team>` groups from VaultX ([teams-authentik.md](teams-authentik.md))
+- Monitoring: reachability per proxy host and Authentik protection that disappeared outside Vault-X, on the dashboard ([bewaking.md](bewaking.md)); certificates that expire within 14 days; failed logins and denied access from Authentik
+- Teams to Authentik: create and fill `vaultx:<org>/<team>` groups from Vault-X ([teams-authentik.md](teams-authentik.md))
 - *Access*: a "who can get in where" matrix from the Authentik bindings and NPM, and who has no second factor in Authentik (administrators first) ([toegang.md](toegang.md))
 - Roll back SSO per app (dry run, then remove the Authentik or NPM side), and a runbook for when Authentik is down ([runbook-authentik-plat.md](runbook-authentik-plat.md))
 
 **Full NPM management**
 
 - "Manage NPM" screen per connection: create, edit, enable/disable and delete proxy hosts, redirects, 404 hosts, streams, access lists and certificates (request Let's Encrypt or upload your own certificate)
-- Every change first as a preview with checks; then VaultX checks nginx and the host itself and rolls back on an error. Journal with "create again"
+- Every change first as a preview with checks; then Vault-X checks nginx and the host itself and rolls back on an error. Journal with "create again"
 - *Security* tab: per proxy host see which NPM security settings are off (force TLS, HTTP/2, HSTS, Block Common Exploits) and turn them on in one go, with preview, check and rollback; HSTS only deliberately
-- Your Advanced config (CSS theme, security headers, Authentik) stays intact: VaultX blocks cannot be touched, removing protected lines asks for confirmation
+- Your Advanced config (CSS theme, security headers, Authentik) stays intact: Vault-X blocks cannot be touched, removing protected lines asks for confirmation
 - Tested against a real NPM 2.16.0 (also in CI). See [npm-beheer.md](npm-beheer.md)
 
-**VaultX Invuller (browser extension, `extension/`)**
+**Vault-X Invuller (browser extension, `extension/`)**
 
 - Own extension for Chrome, Edge and Firefox: fills in the username, password and TOTP code and presses Enter, also for two-step logins and apps without a form. Several matching logins: a choice menu. Can be turned off per item with `vx:enter = nee` or `vx:invullen = nee`
-- The whole vault in the popup, like the Bitwarden extension (Dutch and English), signing in with and creating passkeys in the vault (plugin `passkeys`) and *Save in VaultX?* in the page itself after a login. Download via the *Browser extensions* menu
+- The whole vault in the popup, like the Bitwarden extension (Dutch and English), signing in with and creating passkeys in the vault (plugin `passkeys`) and *Save in Vault-X?* in the page itself after a login. Download via the *Browser extensions* menu
 - Unlock with fingerprint, Windows Hello or Touch ID; a notice after filling in a weak, reused or leaked password; a generator that follows the site's rules; and a warning when you type a vault password on another site (phishing)
 - Strict: only on exactly the same host and port (or a host you entered yourself as an equivalent domain), no https item on http, never in a foreign iframe, one attempt per 30 seconds and a notice on a wrong password. Nothing in NPM or the apps
 - Tested in Chromium with the real extension against the backend (also in CI). See [invuller.md](invuller.md)
@@ -97,32 +97,32 @@ All guides: [README.md](README.md). New? Start with
 - "Links" in the menu: bookmarks with title, description and tags, in nested collections with a colour, pinning, search (also in the text of saved pages, full-text with the snippet around the hit) and filtering by collection or tag, quick switcher Ctrl+O, renaming and merging tags, export as JSON
 - Import from the Linkwarden export (JSON) and from Edge, Chrome or Firefox bookmarks (HTML), or straight from a Linkwarden database with `python -m app.cli import-linkwarden`, including the screenshots, PDFs, readable versions and full pages Linkwarden had already made. Importing again adds without duplicates
 - Follow RSS and Atom feeds per collection (plugin `links-rss`, off by default): new items become links with tag `#rss`, with the text from the feed to search in
-- Keep a readable copy (plugin `links-archief`, off by default): VaultX fetches the page and keeps only the article text (no scripts, ads or external images), to read when the site is gone and to search in; by hand or automatically for new links
+- Keep a readable copy (plugin `links-archief`, off by default): Vault-X fetches the page and keeps only the article text (no scripts, ads or external images), to read when the site is gone and to search in; by hand or automatically for new links
 - Tested in Chromium (also in CI). See [links.md](links.md)
 
 **Web vault**
 
 - View and edit your items on My vault, like the Vaultwarden web vault: search, quick switcher (Ctrl+O, recently opened items first), folders, favourites, logins, notes, cards and identities, password generator, live TOTP codes (copy with `t` or ⏱️ in the list), custom fields, attachments and trash
-- Everything is decrypted and encrypted in the browser, in the same format as the Bitwarden apps; two-step verification and the device list apply here too. See [bitwarden.md](bitwarden.md#web-vault-in-vaultx)
+- Everything is decrypted and encrypted in the browser, in the same format as the Bitwarden apps; two-step verification and the device list apply here too. See [bitwarden.md](bitwarden.md#web-vault-in-vault-x)
 - Equivalent domains like Bitwarden (plugin `domeinen`): groups of domains or IP addresses that count as one site when filling in, also in the Bitwarden apps and the Invuller ([bitwarden.md](bitwarden.md#equivalent-domains))
 
 **Vault: import, attachments, two-step verification and live sync**
 
 - Import from the Bitwarden apps and `bw import` (e.g. your Vaultwarden export), with folders
 - Attachments on items (up to 100 MB per file), encrypted by the app
-- Website icons, fetched by VaultX itself; private addresses only for your own apps from NPM and the catalogue
+- Website icons, fetched by Vault-X itself; private addresses only for your own apps from NPM and the catalogue
 - Two-step verification for the apps with an authenticator app, recovery code and "remember me"
 - Change the master password on My vault, also switching to Argon2id; all devices are signed out
-- Live synchronisation: a change in one app shows up at once in the other (desktop, browser extension, web vault); signing out or deactivating closes the app immediately. Turn on "Websockets Support" in NPM on the VaultX host
+- Live synchronisation: a change in one app shows up at once in the other (desktop, browser extension, web vault); signing out or deactivating closes the app immediately. Turn on "Websockets Support" in NPM on the Vault-X host
 - The Bitwarden app on your phone: sign-in, second step, passkeys, sync, push notifications via the Bitwarden relay (plugin, off by default) ([bitwarden-gsm.md](bitwarden-gsm.md))
 - Sign in to the Bitwarden apps through Authentik (*Single sign-on*, plugin `bitwarden-sso`, off by default): only with a linked account, your vault's second step still applies and you unlock with your master password ([bitwarden.md](bitwarden.md#signing-in-via-authentik-plugin-bitwarden-sso))
 - Log in with device like Bitwarden (plugin `inloggen-met-apparaat`, off by default): on a device that signed in before, without the master password, after approval on another device with the fingerprint phrase; 15 minutes, one-time, the second step still applies ([bitwarden.md](bitwarden.md#login-with-device-plugin-inloggen-met-apparaat))
-- Unlock the vault with a passkey like Bitwarden's *Log in with passkey* (plugin `kluis-passkey`, off by default): a passkey with PRF opens the web vault, Notes and the Configs vault without the master password; VaultX never sees the key ([bitwarden.md](bitwarden.md#unlocking-with-a-passkey-plugin-kluis-passkey))
+- Unlock the vault with a passkey like Bitwarden's *Log in with passkey* (plugin `kluis-passkey`, off by default): a passkey with PRF opens the web vault, Notes and the Configs vault without the master password; Vault-X never sees the key ([bitwarden.md](bitwarden.md#unlocking-with-a-passkey-plugin-kluis-passkey))
 - All tested with the real Bitwarden CLI 2026.11.1 in CI. See [bitwarden.md](bitwarden.md)
 
 **Regular accounts next to Authentik**
 
-- Sign in with a username (or e-mail) and a VaultX password, next to "Sign in with Authentik"
+- Sign in with a username (or e-mail) and a Vault-X password, next to "Sign in with Authentik"
 - An administrator creates regular accounts (no open registration), can make them administrator, and can also give an Authentik account a password: the same account and the same vault, with both logins
 - Argon2id, temporary lockout after 5 wrong passwords, everything in the audit log; emergency access from the command line when Authentik is down
 - Tested in Chromium (also in CI). See [accounts.md](accounts.md)
@@ -137,37 +137,37 @@ All guides: [README.md](README.md). New? Start with
 
 **Automatic login through Authentik (OIDC)**
 
-- Per app in the catalogue "Set up automatic login": VaultX creates an OIDC provider, application and group bindings for the app in Authentik
-- VaultX only connects to Authentik and NPM, not to the app itself: it shows the issuer, client ID and secret to fill in in the app (any app that speaks OpenID Connect)
+- Per app in the catalogue "Set up automatic login": Vault-X creates an OIDC provider, application and group bindings for the app in Authentik
+- Vault-X only connects to Authentik and NPM, not to the app itself: it shows the issuer, client ID and secret to fill in in the app (any app that speaks OpenID Connect)
 - Preview first, rollback on an error, removing cleans up Authentik; client secret encrypted, viewing it is in the audit log
 - Tested against a real Authentik 2026.8.3 in the browser, with a test app as OIDC client: already signed in to Authentik = straight into the app (also in CI). See [autologin.md](autologin.md)
 
 **Creating the Authentik side automatically**
 
-- "Protect with Authentik" in one step: VaultX also creates the proxy provider (forward auth), the application and the outpost assignment in Authentik
+- "Protect with Authentik" in one step: Vault-X also creates the proxy provider (forward auth), the application and the outpost assignment in Authentik
 - Access per host: members of the organisation, of one team, or all Authentik users, through the existing `vaultx:` group convention
-- Existing providers for the domain are reused; if something fails, VaultX rolls back both NPM and Authentik; removing cleans up what VaultX created
+- Existing providers for the domain are reused; if something fails, Vault-X rolls back both NPM and Authentik; removing cleans up what Vault-X created
 - Works with an Authentik service account with limited permissions, no superuser token
 - Tested against a real Authentik 2026.8.3 and NPM 2.16.0, with signing in in the browser (also in CI). See [npm.md](npm.md#6-creating-the-authentik-side-automatically)
 
 **Authentik protection in NPM**
 
 - Put Authentik forward auth on or off per proxy host with one button, following the official Authentik pattern for NPM
-- A preview first: what VaultX changes, the config before and after, and what blocks it (e.g. "Satisfy Any", an own `location /`)
-- After writing, VaultX checks the host itself; if nginx refuses the config or the host does not point to Authentik, VaultX restores the previous config
+- A preview first: what Vault-X changes, the config before and after, and what blocks it (e.g. "Satisfy Any", an own `location /`)
+- After writing, Vault-X checks the host itself; if nginx refuses the config or the host does not point to Authentik, Vault-X restores the previous config
 - Journal of every change, and audit log; writing is off by default per connection
 - Tested against a real NPM 2.16.0 (also in CI). See [npm.md](npm.md#5-putting-authentik-protection-on-a-host)
 
 **Vault for the Bitwarden apps**
 
-- Personal vault per VaultX user, to use with the official Bitwarden apps, extensions and CLI
-- Activate in VaultX itself (after an Authentik login); the browser derives the keys, the server never sees the master password
+- Personal vault per Vault-X user, to use with the official Bitwarden apps, extensions and CLI
+- Activate in Vault-X itself (after an Authentik login); the browser derives the keys, the server never sees the master password
 - Login, sync, items (all types) and folders; trash; signing out devices
-- Whoever is deactivated in VaultX immediately loses access to their vault on all devices
+- Whoever is deactivated in Vault-X immediately loses access to their vault on all devices
 - Replace your vault's encryption key (key rotation), with 7 days to undo. See
   [sleutelrotatie.md](sleutelrotatie.md)
 - Tested with Bitwarden CLI 2026.11.1 (also in CI). See [bitwarden.md](bitwarden.md)
-- VaultX is not affiliated with Bitwarden, Inc.
+- Vault-X is not affiliated with Bitwarden, Inc.
 
 **NPM connector and application catalogue**
 

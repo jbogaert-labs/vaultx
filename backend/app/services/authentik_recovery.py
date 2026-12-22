@@ -46,17 +46,17 @@ NO_FLOW = N_(
     "> *Brands* > the brand > *Default flows* > *Recovery flow*."
 )
 NO_RESET = N_(
-    "The Authentik token may not create a recovery link. Give the VaultX service account in "
+    "The Authentik token may not create a recovery link. Give the Vault-X service account in "
     "Authentik the right {right} (through its role), or use an administrator's token."
 )
 NO_VIEW = N_(
-    "The Authentik token may not read the users. Give the VaultX service account in Authentik the "
+    "The Authentik token may not read the users. Give the Vault-X service account in Authentik the "
     "right {right} (through its role), or use an administrator's token."
 )
 
 
 def no_flow(domain: str | None) -> str:
-    return _(NO_FLOW, where=_(" for the brand VaultX uses ({domain})", domain=domain) if domain else "")
+    return _(NO_FLOW, where=_(" for the brand Vault-X uses ({domain})", domain=domain) if domain else "")
 
 
 def public_link(link: str, api_base: str, public_base: str) -> str:
@@ -201,7 +201,7 @@ class AuthentikRecoveryService:
             "authentik-herstellink",
             _("Recovery link created"),
             _(
-                "An administrator created an Authentik recovery link for an account in VaultX: with it "
+                "An administrator created an Authentik recovery link for an account in Vault-X: with it "
                 "someone sets a new password or a new second factor. Not intended? Check in the audit "
                 "log who did it and for whom."
             ),

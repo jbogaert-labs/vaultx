@@ -140,8 +140,8 @@ async def icon(domain: str, request: Request, settings: SettingsDep) -> Response
 
 
 def icon_resolver(request: Request, db: AsyncSession, settings: Settings) -> IconFor:
-    """Voor Authentik (backlog 268): het publieke adres van het pictogram van een domein, enkel als VaultX
-    er echt een vond (niet het neutrale bolletje) en VaultX een https-adres heeft."""
+    """Voor Authentik (backlog 268): het publieke adres van het pictogram van een domein, enkel als Vault-X
+    er echt een vond (niet het neutrale bolletje) en Vault-X een https-adres heeft."""
 
     async def resolve(domain: str) -> str | None:
         base = settings.public_url.rstrip("/")

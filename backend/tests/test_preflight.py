@@ -117,7 +117,7 @@ def test_changelog_rows_follow_each_table_header():
     assert pf.update_kind(by_pr[244]["on_update"]) == "weten"
     assert pf.update_kind(by_pr[246]["on_update"]) == "niets"
     assert pf.update_kind("`VAULTX_TEST=1` zetten in *ClusterForge*") == "doen"
-    assert pf.update_kind("Geen; daarna het token in VaultX zetten") == "weten"
+    assert pf.update_kind("Geen; daarna het token in Vault-X zetten") == "weten"
     assert pf.update_kind("Geenszins overslaan: eerst X") == "doen"
     # 20/12: de changelog is Engelstalig; oudere versies blijven Nederlands lezen.
     assert pf.update_kind("Nothing.") == "niets" and pf.update_kind("none") == "niets"

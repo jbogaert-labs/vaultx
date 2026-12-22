@@ -1,9 +1,9 @@
 # Configuratie
 
-Bijna alles stel je in VaultX zelf in, je hoeft zelden bestanden aan te passen:
+Bijna alles stel je in Vault-X zelf in, je hoeft zelden bestanden aan te passen:
 
 - **Instellingen > Integraties**: Authentik-API, inloggen via Authentik, meldingen via ntfy, Have I
-  Been Pwned, Bitwarden-pushrelay, sync met media, *Over & updates* (releases-URL, documentatie,
+  Been Pwned, Bitwarden-pushrelay, sync met HomeCloud-X, *Over & updates* (releases-URL, documentatie,
   GitHub Sponsors, Buy me a coffee) en de **standaardtaal**. De waarden staan versleuteld in de
   database en winnen van de omgevingsvariabelen.
 - **Instellingen > Plugins**: functies aan- of uitzetten. Een plugin die uit staat, verdwijnt uit

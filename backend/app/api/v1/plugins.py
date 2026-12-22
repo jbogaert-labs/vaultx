@@ -1,4 +1,4 @@
-"""Instellingen > Plugins: onderdelen van VaultX aan- of uitzetten (zie app.plugins)."""
+"""Instellingen > Plugins: onderdelen van Vault-X aan- of uitzetten (zie app.plugins)."""
 
 from __future__ import annotations
 

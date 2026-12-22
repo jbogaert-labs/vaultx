@@ -1,11 +1,11 @@
-# VaultX Invuller in the Chrome Web Store and Edge Add-ons
+# Vault-X Invuller in the Chrome Web Store and Edge Add-ons
 
 Chrome and Edge only update an extension by themselves when it comes from a store. An unpacked
 extension (Developer mode) stays on its version; they only use a custom update channel
 (`update.xml`) through a management policy, and on Windows and macOS only on devices in a domain
 or under MDM. That is why the Invuller for Chromium is **store-ready**: upload it once to the
 Chrome Web Store and to Edge Add-ons, and every browser that installed it from there updates
-itself. Firefox has its own update channel in VaultX ([invuller.md](invuller.md#updating-update-channel-and-notice-097)).
+itself. Firefox has its own update channel in Vault-X ([invuller.md](invuller.md#updating-update-channel-and-notice-097)).
 
 Until the extension is in a store, it reports a newer version itself: an **↑** on its icon and a
 bar at the top of its window.
@@ -32,7 +32,7 @@ then makes it available to every browser.
    data below and the URL of your privacy policy (the *Privacy* page of your documentation site,
    section *Browser extension*).
 5. **Distribution**: visibility **Unlisted** (no place in the store, anyone with the link can
-   install) or **Private** (only testers or a Google group you specify). For your own VaultX,
+   install) or **Private** (only testers or a Google group you specify). For your own Vault-X,
    Unlisted is the simplest.
 6. **Submit for review**. Then install the Invuller through the store link and remove the unpacked
    version (you sign in once more).
@@ -51,40 +51,41 @@ Edge then updates them from that store and you do not need Edge Add-ons.
 
 ## Texts for the store page
 
-**Name**: VaultX Invuller · **Category**: Productivity (Edge: Productivity)
+**Name**: Vault-X Invuller · **Publisher**: jbogaert-labs (the display name of the developer account)
+· **Category**: Productivity (Edge: Productivity)
 
 **Short description** (EN, max. 132 characters):
 
-> Fills logins, cards and identities from your own self-hosted VaultX vault. Unlock with Authentik.
+> Fills logins, cards and identities from your own self-hosted Vault-X vault. Unlock with Authentik.
 
 **Short description** (NL):
 
-> Vult logins, kaarten en identiteiten in uit je eigen VaultX-kluis. Ontgrendelen met Authentik.
+> Vult logins, kaarten en identiteiten in uit je eigen Vault-X-kluis. Ontgrendelen met Authentik.
 
 **Description** (EN):
 
-> VaultX Invuller is the browser extension for VaultX, a self-hosted, Bitwarden-compatible password
-> vault. It only works with a VaultX server you run yourself and talks to no other service.
+> Vault-X Invuller is the browser extension for Vault-X, a self-hosted, Bitwarden-compatible password
+> vault. It only works with a Vault-X server you run yourself and talks to no other service.
 >
 > - Fill logins, cards and identities; copy username, password and verification code
 > - Unlock with your master password, a PIN, or your Authentik sign-in
 > - Save new logins and updated passwords from the page
 > - Sign in with passkeys stored in your vault
-> - Generate passwords and usernames, share with Send, save links to VaultX Links
+> - Generate passwords and usernames, share with Send, save links to Vault-X Links
 > - Optional: sync bookmarks and settings between your browsers, encrypted with your vault key
 >
 > Your vault stays end-to-end encrypted: the server never sees your master password or your items.
 
 **Description** (NL):
 
-> VaultX Invuller is de browserextensie van VaultX, een zelf-gehoste kluis die werkt zoals
-> Bitwarden. Ze werkt enkel met een VaultX-server die je zelf draait en praat met geen andere dienst.
+> Vault-X Invuller is de browserextensie van Vault-X, een zelf-gehoste kluis die werkt zoals
+> Bitwarden. Ze werkt enkel met een Vault-X-server die je zelf draait en praat met geen andere dienst.
 >
 > - Logins, kaarten en identiteiten invullen; gebruikersnaam, wachtwoord en verificatiecode kopiëren
 > - Ontgrendelen met je master password, een pincode of je aanmelding bij Authentik
 > - Nieuwe logins en gewijzigde wachtwoorden bewaren vanuit de pagina
 > - Aanmelden met passkeys uit je kluis
-> - Wachtwoorden en gebruikersnamen maken, delen met Send, links bewaren in VaultX Links
+> - Wachtwoorden en gebruikersnamen maken, delen met Send, links bewaren in Vault-X Links
 > - Optioneel: bladwijzers en instellingen syncen tussen je browsers, versleuteld met je kluissleutel
 >
 > Je kluis blijft end-to-end versleuteld: de server ziet nooit je master password of je items.
@@ -93,7 +94,7 @@ Edge then updates them from that store and you do not need Edge Add-ons.
 
 **Single purpose** (EN):
 
-> Fill and save the user's logins, cards and identities from their own self-hosted VaultX password
+> Fill and save the user's logins, cards and identities from their own self-hosted Vault-X password
 > vault.
 
 **Justification per permission** (EN, enter as is):
@@ -101,16 +102,16 @@ Edge then updates them from that store and you do not need Edge Add-ons.
 | Permission | Justification |
 |-------------|---------------|
 | `storage` | Stores the server address, settings and the encrypted vault cache; the vault key is kept in session storage only. |
-| `unlimitedStorage` | The encrypted vault cache (with attachments metadata and passkeys) and the VaultX profile history can exceed the default quota. |
+| `unlimitedStorage` | The encrypted vault cache (with attachments metadata and passkeys) and the Vault-X profile history can exceed the default quota. |
 | `alarms` | Periodic vault sync, the auto-lock timer, clearing the clipboard and the daily version check. |
 | `tabs` | Reads the address of the active tab to suggest the matching logins and to open vault items in a tab. |
 | `webNavigation` | Lists the frames of a tab to fill only frames of the same origin as the page, never a foreign iframe. |
-| `bookmarks` | Optional VaultX profile: syncs the user's bookmarks between their browsers, encrypted with their vault key. |
+| `bookmarks` | Optional Vault-X profile: syncs the user's bookmarks between their browsers, encrypted with their vault key. |
 | `idle` | Locks the vault when the computer is locked or idle. |
 | `clipboardWrite` | Copies a username, password or verification code when the user asks for it. |
 | `contextMenus` | Right-click menu to fill a login or generate a password in a field. |
 | `offscreen` | Writes and clears the clipboard from the service worker (Chromium has no clipboard API there). |
-| Host `<all_urls>` | Detects and fills login forms on any site the user signs in to, and connects to the user's own VaultX server, whose address the user enters. |
+| Host `<all_urls>` | Detects and fills login forms on any site the user signs in to, and connects to the user's own Vault-X server, whose address the user enters. |
 
 **Data** (Data usage: what the extension processes, only for the user and only towards their own
 server):
@@ -118,7 +119,7 @@ server):
 - Authentication information: logins, passkeys and verification codes from the vault.
 - Personally identifiable information and Financial and payment information: identities and cards
   from the vault, to fill in.
-- Web history: the host where the Invuller filled a login (on *My vault*) and, with the VaultX
+- Web history: the host where the Invuller filled a login (on *My vault*) and, with the Vault-X
   profile on, the bookmarks.
 
 Tick the three certifications: not sold, not used for anything other than this purpose, not used

@@ -393,7 +393,7 @@ def main() -> None:
             form.get_by_role("button", name="Registreren").click()
             ha = page.locator("tr", has_text="Home Assistant e2e")
             expect(ha).to_contain_text("geïnstalleerd", timeout=30_000)
-            expect(ha).to_contain_text("uitrol buiten VaultX")
+            expect(ha).to_contain_text("uitrol buiten Vault-X")
             expect(ha).to_contain_text("/auth/sso_login/callback")
             expect(ha.get_by_role("button", name="Uitrollen…")).to_have_count(0)
             problems = a11y_problems(page, "/sso-plugins (Home Assistant)")

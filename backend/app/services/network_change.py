@@ -156,7 +156,7 @@ def scan_inventory(
                     label,
                     _(
                         (
-                            "The Authentik outpost ({ip}) is in the block VaultX manages: correct the "
+                            "The Authentik outpost ({ip}) is in the block Vault-X manages: correct the "
                             "outpost URL on the NPM connection and protect the host again."
                         ),
                         ip=ip,

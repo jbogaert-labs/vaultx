@@ -413,7 +413,7 @@ def my_view(row: AppAccess, me: set[str], authentik_known: bool) -> tuple[str, s
             return "authentik", _("You get in through Authentik.")
         return "ldap", _("Sign in with your Authentik username and password (LDAP).")
     if any(d.uncertain for d in ak) or (ak and not authentik_known):
-        return "unknown", _("Authentik decides; VaultX can't say for sure whether you get in.")
+        return "unknown", _("Authentik decides; Vault-X can't say for sure whether you get in.")
     if ak and not any(d.kind in ("open", "access_list") for d in row.doors):
         return None  # Authentik laat je niet binnen
     return "own", _("The app has its own login: your password may be in your vault.")

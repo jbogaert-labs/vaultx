@@ -439,7 +439,7 @@ async function buildMenus() {
   await m.removeAll();
   const s = await settings();
   if (!s.contextMenu || !(await local.get("auth"))) return;
-  await addMenu({ id: "vx", title: "VaultX" });
+  await addMenu({ id: "vx", title: "Vault-X" });
   const all = await items();
   // Bewaren in Links (bg/links.js): het venster vraagt eerst te ontgrendelen als het moet.
   const linkMenus = () => (typeof addLinkMenus === "function" ? addLinkMenus() : undefined);

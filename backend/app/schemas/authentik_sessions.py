@@ -49,7 +49,7 @@ class SessionsEnded(BaseModel):
 
 
 class VaultxUserLoggedOut(BaseModel):
-    """Backlog 269: een VaultX-gebruiker overal afmelden in Authentik."""
+    """Backlog 269: een Vault-X-gebruiker overal afmelden in Authentik."""
 
     ended: int = Field(description="This many sessions were ended")
     accounts: list[str] = Field(description="The Authentik users that were signed out")

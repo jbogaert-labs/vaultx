@@ -210,7 +210,7 @@ class AccessRequestService(MyAppsService):
             raise InvalidOperationError(
                 _(
                     (
-                        "{username} never logged in through Authentik: VaultX knows no Authentik account "
+                        "{username} never logged in through Authentik: Vault-X knows no Authentik account "
                         "for this user."
                     ),
                     username=user.username,

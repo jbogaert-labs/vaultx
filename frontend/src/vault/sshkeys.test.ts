@@ -58,7 +58,7 @@ function nodeKey(kind: Kind) {
 /** Ondertekenen met de sleutel zoals de agent het doet, en nakijken met de publieke sleutel van Node. */
 function signsLike(jwk: JsonWebKey, original: ReturnType<typeof nodeKey>) {
   const key = createPrivateKey({ key: jwk as never, format: "jwk" });
-  const data = Buffer.from("VaultX SSH-kluis");
+  const data = Buffer.from("Vault-X SSH-kluis");
   const hash = jwk.kty === "OKP" ? null : "sha256";
   return verify(hash, data, createPublicKey(original), sign(hash, data, key));
 }

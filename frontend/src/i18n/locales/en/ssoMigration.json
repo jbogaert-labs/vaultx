@@ -3,11 +3,11 @@
     "allAuthentikUsers": "all Authentik users"
   },
   "planView": {
-    "whatVaultxDoes": "What VaultX does"
+    "whatVaultxDoes": "What Vault-X does"
   },
   "setupDialog": {
     "setUpAutomaticLogin": "Set up automatic login",
-    "theAppSignsIn": "The app signs in by itself through Authentik (OpenID Connect). Anyone already signed in to Authentik gets in right away, without a second login and without a password for the app. VaultX sets up Authentik; you then fill in the issuer, client ID and secret in the app yourself.",
+    "theAppSignsIn": "The app signs in by itself through Authentik (OpenID Connect). Anyone already signed in to Authentik gets in right away, without a second login and without a password for the app. Vault-X sets up Authentik; you then fill in the issuer, client ID and secret in the app yourself.",
     "urlOfTheApp": "URL of the app",
     "redirectUrisOfThe": "Redirect URIs of the app (one per line)",
     "foundInTheApps": "Found in the app's documentation, under OpenID Connect or OAuth. Authentik only accepts exactly these URIs.",
@@ -32,7 +32,7 @@
   },
   "removeDialog": {
     "removeAutomaticLogin": "Remove automatic login",
-    "vaultxDeletesInAuthentik": "VaultX deletes in Authentik the application",
+    "vaultxDeletesInAuthentik": "Vault-X deletes in Authentik the application",
     "andProviderThenAlso": "and provider '{provider_name}'. Then also switch off the login in the app itself: the app can no longer sign in through Authentik.",
     "remove": "Remove"
   },
@@ -48,17 +48,17 @@
     "providerApplication": "provider '{provider_name}', application",
     "client": "client {client_id}",
     "allowedToSignIn": "Allowed to sign in",
-    "theAppItselfDoesnt": "The app itself doesn't configure VaultX: fill in the settings in the app (Show settings) and then sign in to test.",
+    "theAppItselfDoesnt": "The app itself doesn't configure Vault-X: fill in the settings in the app (Show settings) and then sign in to test.",
     "anAdministratorFillsIn": "An administrator fills in the settings in the app. Then you sign in through Authentik.",
     "showSettings": "Show settings",
     "remove": "Remove",
     "automaticLogin": "Automatic login"
   },
   "checks": {
-    "dryRunWhatVaultx": "Dry run: what VaultX does in Authentik"
+    "dryRunWhatVaultx": "Dry run: what Vault-X does in Authentik"
   },
   "setupForm": {
-    "forAppsWithoutOidc": "For apps without OIDC (OPNsense, TrueNAS). They bind to the Authentik LDAP outpost, so your LDAP account is your Authentik account. VaultX creates an LDAP provider, an application, a bind account with search rights only, and the outpost.",
+    "forAppsWithoutOidc": "For apps without OIDC (OPNsense, TrueNAS). They bind to the Authentik LDAP outpost, so your LDAP account is your Authentik account. Vault-X creates an LDAP provider, an application, a bind account with search rights only, and the outpost.",
     "baseDn": "Base DN",
     "addressOfTheOutpost": "Address of the outpost (for the apps and the test button)",
     "youCanFillThis": "You can fill this in later, once the outpost runs.",
@@ -98,12 +98,12 @@
     "codeAfterThePassword": "code after the password",
     "duoPush": "Duo push",
     "secondFactorForLdap": "Second factor for LDAP login",
-    "vaultxFlow": "VaultX flow",
+    "vaultxFlow": "Vault-X flow",
     "withACodePassword": "With a code: password, semicolon and the 6 digits from your app (",
     "withDuoOnlyThe": "). With Duo: only the password, then approve the push.",
-    "dryRunWhatVaultx": "Dry run: what VaultX does in Authentik",
+    "dryRunWhatVaultx": "Dry run: what Vault-X does in Authentik",
     "restoreThePreviousFlow": "Restore the previous flow",
-    "cleanUpTheVaultx": "Clean up the VaultX flow",
+    "cleanUpTheVaultx": "Clean up the Vault-X flow",
     "yesMakeMfaRequired": "Yes, make MFA required",
     "makeMfaRequired": "Make MFA required…"
   },
@@ -121,7 +121,7 @@
     "lastTest": "Last test",
     "notTestedYet": "not tested yet",
     "monitoring": "Monitoring",
-    "vaultxBindsEvery10": "VaultX binds every 10 minutes by itself; no check done yet.",
+    "vaultxBindsEvery10": "Vault-X binds every 10 minutes by itself; no check done yet.",
     "startsOnceTheAddress": "Starts once the address is filled in.",
     "doesntAnswer": "doesn't answer",
     "since": "since {date} · ",
@@ -131,7 +131,7 @@
     "remove": "Remove",
     "authentikLdapOutpost": "Authentik LDAP outpost{value}",
     "removeLdapOutpost": "Remove LDAP outpost",
-    "vaultxDeletesInAuthentik": "VaultX deletes in Authentik the outpost, the LDAP provider, the application and the bind account. Apps that bind over LDAP can then no longer sign in: put them back on their break-glass account first."
+    "vaultxDeletesInAuthentik": "Vault-X deletes in Authentik the outpost, the LDAP provider, the application and the bind account. Apps that bind over LDAP can then no longer sign in: put them back on their break-glass account first."
   },
   "breakglassBadge": {
     "missing": "missing",
@@ -143,7 +143,7 @@
   "breakglassStep": {
     "unlockYourVaultFirst": "Unlock your vault first.",
     "breakGlass": "Break-glass: {name}",
-    "localEmergencyAccountFor": "Local emergency account for {name}, created by the VaultX SSO migration on ",
+    "localEmergencyAccountFor": "Local emergency account for {name}, created by the Vault-X SSO migration on ",
     "onlyUseItWhen": "{toLocaleString}. Only use it when signing in through Authentik doesn't work.",
     "1BreakGlassAccount": "1. Break-glass account",
     "account": "Account",
@@ -152,7 +152,7 @@
     "tested": "Tested",
     "notYet": "not yet",
     "theVaultItemOf": "The vault item of the previous break-glass account is no longer in the vault.",
-    "aLocalAccountIn": "A local account in {name} itself, for when Authentik doesn't work. VaultX creates a strong password and stores it encrypted in your vault; the server never sees it.",
+    "aLocalAccountIn": "A local account in {name} itself, for when Authentik doesn't work. Vault-X creates a strong password and stores it encrypted in your vault; the server never sees it.",
     "usernameInTheApp": "Username in the app",
     "yourVaultIsLocked": "Your vault is locked in this tab.",
     "unlockItOnMy": "Unlock it on My vault",
@@ -177,12 +177,12 @@
     "thisAppDeliberatelyStays": "This app deliberately stays local.",
     "redirectUrisOfThe": "Redirect URIs of the app (one per line)",
     "authentikOnlyAcceptsExactly": "Authentik only accepts exactly these URIs.",
-    "vaultxPutsAuthentikIn": "VaultX puts Authentik in front of",
+    "vaultxPutsAuthentikIn": "Vault-X puts Authentik in front of",
     "theProxyHost": "the proxy host",
     "inNpmWithA": "in NPM, with a check and an automatic rollback if the host doesn't work afterwards.",
-    "ldapGoesThroughThe": "LDAP goes through the LDAP outpost of this organization (at the top of the page). VaultX checks that it is set up and tested; then you configure the app with the steps below and VaultX marks it as converted.",
+    "ldapGoesThroughThe": "LDAP goes through the LDAP outpost of this organization (at the top of the page). Vault-X checks that it is set up and tested; then you configure the app with the steps below and Vault-X marks it as converted.",
     "whoMaySignIn": "Who may sign in through Authentik?",
-    "dryRunWhatVaultx": "Dry run: what VaultX does",
+    "dryRunWhatVaultx": "Dry run: what Vault-X does",
     "dryRun": "Dry run",
     "again": "Again",
     "workingOneMoment": "Working, one moment…",
@@ -192,9 +192,9 @@
     "3SwitchOffLocal": "3. Switch off local login",
     "markLocalLoginAs": "Mark local login as switched off",
     "localLoginIsOn": "Local login is on again",
-    "ssoAlreadyWorksSet": "SSO already works (set up outside VaultX)",
+    "ssoAlreadyWorksSet": "SSO already works (set up outside Vault-X)",
     "rollBackSso": "Roll back SSO…",
-    "rollingBackFirstShows": "Rolling back first shows what VaultX removes (the provider in Authentik or the forward-auth in NPM) and then sets the status to local. The break-glass account stays.",
+    "rollingBackFirstShows": "Rolling back first shows what Vault-X removes (the provider in Authentik or the forward-auth in NPM) and then sets the status to local. The break-glass account stays.",
     "rollBackToLocal": "Roll back to local ({value})",
     "workingOneMoment": "Working, one moment…",
     "rollBack": "Roll back"
@@ -205,12 +205,12 @@
     "status": "Status",
     "url": "URL",
     "doubleLogin": "Double login.",
-    "signsInThroughAuthentik": "{name} signs in through Authentik itself, but {join} also still has forward-auth in NPM. You then sign in twice. Remove the forward-auth: for a host VaultX protected, with",
+    "signsInThroughAuthentik": "{name} signs in through Authentik itself, but {join} also still has forward-auth in NPM. You then sign in twice. Remove the forward-auth: for a host Vault-X protected, with",
     "removeProtection": "Remove protection",
     "onTheNpmPage": "on the NPM page, otherwise in",
     "manageNpm": "Manage NPM",
     "theHost": "> the host >",
-    "vaultxAsksForConfirmation": "(VaultX asks for confirmation and shows a preview first). The app's own login keeps going through Authentik.",
+    "vaultxAsksForConfirmation": "(Vault-X asks for confirmation and shows a preview first). The app's own login keeps going through Authentik.",
     "inItself": "In {name} itself"
   },
   "ssoMigrationPage": {
@@ -267,8 +267,8 @@
     "showAll": "Show all apps",
     "downloadCsv": "Download CSV",
     "fileName": "sso-inventory",
-    "intro": "For every app in the catalog: OIDC where the app supports it, otherwise the LDAP outpost, otherwise forward-auth through NPM (also for apps without their own login). Apps that support SAML are listed too; VaultX does not create SAML providers itself.",
-    "unknown": "VaultX does not recognise {unknown} app(s): they get forward-auth. Set a label # vaultx.type = <app> in NPM or choose a target yourself.",
+    "intro": "For every app in the catalog: OIDC where the app supports it, otherwise the LDAP outpost, otherwise forward-auth through NPM (also for apps without their own login). Apps that support SAML are listed too; Vault-X does not create SAML providers itself.",
+    "unknown": "Vault-X does not recognise {unknown} app(s): they get forward-auth. Set a label # vaultx.type = <app> in NPM or choose a target yourself.",
     "todo": "{todo} to do",
     "unknownKind": "unknown",
     "ownLoginOnly": "own login only",

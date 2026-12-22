@@ -1117,4 +1117,4 @@ def extract(body: bytes, content_type: str, url: str) -> Readable:
         return extract_html(decode(body, content_type), url)
     if kind == "text/plain":
         return extract_text(decode(body, content_type), url)
-    raise ReadableError(_("not a web page but {value}; VaultX only keeps HTML or text", value=kind[:80]))
+    raise ReadableError(_("not a web page but {value}; Vault-X only keeps HTML or text", value=kind[:80]))

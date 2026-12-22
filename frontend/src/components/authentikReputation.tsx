@@ -57,7 +57,7 @@ export function AuthentikReputationCard() {
           className="btn small"
           onClick={() => void q.refetch()}
           disabled={q.isFetching}
-          aria-label={t("authentikUi.authentikReputation.reloadFailedSignIns")}
+          aria-label={q.isFetching ? undefined : t("authentikUi.authentikReputation.reloadFailedSignIns")}
         >
           {q.isFetching ? t("authentikUi.authentikReputation.working") : t("authentikUi.authentikReputation.reload")}
         </button>

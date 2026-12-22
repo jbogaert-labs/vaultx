@@ -167,7 +167,7 @@ def lock(p: Page) -> None:
 
 def setup_extension(ctx: BrowserContext, ext_id: str, api: str, email: str) -> Page:
     p = popup(ctx, ext_id)
-    p.get_by_label("Adres van VaultX").fill(api)
+    p.get_by_label("Adres van Vault-X").fill(api)
     p.get_by_label("E-mail").fill(email)
     p.get_by_label("Master password").fill(MASTER)
     p.get_by_role("button", name="Aanmelden").click()
@@ -245,7 +245,7 @@ def main() -> None:
                 if st["devices"]:
                     break
                 page.wait_for_timeout(500)
-            assert st["eligible"] and [d["name"] for d in st["devices"]] == ["VaultX Invuller (Chrome)"], st
+            assert st["eligible"] and [d["name"] for d in st["devices"]] == ["Vault-X Invuller (Chrome)"], st
             p.reload()
             settings(p)
             expect(p.get_by_text("Ontgrendelen met Authentik staat aan op deze browser.")).to_be_visible()

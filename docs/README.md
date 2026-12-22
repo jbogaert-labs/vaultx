@@ -1,4 +1,4 @@
-# VaultX documentation
+# Vault-X documentation
 
 New? Start with [aan-de-slag.md](aan-de-slag.md). All features at a glance: [functies.md](functies.md).
 What each version brought: [../CHANGELOG.md](../CHANGELOG.md). Building and developing yourself:
@@ -18,8 +18,8 @@ site next to the pages, for the commands
 | [index.md](index.md) | [index.nl.md](index.nl.md) | Home page |
 | [install.md](install.md) | [install.nl.md](install.nl.md) | One-line install, requirements, options, Docker Compose by hand |
 | [configuration.md](configuration.md) | [configuration.nl.md](configuration.nl.md) | Configuration |
-| [extension.md](extension.md) | [extension.nl.md](extension.nl.md) | The VaultX Invuller browser extension: install, set up, what it does (short; in depth in [invuller.md](invuller.md)) |
-| [sso.md](sso.md) | [sso.nl.md](sso.nl.md) | SSO with Authentik: signing in to VaultX, the API, SSO overview, My apps (short; in depth in [authentik.md](authentik.md) and [sso-beheer.md](sso-beheer.md)) |
+| [extension.md](extension.md) | [extension.nl.md](extension.nl.md) | The Vault-X Invuller browser extension: install, set up, what it does (short; in depth in [invuller.md](invuller.md)) |
+| [sso.md](sso.md) | [sso.nl.md](sso.nl.md) | SSO with Authentik: signing in to Vault-X, the API, SSO overview, My apps (short; in depth in [authentik.md](authentik.md) and [sso-beheer.md](sso-beheer.md)) |
 | [backups.md](backups.md) | [backups.nl.md](backups.nl.md) | Backup and restore (short; in depth in [backup.md](backup.md)) |
 | [updating.md](updating.md) | [updating.nl.md](updating.nl.md) | Updating per kind of installation |
 | [faq.md](faq.md) | [faq.nl.md](faq.nl.md) | Frequently asked questions |
@@ -34,15 +34,15 @@ site next to the pages, for the commands
 | [bitwarden.md](bitwarden.md) | The vault: Bitwarden apps, web vault, shared vaults, Sends, emergency access, import, limitations |
 | [bitwarden-gsm.md](bitwarden-gsm.md) | The Bitwarden app on your phone: signing in, second step, passkeys, syncing, push notifications (plugin `push`), signing in via Authentik (plugin `bitwarden-sso`) |
 | [sleutelrotatie.md](sleutelrotatie.md) | Replacing the key of your vault (plugin `sleutelrotatie`): what happens, backup and undo |
-| [invuller.md](invuller.md) | VaultX Invuller: the own browser extension that fills in everywhere |
+| [invuller.md](invuller.md) | Vault-X Invuller: the own browser extension that fills in everywhere |
 | [invuller-store.md](invuller-store.md) | Putting the Invuller in the Chrome Web Store and Edge Add-ons, so Chrome and Edge update it themselves |
 | [ssh-kluis.md](ssh-kluis.md) | SSH keys in the vault: create, paste, link to the server's login |
-| [vaultx-profiel.md](vaultx-profiel.md) | VaultX profile: syncing bookmarks and Invuller settings between browsers, policies |
+| [vaultx-profiel.md](vaultx-profiel.md) | Vault-X profile: syncing bookmarks and Invuller settings between browsers, policies |
 | [notes.md](notes.md) | Encrypted notes, like Obsidian |
-| [obsidian.md](obsidian.md) | Obsidian with all its plugins on your VaultX notes (plugin VaultX Sync) |
+| [obsidian.md](obsidian.md) | Obsidian with all its plugins on your Vault-X notes (plugin Vault-X Sync) |
 | [configs-kluis.md](configs-kluis.md) | Configs, scripts and templates in their own encrypted vault: folders, versions, search, import/export |
 | [links.md](links.md) | Saving and archiving links, like Linkwarden |
-| [app.md](app.md) | Installing VaultX as an app on phone and PC, and sharing from your phone to Links (plugin `app-installeren`) |
+| [app.md](app.md) | Installing Vault-X as an app on phone and PC, and sharing from your phone to Links (plugin `app-installeren`) |
 | [toegang.md](toegang.md) | My apps and the access matrix: who can get in where |
 | [dashboard-api.md](dashboard-api.md) | Read API with a personal key, for your dashboard |
 
@@ -51,20 +51,20 @@ site next to the pages, for the commands
 | Guide | About |
 |-------------|----------|
 | [authentik.md](authentik.md) | Connecting Authentik (OIDC) and opening the vault with Authentik |
-| [integraties.md](integraties.md) | Setting up the Authentik API, ntfy and HIBP in VaultX itself (without env file) |
-| [over-updates.md](over-updates.md) | Admin > About & updates: version, releases, ClusterForge steps, self-update with live output, backup, health check and rollback, supporting VaultX |
+| [integraties.md](integraties.md) | Setting up the Authentik API, ntfy and HIBP in Vault-X itself (without env file) |
+| [over-updates.md](over-updates.md) | Admin > About & updates: version, releases, ClusterForge steps, self-update with live output, backup, health check and rollback, supporting Vault-X |
 | [crashrapporten.md](crashrapporten.md) | Crash reports (plugin `crashrapporten`): collecting, exporting and reporting server and web interface errors on GitHub |
 | [i18n.md](i18n.md) | Languages: translation files, language per user, default language per installation, adding a language |
 | [releasing.md](releasing.md) | Publishing a release: version, release notes, GHCR images, install scripts, documentation site |
-| [ntfy.md](ntfy.md) | Notifications to your phone via ntfy: what VaultX reports and what ClusterForge, problem ID, priority table, Resolved |
+| [ntfy.md](ntfy.md) | Notifications to your phone via ntfy: what Vault-X reports and what ClusterForge, problem ID, priority table, Resolved |
 | [verloopoverzicht.md](verloopoverzicht.md) | Everything that expires (certificates, tokens, API keys, vault items) and reminders via ntfy |
-| [accounts.md](accounts.md) | Regular accounts with a VaultX password, account recovery |
+| [accounts.md](accounts.md) | Regular accounts with a Vault-X password, account recovery |
 | [passkeys.md](passkeys.md) | Passkeys and security keys: the four kinds side by side (second step of sign-in and of the vault, unlocking the vault, passkeys for other sites) |
 | [lan-login.md](lan-login.md) | Only Authentik from outside, password and LDAP login on the LAN |
 | [header-login.md](header-login.md) | Signing in via a header behind Authentik |
 | [runbook-ldap-login.md](runbook-ldap-login.md) | Runbook: LDAP login no longer works |
 | [runbook-authentik-plat.md](runbook-authentik-plat.md) | Runbook: Authentik is down |
-| [runbook-herstel-media.md](runbook-herstel-media.md) | Runbook: fully restoring VaultX from media |
+| [runbook-herstel-media.md](runbook-herstel-media.md) | Runbook: fully restoring Vault-X from HomeCloud-X |
 | [runbook-server-overgenomen.md](runbook-server-overgenomen.md) | Runbook: has the server been compromised? |
 
 ## Homelab: NPM and Authentik
@@ -87,16 +87,16 @@ site next to the pages, for the commands
 
 | Guide | About |
 |-------------|----------|
-| [plugins.md](plugins.md) | Turning parts of VaultX on or off (Settings > Plugins), with screenshot |
-| [media-sync.md](media-sync.md) | Encrypted snapshot of vaults and notes on media: viewer, monitoring, restore |
-| [clusterforge.md](clusterforge.md) | VaultX on the cluster via ClusterForge: updating, nginx, problems |
+| [plugins.md](plugins.md) | Turning parts of Vault-X on or off (Settings > Plugins), with screenshot |
+| [media-sync.md](media-sync.md) | Encrypted snapshot of vaults and notes on HomeCloud-X: viewer, monitoring, restore |
+| [clusterforge.md](clusterforge.md) | Vault-X on the cluster via ClusterForge: updating, nginx, problems |
 | [debian-ct.md](debian-ct.md) | One Debian container without Docker |
 | [backup.md](backup.md) | Backup, restore and `verify-backup` |
 | [config-export.md](config-export.md) | Nightly export of the NPM and Authentik config |
 | [audit.md](audit.md) | Audit log: search, export, retention, CSP violations |
-| [wat-ziet-de-server.md](wat-ziet-de-server.md) | What is end-to-end encrypted, what VaultX does read, and what ends up in ntfy notifications, logs, backups and other services |
+| [wat-ziet-de-server.md](wat-ziet-de-server.md) | What is end-to-end encrypted, what Vault-X does read, and what ends up in ntfy notifications, logs, backups and other services |
 | [afhankelijkheden.md](afhankelijkheden.md) | The weekly audit of Python and npm packages for known vulnerabilities |
-| [vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md) | Vaultwarden's security advisories in 2026, each checked against VaultX |
+| [vaultwarden-meldingen-2026.md](vaultwarden-meldingen-2026.md) | Vaultwarden's security advisories in 2026, each checked against Vault-X |
 | [bitwarden-meldingen-2026.md](bitwarden-meldingen-2026.md) | Bitwarden's own security advisories (server, clients, CLI) in 2025 and 2026, plus clickjacking and a malicious server |
 | [backlog.md](backlog.md) | The work list: what was built, per item, with the PR number |
 | [contract/](contract/) | JSON schemas of `doctor --json`, `verify-backup --json` and the health endpoints |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# VaultX installer (v2) for Linux, with Docker:
+# Vault-X installer (v2) for Linux, with Docker:
 #
 #   curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
 #
@@ -9,10 +9,10 @@
 #   2. asks to install Docker with https://get.docker.com when it is missing;
 #   3. checks Docker Compose v2;
 #   4. new install: checks that the ports are free and lets you choose others when they are not;
-#   5. asks to serve VaultX over HTTPS with a self-signed certificate made with openssl;
-#   6. downloads compose.yaml from the VaultX repository (branch main) to /opt/vaultx;
+#   5. asks to serve Vault-X over HTTPS with a self-signed certificate made with openssl;
+#   6. downloads compose.yaml from the Vault-X repository (branch main) to /opt/vaultx;
 #   7. creates /opt/vaultx/.env with random secrets (mode 600), unless it already exists;
-#   8. runs "docker compose pull" and "docker compose up -d". When the VaultX images cannot be
+#   8. runs "docker compose pull" and "docker compose up -d". When the Vault-X images cannot be
 #      downloaded (no published release yet, or no access to ghcr.io), it builds them from the
 #      source code on GitHub instead: a few minutes, with about 2 GB free memory;
 #   9. creates the first admin account (new install), or creates or resets one (update).
@@ -30,7 +30,7 @@
 #   VAULTX_HTTPS_PORT    port over https when HTTPS is set up (default 8443)
 #   VAULTX_HTTPS         1: set up HTTPS without asking; 0: do not
 #   VAULTX_TLS_NAMES     extra host names or IP addresses for the certificate, comma separated
-#   VAULTX_PUBLIC_URL    address people use to open VaultX, for a new install
+#   VAULTX_PUBLIC_URL    address people use to open Vault-X, for a new install
 #                        (default http(s)://<this host>:<port>)
 #   VAULTX_ADMIN_USER, VAULTX_ADMIN_EMAIL, VAULTX_ADMIN_PASSWORD
 #                        create this admin account without asking (new install)
@@ -47,8 +47,8 @@
 # Everything runs inside main(), so a download that breaks off halfway does nothing.
 set -euo pipefail
 
-# Requirements, the same values as in README.md and docs/install.md: the minimum is VaultX without
-# optional parts (every plugin off), the recommendation is VaultX with everything (every plugin on,
+# Requirements, the same values as in README.md and docs/install.md: the minimum is Vault-X without
+# optional parts (every plugin off), the recommendation is Vault-X with everything (every plugin on,
 # with attachments, Links files and backups). Below the minimum the script stops; below the
 # recommendation it warns.
 MIN_CPUS=1
@@ -160,7 +160,7 @@ check_requirements() {
   case "$machine" in
     x86_64 | amd64) arch=amd64 ;;
     aarch64 | arm64) arch=arm64 ;;
-    *) die "this CPU ($machine) is not supported: VaultX images exist for amd64 and arm64." ;;
+    *) die "this CPU ($machine) is not supported: Vault-X images exist for amd64 and arm64." ;;
   esac
 
   cpus=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
@@ -177,13 +177,13 @@ check_requirements() {
   [ "$disk_mb" -ge "$REC_DISK_MB" ] || disk_mark=min
   [ "$disk_mb" -ge "$MIN_DISK_MB" ] || disk_mark=LOW
 
-  say "This machine ($arch) and what VaultX needs:"
+  say "This machine ($arch) and what Vault-X needs:"
   printf '\n    %-16s %-16s %-12s %-14s\n' "" "This machine" "Minimum" "Recommended"
   printf '    %-16s %-16s %-12s %-14s %s\n' "CPU cores" "$cpus" "$MIN_CPUS" "$REC_CPUS" "$cpu_mark"
   printf '    %-16s %-16s %-12s %-14s %s\n' "Memory" "$ram_mb MB" "$MIN_RAM_MB MB" "$REC_RAM_MB MB" "$ram_mark"
   printf '    %-16s %-16s %-12s %-14s %s\n' "Free disk" "$disk_mb MB" "$MIN_DISK_MB MB" "$REC_DISK_MB MB" "$disk_mark"
   printf '    (free disk in %s)\n\n' "$docker_root"
-  printf '    Minimum: VaultX with every plugin off. Recommended: every plugin on, with attachments,\n'
+  printf '    Minimum: Vault-X with every plugin off. Recommended: every plugin on, with attachments,\n'
   printf '    Links files and backups.\n\n'
 
   [ "$cpu_mark" != LOW ] || problems+=("at least $MIN_CPUS CPU core is needed")
@@ -200,9 +200,9 @@ check_requirements() {
       die "this machine is below the minimum requirements ($DOCS_URL). Set VAULTX_SKIP_CHECKS=1 to install anyway."
     fi
   elif [ "$cpu_mark$ram_mark$disk_mark" = okokok ]; then
-    say "Enough for VaultX with everything (every plugin on)."
+    say "Enough for Vault-X with everything (every plugin on)."
   else
-    say "Enough for VaultX; below the recommendation where it says 'min' (fine without every plugin on)."
+    say "Enough for Vault-X; below the recommendation where it says 'min' (fine without every plugin on)."
   fi
 }
 
@@ -213,7 +213,7 @@ ensure_docker() {
     say "Docker is not installed."
     if [ "${NONINTERACTIVE:-0}" != 1 ] &&
       ! { has_tty && ask_yes "Install Docker now with the official script from https://get.docker.com? [Y/n] " y; }; then
-      die "VaultX needs Docker. Install it (https://docs.docker.com/engine/install/) and run this command again, or run it with NONINTERACTIVE=1 to install Docker without asking."
+      die "Vault-X needs Docker. Install it (https://docs.docker.com/engine/install/) and run this command again, or run it with NONINTERACTIVE=1 to install Docker without asking."
     fi
     say "Installing Docker"
     curl -fsSL https://get.docker.com -o "$tmpdir/get-docker.sh" || die "could not download https://get.docker.com"
@@ -238,7 +238,7 @@ ensure_docker() {
   case "$major" in
     '' | *[!0-9]*) die "could not read the version of Docker Compose ($version)." ;;
   esac
-  [ "$major" -ge 2 ] || die "Docker Compose $version is too old: VaultX needs Compose v2 or newer."
+  [ "$major" -ge 2 ] || die "Docker Compose $version is too old: Vault-X needs Compose v2 or newer."
   say "Docker $(as_root docker version --format '{{.Server.Version}}' 2>/dev/null || echo '?'), Compose $version"
 }
 
@@ -271,7 +271,7 @@ choose_port() {
     if ! valid_port "$port"; then
       warn "'$port' is not a port number (1-65535)."
     elif [ "$port" = "$taken" ]; then
-      warn "port $port is already used for the other address of VaultX."
+      warn "port $port is already used for the other address of Vault-X."
     elif port_in_use "$port"; then
       warn "port $port ($what) is already in use on this machine."
     else
@@ -317,7 +317,7 @@ write_env() {
   [ -z "$https_port" ] || secure=true
   tmp=$(mktemp)
   cat >"$tmp" <<ENV
-# VaultX settings, created by install.sh on $(date -u +%Y-%m-%d).
+# Vault-X settings, created by install.sh on $(date -u +%Y-%m-%d).
 # Keep this file private and back it up: without VAULTX_SECRET_KEY the stored settings of the
 # integrations cannot be decrypted. install.sh never overwrites it; after a change, run
 # "docker compose up -d" in this directory (or the install command again).
@@ -328,7 +328,7 @@ VAULTX_HTTP_PORT=$port
 VAULTX_PUBLIC_URL=$url
 POSTGRES_PASSWORD=$(random_hex 24)
 VAULTX_SECRET_KEY=$(random_hex 32)
-# true when VaultX is opened over https (the Bitwarden apps and passkeys need that). install.sh sets
+# true when Vault-X is opened over https (the Bitwarden apps and passkeys need that). install.sh sets
 # it with HTTPS; behind your own reverse proxy with TLS, set VAULTX_PUBLIC_URL to the https address
 # and this to true.
 VAULTX_COOKIE_SECURE=$secure
@@ -414,7 +414,7 @@ write_https_proxy() {
   local dir=$1 tmp
   tmp=$(mktemp)
   cat >"$tmp" <<'NGINX'
-# HTTPS in front of the VaultX web interface, written by install.sh (it rewrites this file).
+# HTTPS in front of the Vault-X web interface, written by install.sh (it rewrites this file).
 map $http_upgrade $vaultx_connection {
     default upgrade;
     ""      "";
@@ -450,7 +450,7 @@ server {
 NGINX
   as_root install -m 644 "$tmp" "$dir/tls/nginx.conf"
   cat >"$tmp" <<'YAML'
-# HTTPS for VaultX with a self-signed certificate, written by install.sh (it rewrites this file).
+# HTTPS for Vault-X with a self-signed certificate, written by install.sh (it rewrites this file).
 # Docker Compose reads it next to compose.yaml. Remove it (and VAULTX_HTTPS_PORT from .env) to stop
 # serving https; then run "docker compose up -d --remove-orphans".
 services:
@@ -576,7 +576,7 @@ build_images() {
   tar -xzf "$tmpdir/source.tar.gz" -C "$tmpdir/source" --strip-components=1 ||
     die "could not unpack the source code ($source_url)."
   [ -f "$tmpdir/source/docker/backend.Dockerfile" ] && [ -f "$tmpdir/source/docker/frontend.Dockerfile" ] ||
-    die "$source_url is not the source code of VaultX."
+    die "$source_url is not the source code of Vault-X."
 
   # The database image is downloaded as usual; migrate uses the image of the backend.
   (cd "$dir" && as_root docker compose pull db </dev/null) ||
@@ -635,14 +635,14 @@ main() {
     as_root true
   fi
 
-  printf '\n  VaultX installer v2\n  %s\n\n' "$DOCS_URL"
+  printf '\n  Vault-X installer v2\n  %s\n\n' "$DOCS_URL"
 
   tmpdir=$(mktemp -d)
   # shellcheck disable=SC2064 # expand now: tmpdir is local to main
   trap "rm -rf '$tmpdir'" EXIT
 
   if [ "$only_admin" = 1 ]; then
-    as_root test -e "$dir/compose.yaml" || die "VaultX is not installed in $dir (set VAULTX_DIR)."
+    as_root test -e "$dir/compose.yaml" || die "Vault-X is not installed in $dir (set VAULTX_DIR)."
     admin_step "$dir" 0 1 "$sudo_hint"
     return 0
   fi
@@ -667,7 +667,7 @@ main() {
     if [ "$https" = ask ]; then
       if [ "$new_install" = 1 ]; then
         printf '\n  The Bitwarden apps, passkeys and the web vault need https. Without your own reverse\n'
-        printf '  proxy (such as Nginx Proxy Manager), VaultX can serve https itself with a\n'
+        printf '  proxy (such as Nginx Proxy Manager), Vault-X can serve https itself with a\n'
         printf '  self-signed certificate made with openssl (the browser warns about it once).\n\n'
         ask_yes "Set up HTTPS with a self-signed certificate? [Y/n] " y && https=1 || https=0
       else
@@ -730,29 +730,29 @@ main() {
     if ! (cd "$dir" && as_root docker compose pull </dev/null); then
       [ "$build" = auto ] ||
         die "could not download the images. Check the network, and that VAULTX_IMAGE and VAULTX_VERSION in $dir/.env exist."
-      warn "the VaultX images could not be downloaded (no published release yet, or no access to the registry): building them instead."
+      warn "the Vault-X images could not be downloaded (no published release yet, or no access to the registry): building them instead."
       build_images "$dir" "$repo" "$version" "$tmpdir"
       [ -z "$https_port" ] || (cd "$dir" && as_root docker compose pull tls </dev/null) || die "could not download the nginx image for HTTPS."
     fi
   fi
-  say "Starting VaultX (database, migrations, backend, web interface${https_port:+, https})"
+  say "Starting Vault-X (database, migrations, backend, web interface${https_port:+, https})"
   (cd "$dir" && as_root docker compose up -d --remove-orphans </dev/null)
   # A new certificate: the running proxy reads it only after a restart.
   [ "$renew_cert" != 1 ] || [ -z "$https_port" ] || (cd "$dir" && as_root docker compose restart tls >/dev/null 2>&1) || true
-  # Images of an earlier build that nothing uses any more: only those of VaultX, nothing else of Docker.
+  # Images of an earlier build that nothing uses any more: only those of Vault-X, nothing else of Docker.
   as_root docker image prune -f --filter label=com.docker.compose.project=vaultx >/dev/null 2>&1 || true
 
   if wait_until_up "$port"; then
-    say "VaultX is running."
+    say "Vault-X is running."
     admin_step "$dir" "$new_install" 0 "$sudo_hint"
   else
-    warn "VaultX did not answer on port $port within 2 minutes. Look at: cd $dir && ${sudo_hint}docker compose logs"
+    warn "Vault-X did not answer on port $port within 2 minutes. Look at: cd $dir && ${sudo_hint}docker compose logs"
   fi
 
-  printf '\n  Open VaultX:    %s\n' "$url"
+  printf '\n  Open Vault-X:    %s\n' "$url"
   [ -z "$https_port" ] || printf '                  (also http://%s:%s; the browser warns once about the self-signed certificate)\n' "$host" "$port"
   printf '  Documentation:  %s\n  Files:          %s (compose.yaml, .env%s)\n' "$DOCS_URL" "$dir" "${https_port:+, compose.override.yaml, tls/}"
-  [ -n "$https_port" ] || printf '\nFor the Bitwarden apps and passkeys, VaultX needs HTTPS: run the command again with\n"bash -s -- --https", or put it behind your own reverse proxy (see the documentation).\n'
+  [ -n "$https_port" ] || printf '\nFor the Bitwarden apps and passkeys, Vault-X needs HTTPS: run the command again with\n"bash -s -- --https", or put it behind your own reverse proxy (see the documentation).\n'
   printf '\nTo update later, run the same install command again. Admin account: add "bash -s -- --reset-admin".\n'
 }
 

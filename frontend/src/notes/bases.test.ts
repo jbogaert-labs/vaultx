@@ -142,7 +142,7 @@ views:
     expect([limited.matched, limited.shown]).toEqual([4, 2]);
   });
 
-  it("kiest de weergave en legt uit wat VaultX niet kent", () => {
+  it("kiest de weergave en legt uit wat Vault-X niet kent", () => {
     const src = `filters: file.hasTag("infra")
 formulas:
   foto: image(cover)
@@ -163,14 +163,14 @@ views:
     expect(r.view).toBe("Kaarten");
     expect(titles(r)).toEqual(["TrueNAS"]);
     expect(r.notices).toEqual([
-      "Formule foto: image() toont VaultX niet; die kolom blijft leeg.",
-      "Formule regex: reguliere uitdrukkingen (/…/) kent VaultX niet; die kolom blijft leeg.",
-      "Eigen samenvattingen (eigen) kent VaultX niet; enkel de vaste zoals Sum en Average.",
-      'De weergave "cards" toont VaultX als tabel.',
+      "Formule foto: image() toont Vault-X niet; die kolom blijft leeg.",
+      "Formule regex: reguliere uitdrukkingen (/…/) kent Vault-X niet; die kolom blijft leeg.",
+      "Eigen samenvattingen (eigen) kent Vault-X niet; enkel de vaste zoals Sum en Average.",
+      'De weergave "cards" toont Vault-X als tabel.',
     ]);
     expect(run(src, { view: "Bestaat niet" }).notices).toContain('De weergave "Bestaat niet" staat niet in deze base; dit is de eerste.');
-    expect(run('filters: file.foo == 1').notices).toEqual(['Filter: "file.foo == 1" gaf een fout bij Boodschappen: file.foo kent VaultX niet.']);
-    expect(run("filters: onbekend(1)").notices).toEqual(['Filter: "onbekend(1)" telt niet mee: de functie onbekend() kent VaultX niet.']);
+    expect(run('filters: file.foo == 1').notices).toEqual(['Filter: "file.foo == 1" gaf een fout bij Boodschappen: file.foo kent Vault-X niet.']);
+    expect(run("filters: onbekend(1)").notices).toEqual(['Filter: "onbekend(1)" telt niet mee: de functie onbekend() kent Vault-X niet.']);
   });
 
   it("een base die niet te lezen is, zegt waarom", () => {
@@ -201,7 +201,7 @@ describe("uitdrukkingen", () => {
   it("leest voorrang, methoden en lijsten", () => {
     expect(parseExpr("1 + 2 * 3 > 6 && !false")).toMatchObject({ t: "bin", op: "&&" });
     expect(() => parseExpr("html(x)")).toThrow(Unsupported);
-    expect(() => parseExpr("status.wat()")).toThrow(/\.wat\(\) kent VaultX niet/);
+    expect(() => parseExpr("status.wat()")).toThrow(/\.wat\(\) kent Vault-X niet/);
     expect(() => parseExpr("(1 + 2")).toThrow(/"\)" verwacht/);
     const r = run(`filters: file.name == "Proxmox.md"
 formulas:

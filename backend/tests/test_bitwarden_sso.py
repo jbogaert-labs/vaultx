@@ -132,7 +132,7 @@ async def test_apps_get_the_identifier_for_any_address(make_client, admin):
     assert known.status_code == unknown.status_code == empty.status_code == 200, known.text
     [entry] = known.json()["data"]
     assert entry == {
-        "organizationName": "VaultX",
+        "organizationName": "Vault-X",
         "organizationIdentifier": bitwarden_sso.IDENTIFIER,
         "domainName": "example.com",
         "object": "verifiedOrganizationDomainSsoDetails",
@@ -271,7 +271,7 @@ async def test_only_linked_accounts_with_a_vault(make_client, admin):
     app = await make_client()
     r = await _redeem(app, code, verifier)
     assert r.status_code == 400
-    assert "hoort bij geen VaultX-account" in r.json()["ErrorModel"]["Message"]
+    assert "hoort bij geen Vault-X-account" in r.json()["ErrorModel"]["Message"]
     from app.models import User
 
     async with get_sessionmaker()() as db:

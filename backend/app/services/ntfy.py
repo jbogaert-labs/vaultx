@@ -8,7 +8,7 @@ centrale ntfy; topic standaard ``vaultx``; het app-account ``app-vaultx`` mag en
 
 Regels uit de ntfy-handleiding (8/12), voor elke melding:
 
-- **standalone**: ntfy plat of geen token, dan werkt VaultX gewoon verder. Hoogstens 5 seconden,
+- **standalone**: ntfy plat of geen token, dan werkt Vault-X gewoon verder. Hoogstens 5 seconden,
   en nooit een request of achtergrondtaak laten falen op een melding (:func:`event`,
   :func:`problem` en :func:`resolved` gooien nooit). Wat niet weg kon, gaat in een wachtrij
   (``ntfy_outbox``) en wordt later opnieuw geprobeerd, hoogstens een dag lang;
@@ -18,13 +18,13 @@ Regels uit de ntfy-handleiding (8/12), voor elke melding:
 - **probleem-ID**: elke melding draagt een vaste ID (ntfy ``sequence_id``, ``vaultx-...``); *Opgelost*
   heeft dezelfde ID, zodat de gsm en het centrale overzicht in media de melding vervangen of sluiten.
   Herhalingen krijgen dezelfde ID (gebundeld) en tellen mee in de volgende melding;
-- **rolverdeling**: VaultX meldt enkel eigen functionele zaken. Infra (dienst up/down, back-ups,
-  certificaten van hosts, LDAP-outpost) meldt ClusterForge; dat staat in VaultX uit, tenzij
-  ``VAULTX_NTFY_INFRA`` aan staat (VaultX zonder ClusterForge, standalone);
+- **rolverdeling**: Vault-X meldt enkel eigen functionele zaken. Infra (dienst up/down, back-ups,
+  certificaten van hosts, LDAP-outpost) meldt ClusterForge; dat staat in Vault-X uit, tenzij
+  ``VAULTX_NTFY_INFRA`` aan staat (Vault-X zonder ClusterForge, standalone);
 - **geen ruis**: dezelfde melding (dezelfde ``key``) hoogstens één keer per uur, over alle nodes
-  heen (``ntfy_states``). Een probleem meldt VaultX één keer (en opnieuw als het erger wordt) en
+  heen (``ntfy_states``). Een probleem meldt Vault-X één keer (en opnieuw als het erger wordt) en
   daarna één keer *Opgelost*;
-- **Click**: elke melding opent de juiste pagina in VaultX;
+- **Click**: elke melding opent de juiste pagina in Vault-X;
 - **geen geheimen of persoonsgegevens** in titel of tekst: meldingen staan 72 uur in de cache van
   ntfy en gaan via de gsm. De aanroepers zetten er enkel soort, aantallen en namen van apps of
   toestellen in; :func:`scrub` haalt e-mailadressen en tokens er voor de zekerheid nog uit.
@@ -76,7 +76,7 @@ PRIORITY_LABELS = {
 # Opgelost: zichtbaar maar zonder geluid (ntfy 2), ook onder de minimale prioriteit.
 RESOLVED_PRIORITY = INFO
 ID_PREFIX = "vaultx"
-HANDOVER = N_("VaultX no longer reports this: this is infrastructure, ClusterForge reports that.")
+HANDOVER = N_("Vault-X no longer reports this: this is infrastructure, ClusterForge reports that.")
 TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 # Wachtrij: zolang na de vorige poging opnieuw proberen (daarna telkens het laatste), opgeven na een dag.
@@ -207,7 +207,7 @@ class Message:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Message:
         return cls(
-            str(data.get("title") or "VaultX"),
+            str(data.get("title") or "Vault-X"),
             str(data.get("message") or ""),
             int(data.get("priority") or DEFAULT),
             tuple(str(t) for t in data.get("tags") or ()),
@@ -320,7 +320,7 @@ async def send(
             )
         )
     if r.status_code == 429:
-        raise NtfyError(_("ntfy refuses (429): too many notifications, VaultX tries again later"))
+        raise NtfyError(_("ntfy refuses (429): too many notifications, Vault-X tries again later"))
     if r.status_code >= 400:
         raise NtfyError(_("ntfy answered {status_code}", status_code=r.status_code))
 
@@ -722,7 +722,7 @@ KINDS: dict[str, tuple[str | None, str, int]] = {
     "host_drift": ("npm", N_("App no longer behind Authentik"), DEGRADED),
     "host_unprotected": ("npm", N_("App reachable without Authentik"), DEGRADED),
     "access_request": ("authentik", N_("Access request waiting"), WAARSCHUWING),
-    "media_sync": ("media-sync", N_("Sync with media: attention"), DEGRADED),
+    "media_sync": ("media-sync", N_("Sync with HomeCloud-X: attention"), DEGRADED),
     # Infra: meldt ClusterForge (rolverdeling 8/12). Enkel met VAULTX_NTFY_INFRA (zonder ClusterForge).
     "ldap_outpost": ("ldap", N_("LDAP outpost doesn't answer"), DEGRADED),
     "certificate_expiring": ("npm", N_("Certificate expires"), WAARSCHUWING),
@@ -741,7 +741,7 @@ SKIP_KINDS = frozenset({"sso_plugins"})
 
 
 def infra_on(settings: Settings) -> bool:
-    """Meldt VaultX ook infra (enkel zonder ClusterForge, VAULTX_NTFY_INFRA / Integraties)?"""
+    """Meldt Vault-X ook infra (enkel zonder ClusterForge, VAULTX_NTFY_INFRA / Integraties)?"""
     return bool(getattr(settings, "ntfy_infra", False))
 
 

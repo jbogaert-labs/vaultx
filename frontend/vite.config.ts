@@ -27,7 +27,7 @@ function obsidianPlugin(): Plugin {
     async closeBundle() {
       const src = resolve(here, "../obsidian-plugin");
       if (!existsSync(resolve(src, "src/main.ts"))) {
-        this.warn("obsidian-plugin/ ontbreekt: VaultX Sync wordt niet mee gebouwd");
+        this.warn("obsidian-plugin/ ontbreekt: Vault-X Sync wordt niet mee gebouwd");
         return;
       }
       const out = resolve(outDir, "obsidian/vaultx-sync");
@@ -49,7 +49,7 @@ function obsidianPlugin(): Plugin {
               exports: "default",
               codeSplitting: false,
               // Na het minifiëren, anders haalt de minifier het commentaar weg.
-              postBanner: (chunk) => licenseHeader("VaultX Sync for Obsidian", chunk.moduleIds),
+              postBanner: (chunk) => licenseHeader("Vault-X Sync for Obsidian", chunk.moduleIds),
             },
           },
         },
@@ -109,7 +109,7 @@ function obsidianPlugin(): Plugin {
       // versie.json met de sha256 van elke download (client-apps 14/12, punt 3): de webinterface toont
       // ze bij de knoppen, de commando's melden er een nieuwere versie mee.
       const json = async (file: string) => JSON.parse(await readFile(resolve(src, file), "utf8")) as { version: string };
-      await writeReleaseInfo(out, "VaultX Sync", (await json("manifest.json")).version, [
+      await writeReleaseInfo(out, "Vault-X Sync", (await json("manifest.json")).version, [
         "main.js",
         "manifest.json",
         "vaultx-notes.mjs",
@@ -135,7 +135,7 @@ function invullerPackages(): Plugin {
     async closeBundle() {
       const script = resolve(here, "../extension/build.mjs");
       if (!existsSync(script)) {
-        this.warn("extension/ ontbreekt: VaultX Invuller wordt niet mee ingepakt");
+        this.warn("extension/ ontbreekt: Vault-X Invuller wordt niet mee ingepakt");
         return;
       }
       const { buildPackages } = (await import(pathToFileURL(script).href)) as {

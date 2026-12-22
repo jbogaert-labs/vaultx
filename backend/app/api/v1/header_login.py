@@ -1,4 +1,4 @@
-"""Inloggen via een header (N4) op een proxy host die VaultX met Authentik beschermde."""
+"""Inloggen via een header (N4) op een proxy host die Vault-X met Authentik beschermde."""
 
 from typing import Literal
 from uuid import UUID
@@ -18,7 +18,7 @@ router = APIRouter(
 
 
 class HeaderLoginState(BaseModel):
-    protected: bool = Field(description="The host has the VaultX Authentik protection")
+    protected: bool = Field(description="The host has the Vault-X Authentik protection")
     enabled: bool = Field(description="The header is passed on now")
     header: str | None = None
     field: str | None = None

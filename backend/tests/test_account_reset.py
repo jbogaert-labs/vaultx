@@ -223,7 +223,7 @@ async def test_reset_code_expires(admin, make_client):
 async def test_valid_code_for_unknown_account_changes_nothing(make_client):
     c = await make_client()
     code = (await request_code(c, "niemand@example.com")).json()["code"]
-    with pytest.raises(VaultXError, match="geen eenduidig VaultX-account"):
+    with pytest.raises(VaultXError, match="geen eenduidig Vault-X-account"):
         await cli.reset_account(code=code)
     with pytest.raises(VaultXError, match="al gebruikt|Onbekende"):
         await cli.reset_account(code=code)

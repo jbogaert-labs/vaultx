@@ -518,7 +518,7 @@ export async function main(argv: string[]): Promise<number> {
     }
     return await runStart(o);
   } catch (err) {
-    process.stderr.write(`VaultX: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.stderr.write(`Vault-X: ${err instanceof Error ? err.message : String(err)}\n`);
     return 1;
   }
 }

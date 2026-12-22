@@ -81,7 +81,7 @@ test("de collectie die het formulier kiest", () => {
   assert.equal(L.preselect(null, "", cols), "");
 });
 
-test("tags zoals VaultX ze leest, en suggesties om aan te klikken", () => {
+test("tags zoals Vault-X ze leest, en suggesties om aan te klikken", () => {
   assert.deepEqual(L.parseTags(" #lezen, homelab ,,  ##twee  woorden ,lezen\nnieuw "), ["lezen", "homelab", "twee woorden", "nieuw"]);
   assert.deepEqual(L.parseTags(""), []);
   assert.equal(L.parseTags("x".repeat(300))[0].length, 100);
@@ -93,7 +93,7 @@ test("tags zoals VaultX ze leest, en suggesties om aan te klikken", () => {
   assert.equal(L.addTag("", "docs"), "docs");
 });
 
-test("wat naar VaultX gaat, en Openen in VaultX", () => {
+test("wat naar Vault-X gaat, en Openen in Vault-X", () => {
   assert.deepEqual(
     L.linkBody({ url: " https://example.com/ ", name: " Een \n titel ", description: "regel 1\nregel 2", collectionId: "", tags: "#a, b" }),
     { url: "https://example.com/", name: "Een titel", description: "regel 1\nregel 2", collection_id: null, tags: ["a", "b"] },

@@ -77,7 +77,7 @@ export function NewIdentityPage() {
     <main className="login">
       <div className="login-card">
         <img src="/favicon.svg" alt="" width={48} height={48} />
-        <h1>VaultX</h1>
+        <h1>Vault-X</h1>
         {pending === undefined ? (
           <p className="muted" role="status">
             {t("ui.newIdentity.loading")}

@@ -1,4 +1,4 @@
-"""Inzicht in VaultX Invuller op Mijn kluis: wat de extensie de laatste 30 dagen invulde."""
+"""Inzicht in Vault-X Invuller op Mijn kluis: wat de extensie de laatste 30 dagen invulde."""
 
 from datetime import datetime
 

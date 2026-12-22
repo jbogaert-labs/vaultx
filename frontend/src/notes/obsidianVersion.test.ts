@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { compareVersions, isCli } from "./ObsidianDialog";
 
 describe("compareVersions", () => {
-  it("vergelijkt versies van VaultX Sync", () => {
+  it("vergelijkt versies van Vault-X Sync", () => {
     expect(compareVersions("0.1.0", "0.2.0")).toBe(-1);
     expect(compareVersions("0.10.0", "0.9.1")).toBe(1);
     expect(compareVersions("1.0.0", "1.0.0")).toBe(0);

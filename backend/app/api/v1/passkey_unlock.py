@@ -1,6 +1,6 @@
 """Kluis ontgrendelen met een passkey (backlog 264, plugin kluis-passkey). Zie services/passkey_unlock.py.
 
-Alles hier vraagt een VaultX-sessie in de browser (cookie): een passkey is een browserding, en een
+Alles hier vraagt een Vault-X-sessie in de browser (cookie): een passkey is een browserding, en een
 Authentik-token of API-sleutel krijgt zo nooit een challenge. De webkluis haalt daarna haar tokens met
 ``grant_type=webauthn`` op ``/identity/connect/token``; Notities en de Configs-kluis gebruiken ``/unlock``.
 """
@@ -30,7 +30,7 @@ router = APIRouter(prefix="/me/vault/unlock-passkeys", tags=["vault"])
 
 def _browser(p: Principal) -> None:
     if p.auth_method != "session":
-        raise PermissionDeniedError(_("Only in the browser, with a VaultX session."))
+        raise PermissionDeniedError(_("Only in the browser, with a Vault-X session."))
 
 
 @router.get("", response_model=list[UnlockPasskeyOut], summary="My passkeys to unlock the vault")

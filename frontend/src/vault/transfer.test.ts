@@ -431,16 +431,16 @@ describe("in het Engels", () => {
     expect(Object.keys(zip)).toContain("README.txt");
     expect(Object.keys(zip)).not.toContain("LEESMIJ.txt");
     const text = strFromU8(zip["README.txt"]);
-    expect(text).toContain(`VaultX export of ${TODAY}`);
+    expect(text).toContain(`Vault-X export of ${TODAY}`);
     expect(text).toContain("data.json      4 items in Bitwarden's JSON format");
     expect(text).toContain("attachments/   3 attachments, one folder per item");
     expect(text).toContain("NO PASSWORD: everything in this zip is readable");
-    expect(text).toContain("- In VaultX: My vault > Import..., choose this zip.");
+    expect(text).toContain("- In Vault-X: My vault > Import..., choose this zip.");
     expect(text).not.toMatch(/bijlage|wachtwoord/i);
   });
 
   it("meldt fouten in het Engels", async () => {
-    expect(() => readImportFile(strToU8('{"hallo":1}'))).toThrow("This is not an export from VaultX or Bitwarden: it contains no items.");
+    expect(() => readImportFile(strToU8('{"hallo":1}'))).toThrow("This is not an export from Vault-X or Bitwarden: it contains no items.");
     expect(() => readImportFile(strToU8("PK\u0003\u0004kapot"))).toThrow("This is not a valid zip.");
     const account = readImportFile(strToU8(JSON.stringify({ encrypted: true, encKeyValidation_DO_NOT_EDIT: "2.x|y|z", items: [] })));
     await expect(openImport(account, "")).rejects.toThrow(/only opens with the account that made it/);

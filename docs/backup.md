@@ -1,11 +1,11 @@
 # Backup and restore
 
-Everything VaultX stores is in two places:
+Everything Vault-X stores is in two places:
 
 - **The PostgreSQL database**: users, organizations, catalog, audit log, the encrypted vault,
   notes and their attachments. Attachments can make the database large (by default up to 1 GB per
   user).
-- **`VAULTX_SECRET_KEY`** (in `/etc/vaultx/vaultx.env` or `docker/.env`). With it VaultX encrypts a
+- **`VAULTX_SECRET_KEY`** (in `/etc/vaultx/vaultx.env` or `docker/.env`). With it Vault-X encrypts a
   few secrets of its own (Integrations, NPM passwords, client secrets of auto-login, the bind
   password of the LDAP outpost, authenticator apps and API keys of vaults) and signs short-lived
   tokens. A database without that key can be restored: accounts, vaults, sessions and the Bitwarden
@@ -15,7 +15,7 @@ Everything VaultX stores is in two places:
 Vault and notes are end-to-end encrypted with every user's master password. A backup therefore
 never contains plain text, and without that master password nobody can open it, not even you.
 
-In addition, VaultX exports the config of NPM and Authentik to JSON every night (without secrets),
+In addition, Vault-X exports the config of NPM and Authentik to JSON every night (without secrets),
 in the same database: see [config-export.md](config-export.md).
 
 Keep backups and the env file on another machine than the container (e.g. Proxmox Backup Server or
@@ -44,7 +44,7 @@ ls -l /var/backups/vaultx
 Without encryption the dump and the copy of `vaultx.env` lie side by side. The env file holds
 `VAULTX_SECRET_KEY`, so whoever gets one backup set (an off-site copy, a NAS share, a snapshot) can
 open every secret the server keeps sealed: the Authentik and NPM tokens, the LDAP password and the
-second-step secrets of the VaultX login. Vault items stay end-to-end encrypted. The script warns on
+second-step secrets of the Vault-X login. Vault items stay end-to-end encrypted. The script warns on
 every run while this is the case.
 
 Encrypt with [age](https://age-encryption.org) to a key whose private half is **not** on the server:
@@ -79,7 +79,7 @@ install -m 640 -g vaultx /var/backups/vaultx/vaultx-<time>.env /etc/vaultx/vault
 systemctl start vaultx && curl -s http://127.0.0.1:8000/health/ready
 ```
 
-If you restore a backup of an older version on newer code, VaultX migrates further on start.
+If you restore a backup of an older version on newer code, Vault-X migrates further on start.
 Restoring a backup of newer code on older code does not work: restore the code first
 (`git checkout` of the commit that `update.sh` showed).
 
@@ -89,7 +89,7 @@ A dump that cannot be restored is not a backup. `verify-backup` restores it into
 database on the same PostgreSQL server and checks it. The live database stays untouched; it refuses
 to restore into a database whose name does not start with `vaultx_verify`.
 
-Once, as root on the node with PostgreSQL (an empty check database, so the VaultX user needs no
+Once, as root on the node with PostgreSQL (an empty check database, so the Vault-X user needs no
 extra rights):
 
 ```bash
@@ -120,7 +120,7 @@ OK      migraties        Migraties van deze code lopen zonder fout op de terugge
   unencrypted, or the current `VAULTX_SECRET_KEY` opens none of the secrets in the dump (then
   restore the `.env` of the same night). *encryption* checks everything that should be end-to-end
   encrypted: vault items (name, notes, username, password, TOTP) and their versions, vault keys,
-  folders, attachments, notes with versions and attachments, the Configs vault, Sends, the VaultX
+  folders, attachments, notes with versions and attachments, the Configs vault, Sends, the Vault-X
   profile, emergency access, organization keys, collections, unlock with Authentik and log in with
   device. Every value must be an EncString, and a file must start with the Bitwarden type; the
   message names per part how many rows are wrong, never a value.
@@ -130,7 +130,7 @@ OK      migraties        Migraties van deze code lopen zonder fout op de terugge
 - `--upgrade` also runs this code's migrations on the copy: that way you know before an update that
   they work on your real data. `--json` gives the same as an object, for a ClusterForge task.
 - Without `--into` it creates a temporary database `vaultx_verify_<time>` itself and drops it
-  afterwards; that needs `CREATEDB` for the VaultX database user. `--keep` leaves it in place.
+  afterwards; that needs `CREATEDB` for the Vault-X database user. `--keep` leaves it in place.
 - The `pg_restore` on the node must be at least the server's version (Debian 13: 17).
 
 Automatically every night, after the backup (04:30, on the node with the backups):
@@ -171,7 +171,7 @@ every node: everything then works as before and nothing is lost.
 **Keeps working**, because it is stored as a hash or end-to-end encrypted in the database, not with
 the server's key:
 
-- accounts, VaultX passwords and master passwords, the vaults (including shared vaults and
+- accounts, Vault-X passwords and master passwords, the vaults (including shared vaults and
   emergency access), notes and attachments;
 - signed-in sessions in the web app, and unlock with Authentik in the Invuller;
 - the Bitwarden apps: their access token is signed with the key and gets refused, after which they
@@ -180,20 +180,20 @@ the server's key:
   API keys (`vxk_...`);
 - the audit log and the daily check of the audit chain.
 
-**Fill in again**, because VaultX encrypted or signed it itself with the key:
+**Fill in again**, because Vault-X encrypted or signed it itself with the key:
 
 | What | What you do |
 | --- | --- |
-| Values in *Integrations* (Authentik token, ntfy, passphrase of Sync with media, push relay, ...) | Fill in again. Until then the env variable applies; the page shows them as *unreadable*. |
+| Values in *Integrations* (Authentik token, ntfy, passphrase of Sync with HomeCloud-X, push relay, ...) | Fill in again. Until then the env variable applies; the page shows them as *unreadable*. |
 | Password of an NPM connection | Fill in again on the connection (`doctor`: ERROR on `npm <connection>`). |
 | Client secret of an auto-login | Remove that login and set it up again. |
 | Bind password of the LDAP outpost | Remove the outpost and set it up again (SSO migration). Until then LDAP login only works with the username. |
 | Authenticator app of a vault | Sign in with the recovery code (it turns off the second step) and link the app again, or `python -m app.cli reset-vault-2fa <e-mail>`. |
-| Authenticator app of a VaultX login | Sign in with the recovery code or a security key, or `python -m app.cli reset-login-2fa <user>`. |
+| Authenticator app of a Vault-X login | Sign in with the recovery code or a security key, or `python -m app.cli reset-login-2fa <user>`. |
 | API key of a vault (`bw login --apikey`) | *Renew* in the web vault and put the new key in your script. |
 | Password of a Send | Edit the Send and set the password again (or remove it). |
 
 A download link of an attachment or a Send file that was just open, and a sign-in that was in
-progress (via Authentik or at the second step), you start again. VaultX gives no internal error in
-these cases: the Bitwarden apps and the login page say what is going on, and a code that VaultX
+progress (via Authentik or at the second step), you start again. Vault-X gives no internal error in
+these cases: the Bitwarden apps and the login page say what is going on, and a code that Vault-X
 cannot verify does not count as a failed attempt (from #350).

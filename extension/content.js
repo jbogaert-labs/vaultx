@@ -476,7 +476,7 @@
     const head = document.createElement("div");
     head.className = "head";
     const title = document.createElement("span");
-    title.textContent = t("VaultX: kies een login");
+    title.textContent = t("Vault-X: kies een login");
     head.append(title);
     const x = document.createElement("button");
     x.className = "x";
@@ -489,7 +489,7 @@
       // Security review VX-01: geen URI van het item past, VaultX stelt deze login voor op deze site.
       const note = document.createElement("div");
       note.className = "hint";
-      note.textContent = t("Voorgesteld door VaultX voor deze site. Kies enkel als je het adres vertrouwt; daarna vult VaultX hier zoals gewoonlijk in.");
+      note.textContent = t("Voorgesteld door Vault-X voor deze site. Kies enkel als je het adres vertrouwt; daarna vult Vault-X hier zoals gewoonlijk in.");
       box.append(note);
     }
     const hint = document.createElement("div");
@@ -619,8 +619,8 @@
       showMenu(found, answer.items, { offerAuto: answer.offerAuto === true, hinted: answer.hinted === true, focus });
     const b = document.createElement("button");
     b.type = "button";
-    b.title = t("VaultX: login kiezen");
-    b.setAttribute("aria-label", t("VaultX: login kiezen"));
+    b.title = t("Vault-X: login kiezen");
+    b.setAttribute("aria-label", t("Vault-X: login kiezen"));
     b.append(badgeIcon());
     b.onclick = (e) => {
       // Het icoon opent enkel het menu (dat kijkt elke klik zelf na). Te vroeg of nep: niets.
@@ -650,7 +650,7 @@
       .t{font-weight:600}.x{all:unset;float:right;cursor:pointer;margin-left:8px}`);
     // Voor schermlezers (en de test): de melding zonder itemnaam op het element zelf.
     b.el.setAttribute("role", "alert");
-    b.el.setAttribute("aria-label", t("VaultX: inloggen lukte niet. Wachtwoord klopt niet meer?"));
+    b.el.setAttribute("aria-label", t("Vault-X: inloggen lukte niet. Wachtwoord klopt niet meer?"));
     place(b, { top: 12, right: 12 });
     const div = document.createElement("div");
     div.className = "b";
@@ -664,11 +664,11 @@
     x.onclick = close;
     const title = document.createElement("div");
     title.className = "t";
-    title.textContent = t("VaultX: inloggen lukte niet");
+    title.textContent = t("Vault-X: inloggen lukte niet");
     const p = document.createElement("div");
     p.textContent = item
-      ? t("\"{name}\": wachtwoord klopt niet meer? VaultX probeert het niet opnieuw. Pas het item aan in je kluis.", { name: item.name })
-      : t("Wachtwoord klopt niet meer? VaultX probeert het niet opnieuw. Pas het item aan in je kluis.");
+      ? t("\"{name}\": wachtwoord klopt niet meer? Vault-X probeert het niet opnieuw. Pas het item aan in je kluis.", { name: item.name })
+      : t("Wachtwoord klopt niet meer? Vault-X probeert het niet opnieuw. Pas het item aan in je kluis.");
     div.append(x, title, p);
     b.shadow.append(div);
     setTimeout(close, 30000);
@@ -773,7 +773,7 @@
     x.type = "button";
     x.title = String(msg.close || "");
     x.setAttribute("aria-label", x.title);
-    head.append(make("span", "t", String(msg.title || "VaultX")), x);
+    head.append(make("span", "t", String(msg.title || "Vault-X")), x);
     const body = make("div", "body");
     const note = make("p", "msg");
     note.hidden = true;
@@ -785,7 +785,7 @@
         const problem = clickProblem(ui, e);
         if (problem) {
           if (problem === "verborgen") {
-            note.textContent = t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het VaultX-icoon in de werkbalk.");
+            note.textContent = t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het Vault-X-icoon in de werkbalk.");
             note.hidden = false;
           }
           return;
@@ -1050,7 +1050,7 @@
     savePrompt = me;
     // Voor schermlezers (en de test): wat er gevraagd wordt, op het element zelf.
     ui.el.setAttribute("role", "dialog");
-    ui.el.setAttribute("aria-label", update ? t("VaultX: wachtwoord bijwerken?") : t("VaultX: login opslaan?"));
+    ui.el.setAttribute("aria-label", update ? t("Vault-X: wachtwoord bijwerken?") : t("Vault-X: login opslaan?"));
     place(ui, { top: 12, right: 12 });
     const make = (tag, cls, text) => {
       const el = document.createElement(tag);
@@ -1064,7 +1064,7 @@
     x.type = "button";
     x.title = t("Niet nu");
     x.setAttribute("aria-label", t("Niet nu"));
-    head.append(make("span", "t", update ? t("Wachtwoord bijwerken in VaultX?") : t("Opslaan in VaultX?")), x);
+    head.append(make("span", "t", update ? t("Wachtwoord bijwerken in Vault-X?") : t("Opslaan in Vault-X?")), x);
     const body = make("div", "body");
     const msg = make("p", "msg");
     msg.setAttribute("role", "status");
@@ -1077,7 +1077,7 @@
       b.addEventListener("click", (e) => {
         const problem = clickProblem(ui, e);
         if (!problem) answer(choice);
-        else if (problem === "verborgen" && me.state === "open") say(t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het VaultX-icoon in de werkbalk."), false);
+        else if (problem === "verborgen" && me.state === "open") say(t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het Vault-X-icoon in de werkbalk."), false);
       });
       buttons.push(b);
       row.append(b);
@@ -1119,10 +1119,10 @@
       for (const b of buttons) b.disabled = true;
       const r = await send({ type: "vx-save-prompt-answer", id: view.id, choice });
       if (savePrompt !== me) return;
-      if (r && r.saved) return finish(update ? t("Bijgewerkt in VaultX") : t("Opgeslagen in VaultX"), true);
-      if (r && r.needPopup) return finish(t("Dit item vraagt eerst je master password. Werk het bij via het VaultX-icoon in de werkbalk."), false);
+      if (r && r.saved) return finish(update ? t("Bijgewerkt in Vault-X") : t("Opgeslagen in Vault-X"), true);
+      if (r && r.needPopup) return finish(t("Dit item vraagt eerst je master password. Werk het bij via het Vault-X-icoon in de werkbalk."), false);
       if (r && r.gone) return finish(t("Dit voorstel is verlopen"), false);
-      if (r && r.status === 423) return finish(t("De kluis is vergrendeld. Ontgrendel ze via het VaultX-icoon in de werkbalk; daar staat de vraag ook."), false);
+      if (r && r.status === 423) return finish(t("De kluis is vergrendeld. Ontgrendel ze via het Vault-X-icoon in de werkbalk; daar staat de vraag ook."), false);
       if (r && r.ok) return closeSavePrompt();
       // Fout (VaultX onbereikbaar ...): de knoppen blijven, opnieuw proberen kan.
       me.state = "open";

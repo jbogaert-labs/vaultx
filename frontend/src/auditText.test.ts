@@ -200,7 +200,7 @@ describe("describeAudit", () => {
     // Backlog 243: markeringen komen mee.
     expect(
       describeAudit(entry("links.import", { source: "vaultx", links_created: 0, links_updated: 1, highlights_added: 3 })),
-    ).toBe("Links importeren uit een VaultX-export: 0 nieuwe links, 1 bijgewerkt, 3 markeringen");
+    ).toBe("Links importeren uit een Vault-X-export: 0 nieuwe links, 1 bijgewerkt, 3 markeringen");
     expect(describeAudit(entry("links.tag.rename", { old: "homelab", new: "lab" }))).toBe("Tag hernoemen: homelab → lab");
     // Backlog 210: één regel voor een hele selectie.
     expect(describeAudit(entry("links.bulk", { actie: "move", aantal: 3, collectie: "Homelab", gewijzigd: 2 }))).toBe(
@@ -256,7 +256,7 @@ describe("describeAudit", () => {
       describeAudit(
         entry("authentik.session.logout", { gebruiker: "bob", sessies: 2, alles: true, vaultx_gebruiker: "bob" }),
       ),
-    ).toBe("Alle sessies in Authentik afmelden: bob, 2 sessies, VaultX-gebruiker bob");
+    ).toBe("Alle sessies in Authentik afmelden: bob, 2 sessies, Vault-X-gebruiker bob");
     // AuditService.deny() schrijft geen details; "geweigerd" staat in de kolom ernaast.
     expect(describeAudit(entry("sso_plugin.rollout", {}, "denied"))).toBe("SSO-plugin uitrollen of verwijderen");
     expect(describeAudit(entry("npm_manage.network_preview", {}, "denied"))).toBe(
@@ -267,7 +267,7 @@ describe("describeAudit", () => {
   it("struikelt niet over rare details", () => {
     expect(describeAudit(entry("vault.config.export", { count: "acht", scope: 3 }))).toBe("Configs exporteren");
     expect(describeAudit(entry("media_sync.push", { size: 1536, items: 2, notes: 0, pruned: 0 }))).toBe(
-      "Momentopname naar media sturen: 2 items, 2 kB",
+      "Momentopname naar HomeCloud-X sturen: 2 items, 2 kB",
     );
   });
 });
@@ -328,7 +328,7 @@ describe("describeAudit Linkwarden-extensie", () => {
       "Link toevoegen: https://example.com, via de Linkwarden-extensie",
     );
     expect(describeAudit(entry("links.link.create", { url: "https://example.com", via: "invuller" }))).toBe(
-      "Link toevoegen: https://example.com, via VaultX Invuller",
+      "Link toevoegen: https://example.com, via Vault-X Invuller",
     );
     expect(describeAudit(entry("links.link.create", { url: "https://example.com" }))).toBe(
       "Link toevoegen: https://example.com",
@@ -358,7 +358,7 @@ describe("describeAudit notities publiceren", () => {
 
   it("pictogrammen in Authentik (backlog 268)", () => {
     expect(describeAudit(entry("sso_beheer.authentik_icons", { slugs: ["a", "b"], mislukt: 0 }))).toBe(
-      "Pictogrammen van VaultX in Authentik zetten: 2 apps",
+      "Pictogrammen van Vault-X in Authentik zetten: 2 apps",
     );
   });
 });

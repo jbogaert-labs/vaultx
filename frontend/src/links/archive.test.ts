@@ -19,7 +19,7 @@ describe("archiveNote (backlog 205)", () => {
     );
     expect(archiveNote({ archive_status: "mislukt", archive_error: null })).toBe("Bewaren mislukt.");
     expect(archiveNote({ archive_status: "wachtrij", archive_error: "niet bereikbaar" })).toBe(
-      "Vorige poging mislukt (niet bereikbaar); VaultX probeert het later opnieuw.",
+      "Vorige poging mislukt (niet bereikbaar); Vault-X probeert het later opnieuw.",
     );
   });
 });

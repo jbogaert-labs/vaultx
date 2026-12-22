@@ -67,7 +67,7 @@ class UserUpdate(BaseModel):
 
 
 class UserCreate(BaseModel):
-    """Gewoon account met een VaultX-wachtwoord, zonder Authentik."""
+    """Gewoon account met een Vault-X-wachtwoord, zonder Authentik."""
 
     username: str = Field(pattern=USERNAME_PATTERN)
     email: str = Field(max_length=320, pattern=EMAIL_PATTERN)
@@ -128,7 +128,7 @@ class MeOut(UserOut):
 
 
 class LoginKeyStatus(BaseModel):
-    """Beveiligingssleutels als tweede stap na het VaultX-wachtwoord."""
+    """Beveiligingssleutels als tweede stap na het Vault-X-wachtwoord."""
 
     available: bool
     rp_id: str | None = None

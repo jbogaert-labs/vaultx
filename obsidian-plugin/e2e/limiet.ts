@@ -38,7 +38,7 @@ console.log(`Limiet ${limit} per minuut: het toestel gebruikt ze eerst allemaal 
 for (let i = 0; i < limit; i++) await remote.listNotes();
 assert(statuses.length === limit && statuses.every((s) => s === 200), `voorbereiding: ${statuses.join(",")}`);
 
-console.log("Volledige sync in een lege map: VaultX zegt 429, VaultX Sync wacht en maakt de sync af");
+console.log("Volledige sync in een lege map: Vault-X zegt 429, Vault-X Sync wacht en maakt de sync af");
 const fs = new MemFs();
 const started = Date.now();
 const { report } = await syncOnce(fs, remote, emptyState(), opt);
@@ -58,7 +58,7 @@ assert(typeof fs.files.get("Infra/Proxmox.md") === "string", "Infra/Proxmox.md o
 const png = fs.files.get("Bijlagen/schema.png");
 assert(png instanceof Uint8Array && png.join(",") === "137,80,78,71,1,2,3", "bijlage ontbreekt of verschilt");
 
-console.log("VaultX toont bij het toestel dat het de limiet raakte");
+console.log("Vault-X toont bij het toestel dat het de limiet raakte");
 // Ook deze aanvraag telt mee voor de limiet: net als de plugin de Retry-After afwachten.
 const devices = () =>
   fetchHttp({

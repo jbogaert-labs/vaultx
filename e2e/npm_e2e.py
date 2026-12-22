@@ -145,13 +145,13 @@ def seed(base: str, identity: str, secret: str) -> None:
             if any(dn.endswith(SUFFIX) for dn in h["domain_names"]):
                 c.delete(f"/nginx/proxy-hosts/{h['id']}").raise_for_status()
         acls = c.get("/nginx/access-lists").raise_for_status().json()
-        acl = next((a for a in acls if a["name"] == "VaultX e2e LAN"), None)
+        acl = next((a for a in acls if a["name"] == "Vault-X e2e LAN"), None)
         if acl is None:
             acl = (
                 c.post(
                     "/nginx/access-lists",
                     json={
-                        "name": "VaultX e2e LAN",
+                        "name": "Vault-X e2e LAN",
                         "satisfy_any": True,
                         "pass_auth": False,
                         "items": [],

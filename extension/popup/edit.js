@@ -113,7 +113,7 @@
     };
     render();
     return h("div", { class: "field" }, h("span", {}, t("Websites")), wrap,
-      h("small", { class: "muted" }, t("VaultX vult in op exact dezelfde host en poort (strenger dan Bitwarden); Basisdomein en Host betekenen hier hetzelfde.")));
+      h("small", { class: "muted" }, t("Vault-X vult in op exact dezelfde host en poort (strenger dan Bitwarden); Basisdomein en Host betekenen hier hetzelfde.")));
   }
 
   function fieldsEditor(m) {
@@ -388,7 +388,7 @@
       node: h("div", { class: "item-view" },
         h("section", { class: "card" }, h("h2", { class: "card-title" }, item.name), rows.length ? rows : h("p", { class: "muted small" }, t("Nog geen bijlagen."))),
         item.edit ? h("section", { class: "card" }, h("h2", { class: "card-title" }, t("Bijlage toevoegen")), fileInput,
-          h("p", { class: "muted small" }, t("Versleuteld in de extensie, voor het naar VaultX gaat. Hoogstens 100 MB.")), h("div", { class: "row" }, upload)) : null,
+          h("p", { class: "muted small" }, t("Versleuteld in de extensie, voor het naar Vault-X gaat. Hoogstens 100 MB.")), h("div", { class: "row" }, upload)) : null,
         err),
     };
   };

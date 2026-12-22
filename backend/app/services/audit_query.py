@@ -264,26 +264,26 @@ class AuditQueryService:
         if not h["enabled"] or not h["configured"]:
             return []
         if h["last_ok"] is False:
-            msg = _("The last snapshot to media failed: {last_error}", last_error=h["last_error"])
+            msg = _("The last snapshot to HomeCloud-X failed: {last_error}", last_error=h["last_error"])
         elif h["stale"]:
             when = (
                 _("never yet")
                 if h["age_hours"] is None
                 else _("{age_hours} hours ago", age_hours=f"{h['age_hours']:.0f}")
             )
-            msg = _("The sync with media is behind: last successful snapshot {when}.", when=when)
+            msg = _("The sync with HomeCloud-X is behind: last successful snapshot {when}.", when=when)
         elif h["too_big"]:
             mb = h["size_bytes"] / 1024 / 1024
             msg = _(
                 (
-                    "The snapshot to media is {mb} MB, bigger than the configured limit. Look for "
+                    "The snapshot to HomeCloud-X is {mb} MB, bigger than the configured limit. Look for "
                     "large attachments."
                 ),
                 mb=f"{mb:.0f}",
             )
         elif h["last_verify_level"] == "fail":
             msg = _(
-                "The snapshot on media could not be opened or checked: {last_verify_error}",
+                "The snapshot on HomeCloud-X could not be opened or checked: {last_verify_error}",
                 last_verify_error=h["last_verify_error"],
             )
         else:
@@ -319,8 +319,8 @@ class AuditQueryService:
                     organization_id=h.organization_id,
                     message=_(
                         (
-                            "{primary_domain}: the Authentik protection of VaultX is no longer in "
-                            "NPM (changed outside VaultX?). The app is reachable without Authentik."
+                            "{primary_domain}: the Authentik protection of Vault-X is no longer in "
+                            "NPM (changed outside Vault-X?). The app is reachable without Authentik."
                         ),
                         primary_domain=h.primary_domain,
                     ),
@@ -363,7 +363,7 @@ class AuditQueryService:
                     kind="nodes",
                     message=_(
                         (
-                            "Not all nodes run the same version of VaultX ({value}). Apply the "
+                            "Not all nodes run the same version of Vault-X ({value}). Apply the "
                             "update in ClusterForge to every node, or restart the service on the "
                             "node that's behind."
                         ),

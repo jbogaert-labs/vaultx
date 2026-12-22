@@ -81,7 +81,7 @@
     });
     const never = act(async () => {
       await call("vx-proposal-never", { tabId: tab.id });
-      await done(t("Hier vraagt VaultX het niet meer"));
+      await done(t("Hier vraagt Vault-X het niet meer"));
     });
     const later = act(async () => {
       await call("vx-proposal-dismiss", { tabId: tab.id });
@@ -151,7 +151,7 @@
           VXP.itemIcon({ type: 1, icon: page ? page.hostname : null }),
           h("span", { class: "who" },
             h("span", { class: "name" }, i.name),
-            h("span", { class: "sub muted" }, [i.username || "", i.preferred ? t("standaard op deze site") : "", i.hint ? t("Voorgesteld door VaultX") : ""].filter(Boolean).join(" · ")))),
+            h("span", { class: "sub muted" }, [i.username || "", i.preferred ? t("standaard op deze site") : "", i.hint ? t("Voorgesteld door Vault-X") : ""].filter(Boolean).join(" · ")))),
         h("span", { class: "row-actions" },
           i.username ? iconButton("user", t("Gebruikersnaam kopiëren"), () => copyField(i.id, "username")) : null,
           iconButton("key", t("Wachtwoord kopiëren"), () => copyField(i.id, "password")),
@@ -165,7 +165,7 @@
         page ? t("Logins voor {host}", { host: page.host }) : t("Logins voor deze pagina"),
         loginRows.length
           ? h("ul", { class: "items" }, loginRows)
-          : h("p", { class: "muted small pad-x" }, page ? t("Geen login voor deze pagina (exact dezelfde host en poort als een adres in het item).") : t("Op deze pagina vult VaultX niets in.")),
+          : h("p", { class: "muted small pad-x" }, page ? t("Geen login voor deze pagina (exact dezelfde host en poort als een adres in het item).") : t("Op deze pagina vult Vault-X niets in.")),
         logins.length ? await siteModeLine(tab) : null,
         logins.some((i) => i.preferred)
           ? h("button", { type: "button", class: "link small pad-x", onclick: () => call("vx-forget-site", { tabId: tab.id }).then(() => VXP.show({ view: "tab" })) }, t("Keuze voor deze site vergeten"))

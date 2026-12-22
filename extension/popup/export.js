@@ -21,7 +21,7 @@
       protectedBox.hidden = !enc;
       warn.className = enc ? "muted small" : "warn small";
       warn.textContent = enc
-        ? t("Het bestand is versleuteld met dit wachtwoord. Je hebt het nodig om te importeren in Bitwarden, Vaultwarden of VaultX.")
+        ? t("Het bestand is versleuteld met dit wachtwoord. Je hebt het nodig om te importeren in Bitwarden, Vaultwarden of Vault-X.")
         : t("Dit bestand is niet versleuteld: iedereen die het heeft, ziet je wachtwoorden. Bewaar het niet op een gedeelde plek en verwijder het na gebruik.");
     };
     format.addEventListener("change", update);

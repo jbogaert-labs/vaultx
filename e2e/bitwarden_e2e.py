@@ -774,7 +774,7 @@ def main() -> None:
         kit_json = json.dumps(
             {
                 "encrypted": False,
-                "folders": [{"id": "0b6c3f4e-8a51-4d0e-9a4e-6f1f8c2d7a10", "name": "Notities (VaultX)"}],
+                "folders": [{"id": "0b6c3f4e-8a51-4d0e-9a4e-6f1f8c2d7a10", "name": "Notities (Vault-X)"}],
                 "items": [
                     {**template, "name": "Noodkit-test", "login": {**login_tpl, "password": "nk-1"}},
                     # Notitie zoals de noodkit ze meeneemt (#160): beveiligde notitie, deel van

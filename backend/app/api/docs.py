@@ -49,10 +49,10 @@ def _page(enabled: bool, p, html: HTMLResponse) -> HTMLResponse:
 @router.get("/docs")
 async def swagger(p: CurrentPrincipal, settings: SettingsDep) -> HTMLResponse:
     return _page(
-        settings.api_docs, p, get_swagger_ui_html(openapi_url="/api/openapi.json", title="VaultX API")
+        settings.api_docs, p, get_swagger_ui_html(openapi_url="/api/openapi.json", title="Vault-X API")
     )
 
 
 @router.get("/redoc")
 async def redoc(p: CurrentPrincipal, settings: SettingsDep) -> HTMLResponse:
-    return _page(settings.api_docs, p, get_redoc_html(openapi_url="/api/openapi.json", title="VaultX API"))
+    return _page(settings.api_docs, p, get_redoc_html(openapi_url="/api/openapi.json", title="Vault-X API"))

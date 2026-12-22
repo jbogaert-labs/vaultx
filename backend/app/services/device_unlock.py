@@ -41,8 +41,8 @@ REASONS = {
     "server_disabled": N_("Unlocking with Authentik is off on this server (VAULTX_DEVICE_UNLOCK)."),
     "no_vault": N_("You don't have a vault yet."),
     "user_disabled": N_("You turned off unlocking with Authentik for your vault."),
-    "not_browser_session": N_("Only with a VaultX session in the browser, not with a token."),
-    "not_authentik": N_("You signed in with a VaultX password, not through Authentik."),
+    "not_browser_session": N_("Only with a Vault-X session in the browser, not with a token."),
+    "not_authentik": N_("You signed in with a Vault-X password, not through Authentik."),
     "mfa_required": (
         N_(
             "Your sign-in at Authentik didn't use a second step (MFA). Turn on MFA in Authentik and "

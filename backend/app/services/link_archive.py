@@ -132,7 +132,7 @@ async def fetch_page(url: str, allow_private: Callable[[str], bool]) -> FetchedP
             resp, body, final = await icons.get_limited(client, url, MAX_PAGE_BYTES + 1)
     except icons.BlockedAddress:
         raise ArchiveError(
-            _("VaultX doesn't fetch this address: only public addresses or your own apps from NPM")
+            _("Vault-X doesn't fetch this address: only public addresses or your own apps from NPM")
         ) from None
     except httpx.TooManyRedirects:
         raise ArchiveError(_("too many redirects")) from None
@@ -280,7 +280,7 @@ class LinkArchiver:
         if start in own and end != start:
             raise ArchiveError(
                 _(
-                    "the page redirects to another host (a sign-in page?); VaultX only keeps what is "
+                    "the page redirects to another host (a sign-in page?); Vault-X only keeps what is "
                     "visible without signing in"
                 )
             )

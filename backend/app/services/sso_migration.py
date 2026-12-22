@@ -376,7 +376,7 @@ class SsoMigrationService:
                             _(
                                 (
                                     "The NPM connection '{name}' talks to NPM through {host}. With "
-                                    "Authentik in front of that domain VaultX can no longer reach NPM. "
+                                    "Authentik in front of that domain Vault-X can no longer reach NPM. "
                                     "First set the connection to the LAN address of NPM (port 81)."
                                 ),
                                 name=conn.name,
@@ -658,7 +658,7 @@ class SsoMigrationService:
                 )
                 plan.steps.append(
                     _(
-                        "VaultX marks the app as 'SSO active'. Fill in the LDAP settings in the app "
+                        "Vault-X marks the app as 'SSO active'. Fill in the LDAP settings in the app "
                         "('Show LDAP settings') and test with your Authentik account."
                     )
                 )
@@ -691,7 +691,7 @@ class SsoMigrationService:
     ) -> None:
         if plan.blocked:
             # Toch tonen wat VaultX in Authentik zou doen, maar Authentik niet aanspreken zonder reden.
-            plan.steps.append(_("VaultX creates an OAuth2/OpenID provider and an application in Authentik."))
+            plan.steps.append(_("Vault-X creates an OAuth2/OpenID provider and an application in Authentik."))
             return
         inner = await self._logins().preview(
             p, app.organization_id, app.id, LoginRequest(req.redirect_uris, req.access, req.app_url)
@@ -721,7 +721,7 @@ class SsoMigrationService:
                 "more_hosts",
                 _(
                     (
-                        "The app has {value} proxy hosts; VaultX puts Authentik in front of "
+                        "The app has {value} proxy hosts; Vault-X puts Authentik in front of "
                         "{primary_domain}. Do the others through the NPM page."
                     ),
                     value=len(hosts),
@@ -736,7 +736,7 @@ class SsoMigrationService:
         if plan.blocked:
             plan.steps.append(
                 _(
-                    "VaultX puts Authentik in front of {primary_domain} in NPM (with check and rollback).",
+                    "Vault-X puts Authentik in front of {primary_domain} in NPM (with check and rollback).",
                     primary_domain=host.primary_domain,
                 )
             )
@@ -847,7 +847,7 @@ class SsoMigrationService:
             return plan
         if method == SsoMethod.oidc.value:
             if row.login is None:
-                plan.steps.append(_("Nothing in Authentik: VaultX created no provider for this app."))
+                plan.steps.append(_("Nothing in Authentik: Vault-X created no provider for this app."))
             else:
                 plan.steps.append(
                     _(
@@ -921,7 +921,7 @@ class SsoMigrationService:
                     before={},
                     after={},
                     message=_(
-                        "No Authentik config in NPM any more (removed outside VaultX); rolling "
+                        "No Authentik config in NPM any more (removed outside Vault-X); rolling "
                         "back SSO only recorded that the host belongs without Authentik. "
                         "Nothing changed in NPM."
                     ),

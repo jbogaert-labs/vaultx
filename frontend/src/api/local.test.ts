@@ -35,7 +35,7 @@ describe("lokaal inloggen (standalone)", () => {
 });
 
 describe("safeNext", () => {
-  it("keeps paths within VaultX", () => {
+  it("keeps paths within Vault-X", () => {
     expect(safeNext("/kluis")).toBe("/kluis");
     expect(safeNext("/links?q=a#b")).toBe("/links?q=a#b");
   });

@@ -81,7 +81,7 @@ async def check(p: CurrentPrincipal, svc: BeheerDep, data: CheckIn | None = None
 
 @router.post(
     "/sso-beheer/authentik/{slug}/preview",
-    summary="Dry run: what VaultX would change in Authentik for this app (changes nothing)",
+    summary="Dry run: what Vault-X would change in Authentik for this app (changes nothing)",
 )
 async def preview_authentik(
     slug: str,
@@ -115,7 +115,7 @@ async def change_authentik(
 
 @router.post(
     "/sso-beheer/pictogrammen/preview",
-    summary="Dry run: which apps in Authentik without an icon would get one from VaultX (changes nothing)",
+    summary="Dry run: which apps in Authentik without an icon would get one from Vault-X (changes nothing)",
 )
 async def preview_icons(
     p: CurrentPrincipal, svc: BeheerDep, request: Request, db: DbSession, settings: SettingsDep
@@ -125,7 +125,7 @@ async def preview_icons(
 
 @router.put(
     "/sso-beheer/pictogrammen",
-    summary="Give apps in Authentik without an icon the VaultX icon (an own icon stays)",
+    summary="Give apps in Authentik without an icon the Vault-X icon (an own icon stays)",
 )
 async def set_icons(
     p: CurrentPrincipal, svc: BeheerDep, request: Request, db: DbSession, settings: SettingsDep
@@ -140,7 +140,7 @@ async def set_app(org_id: UUID, app_id: UUID, data: SsoAppIn, p: CurrentPrincipa
 
 @router.put(
     base + "/autofill",
-    summary="Which vault item VaultX Invuller fills in on this app (only the id, per user)",
+    summary="Which vault item Vault-X Invuller fills in on this app (only the id, per user)",
 )
 async def set_autofill(org_id: UUID, app_id: UUID, data: AutofillIn, p: CurrentPrincipal, svc: BeheerDep):
     return await svc.set_autofill(p, org_id, app_id, data.cipher_id)

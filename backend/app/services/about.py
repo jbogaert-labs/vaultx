@@ -159,7 +159,7 @@ def management(settings: Settings, active_nodes: int) -> dict[str, Any]:
             "mode": "clusterforge",
             "label": _("Managed by ClusterForge"),
             "how": _(
-                "Update through ClusterForge > cluster > Change > VaultX version > apply. "
+                "Update through ClusterForge > cluster > Change > Vault-X version > apply. "
                 "ClusterForge makes the backup, runs the migrations under a lock and updates "
                 "node by node."
             ),
@@ -190,7 +190,7 @@ def management(settings: Settings, active_nodes: int) -> dict[str, Any]:
             "mode": "cluster",
             "label": _("Cluster with {active_nodes} nodes", active_nodes=active_nodes),
             "how": _(
-                "With more than one node VaultX does not update itself: update node by node "
+                "With more than one node Vault-X does not update itself: update node by node "
                 "with your own deployment, or use ClusterForge."
             ),
             "url": url,
@@ -213,7 +213,7 @@ def management(settings: Settings, active_nodes: int) -> dict[str, Any]:
         "label": _("Self-update"),
         "how": _(
             "One click: first a backup (database + config), then the update, and automatically "
-            "back to this version if VaultX does not come up healthy."
+            "back to this version if Vault-X does not come up healthy."
         ),
         "url": url,
         "selfupdate": True,
@@ -305,7 +305,7 @@ async def _fetch(r: str, branch: str, now: datetime, out: dict[str, Any]) -> dic
         return {
             **out,
             "message": _(
-                "GitHub not reachable ({name__}); nothing wrong with VaultX.", name__=type(exc).__name__
+                "GitHub not reachable ({name__}); nothing wrong with Vault-X.", name__=type(exc).__name__
             ),
         }
 

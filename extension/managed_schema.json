@@ -2,7 +2,7 @@
   "type": "object",
   "properties": {
     "server": {
-      "title": "Adres van VaultX",
+      "title": "Adres van Vault-X",
       "description": "Bijvoorbeeld https://vaultx.example.be. Staat dan vast in het popupvenster.",
       "type": "string"
     },
@@ -13,7 +13,7 @@
     },
     "autofill": {
       "title": "Op nieuwe sites automatisch invullen",
-      "description": "false (standaard sinds 0.9.10) = pas na een klik op het VaultX-icoon in het veld. Een keuze per site gaat voor.",
+      "description": "false (standaard sinds 0.9.10) = pas na een klik op het Vault-X-icoon in het veld. Een keuze per site gaat voor.",
       "type": "boolean"
     },
     "autoEnter": {
@@ -25,7 +25,7 @@
       "type": "boolean"
     },
     "profileSync": {
-      "title": "VaultX-profiel: bladwijzers en instellingen syncen",
+      "title": "Vault-X-profiel: bladwijzers en instellingen syncen",
       "type": "boolean"
     },
     "barSync": {
@@ -90,7 +90,7 @@
       ]
     },
     "showIcons": {
-      "title": "Website-iconen tonen (van je eigen VaultX)",
+      "title": "Website-iconen tonen (van je eigen Vault-X)",
       "type": "boolean"
     },
     "showCardsOnTab": {
@@ -110,7 +110,7 @@
       "type": "boolean"
     },
     "askInPage": {
-      "title": "Die vragen ook in de pagina tonen (Opslaan in VaultX?)",
+      "title": "Die vragen ook in de pagina tonen (Opslaan in Vault-X?)",
       "type": "boolean"
     },
     "badgeCount": {
@@ -118,7 +118,7 @@
       "type": "boolean"
     },
     "contextMenu": {
-      "title": "VaultX in het contextmenu (rechtermuisknop)",
+      "title": "Vault-X in het contextmenu (rechtermuisknop)",
       "type": "boolean"
     },
     "passkeys": {

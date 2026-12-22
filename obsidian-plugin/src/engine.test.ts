@@ -96,7 +96,7 @@ async function run(fs: MemFs, remote: MemRemote, state: SyncState) {
 }
 
 describe("syncOnce", () => {
-  it("eerste keer: lokale en VaultX-notities komen aan beide kanten", async () => {
+  it("eerste keer: lokale en Vault-X-notities komen aan beide kanten", async () => {
     const fs = new MemFs();
     const remote = new MemRemote();
     fs.files.set("Werk/Plan.md", "---\ntags: [a]\n---\n# Plan");
@@ -126,7 +126,7 @@ describe("syncOnce", () => {
     expect(fs.files.get("A.md")).toBe("3 web");
   });
 
-  it("conflict: VaultX-versie op het pad, lokale versie als kopie, niets kwijt", async () => {
+  it("conflict: Vault-X-versie op het pad, lokale versie als kopie, niets kwijt", async () => {
     const fs = new MemFs();
     const remote = new MemRemote();
     fs.files.set("A.md", "basis");
@@ -141,7 +141,7 @@ describe("syncOnce", () => {
     expect(res.report.conflicts).toEqual(["A (conflict 2026-12-06).md"]);
   });
 
-  it("nieuwe revisie met dezelfde inhoud (sleutelrotatie in VaultX): geen pull, geen conflict", async () => {
+  it("nieuwe revisie met dezelfde inhoud (sleutelrotatie in Vault-X): geen pull, geen conflict", async () => {
     const fs = new MemFs();
     const remote = new MemRemote();
     fs.files.set("A.md", "basis");
@@ -164,7 +164,7 @@ describe("syncOnce", () => {
     expect(again.state.notes["B.md"].revision).toBe(remote.byTitle("B")!.revision);
   });
 
-  it("verwijderen: lokaal weg = prullenbak in VaultX; in VaultX weg = lokaal weg", async () => {
+  it("verwijderen: lokaal weg = prullenbak in Vault-X; in Vault-X weg = lokaal weg", async () => {
     const fs = new MemFs();
     const remote = new MemRemote();
     fs.files.set("A.md", "a");
@@ -190,7 +190,7 @@ describe("syncOnce", () => {
     expect([...remote.notes.values()].filter((n) => !n.deleted).map((n) => n.doc.body)).toEqual(["a, maar gewijzigd"]);
   });
 
-  it("hernoemen in Obsidian hernoemt dezelfde notitie; hernoemen in VaultX hernoemt het bestand", async () => {
+  it("hernoemen in Obsidian hernoemt dezelfde notitie; hernoemen in Vault-X hernoemt het bestand", async () => {
     const fs = new MemFs();
     const remote = new MemRemote();
     fs.files.set("Oud/A.md", "a");
@@ -241,7 +241,7 @@ describe("syncOnce", () => {
 });
 
 describe("renamesByContent (vaultx-notes zonder bestandsgebeurtenissen)", () => {
-  it("herkent hernoemen en verplaatsen aan de inhoud; VaultX houdt dezelfde notitie", async () => {
+  it("herkent hernoemen en verplaatsen aan de inhoud; Vault-X houdt dezelfde notitie", async () => {
     const fs = new MemFs();
     const remote = new MemRemote();
     fs.files.set("Oud.md", "inhoud van oud");

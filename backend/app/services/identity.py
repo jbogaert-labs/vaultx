@@ -103,10 +103,10 @@ class IdentityService:
                 outcome="denied",
                 target_type="user",
                 target_id=user.id,
-                details={"reason": _("account deactivated in VaultX")},
+                details={"reason": _("account deactivated in Vault-X")},
             )
             await self.db.commit()
-            raise PermissionDeniedError(_("This account is deactivated in VaultX"))
+            raise PermissionDeniedError(_("This account is deactivated in Vault-X"))
 
         groups = _groups_from_claims(claims)
         email = await self._unique_name(user, "email", claims.get("email"), issuer, meta)
@@ -189,10 +189,10 @@ class IdentityService:
                 outcome="denied",
                 target_type="user",
                 target_id=user.id,
-                details={"reason": _("account deactivated in VaultX"), "identity": link.username},
+                details={"reason": _("account deactivated in Vault-X"), "identity": link.username},
             )
             await self.db.commit()
-            raise PermissionDeniedError(_("This account is deactivated in VaultX"))
+            raise PermissionDeniedError(_("This account is deactivated in Vault-X"))
         link.username = claims.get("preferred_username") or link.username
         link.email = claims.get("email") or link.email
         link.last_login_at = user.last_login_at = datetime.now(UTC)
@@ -236,7 +236,7 @@ class IdentityService:
             if other.oidc_issuer != issuer or other.oidc_subject != subject or not await self.is_empty(other):
                 raise InvalidOperationError(
                     _(
-                        "This Authentik identity already belongs to another VaultX account with a "
+                        "This Authentik identity already belongs to another Vault-X account with a "
                         "vault or links. Unlink it there first."
                     )
                 )

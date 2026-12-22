@@ -1,4 +1,4 @@
-"""VaultX-eigen API voor de kluis: activeren vanuit de webinterface, status en apparaten.
+"""Vault-X-eigen API voor de kluis: activeren vanuit de webinterface, status en apparaten.
 
 Het Bitwarden-protocol zelf staat in app/schemas/bitwarden.py.
 """
@@ -60,7 +60,7 @@ def _check_hash(v: str) -> str:
 
 
 class VaultEnroll(BaseModel):
-    """Wat de browser na client-side sleutelafleiding naar VaultX stuurt.
+    """Wat de browser na client-side sleutelafleiding naar Vault-X stuurt.
 
     Het master password zelf verlaat de browser nooit.
     """
@@ -191,7 +191,7 @@ class VaultUserSummary(BaseModel):
 
 
 class VaultUnlock(BaseModel):
-    """Ontgrendelen in de VaultX-webinterface, bv. om notities te lezen (fase 7)."""
+    """Ontgrendelen in de Vault-X-webinterface, bv. om notities te lezen (fase 7)."""
 
     master_password_hash: str = Field(max_length=128, description="base64(PBKDF2(master key, password, 1))")
 
@@ -253,7 +253,7 @@ class MasterPasswordProof(BaseModel):
 
 
 class TwoFactorSetup(MasterPasswordProof):
-    """Stap 1: master password (en de bestaande tweede stap) bewijzen; VaultX maakt een nieuw
+    """Stap 1: master password (en de bestaande tweede stap) bewijzen; Vault-X maakt een nieuw
     TOTP-geheim aan."""
 
 
@@ -388,7 +388,7 @@ def _check_auth(v: str) -> str:
 
 class RecoveryKeyCreate(BaseModel):
     """Een herstelsleutel maken: je master password, de user key ingepakt met de sleutel uit de
-    herstelsleutel, en het bewijs (32 bytes, base64) waarvan VaultX enkel een SHA-256 bewaart."""
+    herstelsleutel, en het bewijs (32 bytes, base64) waarvan Vault-X enkel een SHA-256 bewaart."""
 
     master_password_hash: str = Field(max_length=128)
     enc_user_key: str = Field(max_length=1024)
@@ -420,7 +420,7 @@ class RecoveryKeyStatus(BaseModel):
 
 
 class RecoveryKeyStart(BaseModel):
-    """Stap 1 van herstellen: het bewijs uit de herstelsleutel. VaultX geeft de ingepakte user key."""
+    """Stap 1 van herstellen: het bewijs uit de herstelsleutel. Vault-X geeft de ingepakte user key."""
 
     auth: str = Field(max_length=64)
 

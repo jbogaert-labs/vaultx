@@ -167,7 +167,7 @@ class PublishService(NpmWriteService):
             plan.block(
                 "write_disabled",
                 _(
-                    "Writing to this NPM is off. Turn on 'VaultX may change' on the connection; the "
+                    "Writing to this NPM is off. Turn on 'Vault-X may change' on the connection; the "
                     "NPM account then needs 'Proxy Hosts: Manage' and 'Certificates: View'."
                 ),
             )
@@ -205,7 +205,7 @@ class PublishService(NpmWriteService):
                 "upstream_unreachable",
                 _(
                     (
-                        "VaultX doesn't reach {forward_host}:{forward_port} ({error}). If NPM is in "
+                        "Vault-X doesn't reach {forward_host}:{forward_port} ({error}). If NPM is in "
                         "another network, NPM may still reach the app; otherwise the app returns a 502 "
                         "after signing in."
                     ),
@@ -218,7 +218,7 @@ class PublishService(NpmWriteService):
             plan.info(
                 "upstream_ok",
                 _(
-                    "VaultX reaches {forward_host}:{forward_port}.",
+                    "Vault-X reaches {forward_host}:{forward_port}.",
                     forward_host=data.forward_host,
                     forward_port=data.forward_port,
                 ),
@@ -236,7 +236,7 @@ class PublishService(NpmWriteService):
             plan.info(
                 "authentik_manual",
                 _(
-                    "VaultX creates nothing in Authentik: there must already be a proxy provider for "
+                    "Vault-X creates nothing in Authentik: there must already be a proxy provider for "
                     "this domain (e.g. a domain-level provider), or choose an outpost on the "
                     "connection."
                 ),
@@ -247,7 +247,7 @@ class PublishService(NpmWriteService):
                 "authentik_api_missing",
                 _(
                     "The connection has an Authentik outpost, but the Authentik API is not set up on "
-                    "the VaultX server (Integrations > Authentik API)."
+                    "the Vault-X server (Integrations > Authentik API)."
                 ),
             )
             return
@@ -278,7 +278,7 @@ class PublishService(NpmWriteService):
             raise InvalidOperationError(_("Writing to this NPM is switched off on the connection"))
         use_authentik = data.protect and bool(conn.authentik_outpost_pk)
         if use_authentik and not self.settings.authentik_api_enabled:
-            raise InvalidOperationError(_("The Authentik API is not set up on the VaultX server"))
+            raise InvalidOperationError(_("The Authentik API is not set up on the Vault-X server"))
         ctx = await self._publish_context(org_id, data.name.strip())
         ctx["use_authentik"] = use_authentik
         ctx["access"] = access
@@ -322,7 +322,7 @@ class PublishService(NpmWriteService):
         for stale in await self.changes.stale_running(conn.id, npm_id, now - STALE_AFTER):
             stale.status = NpmChangeStatus.interrupted.value
             stale.finished_at = now
-            stale.message = _("Interrupted (did VaultX restart during the change?). Check NPM.")
+            stale.message = _("Interrupted (did Vault-X restart during the change?). Check NPM.")
         change = self.changes.add(
             NpmChange(
                 organization_id=org_id,
@@ -367,7 +367,7 @@ class PublishService(NpmWriteService):
         raw = self._raw(plan)
         target = probe_target(conn, raw)
         if verify and target is None:
-            raise _Abort(_("VaultX can't check this host. Publish without a check."))
+            raise _Abort(_("Vault-X can't check this host. Publish without a check."))
 
         if plan.certificate_request:
             # Eerst het certificaat: het traagste en het vaakst mislukte deel. Mislukt het, dan staat er
@@ -445,7 +445,7 @@ class PublishService(NpmWriteService):
                 else _("The app is online, without Authentik.")
             )
             if not verify:
-                result["message"] += _(" Not checked: VaultX didn't reach the host afterwards.")
+                result["message"] += _(" Not checked: Vault-X didn't reach the host afterwards.")
             elif (
                 not data.protect
                 and (after := result.get("probe_after"))
@@ -633,7 +633,7 @@ class PublishService(NpmWriteService):
                 Check(
                     "not_published",
                     "block",
-                    _("VaultX didn't publish this host, so it doesn't delete it either. Do that in NPM."),
+                    _("Vault-X didn't publish this host, so it doesn't delete it either. Do that in NPM."),
                 )
             )
         if host.removed_at is not None:
@@ -689,7 +689,7 @@ class PublishService(NpmWriteService):
                         "warn",
                         _(
                             (
-                                "The Authentik API is not set up (Integrations > Authentik API); VaultX "
+                                "The Authentik API is not set up (Integrations > Authentik API); Vault-X "
                                 "can't clean up {value}."
                             ),
                             value=state.leftovers(),
@@ -697,7 +697,7 @@ class PublishService(NpmWriteService):
                     )
                 )
         if host.application is not None:
-            view.steps.append(_("VaultX: remove '{name}' from the catalog.", name=host.application.name))
+            view.steps.append(_("Vault-X: remove '{name}' from the catalog.", name=host.application.name))
         view.checks.append(
             Check(
                 "unpublish_final",

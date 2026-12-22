@@ -1,4 +1,4 @@
-# VaultX
+# Vault-X
 
 **A self-hosted password vault that works with the official Bitwarden apps, plus encrypted notes and
 an SSO overview for your homelab.**
@@ -29,4 +29,4 @@ irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 [Configuration](configuration.md){ .md-button }
 
 !!! note "Independent project"
-    VaultX is not affiliated with Bitwarden Inc. Bitwarden is a trademark of Bitwarden Inc.
+    Vault-X is not affiliated with Bitwarden Inc. Bitwarden is a trademark of Bitwarden Inc.

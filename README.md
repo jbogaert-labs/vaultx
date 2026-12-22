@@ -88,7 +88,7 @@ On a phone, use the official Bitwarden app. The web interface is built for a com
 | Proxmox LXC | unprivileged, with nesting and keyctl enabled | |
 | Network | HTTPS, via the installer or your own reverse proxy (required for the browser extension, the Bitwarden apps and passkeys) | |
 
-Measured on v0.9.7 with 2,000 vault items, 2,000 notes and 150 users: about 0.4 GB of memory in total (VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). A fresh Docker install uses 231 MB after 10 minutes. Building from the source code (when the images cannot be downloaded) temporarily needs about 2 GB of free memory and 6 GB of free disk space. Details: [Installation](https://docs.jbogaert.be/vaultx/install/#requirements).
+Measured on v0.9.7 with 2,000 vault items, 2,000 notes and 150 users: about 0.4 GB of memory in total (Vault-X 230 MB, PostgreSQL 170 MB, nginx 10 MB). A fresh Docker install uses 231 MB after 10 minutes. Building from the source code (when the images cannot be downloaded) temporarily needs about 2 GB of free memory and 6 GB of free disk space. Details: [Installation](https://docs.jbogaert.be/vaultx/install/#requirements).
 
 ## Other ways to install
 

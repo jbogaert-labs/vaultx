@@ -110,11 +110,11 @@ async def _call(client: httpx.AsyncClient, method: str, path: str, **kw: Any) ->
                 )
             ) from exc
         raise RotationError(
-            _("The app is not reachable from VaultX ({name__}).", name__=exc.__class__.__name__)
+            _("The app is not reachable from Vault-X ({name__}).", name__=exc.__class__.__name__)
         ) from exc
     except httpx.HTTPError as exc:
         raise RotationError(
-            _("The app is not reachable from VaultX ({name__}).", name__=exc.__class__.__name__)
+            _("The app is not reachable from Vault-X ({name__}).", name__=exc.__class__.__name__)
         ) from exc
 
 
@@ -177,7 +177,10 @@ def _pve_user(username: str) -> str:
     realm = user.rsplit("@", 1)[1]
     if realm == "pam":
         raise InvalidOperationError(
-            _("Proxmox: VaultX doesn't rotate users of realm 'pam' (like root@pam, the break-glass account).")
+            _(
+                "Proxmox: Vault-X doesn't rotate users of realm 'pam' (like root@pam, the break-glass "
+                "account)."
+            )
         )
     if realm not in ("pve", "pbs"):
         raise InvalidOperationError(
@@ -255,7 +258,7 @@ async def _opnsense(req: RotationRequest, apply: bool) -> RotationResult:
         )
     if req.username == "root":
         raise InvalidOperationError(
-            _("OPNsense: root is the break-glass account; VaultX doesn't rotate that.")
+            _("OPNsense: root is the break-glass account; Vault-X doesn't rotate that.")
         )
     res = RotationResult(ok=False, changed=False, verified=False)
     async with _client(req, auth=(req.api_key, req.api_secret)) as c:

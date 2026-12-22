@@ -186,7 +186,7 @@ describe("markdown: Obsidian Bases (backlog 173)", () => {
     loaded = true;
     const html = renderBody("![[Boeken.base#Kaarten]]", c);
     expect(html).toContain('<div class="embed-title">Boeken › Kaarten</div>');
-    expect(html).toContain('<li>De weergave "cards" toont VaultX als tabel.</li>');
+    expect(html).toContain('<li>De weergave "cards" toont Vault-X als tabel.</li>');
   });
 
   it("zonder de plugin blijft het broncode en een bijlage", () => {
@@ -262,7 +262,7 @@ describe("markdown: Excalidraw-tekeningen (plugin excalidraw, backlog 196)", () 
     const html = renderBody("![[Schets.excalidraw]]", c);
     expect(html).toContain('<div class="embed excalidraw"><div class="embed-title"><a class="wikilink" data-note="Schets.excalidraw">');
     expect(html).toMatch(/<img class="note-img excalidraw-img" src="data:image\/svg\+xml;base64,[^"]+" alt="Tekening Schets">/);
-    expect(html).toContain("Eenvoudige weergave door VaultX (1 afbeelding niet gevonden)");
+    expect(html).toContain("Eenvoudige weergave door Vault-X (1 afbeelding niet gevonden)");
     expect(html).toContain("<summary>Tekst in de tekening (1)</summary><ul><li>Router &lt;b&gt;kelder&lt;/b&gt;</li></ul>");
     expect(html).not.toContain("<b>kelder");
     expect(requested).toContain("foto"); // de afbeelding uit Embedded Files wordt ontsleuteld

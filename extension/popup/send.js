@@ -30,10 +30,10 @@
     const ui = st.ui.send || { q: "", type: "" };
     const nodes = [];
     if (!res.enabled) {
-      nodes.push(h("div", { class: "empty pad" }, h("p", {}, t("Send staat uit in VaultX.")), h("p", { class: "muted small" }, t("Een beheerder zet het aan in VaultX: Instellingen > Plugins > Send."))));
+      nodes.push(h("div", { class: "empty pad" }, h("p", {}, t("Send staat uit in Vault-X.")), h("p", { class: "muted small" }, t("Een beheerder zet het aan in Vault-X: Instellingen > Plugins > Send."))));
       return { node: h("div", { class: "send-view" }, nodes) };
     }
-    if (res.offline) nodes.push(h("p", { class: "warn small pad-x" }, t("VaultX is niet bereikbaar: dit is de lijst van de laatste synchronisatie.")));
+    if (res.offline) nodes.push(h("p", { class: "warn small pad-x" }, t("Vault-X is niet bereikbaar: dit is de lijst van de laatste synchronisatie.")));
     const search = h("input", { type: "search", class: "search", placeholder: t("Zoeken in Sends"), "aria-label": t("Zoeken in Sends"), value: ui.q, "data-autofocus": "" });
     const kind = select([["", t("Alle soorten")], ["0", t("Tekst")], ["1", t("Bestand")]], ui.type, { "aria-label": t("Soort"), class: "mini" });
     const list = h("ul", { class: "items" });
@@ -129,7 +129,7 @@
           ? [field(t("Tekst"), text), h("label", { class: "check small" }, hidden, ` ${t("Tekst standaard verbergen")}`)]
           : existing
             ? h("p", { class: "small" }, icon("clip", 14), " ", existing.fileName, existing.sizeName ? h("span", { class: "muted" }, ` (${existing.sizeName})`) : null)
-            : field(t("Bestand"), file, t("Hoogstens {mb} MB. Het bestand gaat versleuteld naar VaultX.", { mb: SEND_FILE_MAX_MB }))),
+            : field(t("Bestand"), file, t("Hoogstens {mb} MB. Het bestand gaat versleuteld naar Vault-X.", { mb: SEND_FILE_MAX_MB }))),
       h("section", { class: "card" },
         h("h2", { class: "card-title" }, t("Opties")),
         field(t("Verwijderdatum"), deletion, existing?.deletionDate ? t("Nu: {date}", { date: fmtDate(existing.deletionDate) }) : t("Dan verdwijnt de Send voorgoed (hoogstens 31 dagen).")),

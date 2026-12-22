@@ -11,7 +11,7 @@
     "other": "{count} passkeys om te ontgrendelen"
   },
   "title": "Kluizen",
-  "subtitle": "Per gebruiker: kluis, tweestapsverificatie, apparaten en aantallen. VaultX toont hier nooit inhoud of sleutels.",
+  "subtitle": "Per gebruiker: kluis, tweestapsverificatie, apparaten en aantallen. Vault-X toont hier nooit inhoud of sleutels.",
   "stats": {
     "users": "Actieve gebruikers",
     "vaults": "Kluizen",
@@ -34,7 +34,7 @@
   "since": "sinds {date}",
   "weakTitle": "Lager dan de Bitwarden-standaard. Te wijzigen in de app bij Instellingen > Beveiliging > Sleutels.",
   "weak": "zwak",
-  "unlockTitle": "Deze passkeys openen de webkluis, Notities en de Configs-kluis zonder master password. Namen toont VaultX hier nooit.",
+  "unlockTitle": "Deze passkeys openen de webkluis, Notities en de Configs-kluis zonder master password. Namen toont Vault-X hier nooit.",
   "pluginOff": "(plugin uit)",
   "lockedUntil": "geblokkeerd tot {date}",
   "noVault": "geen kluis",

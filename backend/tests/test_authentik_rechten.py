@@ -18,7 +18,7 @@ from app.services import authentik_app_mfa, authentik_mfa
 ROOT = Path(__file__).resolve().parents[2]
 BLUEPRINT = ROOT / "deploy" / "authentik" / "vaultx-rechten.yaml"
 TABLE_DOC = ROOT / "docs" / "toegang.md"
-TABLE_HEADING = "## VaultX permissions in Authentik"
+TABLE_HEADING = "## Vault-X permissions in Authentik"
 
 # Een recht van Authentik is <app_label>.<codename>. De auditacties van VaultX lijken erop
 # (authentik_group.sync, authentik_recovery.view) maar hebben geen werkwoord met een onderstreping.

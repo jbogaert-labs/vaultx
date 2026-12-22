@@ -13,7 +13,7 @@ const chrome = P.supported("chromium");
 const firefox = P.supported("firefox");
 const titles = (list) => list.map((n) => (n.s ? "|" : n.c ? `${n.t}/[${titles(n.c).join(",")}]` : n.t));
 
-test("wat Links kan bewaren (zelfde regels als VaultX)", () => {
+test("wat Links kan bewaren (zelfde regels als Vault-X)", () => {
   assert.ok(B.storable(L("A")));
   assert.ok(B.storable(L("Mail", "mailto:jij@example.com")));
   assert.ok(B.storable(L("Leeg", "https://x.example/")) && B.storable({ t: "", u: "https://x.example/" }));

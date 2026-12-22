@@ -43,7 +43,7 @@ async def test_login_page_shows_the_first_user_command_only_without_accounts(mak
     c = await make_client()
     cmd = (await c.get("/auth/methods")).json()["first_user_command"]
     assert cmd.startswith(
-        "cd <your VaultX folder> && sudo docker compose exec backend python -m app.cli create-user"
+        "cd <your Vault-X folder> && sudo docker compose exec backend python -m app.cli create-user"
     )
     # Debian without Docker: with the settings loaded, otherwise the command has no database.
     monkeypatch.setattr(about, "_exists", lambda markers: False)

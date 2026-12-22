@@ -66,7 +66,7 @@
             h("p", { class: "small" },
               existing.exact ? t("Deze pagina staat al in Links.") : t("Deze pagina staat al in Links, als {url}.", { url: existing.url }),
               items.length > 1 ? [" ", t("({n} keer)", { n: items.length })] : null),
-            h("a", { href: VXLinks.linksPage(server, existing.collection_id), target: "_blank", rel: "noopener" }, icon("external", 14), " ", t("Openen in VaultX")))
+            h("a", { href: VXLinks.linksPage(server, existing.collection_id), target: "_blank", rel: "noopener" }, icon("external", 14), " ", t("Openen in Vault-X")))
         : null,
       h("section", { class: "card" },
         // Het adres van de pagina, ook bij Bijwerken (een link met een iets ander adres krijgt dit adres).

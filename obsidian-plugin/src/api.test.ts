@@ -88,7 +88,7 @@ describe("VaultXRemote: te veel aanvragen (429)", () => {
   });
 });
 
-describe("afgemeld door VaultX (backlog 204)", () => {
+describe("afgemeld door Vault-X (backlog 204)", () => {
   it("een geweigerd refresh-token (bv. na een sleutelrotatie) zegt waarom en vraagt opnieuw ontgrendelen", async () => {
     const http = async () => reply(400, { error: "invalid_grant", error_description: "invalid_grant" });
     const s = { ...session, credentials: { deviceId: "d", refreshToken: "oud" } } as Session;
@@ -157,7 +157,7 @@ describe("incrementele sync (backlog 224)", () => {
     expect(asked()[1]).toContain("%2B00%3A00");
   });
 
-  it("een oudere VaultX zonder /changes (405): de hele lijst, en daarna meteen de hele lijst", async () => {
+  it("een oudere Vault-X zonder /changes (405): de hele lijst, en daarna meteen de hele lijst", async () => {
     const { remote, asked } = fakeServer([
       reply(405, { detail: "Method Not Allowed" }),
       reply(200, [note(A, 1, "Eerste")]),
@@ -170,7 +170,7 @@ describe("incrementele sync (backlog 224)", () => {
     expect(asked()).toEqual(["GET /changes", "GET ", "GET "]);
   });
 
-  it("kluis uitgeschakeld (404): de uitleg van VaultX, en de volgende keer weer /changes", async () => {
+  it("kluis uitgeschakeld (404): de uitleg van Vault-X, en de volgende keer weer /changes", async () => {
     const off = { detail: "De kluis is uitgeschakeld op deze server" };
     const { remote, asked } = fakeServer([reply(404, off), reply(404, off), reply(200, nothing)]);
     await expect(remote.listNotes()).rejects.toThrow("De kluis is uitgeschakeld");
@@ -183,7 +183,7 @@ describe("incrementele sync (backlog 224)", () => {
       reply(200, { cursor: "c1", full: true, notes: [note(A, 1, "Eerste"), note(B, 1, "Tweede")], deleted: [] }),
       reply(422, { detail: "since: gebruik de cursor van het vorige antwoord" }),
       reply(200, { cursor: "c2", full: true, notes: [note(B, 1, "Tweede")], deleted: [] }),
-      reply(200, ["geen antwoord van VaultX"]), // bv. een proxy ertussen
+      reply(200, ["geen antwoord van Vault-X"]), // bv. een proxy ertussen
       reply(200, [note(B, 1, "Tweede")]),
       reply(200, nothing),
     ]);

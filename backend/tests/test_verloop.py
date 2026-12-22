@@ -324,7 +324,7 @@ async def test_reminders_for_certificates_and_authentik(
     # Authentik: enkel het gebruikte certificaat, en het token van VaultX.
     assert "Certificaat in Authentik verloopt: authentik Self-signed Certificate" in by_title
     assert not [t for t in by_title if "Oud certificaat" in t]
-    token = by_title["Authentik-token van VaultX verloopt"]
+    token = by_title["Authentik-token van Vault-X verloopt"]
     assert token["priority"] == ntfy.WAARSCHUWING and "vaultx-api" in token["message"]
     assert "vaultx-api" not in token["title"]
 

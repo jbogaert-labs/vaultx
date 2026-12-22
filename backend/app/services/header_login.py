@@ -156,7 +156,7 @@ def plan_header_login(host: dict[str, Any], header: str, fld: str, enabled: bool
         plan.block(
             "not_protected",
             _(
-                "This host has no VaultX Authentik protection. Protect it with Authentik first: "
+                "This host has no Vault-X Authentik protection. Protect it with Authentik first: "
                 "without Authentik in front anyone can send the header themselves."
             ),
         )

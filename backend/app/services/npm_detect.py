@@ -1,10 +1,10 @@
-"""Wat VaultX afleidt uit een NPM proxy host: labels, applicatietype, aanmelding, waarschuwingen.
+"""Wat Vault-X afleidt uit een NPM proxy host: labels, applicatietype, aanmelding, waarschuwingen.
 
 Pure functies zonder database of netwerk, zodat ze los te testen zijn.
 
 Labels
 ------
-NPM kent geen labels. VaultX leest daarom commentaarregels in het veld
+NPM kent geen labels. Vault-X leest daarom commentaarregels in het veld
 *Advanced* van de proxy host of van een custom location, bijvoorbeeld::
 
     # vaultx.app = Grafana
@@ -91,7 +91,7 @@ FINGERPRINTS: tuple[Fingerprint, ...] = (
     Fingerprint("adguard", "AdGuard Home", ("adguard",)),
     Fingerprint("nginx-proxy-manager", "Nginx Proxy Manager", ("npm", "nginxproxymanager"), (81,)),
     Fingerprint("vaultwarden", "Vaultwarden", ("vaultwarden", "bitwarden")),
-    Fingerprint("vaultx", "VaultX", ("vaultx",)),
+    Fingerprint("vaultx", "Vault-X", ("vaultx",)),
     Fingerprint("syncthing", "Syncthing", ("syncthing",), (8384,)),
     Fingerprint("sonarr", "Sonarr", ("sonarr",), (8989,)),
     Fingerprint("radarr", "Radarr", ("radarr",), (7878,)),

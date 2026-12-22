@@ -159,7 +159,7 @@ async def notify(settings: Settings, results: list[ChainCheck]) -> None:
             _(
                 (
                     "In {value}, entry #{broken_at_id} is wrong ({reason}). Someone changed or deleted "
-                    "entries outside VaultX, directly in the database. Keep a dump and review the audit "
+                    "entries outside Vault-X, directly in the database. Keep a dump and review the audit "
                     "log (Verify chain)."
                 ),
                 value=_which(r.chain),

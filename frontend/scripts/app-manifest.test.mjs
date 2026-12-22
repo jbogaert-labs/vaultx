@@ -20,7 +20,7 @@ function pngSize(file) {
 
 describe("installeren als app (backlog 249)", () => {
   it("heeft wat Chrome vraagt", () => {
-    expect(manifest).toMatchObject({ id: "/", name: "VaultX", start_url: "/", scope: "/", display: "standalone" });
+    expect(manifest).toMatchObject({ id: "/", name: "Vault-X", start_url: "/", scope: "/", display: "standalone" });
     expect(manifest.prefer_related_applications ?? false).toBe(false);
     const sizes = manifest.icons.filter((i) => (i.purpose ?? "any").includes("any")).map((i) => i.sizes);
     expect(sizes).toEqual(expect.arrayContaining(["192x192", "512x512"]));
@@ -37,7 +37,7 @@ describe("installeren als app (backlog 249)", () => {
     expect(pngSize("app-180.png")).toBe("180x180");
   });
 
-  it("Delen > VaultX opent een route die bestaat, met GET (geen service worker nodig)", () => {
+  it("Delen > Vault-X opent een route die bestaat, met GET (geen service worker nodig)", () => {
     expect(manifest.share_target).toEqual({
       action: "/links/delen",
       method: "GET",

@@ -1,6 +1,6 @@
 # Runbook: has the server been compromised?
 
-For when you suspect someone else had control of a VaultX node, the database or the VaultX host in
+For when you suspect someone else had control of a Vault-X node, the database or the Vault-X host in
 NPM: an unknown sign-in, a node running a different commit than you rolled out, a change nobody
 made. Work through the steps in order and note the time each time.
 
@@ -11,7 +11,7 @@ is enough there) and not for one leaked password of a site.
 
 | Where | What |
 |---|---|
-| ntfy (channel `vaultx`) | *Sign-in without Authentik from outside* or *New device on a vault* that you did not do, an export or emergency kit you did not make, *Emergency access requested* by someone unexpected, or *Audit log: chain broken*. These notifications live outside VaultX: whoever has the server can no longer take them back. |
+| ntfy (channel `vaultx`) | *Sign-in without Authentik from outside* or *New device on a vault* that you did not do, an export or emergency kit you did not make, *Emergency access requested* by someone unexpected, or *Audit log: chain broken*. These notifications live outside Vault-X: whoever has the server can no longer take them back. |
 | *My vault* > *Apps, devices and security* | A device you do not know, or a device that signed in **via another device** or **via Authentik** while you did not. |
 | *Audit* | `user.admin_changed`, `user.created`, `user.identity_linked`, `integration.updated`, `plugin.updated`, `api_key.create`, `browser_extension.upload`, `vault.export`, `vault.auth_request.approve`, changes to NPM hosts (`npm_host.*`) or an SSO plugin rollout (`sso_plugin.*`) that nobody did. **Verify chain** (or the daily `audit` check in *System status*) reports a row that does not match. |
 | *System status* (or `python -m app.cli doctor` per node) | **nodes**: a node with a *different commit* than the merge commit you set in ClusterForge; **migrations**: the database is newer than the code. |
@@ -27,7 +27,7 @@ hashes what the app sends once more with PBKDF2, 600,000 iterations). To read an
 guess your master password, going through your KDF (PBKDF2 or Argon2id) for every attempt. A long,
 unique master password is the real protection here.
 
-On top of that, for VaultX's own clients (web vault and Invuller), see also
+On top of that, for Vault-X's own clients (web vault and Invuller), see also
 [bitwarden-meldingen-2026.md](bitwarden-meldingen-2026.md#a-malicious-server-eth-zürich-february-2026):
 
 - **KDF minimum**: they refuse PBKDF2 below 600,000 iterations and a too weak Argon2id. A server can
@@ -47,9 +47,9 @@ What does **not** protect:
 - **The code of the web vault.** It comes from the server. Whoever has the server can serve a web
   vault that reads your master password as soon as you unlock (also in *Notes*, the *Configs vault*
   and the *SSH vault*). The same goes for what you download from the server: the Invuller (the
-  Chromium zip) and the Obsidian plugin VaultX Sync. The Bitwarden apps from the stores do not have
+  Chromium zip) and the Obsidian plugin Vault-X Sync. The Bitwarden apps from the stores do not have
   that problem.
-- **What VaultX encrypts with `VAULTX_SECRET_KEY`**: the integration secrets, the password of the
+- **What Vault-X encrypts with `VAULTX_SECRET_KEY`**: the integration secrets, the password of the
   NPM account, client secrets of automatic sign-in, the LDAP bind password and the secrets of your
   authenticator app (second step). Whoever had the server knew those.
 
@@ -57,8 +57,8 @@ What does **not** protect:
 
 ### 1. Shut it off
 
-1. Disable VaultX's proxy host in NPM (*Disable*), so nobody can reach it from outside.
-2. If a node itself looks compromised, stop VaultX on every node: `systemctl stop cf-vaultx`.
+1. Disable Vault-X's proxy host in NPM (*Disable*), so nobody can reach it from outside.
+2. If a node itself looks compromised, stop Vault-X on every node: `systemctl stop cf-vaultx`.
 3. **Unlock nothing in the browser** (web vault, Notes, Configs vault, SSH vault) and install or
    update nothing from the server until step 4 is done. The Bitwarden apps keep an offline copy of
    your vault: you can carry on with that (read-only).
@@ -77,12 +77,12 @@ Before you restore or wipe anything, on a machine other than the nodes:
 ### 3. Since when?
 
 Find the first odd moment: the oldest odd row in the audit log, ntfy, Authentik or NPM, or the first
-node with a different commit. Everything that changed in VaultX after that is suspect. Every backup
+node with a different commit. Everything that changed in Vault-X after that is suspect. Every backup
 from before that moment is a candidate for step 5.
 
-### 4. A clean VaultX
+### 4. A clean Vault-X
 
-1. Rebuild the nodes in ClusterForge, with a merge commit you know as *Version of VaultX* (never
+1. Rebuild the nodes in ClusterForge, with a merge commit you know as *Version of Vault-X* (never
    `main`). Do not trust the existing nodes anymore.
 2. New **`VAULTX_SECRET_KEY`** (64 random characters) and a new password for the database user. With
    a new key every secret from the list above is unreadable: that is intended, you fill them in again
@@ -104,30 +104,30 @@ restore a dump from **before** that moment:
 3. Restore it as in [backup.md](backup.md#restoring) and then put back by hand what was really yours
    since.
 
-### 6. Renewing secrets outside VaultX
+### 6. Renewing secrets outside Vault-X
 
-Renew what VaultX knew and fill in the new secret on *Integrations* (or in ClusterForge for the env
+Renew what Vault-X knew and fill in the new secret on *Integrations* (or in ClusterForge for the env
 values):
 
 | What | Where you renew it |
 |---|---|
-| VaultX's API token in Authentik | Authentik: delete the old token, create a new one with the same permissions ([authentik.md](authentik.md)). Also check what that token did: admins, tokens, flows, providers and outposts. |
-| Client secret of VaultX's OIDC provider | Authentik: VaultX's provider > new client secret; in ClusterForge `VAULTX_OIDC_CLIENT_SECRET`. Check the redirect URIs. |
-| Password of VaultX's NPM account | NPM: new password; in VaultX fill in the NPM connection again. Check every proxy host (upstream, certificate, Advanced, forward auth). |
-| Bind account of the LDAP outpost | Authentik: new password; in VaultX fill in *LDAP outpost* again and **Test bind**. |
+| Vault-X's API token in Authentik | Authentik: delete the old token, create a new one with the same permissions ([authentik.md](authentik.md)). Also check what that token did: admins, tokens, flows, providers and outposts. |
+| Client secret of Vault-X's OIDC provider | Authentik: Vault-X's provider > new client secret; in ClusterForge `VAULTX_OIDC_CLIENT_SECRET`. Check the redirect URIs. |
+| Password of Vault-X's NPM account | NPM: new password; in Vault-X fill in the NPM connection again. Check every proxy host (upstream, certificate, Advanced, forward auth). |
+| Bind account of the LDAP outpost | Authentik: new password; in Vault-X fill in *LDAP outpost* again and **Test bind**. |
 | Client secrets of automatic sign-in | Fill in again per app ([autologin.md](autologin.md)). |
 | ntfy token | ntfy: new token for the app account; in ClusterForge `NTFY_TOKEN` or on *Integrations*. |
 | Push notification installation | New installation id and key at bitwarden.com/host ([bitwarden-gsm.md](bitwarden-gsm.md)). |
-| Token and passphrase of sync with media | Renew together with media ([media-sync.md](media-sync.md)). |
+| Token and passphrase of sync with HomeCloud-X | Renew together with HomeCloud-X ([media-sync.md](media-sync.md)). |
 | Dashboard API keys (`vxk_…`) | Revoke all keys on your user page and create new ones. |
 | API key for the Bitwarden CLI | *My vault* > *API key for the Bitwarden CLI* > **New key**. |
 
 The targets of your SSO plugins: check in *SSO* > *SSO plugins* whether **Check on the device**
-shows changes, and only roll out again on the clean VaultX.
+shows changes, and only roll out again on the clean Vault-X.
 
 ### 7. Your account and your vault
 
-On the clean VaultX, via the LAN address (the proxy host in NPM is still off), for every user (other
+On the clean Vault-X, via the LAN address (the proxy host in NPM is still off), for every user (other
 users do steps 2 to 5 themselves):
 
 1. **Set up the second step again.** The secrets of your authenticator app were known and do not
@@ -143,7 +143,7 @@ users do steps 2 to 5 themselves):
 5. **Who has access**: emergency access (who, which kind, waiting time), members of shared vaults
    and who is waiting for confirmation, teams and admins on *Users*. Delete all Sends.
 6. Turn the proxy host in NPM back on. Sign in to the Bitwarden apps again, reinstall the Invuller
-   and VaultX Sync from the clean VaultX (*Browser extensions*), and check that the fingerprint
+   and Vault-X Sync from the clean Vault-X (*Browser extensions*), and check that the fingerprint
    phrase in your apps is the same as in the web vault.
 
 ### 8. Was your master password at risk?
@@ -154,7 +154,7 @@ key are known**. A new master password alone does not help then: it only wraps t
 again, and whoever has that key and an old copy of the database reads everything. Then:
 
 1. Change the **passwords in your vault itself**, starting with what opens the most: Authentik,
-   Proxmox, OPNsense, NPM, your e-mail, the bank. For NPM, Proxmox and OPNsense VaultX can do that
+   Proxmox, OPNsense, NPM, your e-mail, the bank. For NPM, Proxmox and OPNsense Vault-X can do that
    itself ([rotating passwords](bitwarden.md#rotating-passwords-npm-proxmox-opnsense)). Also create
    new SSH keys and remove the old ones from `authorized_keys`, and replace the secrets in your
    Configs vault.
@@ -184,6 +184,6 @@ If you only used the Bitwarden apps from the stores during that period, steps 6 
 
 - "Quickly clean up" a suspect node and keep it running: rebuild from a known commit.
 - Type your master password into the web vault of a server you do not trust.
-- Reuse the old `VAULTX_SECRET_KEY` or old tokens on the clean VaultX.
+- Reuse the old `VAULTX_SECRET_KEY` or old tokens on the clean Vault-X.
 - Wipe evidence before step 2, or restore a dump into the live database without `verify-backup`
   first.

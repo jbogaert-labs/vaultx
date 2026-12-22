@@ -207,7 +207,7 @@ def main() -> None:
         assert status["group"] == group_name and not status["group_exists"], status
         r = admin.post(invites, json={"team_id": team_id, "days": 1})
         assert r.status_code == 422 and "bestaat nog niet" in r.text, (r.status_code, r.text)
-        print("    groep ontbreekt: VaultX zegt het en maakt geen uitnodiging")
+        print("    groep ontbreekt: Vault-X zegt het en maakt geen uitnodiging")
 
         step("Uitnodiging maken: de link staat enkel in het antwoord")
         group = ak.ensure_group(group_name)
@@ -256,7 +256,7 @@ def main() -> None:
         nl = admin.get("/api/v1/authentik-invites/blueprint", params={"lang": "nl"}).raise_for_status()
         assert "title: Maak je account" in nl.text and "label: Wachtwoord" in nl.text, nl.text[:300]
         import_blueprint(ak, "vaultx-uitnodiging.yaml", nl.content)
-        print("    blueprint met Nederlandse teksten uit VaultX: geïmporteerd")
+        print("    blueprint met Nederlandse teksten uit Vault-X: geïmporteerd")
         # Terug naar het bestand uit de repo (Engels), zoals de docs het beschrijven.
         import_blueprint(ak, FLOW.name, FLOW.read_bytes())
     finally:

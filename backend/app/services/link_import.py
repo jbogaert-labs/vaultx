@@ -249,7 +249,7 @@ def parse_vaultx_json(data: dict[str, Any]) -> ImportData:
             out.skipped += 1
             out.warnings.append(
                 _(
-                    "Skipped: '{value}' is a file; that isn't in a VaultX export",
+                    "Skipped: '{value}' is a file; that isn't in a Vault-X export",
                     value=link.get("name") or "?",
                 )
             )

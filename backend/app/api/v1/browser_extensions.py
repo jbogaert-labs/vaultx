@@ -89,7 +89,7 @@ async def delete_firefox(p: CurrentPrincipal, db: DbSession) -> Response:
 async def firefox_xpi(db: DbSession) -> Response:
     found = await be.firefox_xpi(db)
     if found is None:
-        raise NotFoundError(_("There's no signed Firefox version in VaultX yet"))
+        raise NotFoundError(_("There's no signed Firefox version in Vault-X yet"))
     data, version = found
     return Response(
         data,

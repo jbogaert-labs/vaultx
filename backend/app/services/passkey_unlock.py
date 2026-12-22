@@ -196,7 +196,7 @@ class PasskeyUnlockService:
         )
         if options is None:
             raise InvalidOperationError(
-                _("Passkeys only work on the VaultX domain name. Unlock here with your master password.")
+                _("Passkeys only work on the Vault-X domain name. Unlock here with your master password.")
             )
         options["extensions"] = {"prf": {"eval": {"first": b64url(PRF_SALT)}}}
         return options

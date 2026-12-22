@@ -1,4 +1,4 @@
-# Managing NPM fully from VaultX
+# Managing NPM fully from Vault-X
 
 On **NPM > (connection) > Manage NPM** you manage everything in Nginx Proxy Manager without opening the NPM interface:
 
@@ -13,28 +13,28 @@ On **NPM > (connection) > Manage NPM** you manage everything in Nginx Proxy Mana
 | Security | per proxy host the NPM security settings that are off, and turning them on in one go (see below) |
 | Journal | every change with outcome, check, what changed and the full config before; you can recreate a deleted object |
 
-## What VaultX requires
+## What Vault-X requires
 
-- **VaultX may change** is on for the connection.
+- **Vault-X may change** is on for the connection.
 - The NPM account has *Manage* on proxy hosts, redirection hosts, 404 hosts, streams, access lists and certificates.
 - Only owners and admins of the organization see and use this screen (the Advanced config can contain secrets).
 
 ## How a change goes
 
-1. **Preview.** VaultX reads everything live from NPM and shows what it would do, which fields change and the checks.
-2. **Checks up front.** Refused, among other things: a domain that already belongs to another host, a certificate or access list that does not exist, unbalanced braces, a stream on a port that is already taken or on 80/81/443, deleting a certificate or access list that is still in use (NPM would allow that and silently open hosts or point them to a non-existent certificate), Satisfy Any on an access list of a host with Authentik forward auth, and deleting hosts that VaultX published or protected with Authentik (use *Unpublish* and *Remove protection* for that).
+1. **Preview.** Vault-X reads everything live from NPM and shows what it would do, which fields change and the checks.
+2. **Checks up front.** Refused, among other things: a domain that already belongs to another host, a certificate or access list that does not exist, unbalanced braces, a stream on a port that is already taken or on 80/81/443, deleting a certificate or access list that is still in use (NPM would allow that and silently open hosts or point them to a non-existent certificate), Satisfy Any on an access list of a host with Authentik forward auth, and deleting hosts that Vault-X published or protected with Authentik (use *Unpublish* and *Remove protection* for that).
 3. **Writing via the NPM API** and checking right away whether nginx accepted the config (`meta.nginx_online`).
-4. **Check from outside.** VaultX requests the host like a visitor (via the connection's check address): a proxy host must not return a 5xx if it did not before, a redirect must return the right code and target, a 404 host a 404.
+4. **Check from outside.** Vault-X requests the host like a visitor (via the connection's check address): a proxy host must not return a 5xx if it did not before, a redirect must return the right code and target, a 404 host a 404.
 5. **Rollback** on an error: the previous values back, a new object removed again, enabling undone.
 
-VaultX is never in the request path: it only writes through the NPM API.
+Vault-X is never in the request path: it only writes through the NPM API.
 
 ## Your Advanced config stays intact
 
 - Blocks between `# >>> vaultx:<name>` and `# <<< vaultx:<name>` (Authentik protection, app publishing) must stay byte for byte; changing them gets a refusal. Exceptions: `vaultx:header-login`, `vaultx:websockets` (the live sync repair on *System status*) and `vaultx:onderhoud` (the maintenance page) may be changed or removed here; their `add_header` lines do not count as protected lines.
-- If lines with `auth_request`, the Authentik outpost, `sub_filter` (CSS theme) or `add_header` (security headers) disappear, VaultX refuses unless you tick **Protected lines may go**.
-- If you edit something else on a host, VaultX only sends the changed fields: it does not touch the Advanced config.
-- A custom `location /` in Advanced replaces NPM's location. VaultX then warns that an access list on that host does not apply to `/`.
+- If lines with `auth_request`, the Authentik outpost, `sub_filter` (CSS theme) or `add_header` (security headers) disappear, Vault-X refuses unless you tick **Protected lines may go**.
+- If you edit something else on a host, Vault-X only sends the changed fields: it does not touch the Advanced config.
+- A custom `location /` in Advanced replaces NPM's location. Vault-X then warns that an access list on that host does not apply to `/`.
 
 ## Security per proxy host
 
@@ -58,7 +58,7 @@ The **Security** tab shows the active proxy hosts where one or more of these NPM
   preview also warns about it if you tick the option yourself, or if you turn off *Force SSL* on
   such a host (also in the normal edit dialog). With a certificate and forced TLS it is no problem.
 - Tick per host what you want, click **Preview for N host(s)** and then **Apply**. Every host goes
-  through the same check as a normal change separately: VaultX only sends the ticked fields, checks
+  through the same check as a normal change separately: Vault-X only sends the ticked fields, checks
   whether nginx accepts the config and whether the host still answers, and rolls back otherwise.
   Everything is in the journal.
 - If a host is like this on purpose, put this in the host's *Advanced*:
@@ -79,8 +79,8 @@ the app.
 - Every visitor gets status **503** with **Retry-After** (15 minutes, 1 hour, 4 hours or 1 day)
   and `Cache-Control: no-store`. Search engines come back later and do not forget the page;
   browsers and apps do not keep the maintenance page.
-- VaultX puts a managed block `vaultx:onderhoud` at the end of the host's *Advanced*, with preview,
-  check and rollback like any other change. After applying, VaultX checks that a visitor gets the
+- Vault-X puts a managed block `vaultx:onderhoud` at the end of the host's *Advanced*, with preview,
+  check and rollback like any other change. After applying, Vault-X checks that a visitor gets the
   maintenance page (503 with that Retry-After); otherwise it restores the previous config. *End
   maintenance* removes the block again, the rest of *Advanced* stays as it was.
 - The page sits in front of Authentik and in front of an access list: whoever sees it does not
@@ -90,13 +90,13 @@ the app.
   never config. A new line in the text becomes a new line on the page.
 - **My own LAN may pass**: visitors from the networks in `VAULTX_LAN_NETWORKS` then simply reach
   the app, so you can test while everyone else sees the maintenance page. nginx knows no networks
-  at this level, so VaultX writes them as a regular expression on the visitor's address. IPv6
-  networks longer than /16 (such as `fd12:3456:789a::/48`) cannot be written that way: VaultX skips
-  them, with a warning. VaultX itself is on your LAN and may see the app itself: check the page with
+  at this level, so Vault-X writes them as a regular expression on the visitor's address. IPv6
+  networks longer than /16 (such as `fd12:3456:789a::/48`) cannot be written that way: Vault-X skips
+  them, with a warning. Vault-X itself is on your LAN and may see the app itself: check the page with
   your phone without Wi-Fi.
 - App monitoring sees a 503 with Retry-After as maintenance, not as an outage: no notice on the
   dashboard. That also applies when the app itself returns such a maintenance page.
-- VaultX refuses a maintenance page for its own host: you could then no longer remove it here.
+- Vault-X refuses a maintenance page for its own host: you could then no longer remove it here.
 - API: `GET`, `POST /preview` and `POST /apply` on
   `/api/v1/organizations/{org}/npm-connections/{conn}/hosts/{npm_id}/maintenance` with
   `{"enabled", "title", "text", "retry_after", "lan"}`. The audit log shows `npm_host.maintenance`,
@@ -105,7 +105,7 @@ the app.
 ## Passwords and keys
 
 - Access lists: an empty password for an existing user keeps the old password (as in NPM). Passwords never go into the journal or the audit log.
-- Certificates: the private key and the DNS credentials go straight to NPM. VaultX never shows the `meta` of a certificate (NPM returns the key in it) and does not store it.
+- Certificates: the private key and the DNS credentials go straight to NPM. Vault-X never shows the `meta` of a certificate (NPM returns the key in it) and does not store it.
 - Let's Encrypt can take up to five minutes; the HTTP challenge only works if the domain reaches this NPM on port 80 from the internet.
 
 ## API

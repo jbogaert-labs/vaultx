@@ -6,7 +6,7 @@ de API; daarna houdt de verbinding geen databaseverbinding vast.
 
 Zonder geldig token weigert de hub de handshake met een HTTP-antwoord (401, zoals Bitwarden en
 Vaultwarden) en de header X-VaultX-Hub. Daaraan herkent de proef van ``doctor`` (live-sync,
-app/services/live_sync.py) dat de upgrade tot bij VaultX kwam: een proxy die hem laat vallen,
+app/services/live_sync.py) dat de upgrade tot bij Vault-X kwam: een proxy die hem laat vallen,
 geeft een 404 zonder die header.
 
 Inloggen met apparaat (plugin inloggen-met-apparaat, backlog 194): het toestel dat aanvraagt, is nog

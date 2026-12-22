@@ -48,8 +48,8 @@ const UNLOCK_REASONS = {
   server_disabled: nl("Ontgrendelen met Authentik staat uit op deze server (VAULTX_DEVICE_UNLOCK)."),
   no_vault: nl("Je hebt nog geen kluis."),
   user_disabled: nl("Je zette ontgrendelen met Authentik uit voor je kluis."),
-  not_browser_session: nl("Enkel met een VaultX-sessie in de browser, niet met een token."),
-  not_authentik: nl("Je meldde je aan met een VaultX-wachtwoord, niet via Authentik."),
+  not_browser_session: nl("Enkel met een Vault-X-sessie in de browser, niet met een token."),
+  not_authentik: nl("Je meldde je aan met een Vault-X-wachtwoord, niet via Authentik."),
   mfa_required: nl("Je aanmelding bij Authentik gebruikte geen tweede stap (MFA). Zet MFA aan in Authentik en meld je opnieuw aan."),
   too_old: nl("Je aanmelding bij Authentik is te oud. Meld je opnieuw aan."),
 };
@@ -115,7 +115,7 @@ function errorMessage(data, fallback) {
 // en de (versleutelde) kluis onversleuteld over het netwerk. Enkel deze computer zelf mag zonder:
 // localhost, *.localhost, 127.0.0.0/8 en ::1 (een VaultX om te testen of achter een lokale tunnel).
 const HTTP_REFUSED = nl(
-  "VaultX moet via https bereikbaar zijn. Over http gaan je login en je token onversleuteld over het netwerk; enkel localhost en 127.0.0.1 mogen zonder.",
+  "Vault-X moet via https bereikbaar zijn. Over http gaan je login en je token onversleuteld over het netwerk; enkel localhost en 127.0.0.1 mogen zonder.",
 );
 
 async function serverUrl() {
@@ -155,7 +155,7 @@ async function saveAccess(data) {
 // (sleutelrotatie), "Overal afmelden" of als je het apparaat verwijderde. De lokale kopie (versleuteld
 // met de vorige sleutel) en het token zijn dan niets meer waard: netjes afmelden en zeggen waarom.
 const SIGNED_OUT = nl(
-  "Je bent afgemeld bij VaultX: nieuw master password, een nieuwe sleutel voor je kluis of Overal afmelden. Meld opnieuw aan.",
+  "Je bent afgemeld bij Vault-X: nieuw master password, een nieuwe sleutel voor je kluis of Overal afmelden. Meld opnieuw aan.",
 );
 
 let signingOut = null;
@@ -179,7 +179,7 @@ async function accessToken(force = false) {
   const cur = await session.get("access");
   if (!force && cur && cur.exp - Date.now() > 60_000) return cur.token;
   const auth = await local.get("auth");
-  if (!auth?.refresh) throw new ApiError(401, t("Afgemeld bij VaultX"));
+  if (!auth?.refresh) throw new ApiError(401, t("Afgemeld bij Vault-X"));
   let data;
   try {
     data = await tokenRequest({ grant_type: "refresh_token", refresh_token: auth.refresh, client_id: "browser" });
@@ -228,7 +228,7 @@ async function prelogin(server, email) {
     body: JSON.stringify({ email }),
     credentials: "omit",
   });
-  if (!res.ok) throw new ApiError(res.status, t("VaultX antwoordt niet zoals verwacht ({status})", { status: res.status }));
+  if (!res.ok) throw new ApiError(res.status, t("Vault-X antwoordt niet zoals verwacht ({status})", { status: res.status }));
   const d = await res.json();
   return {
     salt: d.salt || email,
@@ -266,7 +266,7 @@ async function login({ server, email, password, code, remember }) {
       client_id: "browser",
       deviceType: String(DEVICE_TYPES[name] ?? 2),
       deviceIdentifier: await deviceId(),
-      deviceName: `VaultX Invuller (${name[0].toUpperCase()}${name.slice(1)})`,
+      deviceName: `Vault-X Invuller (${name[0].toUpperCase()}${name.slice(1)})`,
     };
     const remembered = (await local.get("twoFactorRemember"))?.[email];
     if (code) {
@@ -510,7 +510,7 @@ async function webRequest(method, path, body, { timeout } = {}) {
       signal: timeout ? AbortSignal.timeout(timeout) : undefined,
     });
   } catch (err) {
-    throw new ApiError(0, err?.name === "TimeoutError" ? t("VaultX antwoordt niet.") : err?.message || String(err));
+    throw new ApiError(0, err?.name === "TimeoutError" ? t("Vault-X antwoordt niet.") : err?.message || String(err));
   }
   const text = await res.text();
   let data = null;
@@ -544,7 +544,7 @@ async function registerDevice(userKey) {
     const name = browserName();
     const res = await webRequest("POST", UNLOCK_API, {
       device_identifier: await deviceId(),
-      name: `VaultX Invuller (${name[0].toUpperCase()}${name.slice(1)})`,
+      name: `Vault-X Invuller (${name[0].toUpperCase()}${name.slice(1)})`,
       blob,
     });
     await session.set("deviceKey", VXBw.toB64(d));
@@ -1371,7 +1371,7 @@ async function status() {
       registered: keyHere,
       // Na een herstart van de browser: Authentik opent pas weer na het master password of de pincode.
       afterRestart: Boolean(du) && !keyHere,
-      message: info?.code === "no-session" ? t("niet aangemeld bij VaultX via Authentik. Meld je aan en ontgrendel opnieuw.") : unlockReason(info),
+      message: info?.code === "no-session" ? t("niet aangemeld bij Vault-X via Authentik. Meld je aan en ontgrendel opnieuw.") : unlockReason(info),
       via: u?.via || null,
       // Kan de kluis nu via Authentik open (zonder master password)? Dan probeert het venster het.
       canTry: keyHere && !(await session.get("unlock")),
@@ -1539,7 +1539,7 @@ async function profileSync(opts = {}) {
         if (e.status !== 409) throw e; // een andere browser was net sneller: opnieuw
       }
     }
-    throw new Error(t("VaultX-profiel: te veel gelijktijdige wijzigingen, probeer zo opnieuw"));
+    throw new Error(t("Vault-X-profiel: te veel gelijktijdige wijzigingen, probeer zo opnieuw"));
   })();
   try {
     return await profileRunning;
@@ -1563,7 +1563,7 @@ async function profileRound(opts) {
     data = await api("GET", "/api/vaultx/profile");
   } catch (e) {
     if (e.status === 404) {
-      await saveProfileState({ ...st, error: t("VaultX-profiel staat uit in VaultX (Instellingen > Plugins)."), errorCode: "plugin-off" });
+      await saveProfileState({ ...st, error: t("Vault-X-profiel staat uit in Vault-X (Instellingen > Plugins)."), errorCode: "plugin-off" });
       return profileStatus();
     }
     throw e;
@@ -1583,7 +1583,7 @@ async function profileRound(opts) {
   if (ext.bookmarks) {
     const rb = await open("bladwijzers");
     if (rb === undefined && !opts.overwrite) {
-      const err = new Error(t("De bladwijzers in VaultX zijn niet te lezen met deze kluis. Kies 'Deze browser naar VaultX schrijven' om opnieuw te beginnen."));
+      const err = new Error(t("De bladwijzers in Vault-X zijn niet te lezen met deze kluis. Kies 'Deze browser naar Vault-X schrijven' om opnieuw te beginnen."));
       err.code = "unreadable";
       throw err;
     }

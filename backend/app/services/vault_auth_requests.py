@@ -80,7 +80,8 @@ UNKNOWN = N_(
     "here once with your master password first."
 )
 LEGACY = N_(
-    "This app approves the old way (with the master key). Update the app, or approve in the VaultX web vault."
+    "This app approves the old way (with the master key). Update the app, or approve in the Vault-X "
+    "web vault."
 )
 _ENC_TYPE_4 = re.compile(r"4\.[A-Za-z0-9+/]+={0,2}")
 
@@ -201,7 +202,7 @@ class AuthRequestService:
         if request_type != AUTHENTICATE_AND_UNLOCK:
             raise VaultXError(
                 _(
-                    "VaultX only knows signing in with another device of your own, no approval by an "
+                    "Vault-X only knows signing in with another device of your own, no approval by an "
                     "administrator (Trusted Device Encryption)."
                 )
             )

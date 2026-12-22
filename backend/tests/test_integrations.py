@@ -200,7 +200,7 @@ async def test_npm_connections_listed_and_tested(admin, fake_npm):
     new = {"base_url": "http://npm.lan:81", "identity": "admin@example.com", "secret": "npm-secret"}
     fake_npm.requires_2fa = True
     r = await admin.post_json("/api/v1/integrations/npm/test", new)
-    assert not r.json()["ok"] and "apart account voor VaultX zonder 2FA" in r.json()["message"]
+    assert not r.json()["ok"] and "apart account voor Vault-X zonder 2FA" in r.json()["message"]
     fake_npm.requires_2fa = False
     assert (await admin.post_json("/api/v1/integrations/npm/test", {"base_url": "x"})).status_code == 422
 

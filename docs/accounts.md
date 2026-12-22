@@ -1,7 +1,7 @@
 # Regular accounts (signing in without Authentik)
 
-Besides "Sign in with Authentik" you can sign in to VaultX with a username (or e-mail address)
-and a VaultX password. Handy for someone without an Authentik account, and as emergency access when
+Besides "Sign in with Authentik" you can sign in to Vault-X with a username (or e-mail address)
+and a Vault-X password. Handy for someone without an Authentik account, and as emergency access when
 Authentik is briefly unreachable.
 
 ## How it works
@@ -10,7 +10,7 @@ Authentik is briefly unreachable.
   password and second step) always keeps working, also when Authentik is down and also from
   outside (there with a required second step and an ntfy notification, see [lan-login.md](lan-login.md)). Another
   Authentik account (e.g. akadmin) is linked to your account instead of creating a new account
-  with it ([authentik.md](authentik.md#several-authentik-accounts-one-vaultx-account)).
+  with it ([authentik.md](authentik.md#several-authentik-accounts-one-vault-x-account)).
 
 - **No open registration.** An instance administrator creates regular accounts through *Users →
   Create account* (username, e-mail, display name, password, optionally administrator).
@@ -19,19 +19,19 @@ Authentik is briefly unreachable.
   memberships and rights; you can then sign in through Authentik or with the password.
   An administrator can also do this for themselves (click your name at the bottom left).
 - **Administrator rights** come from the Authentik group `vaultx-admins` (VAULTX_OIDC_ADMIN_GROUPS) or
-  are granted in VaultX (*Make administrator in VaultX*). A grant in VaultX stays
+  are granted in Vault-X (*Make administrator in Vault-X*). A grant in Vault-X stays
   after an Authentik login; you cannot revoke your own rights.
 - **Changing the password**: whoever has a password changes it themselves on their own page (with
   the current password). An administrator can reset any password, or remove the password login
   again for an Authentik account. For a regular account without Authentik that is not possible; deactivate
   it instead.
-- **Deactivating** (*Users* > the user > *Deactivate…*) ends all sessions in VaultX and signs out the
+- **Deactivating** (*Users* > the user > *Deactivate…*) ends all sessions in Vault-X and signs out the
   Bitwarden apps; for someone who signs in through Authentik you can sign them out everywhere there too
   ([toegang.md](toegang.md#also-sign-out-in-authentik-when-deactivating)).
 - **Vault and Bitwarden apps** work the same way for regular accounts: activate the vault on
-  *My vault*; the account's e-mail address becomes the vault address. The VaultX password is
+  *My vault*; the account's e-mail address becomes the vault address. The Vault-X password is
   **not** your master password: choose a different password for the vault. The master password
-  never leaves your browser, the VaultX password does (over HTTPS to the server).
+  never leaves your browser, the Vault-X password does (over HTTPS to the server).
 
 ## Security
 
@@ -57,12 +57,12 @@ Authentik is briefly unreachable.
 ## Security key after the password
 
 On your own user page: *Add key or passkey*, enter your password and touch the
-key. With the first key you get a **recovery code** once; keep it outside VaultX.
+key. With the first key you get a **recovery code** once; keep it outside Vault-X.
 
 - Signing in: username and password, then the browser asks for the key. Only then is there
   a session; without the key it stays at "password correct". A wrong answer counts towards
   the same lockout as a wrong password.
-- Only works on the VaultX domain name (the host of `VAULTX_PUBLIC_URL`, or
+- Only works on the Vault-X domain name (the host of `VAULTX_PUBLIC_URL`, or
   `VAULTX_WEBAUTHN_RP_ID`). On the IP address of the CT the browser cannot use the key;
   register an authenticator app for that too (below). Without an app you sign in there with the
   recovery code (which turns the second step off) or you go to the domain name.
@@ -132,7 +132,7 @@ for your administrator next to it. Give the code to your administrator.
 - At most 500 open requests at a time; above that a code is shown but not
   stored (protection against someone filling up the table).
 
-**For the administrator**: paste the code into one command on the VaultX server (for a
+**For the administrator**: paste the code into one command on the Vault-X server (for a
 ClusterForge cluster on one of the nodes), as root. The login page shows the full command:
 
 ```bash
@@ -140,7 +140,7 @@ set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend && \
   /opt/vaultx/venv/bin/python -m app.cli reset-account 'carol@example.com.K7QM-3XPA-9D2F-HJ4N'
 ```
 
-VaultX looks up the account for the request, shows who it is, when and from which address the code
+Vault-X looks up the account for the request, shows who it is, when and from which address the code
 was requested, and right away the temporary password. Only give that password to the person
 themselves: whoever hands in the code has not yet proven to own the account. Without a code it also works
 directly: `reset-account --login carol@example.com`.
@@ -151,10 +151,10 @@ In one go that:
   **one hour** (`--minutes 30` for shorter, at most 7 days) and gives no access by itself: at the
   first login the user must choose their own password right away; only then is there a session.
   Expired? Run the command again;
-- removes the **MFA of the VaultX login**: security keys, passkeys and recovery code;
+- removes the **MFA of the Vault-X login**: security keys, passkeys and recovery code;
 - turns off the **vault's two-step verification** (authenticator app/TOTP, keys and
   recovery code for the Bitwarden apps), unless you pass `--keep-vault-2fa`;
-- revokes **all VaultX sessions** of the user, including those through Authentik, and lifts a
+- revokes **all Vault-X sessions** of the user, including those through Authentik, and lifts a
   lockout after wrong passwords (a deactivated account becomes active again);
 - puts everything in the **audit log** (`user.account_reset`, with what was reset and the request
   behind the code; then
@@ -164,11 +164,11 @@ You can choose the temporary password yourself with `--password-stdin`. Hand ove
 in person. After the new password the user lands on their own page, with the request
 to set up their security key and their vault's two-step verification again.
 
-**What is not reset: the vault.** VaultX has two layers:
+**What is not reset: the vault.** Vault-X has two layers:
 
 | Layer | Password | Reset by administrator? |
 | --- | --- | --- |
-| VaultX login (these pages, phase 8) | VaultX password, on the server as an Argon2id hash | Yes, with `reset-account` |
+| Vault-X login (these pages, phase 8) | Vault-X password, on the server as an Argon2id hash | Yes, with `reset-account` |
 | Vault (My vault, Bitwarden apps) | master password, never leaves the browser | **No** |
 
 The vault is encrypted in your browser with a key from your master password; the server does not know that
@@ -177,7 +177,7 @@ lost, and `reset-account` never touches it. Whoever has lost their master passwo
 only create the vault again, without the old items.
 
 Whoever signs in through Authentik recovers their Authentik password and MFA in Authentik. `reset-account`
-does give such an account a temporary VaultX password, as emergency access next to Authentik.
+does give such an account a temporary Vault-X password, as emergency access next to Authentik.
 
 ## Emergency access from the command line
 

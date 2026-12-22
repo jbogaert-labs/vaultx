@@ -23,8 +23,8 @@ MAX_ERROR_DETAIL = 300
 # VaultX meldt zich bij NPM aan met e-mail en wachtwoord, zonder code: gebruik een
 # apart NPM-account voor VaultX, zonder tweestapsverificatie.
 NPM_2FA_MESSAGE = N_(
-    "This NPM account has two-step login (2FA). VaultX signs in without a code: create a separate "
-    "account for VaultX in NPM without 2FA (see docs/npm.md, 'An NPM account for VaultX')."
+    "This NPM account has two-step login (2FA). Vault-X signs in without a code: create a separate "
+    "account for Vault-X in NPM without 2FA (see docs/npm.md, 'An NPM account for Vault-X')."
 )
 
 

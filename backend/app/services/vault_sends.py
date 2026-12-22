@@ -326,7 +326,7 @@ class SendService:
 
     def _validate(self, body: SendInput, existing: VaultSend | None) -> None:
         if body.type not in (TEXT, FILE):
-            raise InvalidOperationError(_("VaultX doesn't support this kind of Send; only text or a file."))
+            raise InvalidOperationError(_("Vault-X doesn't support this kind of Send; only text or a file."))
         if existing is not None and existing.type != body.type:
             raise InvalidOperationError(_("You can't change the kind of a Send"))
         if existing is not None and consumed(existing):
@@ -335,7 +335,7 @@ class SendService:
             )
         if body.emails and body.emails.strip():
             raise InvalidOperationError(
-                _("VaultX can't send a Send with email verification (no mail server). Use a password.")
+                _("Vault-X can't send a Send with email verification (no mail server). Use a password.")
             )
         if not body.key or not body.name:
             raise InvalidOperationError(_("Name and key of the Send are missing"))

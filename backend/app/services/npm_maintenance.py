@@ -313,9 +313,9 @@ def plan_maintenance(
         plan.block(
             "vaultx_self",
             _(
-                "This is VaultX itself. With a maintenance page in front of it, the Bitwarden "
+                "This is Vault-X itself. With a maintenance page in front of it, the Bitwarden "
                 "extension, the apps and the web vault stop working, and you could no longer remove "
-                "the page from here. Do maintenance on VaultX through ClusterForge or on the nodes."
+                "the page from here. Do maintenance on Vault-X through ClusterForge or on the nodes."
             ),
         )
         return plan
@@ -323,7 +323,7 @@ def plan_maintenance(
     cfg = host.get("advanced_config") or ""
     if not enabled:
         if not current.active:
-            plan.block("not_in_maintenance", _("This host has no VaultX maintenance page."))
+            plan.block("not_in_maintenance", _("This host has no Vault-X maintenance page."))
             return plan
         plan.data = {"advanced_config": _strip(cfg)}
         plan.steps.append(_("NPM: remove the maintenance page from Advanced; visitors see the app again."))
@@ -343,7 +343,7 @@ def plan_maintenance(
             plan.block(
                 "no_lan",
                 _(
-                    "VaultX knows no LAN network nginx can recognize here (VAULTX_LAN_NETWORKS). "
+                    "Vault-X knows no LAN network nginx can recognize here (VAULTX_LAN_NETWORKS). "
                     "Untick the box for your LAN, or add the networks."
                 ),
             )
@@ -382,7 +382,7 @@ def plan_maintenance(
     if pattern:
         plan.steps.append(
             _(
-                "Your LAN does get through to the app (the networks from VAULTX_LAN_NETWORKS). VaultX "
+                "Your LAN does get through to the app (the networks from VAULTX_LAN_NETWORKS). Vault-X "
                 "itself is on your LAN and so can't check the page from outside: check it with your "
                 "phone without wifi."
             )

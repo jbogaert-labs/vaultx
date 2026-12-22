@@ -61,7 +61,7 @@ async def test_upload_signed_xpi_and_public_download(admin, make_client):
     h = admin.mutating_headers()
     for bad, why in (
         (xpi(signed=False), "niet ondertekend"),
-        (xpi(gecko_id="iets@anders"), "niet VaultX Invuller"),
+        (xpi(gecko_id="iets@anders"), "niet Vault-X Invuller"),
         (xpi(version="1.0"), "versie"),
         (b"geen zip", "Geen geldig XPI"),
     ):

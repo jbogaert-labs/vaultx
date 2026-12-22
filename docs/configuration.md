@@ -1,9 +1,9 @@
 # Configuration
 
-Almost everything is set in VaultX itself, so you rarely edit files:
+Almost everything is set in Vault-X itself, so you rarely edit files:
 
 - **Settings > Integrations**: Authentik API, login via Authentik, ntfy notifications, Have I Been
-  Pwned, Bitwarden push relay, sync with media, *About & updates* (releases URL, documentation,
+  Pwned, Bitwarden push relay, sync with HomeCloud-X, *About & updates* (releases URL, documentation,
   GitHub Sponsors, Buy me a coffee) and the **default language**. Values are stored encrypted in
   the database and win over environment variables.
 - **Settings > Plugins**: switch features on or off. A plugin that is off disappears from the menu

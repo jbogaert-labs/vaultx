@@ -48,7 +48,7 @@ async def test_ok_with_the_domain_and_what_hangs_on_it(admin, monkeypatch):
     [f] = await _passkeys(monkeypatch, public_url="https://vaultx.example.com")
     assert f.level == doctor.OK
     assert (
-        "4 beveiligingssleutel(s) en passkey(s) (1 voor het VaultX-login, 1 om de kluis te ontgrendelen, "
+        "4 beveiligingssleutel(s) en passkey(s) (1 voor het Vault-X-login, 1 om de kluis te ontgrendelen, "
         "2 voor de kluis)" in f.message
     )
     assert "opnieuw registreren" in f.message
@@ -79,7 +79,7 @@ async def test_http_wrong_rp_id_and_no_dot(monkeypatch):
         monkeypatch, public_url="https://vaultx.example.com", webauthn_rp_id="other.example.org"
     )
     assert f.level == doctor.WARN
-    assert "past niet bij het adres van VaultX (vaultx.example.com)" in f.message
+    assert "past niet bij het adres van Vault-X (vaultx.example.com)" in f.message
     assert "Laat VAULTX_WEBAUTHN_RP_ID leeg" in f.message
 
     found = await _passkeys(monkeypatch, public_url="http://testserver")

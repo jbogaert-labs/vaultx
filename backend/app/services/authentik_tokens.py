@@ -33,8 +33,8 @@ FAR_DAYS = 365
 MAX_TOKENS = 20 * PAGE_SIZE
 NOT_SET = N_("The Authentik API is not set up (Integrations > Authentik API).")
 ONLY_OWN = N_(
-    "Authentik only shows tokens of VaultX's own token. Without the right {right} Authentik "
-    "only shows the token's own tokens, without an error. Give the VaultX service account that right "
+    "Authentik only shows tokens of Vault-X's own token. Without the right {right} Authentik "
+    "only shows the token's own tokens, without an error. Give the Vault-X service account that right "
     "(through its role), or use an administrator's token."
 )
 

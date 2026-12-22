@@ -11,7 +11,7 @@
     "other": "{count} passkeys to unlock"
   },
   "title": "Vaults",
-  "subtitle": "Per user: vault, two-step verification, devices and counts. VaultX never shows content or keys here.",
+  "subtitle": "Per user: vault, two-step verification, devices and counts. Vault-X never shows content or keys here.",
   "stats": {
     "users": "Active users",
     "vaults": "Vaults",
@@ -34,7 +34,7 @@
   "since": "since {date}",
   "weakTitle": "Lower than the Bitwarden default. Change it in the app under Settings > Security > Keys.",
   "weak": "weak",
-  "unlockTitle": "These passkeys open the web vault, Notes and the Configs vault without the master password. VaultX never shows their names here.",
+  "unlockTitle": "These passkeys open the web vault, Notes and the Configs vault without the master password. Vault-X never shows their names here.",
   "pluginOff": "(plugin off)",
   "lockedUntil": "blocked until {date}",
   "noVault": "no vault",

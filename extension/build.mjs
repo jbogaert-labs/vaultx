@@ -61,7 +61,7 @@ export function sourceFiles(src = SRC) {
 export function packageFiles(src = SRC, license = join(src, "..", "LICENSE")) {
   const files = sourceFiles(src);
   if (existsSync(license)) files.push(["LICENSE", readFileSync(license)]);
-  else console.warn(`VaultX Invuller: ${license} niet gevonden, de pakketten gaan zonder LICENSE`);
+  else console.warn(`Vault-X Invuller: ${license} niet gevonden, de pakketten gaan zonder LICENSE`);
   return files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
@@ -101,6 +101,8 @@ export function manifests(base, { updateUrl = null } = {}) {
   // Offscreen-documenten (klembord vanuit de service worker) kent enkel Chromium; Firefox schrijft
   // het klembord vanuit zijn achtergrondpagina.
   firefox.permissions = base.permissions.filter((p) => p !== "offscreen");
+  // The publisher as Firefox shows it; the stores take it from the developer account.
+  firefox.developer = { name: "jbogaert-labs", url: "https://github.com/jbogaert-labs/vaultx" };
   firefox.browser_specific_settings = {
     gecko: {
       id: base.browser_specific_settings.gecko.id,
@@ -259,5 +261,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error(err.message);
     process.exit(2);
   }
-  console.log(`VaultX Invuller ${info.version}: ${info.files.chromium} (${info.size.chromium} B), ${info.files.firefox} (${info.size.firefox} B)`);
+  console.log(`Vault-X Invuller ${info.version}: ${info.files.chromium} (${info.size.chromium} B), ${info.files.firefox} (${info.size.firefox} B)`);
 }

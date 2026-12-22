@@ -53,7 +53,7 @@ ADD_RIGHT = "authentik_stages_invitation.add_invitation"
 DELETE_RIGHT = "authentik_stages_invitation.delete_invitation"
 NOT_SET = N_("The Authentik API is not set up (Integrations > Authentik API).")
 NO_FLOW = N_(
-    "The VaultX enrollment flow ({slug}) isn't in Authentik yet. Download the blueprint on this "
+    "The Vault-X enrollment flow ({slug}) isn't in Authentik yet. Download the blueprint on this "
     "card and import it once as an administrator in Authentik (Blueprints > Import)."
 )
 NO_RIGHTS = N_(
@@ -469,7 +469,7 @@ class AuthentikInviteService:
             "authentik-uitnodiging",
             _("Invitation created"),
             _(
-                "An administrator created an invitation for Authentik in VaultX: with it someone "
+                "An administrator created an invitation for Authentik in Vault-X: with it someone "
                 "creates their own account in a team. Not intended? Revoke it on the team's page and "
                 "check in the audit log who created it."
             ),

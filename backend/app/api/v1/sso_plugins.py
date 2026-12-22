@@ -156,7 +156,7 @@ def _tar_response(plugin: sp.PluginDef, data: bytes, name: str) -> Response:
     summary="The bundle of an SSO plugin as tar.gz (for ClusterForge or a manual rollout)",
     description=(
         "With an API key of an instance administrator (`Authorization: Bearer vxk_...`) or the web "
-        "interface. The same files VaultX rolls out itself through SSH; unpack and run `sh "
+        "interface. The same files Vault-X rolls out itself through SSH; unpack and run `sh "
         "<key>/vaultx-install.sh install`. The SHA-256 of the download is in "
         "`X-VaultX-Bundle-SHA256`, the hash of the bundle (SHA-256 of `SHA256SUMS`) in "
         "`X-VaultX-Plugin-SHA256`."
@@ -468,10 +468,10 @@ class DeviceStatusIn(BaseModel):
 
 @router.post(
     "/targets/{target_id}/report",
-    summary="The device reports its state (deploy/sso-plugin-install.sh, without SSH from VaultX)",
+    summary="The device reports its state (deploy/sso-plugin-install.sh, without SSH from Vault-X)",
     description=(
         "With an API key of an instance administrator. Body = the JSON of `vaultx-install.sh "
-        "status`. VaultX stores version, bundle and changed files; the login page is checked by the "
+        "status`. Vault-X stores version, bundle and changed files; the login page is checked by the "
         "daily check or the *Check* button."
     ),
 )

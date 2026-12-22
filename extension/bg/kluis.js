@@ -577,12 +577,12 @@ function onPasted(m, sender) {
       await ext.alarms.clear("copy-queue");
       await ext.storage.session.remove(COPY_QUEUE);
       await writeClipboard("").catch(() => undefined);
-      if (r.done) copyQueueToast(sender, t("VaultX: alles geplakt, klembord leeggemaakt"));
+      if (r.done) copyQueueToast(sender, t("Vault-X: alles geplakt, klembord leeggemaakt"));
       return { ok: true };
     }
     const shown = await showCopyStep(r.queue);
     const what = t(COPY_KIND_NAMES[VXCopyQueue.current(shown).kind]);
-    copyQueueToast(sender, t("VaultX: {what} klaar om te plakken ({n}/{total})", { what, n: shown.at + 1, total: shown.steps.length }));
+    copyQueueToast(sender, t("Vault-X: {what} klaar om te plakken ({n}/{total})", { what, n: shown.at + 1, total: shown.steps.length }));
     return { ok: true };
   });
 }

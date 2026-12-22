@@ -1,5 +1,5 @@
 """Login, callback en logout via Authentik (OIDC authorization code + PKCE), plus de gewone
-login met een VaultX-wachtwoord (fase 8)."""
+login met een Vault-X-wachtwoord (fase 8)."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ _SAFE_NEXT_RE = re.compile(r"^/(?![/\\])[A-Za-z0-9\-._~!$&'()*+,;=:@%/?#]*$")
 
 
 def safe_next(value: str | None) -> str:
-    """Enkel relatieve paden binnen VaultX (geen open redirect)."""
+    """Enkel relatieve paden binnen Vault-X (geen open redirect)."""
     if not value or len(value) > 2048 or not _SAFE_NEXT_RE.match(value):
         return "/"
     return value
@@ -159,7 +159,7 @@ async def login(
 ) -> Response:
     """Naar Authentik. Met ``silent=1`` eerst stil (prompt=none): wie daar al aangemeld is, komt
     zonder klik terug; anders volgt het echte aanmelden of de loginpagina (zie callback).
-    ``silent=only`` (VaultX Invuller): enkel stil, nooit het aanmeldscherm van Authentik."""
+    ``silent=only`` (Vault-X Invuller): enkel stil, nooit het aanmeldscherm van Authentik."""
     next = safe_next(next)
     linking = link in ("1", "true")
     only = silent == "only" and not linking
@@ -411,7 +411,7 @@ async def pending(request: Request, settings: SettingsDep) -> dict:
     }
 
 
-@router.post("/pending/create", summary="Deliberately create a new VaultX account for that identity")
+@router.post("/pending/create", summary="Deliberately create a new Vault-X account for that identity")
 async def pending_create(
     request: Request, db: DbSession, settings: SettingsDep, meta: MetaDep, next: str | None = None
 ) -> Response:
@@ -420,7 +420,7 @@ async def pending_create(
     if not settings.oidc_new_accounts:
         raise PermissionDeniedError(
             _(
-                "New accounts through Authentik are off. Log in with your existing VaultX account and "
+                "New accounts through Authentik are off. Log in with your existing Vault-X account and "
                 "link your Authentik account, or ask an administrator for an account."
             )
         )
@@ -444,7 +444,7 @@ async def pending_link(request: Request, db: DbSession, settings: SettingsDep, m
     claims = _pending_claims(request, settings)
     user = await _session_user(request, db, settings)
     if user is None:
-        raise PermissionDeniedError(_("Log in with your existing VaultX account first."))
+        raise PermissionDeniedError(_("Log in with your existing Vault-X account first."))
     await IdentityService(db, settings).link(user, claims, meta)
     await db.commit()
     resp = JSONResponse({"linked": claims.get("preferred_username") or claims.get("email")})
@@ -504,7 +504,7 @@ OUTSIDE = N_(
 )
 LDAP_OUTSIDE = N_(
     "Logging in through LDAP only works on your home network. From outside: Authentik, or your "
-    "VaultX password with a second step (Log in without Authentik)."
+    "Vault-X password with a second step (Log in without Authentik)."
 )
 
 
@@ -550,7 +550,7 @@ async def _external_guard(
                 _(
                     (
                         "{failed} failed logins in {external_login_window_minutes} minutes from one "
-                        "outside address: VaultX refuses that address for a while. Which accounts were "
+                        "outside address: Vault-X refuses that address for a while. Which accounts were "
                         "tried is in the audit log."
                     ),
                     failed=failed,
@@ -579,7 +579,7 @@ def _alert(settings: Settings, user: User, meta: RequestMeta, how: str) -> Backg
         _("Login without Authentik from outside"),
         _(
             (
-                "Someone logged in from outside with a VaultX password and a second step ({how}), without "
+                "Someone logged in from outside with a Vault-X password and a second step ({how}), without "
                 "Authentik. Wasn't that you? Sign out all sessions and change your password. Who, from "
                 "where and with which browser is in the audit log."
             ),
@@ -660,7 +660,7 @@ def _first_user(settings: Settings) -> str:
     args = "create-user --username admin --email you@example.com --admin"
     mode = management(settings, 1)["mode"]
     if mode == "docker":
-        return f"cd <your VaultX folder> && sudo docker compose exec backend python -m app.cli {args}"
+        return f"cd <your Vault-X folder> && sudo docker compose exec backend python -m app.cli {args}"
     # Debian container (deploy/debian) and ClusterForge nodes: the code in /opt/vaultx, run as root.
     return (
         "set -a; . /etc/vaultx/vaultx.env; set +a; "
@@ -682,7 +682,7 @@ class PasswordLogin(BaseModel):
 
 @router.post(
     "/password",
-    summary="Log in with username and VaultX password",
+    summary="Log in with username and Vault-X password",
     responses={401: {"description": "Incorrect details"}, 429: {"description": "Temporarily locked"}},
 )
 async def password_login(
@@ -900,7 +900,7 @@ async def _end_session_redirect(
     return "/login?logged_out=1"
 
 
-@router.post("/logout", summary="Log out (VaultX and Authentik)")
+@router.post("/logout", summary="Log out (Vault-X and Authentik)")
 async def logout(
     request: Request, db: DbSession, settings: SettingsDep, oidc: OIDCDep, meta: MetaDep
 ) -> Response:
@@ -931,7 +931,7 @@ async def logout(
 async def logout_everywhere(
     request: Request, db: DbSession, settings: SettingsDep, oidc: OIDCDep, meta: MetaDep
 ) -> Response:
-    """Zoals uitloggen, maar voor al je apparaten: elke VaultX-sessie, elke Bitwarden-client (die
+    """Zoals uitloggen, maar voor al je apparaten: elke Vault-X-sessie, elke Bitwarden-client (die
     vraagt daarna opnieuw je master password, en 2FA onthouden vervalt) en elk apparaat dat met
     Authentik ontgrendelt. Daarna ook naar Authentik om daar af te melden. API-sleutels blijven."""
     if request.headers.get(CSRF_HEADER) != "1":

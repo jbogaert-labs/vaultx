@@ -115,9 +115,10 @@ export function browserDevice(ua = navigator.userAgent): { type: number; name: s
   return { type: 14, name: "browser" };
 }
 
-/** Het apparaat dat de webkluis zelf aanmaakt: "VaultX-webkluis (Chrome)", in het Engels "VaultX web vault (Chrome)". */
+/** Het apparaat dat de webkluis zelf aanmaakt: "Vault-X-webkluis (Chrome)", in het Engels "Vault-X web vault (Chrome)".
+    Before 0.9.8 the name had no hyphen. */
 export function isWebVaultDevice(name: string): boolean {
-  return name.startsWith("VaultX-webkluis") || name.startsWith("VaultX web vault");
+  return /^Vault-?X(-webkluis| web vault)/.test(name);
 }
 
 function rememberedToken(email: string): string | null {

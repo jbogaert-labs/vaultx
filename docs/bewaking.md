@@ -1,11 +1,11 @@
 # Monitoring the apps behind NPM
 
-VaultX itself keeps an eye on whether your apps are reachable and whether the Authentik protection VaultX
+Vault-X itself keeps an eye on whether your apps are reachable and whether the Authentik protection Vault-X
 set is still there. What goes wrong is shown at the top of the **dashboard**, with a link to the app.
 
 ## Reachability per proxy host
 
-Every 15 minutes (`VAULTX_APP_CHECK_INTERVAL_MINUTES`, 0 = off) VaultX requests every active proxy
+Every 15 minutes (`VAULTX_APP_CHECK_INTERVAL_MINUTES`, 0 = off) Vault-X requests every active proxy
 host with an app through NPM, like a visitor without a session (the same check as after
 *Protect with Authentik*). The verdict:
 
@@ -14,32 +14,32 @@ host with an app through NPM, like a visitor without a session (the same check a
 | unreachable | timeout or connection refused | after 2 checks in a row |
 | maintenance | 503 with Retry-After: a maintenance page (*Maintenance…* in Manage NPM, or from the app itself) | nothing |
 | 5xx | another 5xx: nginx does not reach the app or the Authentik outpost | after 2 checks in a row |
-| protection not working | VaultX put Authentik in front of the host, but a visitor without a session is not sent to Authentik | at once |
+| protection not working | Vault-X put Authentik in front of the host, but a visitor without a session is not sent to Authentik | at once |
 | fine | everything else | nothing |
 
 The last check is also shown per host on the app's page in the catalogue. Every change (from
 fine to broken and back) goes into the audit log as `app.health`. With several nodes only one node
 checks each host per round.
 
-VaultX requests NPM on the connection's address (or the *NPM check address* on the connection),
+Vault-X requests NPM on the connection's address (or the *NPM check address* on the connection),
 so the check says whether NPM reaches the app, not whether your internet connection works.
 
-## Drift: protection removed outside VaultX
+## Drift: protection removed outside Vault-X
 
-If VaultX put Authentik in front of a host (*Protect with Authentik*, or the SSO migration via
+If Vault-X put Authentik in front of a host (*Protect with Authentik*, or the SSO migration via
 forward auth), and the NPM sync then no longer sees forward auth on that host, the
-dashboard shows "VaultX's Authentik protection is no longer in NPM". Someone then changed the host
+dashboard shows "Vault-X's Authentik protection is no longer in NPM". Someone then changed the host
 in NPM itself, or restored an old config.
 
 To fix it:
 
 - if Authentik belongs in front: protect the host again (catalogue > the app > *Protect with Authentik*);
-- if it is deliberately without Authentik: *SSO migration* > the app > *Roll back SSO…*. VaultX then records
+- if it is deliberately without Authentik: *SSO migration* > the app > *Roll back SSO…*. Vault-X then records
   that in the NPM journal (nothing changes in NPM) and the warning disappears.
 
 ## Certificates
 
-On every NPM sync VaultX also reads the certificate of every proxy host, with the
+On every NPM sync Vault-X also reads the certificate of every proxy host, with the
 expiry date. It is shown in the catalogue with the host (red from 14 days before it
 expires).
 
@@ -61,7 +61,7 @@ After renewing, the warning disappears at the next sync (or at once with
 ## Authentik: failed logins and denied access
 
 Administrators see the card **Authentik: failed logins and
-denied access** on the dashboard, for the last 24 hours or 7 days. VaultX reads
+denied access** on the dashboard, for the last 24 hours or 7 days. Vault-X reads
 Authentik's events API (`/api/v3/events/events/`) live for this and stores nothing:
 
 - **Failed logins per user** (`login_failed`), with the IP addresses. For an
@@ -75,7 +75,7 @@ Authentik's events API (`/api/v3/events/events/`) live for this and stores nothi
 - The last 30 failed logins, denials and suspicious requests
   (`suspicious_request`).
 
-Per kind VaultX counts the last 200 events; if there are more in the
+Per kind Vault-X counts the last 200 events; if there are more in the
 chosen period, the card says so. The Authentik token needs
 `view_event` for this. If Authentik is down, the card says so and the rest
 of the dashboard keeps working.
@@ -84,7 +84,7 @@ API: `GET /api/v1/authentik-events?hours=24` (1 to 168, administrators only).
 
 ## After an update: `doctor`
 
-One command on a node (with ClusterForge on every node, as root) says whether VaultX runs healthily.
+One command on a node (with ClusterForge on every node, as root) says whether Vault-X runs healthily.
 It changes nothing:
 
 ```bash
@@ -118,11 +118,11 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   packages are missing or have another version (e.g. `fastapi 0.149.0 (needed >=0.166.0,<0.167)`), with
   the `pip` command for that venv and `systemctl restart cf-vaultx`. **INFO**: no `requirements.txt`
   next to the code. Never an error: a node with older versions usually just runs (and if a
-  package is missing, VaultX does not start and `doctor` does not run either: see
+  package is missing, Vault-X does not start and `doctor` does not run either: see
   [clusterforge.md](clusterforge.md#when-to-do-what)).
-- **geheime-sleutel**: does everything VaultX itself encrypted with `VAULTX_SECRET_KEY` open? Those are
+- **geheime-sleutel**: does everything Vault-X itself encrypted with `VAULTX_SECRET_KEY` open? Those are
   the values in *Integrations*, the passwords of NPM connections, the client secrets of automatic
-  login, the bind password of the LDAP outpost, the authenticator apps of vaults and of VaultX logins
+  login, the bind password of the LDAP outpost, the authenticator apps of vaults and of Vault-X logins
   and the API keys of vaults. **OK**: how many open. **ATTENTION**: per kind how many do not
   open and what you do then; the key changed (a restore with another env file, a
   new key) or differs between the nodes. First put the same, old key back everywhere if you
@@ -132,18 +132,18 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
 - **authentik ERROR**: token expired or revoked, or Authentik unreachable
   (see [runbook-authentik-plat.md](runbook-authentik-plat.md)). The token may be in the environment or in
   *Integrations > Authentik API*; `doctor` on the command line also reads Integrations.
-- **authentik-provider ATTENTION**: VaultX's OAuth2 provider in Authentik (found by
+- **authentik-provider ATTENTION**: Vault-X's OAuth2 provider in Authentik (found by
   `VAULTX_OIDC_CLIENT_ID`) lacks something that makes signing in through Authentik fail: the redirect URI
   `<address>/auth/callback` of `VAULTX_PUBLIC_URL` or of an address in `VAULTX_EXTRA_ORIGINS`
   (Authorization, matched as Authentik does: strict literally, regex as a full match), a
   scope from `VAULTX_OIDC_SCOPES` (without `email` no vault, without `profile` no groups), the
-  signing key (VaultX refuses HS256), *Include claims in id_token* or grant type
+  signing key (Vault-X refuses HS256), *Include claims in id_token* or grant type
   `authorization_code`. Local login keeps working in the meantime. **authentik-provider INFO**: the
   e-mail mapping gives `email_verified: false` (Authentik's default; see
   [authentik.md](authentik.md#provider-applications--providers--oauth2openid-provider)), there is no
   Logout redirect URI `<address>/login?logged_out=1` or no back-channel logout, or the API token may not read
   the provider or the scope mappings. Never an error.
-- **ldap** (only with the *LDAP outpost* plugin on): can VaultX sign in through Authentik's LDAP outpost
+- **ldap** (only with the *LDAP outpost* plugin on): can Vault-X sign in through Authentik's LDAP outpost
   (tab **Authentik (LDAP)** at sign-in)? **OK**: the outpost's bind account on the
   SSO migration page binds and sees users (with `VAULTX_LDAP_URL` and without a bind account: the
   outpost answers), and Authentik sees a running instance of the outpost, with host name and
@@ -166,11 +166,11 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   pull` and `up -d`). **INFO**: an outpost without providers and without an instance (not in use), no
   API token, or the token may not read the outposts (`authentik_outposts.view_outpost`). Never an
   error: signing in with e-mail and master password also works when an outpost is down. At most 15
-  seconds. ntfy notifications about outposts come from ClusterForge, not from VaultX.
+  seconds. ntfy notifications about outposts come from ClusterForge, not from Vault-X.
 - **bitwarden INFO**: Bitwarden apps that synced in the last 30 days with an older version
   than CI tests (`BITWARDEN_TESTED`), with name, type, version and owner, e.g. `chrome (Chrome extension
-  2026.5.0, of alex@…)`. They usually still work; update them. Signed-out devices and VaultX's own
-  clients (VaultX Sync, Invuller) do not count.
+  2026.5.0, of alex@…)`. They usually still work; update them. Signed-out devices and Vault-X's own
+  clients (Vault-X Sync, Invuller) do not count.
 - **bitwarden-sso** (only with the *Bitwarden apps through Authentik* plugin on): **OK** says how many
   active accounts with a vault are linked to an Authentik account and can therefore sign in through Authentik
   in the Bitwarden apps, how many apps already did, and which server URL and SSO identifier to use in the
@@ -195,52 +195,52 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   `timedatectl status` must show *System clock synchronized: yes* (otherwise `timedatectl set-ntp true`
   or chrony). If all nodes are off by the same amount, the database server's own clock is wrong. The
   dashboard shows the same warning to administrators; through ntfy ClusterForge reports it (infra), not
-  VaultX. **INFO**: no measurement yet. Never an error.
-- **passkeys** (backlog 271): do security keys and passkeys (WebAuthn) work on the VaultX address?
+  Vault-X. **INFO**: no measurement yet. Never an error.
+- **passkeys** (backlog 271): do security keys and passkeys (WebAuthn) work on the Vault-X address?
   They are tied to a domain name, the *rp-id*: `VAULTX_WEBAUTHN_RP_ID` or otherwise the host of
   `VAULTX_PUBLIC_URL`. **OK**: which name they are tied to, on which addresses they work and how many there are
-  (for the VaultX login, for the vault, to unlock the vault). If you change that name,
+  (for the Vault-X login, for the vault, to unlock the vault). If you change that name,
   everyone must register them again. **ATTENTION** with what to do: `VAULTX_PUBLIC_URL` is not https
   (browsers only hand out keys over https or on localhost), the rp-id does not fit the address (leave
   `VAULTX_WEBAUTHN_RP_ID` empty, or put the host or a parent domain in it), the rp-id has no dot
-  (browsers refuse such a name), or there are keys while VaultX only has an IP address.
-  **INFO**: VaultX only has an IP address (then the second step goes through the authenticator app or the
+  (browsers refuse such a name), or there are keys while Vault-X only has an IP address.
+  **INFO**: Vault-X only has an IP address (then the second step goes through the authenticator app or the
   recovery code), and per extra address from `VAULTX_EXTRA_ORIGINS` where they do not work: an IP address such as
   the VIP's LAN address, another domain or no https. Never an error. Which kinds there are:
   [passkeys.md](passkeys.md).
 - **achtergrondtaken** (backlog 279): are the background jobs running? Every node runs them itself (NPM sync,
   monitoring of the apps and the LDAP outpost, temporary access, SSO plugins, ntfy, expiry, config export,
-  media sync, RSS feeds, readable copies, link check, audit log clean-up, audit chain check,
+  HomeCloud-X sync, RSS feeds, readable copies, link check, audit log clean-up, audit chain check,
   trash, key rotations) and reports after every round when it ran, how long and whether it succeeded. **OK**: how many
   jobs ran on time, are not due yet after starting or are off (plugin or setting, e.g.
   `VAULTX_NPM_SYNC_INTERVAL_MINUTES=0` or ntfy not set up). **ATTENTION** per job that has not run for 3 rounds plus 15
   minutes (or never, while a node has been running that long), that is stuck on an active node
   while another node does run it (then restart `cf-vaultx.service` on that node), or that failed 3 times
-  in a row. Of an error VaultX only keeps the kind (e.g. `TimeoutError`); the explanation is in the node's
+  in a row. Of an error Vault-X only keeps the kind (e.g. `TimeoutError`); the explanation is in the node's
   log (`journalctl -u cf-vaultx.service`). **INFO** as long as migration 0081 has not run. Never an
   error.
 - **live-sync ATTENTION**: a WebSocket handshake through `VAULTX_PUBLIC_URL` to `/notifications/hub`
-  does not reach VaultX, e.g. `a 404 instead of the hub`. Then the Bitwarden apps get no
-  live sync and VaultX's log shows `GET /notifications/hub 404`: a proxy on the way dropped the
+  does not reach Vault-X, e.g. `a 404 instead of the hub`. Then the Bitwarden apps get no
+  live sync and Vault-X's log shows `GET /notifications/hub 404`: a proxy on the way dropped the
   upgrade. The message says where: in NPM (see the message **npm … websockets**) or, if NPM
   is right, in the nginx on the nodes (`location /notifications/` with `Upgrade` and `Connection`,
   as in `deploy/debian/nginx-vaultx.conf`). A redirect (forward auth) or a refusal
-  in front of VaultX (access list) also gives ATTENTION. The probe sends no token; VaultX refuses it with
+  in front of Vault-X (access list) also gives ATTENTION. The probe sends no token; Vault-X refuses it with
   401 and the header `X-VaultX-Hub`, and from that the probe sees it reached the hub.
   **live-sync INFO**: this node does not reach the public URL itself (DNS, firewall); nothing
   wrong for the apps, just no probe.
-- **npm … websockets ATTENTION**: VaultX's proxy host in NPM does not pass the WebSocket upgrade
+- **npm … websockets ATTENTION**: Vault-X's proxy host in NPM does not pass the WebSocket upgrade
   to `/notifications/hub`: *Websockets Support* is off, or an own `location /` in *Advanced*
   sets `proxy_set_header` itself (e.g. for a CSS theme with `sub_filter`) and therefore does not inherit NPM's
   websocket rules. The message gives a `location /notifications/hub` to paste into Advanced.
   On *System status* that message has **Fix…** (plugins System status and NPM,
-  instance administrators only, the connection must have *VaultX may change*): VaultX first shows what
+  instance administrators only, the connection must have *Vault-X may change*): Vault-X first shows what
   it changes in NPM and then runs it through Manage NPM, with check, journal and rollback.
   If the switch is enough, it turns on *Websockets Support*; otherwise it puts the block
   `vaultx:websockets` in Advanced (`location ^~ /notifications/hub` with `Upgrade` and `Connection`). The rest of
   Advanced, such as the theme and the headers, stays.
-- **proxy ATTENTION**: what is in front of VaultX (NPM, the nginx on the nodes), seen through
-  `VAULTX_PUBLIC_URL` like a browser. *VaultX sees requests as http, not https*: the nginx on the
+- **proxy ATTENTION**: what is in front of Vault-X (NPM, the nginx on the nodes), seen through
+  `VAULTX_PUBLIC_URL` like a browser. *Vault-X sees requests as http, not https*: the nginx on the
   nodes does not trust `X-Forwarded-Proto` from NPM. Put NPM's IP in
   `/etc/vaultx/nginx-realip.conf` (`set_real_ip_from`) or, with the ClusterForge nginx template, the
   map `$vaultx_proto` and `proxy_set_header X-Forwarded-Proto $vaultx_proto` as in
@@ -248,9 +248,9 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   web vault against injected scripts. *A CSP does not allow WebAssembly*: an account with
   Argon2id does not unlock the web vault (often a second CSP from Advanced in NPM).
   **proxy INFO**: more than one CSP (the browser applies them all; keep them only on the nodes), the
-  CSP does not report blocked content to VaultX (`report-uri`/`report-to` or the
+  CSP does not report blocked content to Vault-X (`report-uri`/`report-to` or the
   `Reporting-Endpoints` header is missing, #119), no HSTS over https (NPM, SSL tab, *HSTS Enabled*), or
-  this node does not reach the public URL. `proto` in `/health` says which scheme VaultX sees.
+  this node does not reach the public URL. `proto` in `/health` says which scheme Vault-X sees.
 
 Every `ERROR` gives exit code 1, so a script can stop on it. Secrets (passwords, tokens)
 never appear in the output.
@@ -281,44 +281,44 @@ the job's state: *on time*, *not due yet* (just started), *late* (3 rounds plus 
 nothing), *failed* (3 times in a row) or *off* (plugin or setting). A node where a job is stuck
 while another node does run it gets *no longer runs here*. Every node runs all jobs itself;
 what may only happen once (fetching a feed, syncing a connection) the job claims in the
-database, so *on time* on every node is normal. Of an error VaultX only shows the kind (e.g.
+database, so *on time* on every node is normal. Of an error Vault-X only shows the kind (e.g.
 `TimeoutError`); the explanation is in that node's log. API: `GET /api/v1/system/jobs`. `doctor` says
 the same in the `achtergrondtaken` check.
 
 **New in this version** (backlog 183). After an update through ClusterForge, the top of *System status* shows
-which PRs were added since the previous version this VaultX ran: per PR the number (link to
+which PRs were added since the previous version this Vault-X ran: per PR the number (link to
 GitHub), what it is, the migration and the *On update* column from `CHANGELOG.md`, with *To do* or
-*Good to know* like the preflight. The dashboard shows a notice to administrators (*VaultX has been
+*Good to know* like the preflight. The dashboard shows a notice to administrators (*Vault-X has been
 updated: …*) until you choose **Seen**; that applies per administrator. After that the last update stays viewable at the bottom of
 *System status*. How it works: every node checks at start-up (and at every node report,
-every 5 minutes) whether the `CHANGELOG.md` next to its code contains PRs VaultX did not know yet. A
+every 5 minutes) whether the `CHANGELOG.md` next to its code contains PRs Vault-X did not know yet. A
 node that still runs the old code during a rollout adds nothing; nodes that start at the same time make
 one update together. The first start with this feature is the starting point: only the update after that shows something.
 Never through ntfy (an update is not a problem, and ClusterForge reports itself what it rolls out). API:
 `GET /api/v1/system/releases` and `POST /api/v1/system/releases/seen`.
 
-**Newer version** (plugin `updates`, backlog 184, **off by default**). When on, VaultX asks GitHub
+**Newer version** (plugin `updates`, backlog 184, **off by default**). When on, Vault-X asks GitHub
 which commit is on `main` as soon as an administrator opens *System status*, and reads that commit's `CHANGELOG.md`:
 which PRs are added compared with the code running here, with their migration and *On update*,
-and the full commit to set in ClusterForge (*cluster > Change > VaultX version*, with
+and the full commit to set in ClusterForge (*cluster > Change > Vault-X version*, with
 **Copy**). The answer is remembered for an hour per node; **Check again** asks again
 right away (at most once a minute). GitHub down, slow (5 s) or the limit of 60 requests per hour reached:
-*not checked*, never an error. VaultX sends nothing along: two GETs without a token, version or users.
+*not checked*, never an error. Vault-X sends nothing along: two GETs without a token, version or users.
 Your own fork: `VAULTX_UPDATES_REPO` (e.g. `you/vaultx`) and `VAULTX_UPDATES_BRANCH`. API:
 `GET /api/v1/system/updates` (`?vernieuwen=true` to bypass the cache).
 
 Below that (backlog 270) **Authentik and Nginx Proxy Manager**: per component the version running, the
 newest and whether you are behind (*newer*, *current*, *unknown*), with a link to the release notes.
 
-- **Authentik** says it itself: VaultX requests `GET /api/v3/admin/version/` with its token. If Authentik
-  itself does not check for updates (`AUTHENTIK_DISABLE_UPDATE_CHECK`), VaultX takes the latest release of
+- **Authentik** says it itself: Vault-X requests `GET /api/v3/admin/version/` with its token. If Authentik
+  itself does not check for updates (`AUTHENTIK_DISABLE_UPDATE_CHECK`), Vault-X takes the latest release of
   `goauthentik/authentik` on GitHub. The link goes to the release notes of that year.month, with what you
   must do on the update.
 - **NPM**: per NPM connection `GET /api/` (without signing in) for the version running; the newest is the
   latest release of `NginxProxyManager/nginx-proxy-manager` on GitHub, one request for all connections.
 - Pre-releases do not count (GitHub only returns regular releases for *latest*). If something
   newer than the latest release already runs, it says *current*.
-- VaultX does **not** update Authentik and NPM: you do that where they run (e.g. their container or
+- Vault-X does **not** update Authentik and NPM: you do that where they run (e.g. their container or
   ClusterForge), after reading the release notes. Authentik, NPM or GitHub down: *unknown*, with the reason, never an
   error. The same hour in the cache and the same *Check again* button. API:
   `GET /api/v1/system/updates/components`.
@@ -429,6 +429,6 @@ already waits for this.
 
 If the database is already at a newer migration than a node's code (`"ahead"`), that
 node refuses changes (`POST`, `PUT`, `PATCH`, `DELETE`) with `503`, `Retry-After: 30` and the message
-"VaultX is being updated". Reading keeps working, as do signing in and refreshing tokens (`/identity`,
+"Vault-X is being updated". Reading keeps working, as do signing in and refreshing tokens (`/identity`,
 `/auth`), so the Bitwarden apps are not signed out. As soon as the node itself has been updated,
 the refusal disappears by itself (the node checks again every 15 seconds).

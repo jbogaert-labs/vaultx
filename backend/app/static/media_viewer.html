@@ -7,7 +7,7 @@
 <meta name="vaultx-snapshot-url" content="/api/vaultx-sync/v1/snapshots/latest">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>VaultX-snapshot (alleen lezen)</title>
+<title>Vault-X-snapshot (alleen lezen)</title>
 <style>
   :root { --bg:#0f1115; --card:#181b22; --text:#e6e8ee; --muted:#9aa1ad; --accent:#6ea8fe; --border:#2a2f3a; --bad:#ff8080; }
   @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --card:#fff; --text:#1d2129; --muted:#5d6573; --accent:#2457c5; --border:#dde1e7; --bad:#b3261e; } }
@@ -34,7 +34,7 @@
   pre { white-space:pre-wrap; word-break:break-word; background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border); }
   .mono { font-family: ui-monospace, monospace; }
   [hidden] { display:none !important; }
-  /* Notities: dezelfde opmaak als in VaultX (callouts, taken, voetnoten, tabellen). */
+  /* Notities: dezelfde opmaak als in Vault-X (callouts, taken, voetnoten, tabellen). */
   .md { overflow-wrap:anywhere; } .md h1, .md h2, .md h3 { margin:1em 0 .4em; } .md img { max-width:100%; }
   .md table { border-collapse:collapse; } .md th, .md td { border:1px solid var(--border); padding:4px 8px; }
   .md blockquote { margin:.6em 0; padding:.2em 12px; border-left:3px solid var(--border); color:var(--muted); }
@@ -56,7 +56,7 @@
 </head>
 <body>
 <header>
-  <h1>VaultX-snapshot</h1>
+  <h1>Vault-X-snapshot</h1>
   <span class="muted small" id="meta">Alleen lezen. Alles wordt in deze browser ontsleuteld; niets gaat terug naar een server.</span>
   <button class="ghost" id="lock" hidden>Vergrendelen</button>
 </header>
@@ -64,12 +64,12 @@
   <section class="card" id="step-open">
     <h2>1. Snapshot openen</h2>
     <div class="row">
-      <button id="load-latest">Laatste snapshot van media laden</button>
+      <button id="load-latest">Laatste snapshot van HomeCloud-X laden</button>
       <span class="muted small">of</span>
       <input type="file" id="file" aria-label="Snapshotbestand kiezen" accept=".vxsnap,application/octet-stream">
     </div>
     <p class="small muted" id="snap-info"></p>
-    <label for="passphrase">Wachtzin van de snapshot (Integraties &gt; Sync met media)</label>
+    <label for="passphrase">Wachtzin van de snapshot (Integraties &gt; Sync met HomeCloud-X)</label>
     <input type="password" id="passphrase" autocomplete="off">
     <p><button id="open">Openen</button> <span class="bad small" id="open-err" role="alert"></span></p>
   </section>
@@ -114,7 +114,7 @@
   // ------------------------------------------------------------ snapshot (envelop)
   function header(bytes) {
     const magic = enc.encode("VXSNAP1\n");
-    if (!magic.every((b, i) => bytes[i] === b)) throw new Error("Dit is geen VaultX-snapshot");
+    if (!magic.every((b, i) => bytes[i] === b)) throw new Error("Dit is geen Vault-X-snapshot");
     const rest = bytes.subarray(magic.length);
     const nl = rest.indexOf(10);
     const head = rest.subarray(0, nl);
@@ -122,7 +122,7 @@
   }
   function showInfo() {
     const { meta } = header(blob);
-    $("snap-info").textContent = `Snapshot van ${new Date(meta.created_at).toLocaleString("nl-BE")} (${meta.instance}, VaultX ${meta.vaultx_version}, schema ${meta.schema}): ${meta.users} kluis(sen), ${meta.items} items, ${meta.notes} notities.`;
+    $("snap-info").textContent = `Snapshot van ${new Date(meta.created_at).toLocaleString("nl-BE")} (${meta.instance}, Vault-X ${meta.vaultx_version}, schema ${meta.schema}): ${meta.users} kluis(sen), ${meta.items} items, ${meta.notes} notities.`;
   }
   async function pbkdf2(pass, salt, iterations) {
     const k = await subtle.importKey("raw", pass, "PBKDF2", false, ["deriveBits"]);
@@ -428,7 +428,7 @@
       if (noteIndex && n.kind !== "canvas") {
         try {
           const r = VaultXMarkdown.render(noteIndex, n.body, viewerFiles);
-          // De HTML komt uit DOMPurify (zelfde renderer als Notities in VaultX).
+          // De HTML komt uit DOMPurify (zelfde renderer als Notities in Vault-X).
           view = el("div", { className: "md", innerHTML: r.html });
           const props = Object.entries(r.props || {});
           if (props.length) view.prepend(el("div", { className: "props", textContent: props.map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join(" · ") }));
@@ -474,7 +474,7 @@
     try {
       const url = document.querySelector('meta[name="vaultx-snapshot-url"]').content;
       const r = await fetch(url, { credentials: "same-origin" });
-      if (!r.ok) throw new Error(`Media antwoordde ${r.status}`);
+      if (!r.ok) throw new Error(`HomeCloud-X antwoordde ${r.status}`);
       blob = new Uint8Array(await r.arrayBuffer());
       showInfo();
     } catch (e) { $("open-err").textContent = String(e.message || e); }

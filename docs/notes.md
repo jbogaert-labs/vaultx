@@ -8,7 +8,7 @@ your vault key.
 
 - Your vault must be activated (My vault). Opening Notes asks for your master
   password; the browser derives your master key from it, proves the password to
-  VaultX with the same derived hash as a Bitwarden app
+  Vault-X with the same derived hash as a Bitwarden app
   (`POST /api/v1/me/vault/unlock`) and then gets the encrypted user key back,
   which it unwraps itself. Failed attempts count together with those of the apps: after 10
   failures the vault is locked for 15 minutes (`VAULTX_VAULT_MAX_FAILED_LOGINS`,
@@ -41,7 +41,7 @@ your vault key.
 | Block reference | Put ` ^id` after a paragraph or list item (or `^id` on its own line after a table or quote), as in Obsidian. `[[Title#^id]]` jumps to it, `![[Title#^id]]` embeds only that block. You do not see the ID itself in the view. |
 | Attachments | Paste (Ctrl+V) or drop an image or file into the editor, or use "Attachment" in the toolbar. That puts `![[name.png]]` in the text. Images are shown, other files become a 📎 link that decrypts and downloads. `![[photo.png\|300]]` sets the width, `![](photo.png)` works too. The "Attachments" tab on the left shows everything with usage and storage; *Clean up…* shows what no note uses ([Cleaning up attachments](#cleaning-up-attachments)). |
 | Canvas | Menu ⋯ → "New canvas": an infinite board with text cards (Markdown), notes, attachments, web links and groups. Double-click creates a card, drag from a dot on the edge to connect (double-click an arrow for a label), colours, Ctrl+Z, Ctrl+scroll zooms. The format is Obsidian's JSON Canvas: importing and exporting `.canvas` files just works. Notes on a canvas get the canvas as a backlink. |
-| Catalogue app | `[[app:Grafana]]` links to the app in the VaultX catalogue |
+| Catalogue app | `[[app:Grafana]]` links to the app in the Vault-X catalogue |
 | Backlinks | On the right: who links to this note, with the surrounding line, and unlinked mentions with "Create link" |
 | Renaming | Changing a title updates `[[links]]` in other notes automatically |
 | Tags | `#tag`, nested tags `#infra/proxmox`, or `tags: [a, b]` in the properties. Click a tag to search. |
@@ -53,14 +53,14 @@ your vault key.
 | Quick switcher | Ctrl+O or Ctrl+K: open or create a note. Without a search term the recently opened notes come first (per device, newest first, not the open note: Ctrl+O and Enter jumps back to the previous one), then the rest. The browser only keeps the ids of the last 30 for this, never titles or content. Arrow keys choose, Enter opens; a screen reader reads out the chosen note (combobox with list). |
 | Command palette | Ctrl+P (or ⋯ > *Command palette*), like Obsidian's core plugin *Command palette*: all actions in one list, searchable by name (all words count, in any order). New note, canvas or board, Today, switch view, bookmark, history, publish, find and replace, insert a template, copy link, import, export, lock, ... Only what is possible now is listed. Recently used commands come first; the browser only keeps their ids for this (such as `note:new`), never titles. |
 | Find and replace | In the editor Ctrl+F (find) or Ctrl+H (replace), as in Obsidian. All hits are highlighted, the current one in another colour; Enter and Shift+Enter (or F3) jump forward and back, Escape closes and puts the cursor on the hit. **Aa** matches case, **W** whole words only, **.\*** makes it a regular expression (JavaScript, with `$1` and `$<name>` in the replacement). *Replace* does the current hit, *Replace all* (or Ctrl+Enter) everything at once. *Undo* in the panel reverts the last replacement as long as you changed nothing else (Ctrl+Z in the editor does not know it). |
-| Selection to new note | Select text in the editor and choose *Selection to new note* in the command palette, like *Note composer* in Obsidian: VaultX suggests the first heading (or line) as title, creates the note in the same folder and puts `[[Title]]` in place of the selection. |
+| Selection to new note | Select text in the editor and choose *Selection to new note* in the command palette, like *Note composer* in Obsidian: Vault-X suggests the first heading (or line) as title, creates the note in the same folder and puts `[[Title]]` in place of the selection. |
 | Random note | ⋯ > *Open random note* or in the command palette, like the core plugin *Random note*: never the note that is open. |
 | Graph | All notes and links, optionally tags and non-existent notes, or only around the current note. On the right also a local graph. |
 | Daily note | "Today" opens or creates today's note, like *Daily notes* in Obsidian: folder, format and template of your choice. "Calendar" shows a month with a dot on every day with a daily note, like the plugin *Calendar* (plugin `dagnotitie`, see [Daily note](#daily-note)) |
 | Templates | Notes in the `Sjablonen` (templates) folder; insert through the toolbar. `{{title}}`, `{{date}}`, `{{time}}` are filled in. |
 | Bookmarks | ☆ next to the title |
 | Folders | Path at the top of the note, or drag a note onto a folder in the tree |
-| Versions | "History": VaultX keeps a version when you change a note again after at least 10 minutes (max. 50 per note), also encrypted. Per version: *Changes in this version* (compared with the previous one), *Difference with now*, *Compare with…* (any two versions, always from old to new, also a different title) and *Full text*; then *Restore this version*. Your browser computes the difference; the server only sees encrypted text |
+| Versions | "History": Vault-X keeps a version when you change a note again after at least 10 minutes (max. 50 per note), also encrypted. Per version: *Changes in this version* (compared with the previous one), *Difference with now*, *Compare with…* (any two versions, always from old to new, also a different title) and *Full text*; then *Restore this version*. Your browser computes the difference; the server only sees encrypted text |
 | Trash | Deleting moves to the trash (menu ⋯), restore or delete permanently |
 | Import | Menu ⋯: single `.md` files or a whole Obsidian vault (folder). Other files (images, PDFs) become attachments with their path as name; `.obsidian` and hidden folders are skipped. |
 | Export | Menu ⋯: zip with one `.md` file per note in the folder structure, plus the attachments. **Not encrypted.** The audit log gets `vault.note.export` with only the counts. |
@@ -69,7 +69,7 @@ your vault key.
 The editor saves automatically (after a second of silence). If you change the same note
 in two tabs, you get to choose which version stays.
 
-External images are not loaded: VaultX's Content-Security-Policy
+External images are not loaded: Vault-X's Content-Security-Policy
 does not allow it, so a note leaks nothing outside. Your own attachments do load.
 Mermaid is only loaded when a note contains a diagram and draws it as an
 image (an SVG in an `<img>` cannot run scripts or load anything).
@@ -98,7 +98,7 @@ Like the Obsidian plugin **Tasks**: tasks stay plain Markdown lines in your note
 | `📅` | due |
 | `⏳` | scheduled |
 | `🛫` | start (until then the task is under "Later") |
-| `✅` | done on (VaultX sets it when ticking off) |
+| `✅` | done on (Vault-X sets it when ticking off) |
 | `🔺 ⏫ 🔼 🔽 ⏬` | priority highest, high, medium, low, lowest |
 | `🔁` | recurrence: `every day`, `every 2 weeks`, `every month`, `every year`, `every weekday`, with `when done` to count from the completion date. Dutch works too: `elke week`, `elke 3 dagen`, `elke maand na afronden`. |
 
@@ -134,7 +134,7 @@ Everything happens in the browser: the server only sees the tasks encrypted too.
 
 ## Dataview-lite
 
-With the *Dataview-lite* plugin (*Settings > Plugins*, on by default) VaultX shows
+With the *Dataview-lite* plugin (*Settings > Plugins*, on by default) Vault-X shows
 Obsidian's ```` ```dataview ```` blocks, read-only:
 
 ```
@@ -161,7 +161,7 @@ LIMIT 20
 
 `TASK` shows the tasks of the chosen notes, grouped per note. A checkbox in the result
 ticks off the task in the note where it is, just as in a ```` ```tasks ```` block (with ✅ and the
-date; a recurring task gets a new line). VaultX remembers per checkbox the line and the text
+date; a recurring task gets a new line). Vault-X remembers per checkbox the line and the text
 of that line: if the task has moved in the meantime (lines added or removed, also unsaved in the open
 note), it ticks off that line; if the task itself changed, it ticks off nothing and says so.
 That also works in an embedded note (`![[…]]`) or a canvas card. In `WHERE` and `SORT` the task fields
@@ -172,12 +172,12 @@ If the plugin is off, you see the block's source, as in Obsidian without Datavie
 
 ## Obsidian Bases
 
-With the *Obsidian Bases* plugin (*Settings > Plugins*, on by default) VaultX shows
+With the *Obsidian Bases* plugin (*Settings > Plugins*, on by default) Vault-X shows
 [Bases](https://help.obsidian.md/bases) from Obsidian as a table, read-only:
 
 - a ```` ```base ```` block in a note (the same YAML as a `.base` file)
 - an embedded `.base` file: `![[Books.base]]`, or one view with `![[Books.base#Read]]`.
-  A `.base` from Obsidian arrives through VaultX Sync or the import as an **attachment** (not a note);
+  A `.base` from Obsidian arrives through Vault-X Sync or the import as an **attachment** (not a note);
   the browser only decrypts it when a note embeds it. The Bases engine itself also only loads then.
 
 ```yaml
@@ -225,16 +225,16 @@ What works:
 - the open note counts as you see it now (properties and tags from the draft), just as with
   Dataview-lite
 
-What VaultX does differently: a view as cards, list or map is shown as a table; custom
+What Vault-X does differently: a view as cards, list or map is shown as a table; custom
 summaries (`summaries` at the top), `html()`, `image()`, `icon()`, regular expressions and
 unknown functions do not count. That is always stated below the table, with the reason; the rest of the base
 just works. Rows are your notes and canvases, not attachments. You edit a base in Obsidian (or
-as text in the block); VaultX writes nothing back. If the plugin is off, you see the block's source and
+as text in the block); Vault-X writes nothing back. If the plugin is off, you see the block's source and
 a link to the attachment, as in Obsidian without Bases.
 
 ## Obsidian Kanban
 
-With the *Obsidian Kanban* plugin (*Settings > Plugins*, on by default) VaultX shows a board of
+With the *Obsidian Kanban* plugin (*Settings > Plugins*, on by default) Vault-X shows a board of
 Obsidian's [Kanban plugin](https://github.com/mgmeyers/obsidian-kanban) as a board. Such a note
 has `kanban-plugin: board` (or `basic`) in its properties; the columns are headings and the cards
 the list under each heading. You create a new board with ⋯ > *New Kanban board*.
@@ -283,42 +283,42 @@ What works:
   plugin: add (with a name and optionally a maximum), rename and change the maximum (also with
   a double-click on the name), move left or right, *Tick off cards here* (`**Complete**` on or off;
   cards already there stay as they are) and delete (with the cards in it; if the column has
-  cards, VaultX asks first, and the note's *History* keeps them). A column cannot be
+  cards, Vault-X asks first, and the note's *History* keeps them). A column cannot be
   called `Archive`: that is the archive's name. Whether a column is collapsed in Obsidian
   (`list-collapse` in the settings) moves along with the column.
 - `lane-width` and `hide-card-count` from the board's settings count.
 
-VaultX only changes the lines of the card you move or change (ticking off is one character), or
+Vault-X only changes the lines of the card you move or change (ticking off is one character), or
 of the column you add, rename, move or delete. The rest of the file stays byte
-for byte the same; `%% kanban:settings` only if `list-collapse` has to change, and then VaultX writes the
-JSON on one line like the plugin. Obsidian opens the board as it was, and through VaultX Sync the
+for byte the same; `%% kanban:settings` only if `list-collapse` has to change, and then Vault-X writes the
+JSON on one line like the plugin. Obsidian opens the board as it was, and through Vault-X Sync the
 change just goes along.
 
-Not in VaultX yet (do it in Obsidian or in the Markdown): dragging columns with the mouse (moving
-left or right through ⋯ does work), the plugin's table and list view (VaultX always shows the board), searching on the
+Not in Vault-X yet (do it in Obsidian or in the Markdown): dragging columns with the mouse (moving
+left or right through ⋯ does work), the plugin's table and list view (Vault-X always shows the board), searching on the
 board, picking a date and changing the board's settings. If the plugin is off, you see the
 Markdown, as in Obsidian without Kanban.
 
 ## Obsidian Excalidraw
 
-With the *Obsidian Excalidraw* plugin (*Settings > Plugins*, on by default) VaultX shows the
+With the *Obsidian Excalidraw* plugin (*Settings > Plugins*, on by default) Vault-X shows the
 drawings of Obsidian's [Excalidraw plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin),
-**read-only**. Drawing and changing happens in Obsidian; the drawing comes along through VaultX Sync.
+**read-only**. Drawing and changing happens in Obsidian; the drawing comes along through Vault-X Sync.
 
-- **Opening a drawing.** `Sketch.excalidraw.md` is called *Sketch.excalidraw* in VaultX and shows the
+- **Opening a drawing.** `Sketch.excalidraw.md` is called *Sketch.excalidraw* in Vault-X and shows the
   drawing, with the text you wrote above the drawing yourself below it. The plugin's data
   (*Excalidraw Data*, *Text Elements*, the compressed scene) is not in the view and not in
   *Contents*; *Edit* shows the file as it is.
 - **Embedded.** `![[Sketch.excalidraw]]` in a note (with `|300` for the width) and a drawing
   on a canvas show the drawing, with a link to the note. The older format, a file
-  `Sketch.excalidraw` with only JSON, comes along through VaultX Sync as an attachment and works too.
+  `Sketch.excalidraw` with only JSON, comes along through Vault-X Sync as an attachment and works too.
 - **The real drawing.** If you turn on **Auto-export SVG** (or *PNG*) in Obsidian Excalidraw under *Embedding Excalidraw into your Notes and
   Exporting* > *Auto-export Settings*, the plugin keeps an image
   next to every drawing: `Sketch.excalidraw.svg` (or `.png`, `.light.svg`, `.dark.svg`)
   next to `Sketch.excalidraw.md`, and `Sketch.svg` next to an older `Sketch.excalidraw`. That image
-  comes along through VaultX Sync and VaultX shows it, with the hand-drawn font and all.
+  comes along through Vault-X Sync and Vault-X shows it, with the hand-drawn font and all.
   It also works per drawing, with `excalidraw-autoexport: svg` in the properties.
-- **Without an export** VaultX draws a simple version itself: rectangles, ellipses, diamonds, lines,
+- **Without an export** Vault-X draws a simple version itself: rectangles, ellipses, diamonds, lines,
   arrows with their points, freehand lines, text, frames, hatching, rotation and transparency, and
   images from *Embedded Files* (attachments in your notes). Crisp instead of hand-drawn, with
   your device's font. What it does not show (embedded web pages, images that are not in
@@ -342,22 +342,22 @@ core plugin *Daily notes*. Set it up through menu ⋯ > **Set up daily note…**
 | Template | A note, e.g. `Sjablonen/Dagnotitie`. Filled in like Obsidian: `{{date}}` and `{{title}}` (the name), `{{time}}`, `{{date:dddd D MMMM}}`, `{{date+1d:YYYY-MM-DD}}` (also `-1w`, `+1M`, ...), `{{yesterday}}` and `{{tomorrow}}` |
 | Open on start-up | The daily note opens when you open Notes (without another note in the address bar) |
 
-VaultX keeps these settings in **the same file as Obsidian**, `.obsidian/daily-notes.json`,
+Vault-X keeps these settings in **the same file as Obsidian**, `.obsidian/daily-notes.json`,
 encrypted like every attachment (the server only sees a blob). If you turn on *Sync settings and
-plugins* in VaultX Sync (or `vaultx-notes --config`), Obsidian and VaultX use the same
-folder, name and template, and so create the same note. Importing an Obsidian vault (menu ⋯) brings the file along if VaultX does not have one
+plugins* in Vault-X Sync (or `vaultx-notes --config`), Obsidian and Vault-X use the same
+folder, name and template, and so create the same note. Importing an Obsidian vault (menu ⋯) brings the file along if Vault-X does not have one
 yet; exporting puts it in the zip.
 
-Without that file VaultX does what it always did: `Dagboek/YYYY-MM-DD`, with the template
-`Sjablonen/Dagnotitie` if it exists. If the template from the settings does not exist, VaultX creates
+Without that file Vault-X does what it always did: `Dagboek/YYYY-MM-DD`, with the template
+`Sjablonen/Dagnotitie` if it exists. If the template from the settings does not exist, Vault-X creates
 an empty daily note and says so. If the plugin is off, there is no Today button and no calendar.
 
 ### Calendar
 
 **Calendar** (next to Today) shows a month above the search bar, like Obsidian's community plugin *Calendar*:
 a dot on every day with a daily note, today in colour and the day that is open
-highlighted. Which note belongs to a day, VaultX works out with the same folder and the same format as
-Today, so daily notes created by Obsidian or VaultX Sync also get a dot.
+highlighted. Which note belongs to a day, Vault-X works out with the same folder and the same format as
+Today, so daily notes created by Obsidian or Vault-X Sync also get a dot.
 
 - A day with a daily note opens it at once.
 - A day without one first asks *Create?* (as Calendar does by default) and then creates it with the template
@@ -382,23 +382,23 @@ Plugin `eigenschappen` (on), like *Properties* in Obsidian. Above the view (*Sid
 | Date, date and time | date picker | `date: 2026-12-13`, `scheduled: 2026-12-14T09:30` |
 
 The type comes from **`.obsidian/types.json`**, the file in which Obsidian keeps the types of your vault
-(`tags`, `aliases` and `cssclasses` Obsidian knows itself). If a property is not in it, VaultX derives
+(`tags`, `aliases` and `cssclasses` Obsidian knows itself). If a property is not in it, Vault-X derives
 the type from the value, like Obsidian. If a value does not fit its type (e.g. text for a number) or
 it is nested (a property with properties below it), the field shows that and you change it in the
 text.
 
 **Add property** asks for a name (with the names from your other notes as suggestions) and a type;
 a name with a type in `types.json` gets that type. A new number, a new date or date and time
-without a value VaultX puts in `types.json`, because otherwise Obsidian would read it as text (what is already in it
+without a value Vault-X puts in `types.json`, because otherwise Obsidian would read it as text (what is already in it
 stays). **×** removes a property; if it is the last one, the whole frontmatter goes.
 
 Every change rewrites **only the lines of that property**: the other properties, comments
 (`#`), the order, Windows line endings and everything below the frontmatter stay as they were. Values
 get quotes if YAML would otherwise read them as something else (`"42"`, `"true"`, `"a: b"`). If the
-frontmatter is not valid YAML, VaultX says where it goes wrong and you edit it in the text. Editing in
+frontmatter is not valid YAML, Vault-X says where it goes wrong and you edit it in the text. Editing in
 the text itself always stays possible; the fields follow. If you turn on *Sync settings and plugins*
-in VaultX Sync, Obsidian and VaultX share `types.json`; importing and exporting bring it along.
-If the plugin is off, VaultX only shows the properties.
+in Vault-X Sync, Obsidian and Vault-X share `types.json`; importing and exporting bring it along.
+If the plugin is off, Vault-X only shows the properties.
 
 ## Cleaning up attachments
 
@@ -423,7 +423,7 @@ Obsidian, but more careful: better to leave one attachment too many than to sugg
   document or archive you sometimes keep separately in your vault, so you tick those yourself.
 - **Delete…** asks once for everything (with the count and the size) and then deletes them one
   by one, like *Delete* on an attachment: permanently, with an audit log row per attachment.
-  With VaultX Sync they go to the trash in Obsidian.
+  With Vault-X Sync they go to the trash in Obsidian.
 - If a note **could not be decrypted**, *Clean up…* is not possible: then it is not certain what is
   unused.
 - What it does **not** see: a reference from another attachment (a `.base`, an HTML file) or from
@@ -446,7 +446,7 @@ a read-only page, `<public URL>/gepubliceerd#<token>`.
 - **What the server sees**: only that readable version (title and HTML). The note itself, its versions and
   attachments stay end-to-end encrypted. The public page sanitises the HTML again (DOMPurify) and
   loads nothing from elsewhere.
-- **The link** is shown once: VaultX only keeps a hash. Lost it? *New link* (the old one then stops
+- **The link** is shown once: Vault-X only keeps a hash. Lost it? *New link* (the old one then stops
   working). Every link expires (a day to a year); **Update** puts the current version on the
   page, with the same link and a new expiry date. **Stop publishing** removes the page.
 - **Overview**: ⋯ > *Published notes* shows everything you published, with how often it was
@@ -458,17 +458,17 @@ a read-only page, `<public URL>/gepubliceerd#<token>`.
 ## Obsidian
 
 If you want to edit your notes in Obsidian itself, with all your community plugins, use the
-Obsidian plugin VaultX Sync: see [obsidian.md](obsidian.md).
+Obsidian plugin Vault-X Sync: see [obsidian.md](obsidian.md).
 
 ## Not yet
 
 - Sharing notes with a team or organisation (needs organisation keys, see
   "Shared vaults")
-- Notes in the Bitwarden apps (offline on your phone works through Obsidian and VaultX Sync)
+- Notes in the Bitwarden apps (offline on your phone works through Obsidian and Vault-X Sync)
 
 ## API
 
-Everything under `/api/v1/me/notes`, with the VaultX session (cookie + CSRF header):
+Everything under `/api/v1/me/notes`, with the Vault-X session (cookie + CSRF header):
 
 | Method | Path | |
 | --- | --- | --- |

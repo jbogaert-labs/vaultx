@@ -51,11 +51,11 @@
     "searchPlaceholder": "Zoeken in de kluis  /",
     "searchLabel": "Zoeken in de kluis",
     "select": "Selecteren",
-    "weakHint": "Kort, voorspelbaar of een bekend woord. Dit is enkel een overzicht: VaultX weigert nooit een wachtwoord.",
+    "weakHint": "Kort, voorspelbaar of een bekend woord. Dit is enkel een overzicht: Vault-X weigert nooit een wachtwoord.",
     "changePassword": "Wachtwoord wijzigen op de site",
     "changePasswordOf": "Wachtwoord van {name} wijzigen op de site",
     "reusedHint": "Hetzelfde wachtwoord bij meer dan één item: lekt er één, dan zijn ze allemaal open.",
-    "exposedHint": "Opzoeken bij Have I Been Pwned. Enkel de eerste 5 tekens van de SHA-1-hash gaan naar VaultX en HIBP; je wachtwoord en de volledige hash verlaten deze browser niet. Dat gebeurt vanzelf eens per dag als je kluis open is; VaultX onthoudt enkel welke items gelekt zijn en meldt een nieuw lek via ntfy.",
+    "exposedHint": "Opzoeken bij Have I Been Pwned. Enkel de eerste 5 tekens van de SHA-1-hash gaan naar Vault-X en HIBP; je wachtwoord en de volledige hash verlaten deze browser niet. Dat gebeurt vanzelf eens per dag als je kluis open is; Vault-X onthoudt enkel welke items gelekt zijn en meldt een nieuw lek via ntfy.",
     "lastChecked": "Laatst gecontroleerd: {date}.",
     "busyProgress": "Bezig… {pwnedBusy}",
     "checkAgain": {
@@ -71,7 +71,7 @@
     "unsecuredAfter": "; werkt dat, pas dan het adres aan (Bewerken > Website).",
     "unsecuredLan": " Adressen op je eigen netwerk (LAN) krijgen https via NPM met een eigen certificaat; vertrouw je dat netwerk, dan mag het ook zo blijven.",
     "inBrowser": "Alles gebeurt in je browser.",
-    "twofaHint": "Deze sites bieden tweestapsverificatie met een authenticator-app aan, en het item heeft nog geen TOTP-sleutel. Zet het aan op de site en bewaar de sleutel in het item (Bewerken > TOTP-sleutel): dan vult VaultX ook de code in. Je browser vergelijkt de lijst met je kluis; VaultX ziet niet welke sites erin staan.",
+    "twofaHint": "Deze sites bieden tweestapsverificatie met een authenticator-app aan, en het item heeft nog geen TOTP-sleutel. Zet het aan op de site en bewaar de sleutel in het item (Bewerken > TOTP-sleutel): dan vult Vault-X ook de code in. Je browser vergelijkt de lijst met je kluis; Vault-X ziet niet welke sites erin staan.",
     "listOf": "Lijst van {date} ({number} sites).",
     "fetchFailed": "De laatste poging om de lijst op te halen mislukte: {error}.",
     "previousKept": " De vorige lijst blijft gebruikt.",
@@ -83,7 +83,7 @@
     "noCodes": "Geen items met een verificatiecode.",
     "notChecked": "Nog niet gecontroleerd.",
     "loadingDirectory": "De lijst van 2FA Directory laden…",
-    "noDirectory": "VaultX heeft de lijst van 2FA Directory nog niet.",
+    "noDirectory": "Vault-X heeft de lijst van 2FA Directory nog niet.",
     "nothingGood": "Niets gevonden: goed zo.",
     "nothingFound": "Niets gevonden.",
     "noItems": "Nog geen items.",
@@ -129,7 +129,7 @@
     "create": "Noodkit maken",
     "doneBefore": "Klaar: {done} Zet het bestand op een USB-stick, open het blad",
     "doneAfter": "en druk het af. Schrijf het exportwachtwoord met de hand op het blad. Verwijder daarna beide bestanden uit je map Downloads.",
-    "intro": "Een versleutelde export van je kluis in het formaat van Bitwarden (\"JSON, met wachtwoord beveiligd\"), plus een blad om af te drukken met de stappen om terug te zetten, ook zonder VaultX. Alles gebeurt in deze browser.",
+    "intro": "Een versleutelde export van je kluis in het formaat van Bitwarden (\"JSON, met wachtwoord beveiligd\"), plus een blad om af te drukken met de stappen om terug te zetten, ook zonder Vault-X. Alles gebeurt in deze browser.",
     "masterConfirm": "Master password (ter bevestiging)",
     "exportPassword": "Wachtwoord voor de export",
     "again": "Nog eens"
@@ -237,12 +237,12 @@
   "webUnlock": {
     "notAccepted": "Dat werd niet aanvaard. Probeer opnieuw.",
     "title": "Kluis ontgrendelen",
-    "introBefore": "Je browser leidt je sleutel af uit je master password en ontsleutelt de items zelf; VaultX ziet het wachtwoord en de inhoud van je items nooit. Na {lockLabel} zonder activiteit vergrendelt de kluis vanzelf (in te stellen onder",
+    "introBefore": "Je browser leidt je sleutel af uit je master password en ontsleutelt de items zelf; Vault-X ziet het wachtwoord en de inhoud van je items nooit. Na {lockLabel} zonder activiteit vergrendelt de kluis vanzelf (in te stellen onder",
     "settingsLink": "Apps, apparaten en beveiliging",
     "masterFor": "Master password voor {email}",
     "confirmKey": "Bevestig met je beveiligingssleutel of passkey: klik op de knop en raak je YubiKey aan als hij knippert.",
     "keyOnlyOnBefore": "Je beveiligingssleutel werkt enkel op",
-    "vaultxDomain": "de domeinnaam van VaultX",
+    "vaultxDomain": "de domeinnaam van Vault-X",
     "keyOnlyOnAfter": ". Hier kan je de code uit je authenticator-app of je herstelcode gebruiken.",
     "codeLabel": "Code uit je authenticator-app of herstelcode",
     "recoveryCode": "Herstelcode",
@@ -274,7 +274,7 @@
     "savedNew": "Nieuw wachtwoord bewaard in de kluis (het oude staat in de geschiedenis).",
     "reverted": "Kluisitem teruggezet naar het oude wachtwoord.",
     "title": "Wachtwoord roteren: {name}",
-    "intro": "VaultX maakt een nieuw wachtwoord van 24 tekens, bewaart het eerst in dit item en zet het dan via de API in de app. Het oude en het nieuwe wachtwoord gaan daarvoor één keer langs de VaultX-server (niet bewaard, niet gelogd). Enkel voor beheerders.",
+    "intro": "Vault-X maakt een nieuw wachtwoord van 24 tekens, bewaart het eerst in dit item en zet het dan via de API in de app. Het oude en het nieuwe wachtwoord gaan daarvoor één keer langs de Vault-X-server (niet bewaard, niet gelogd). Enkel voor beheerders.",
     "appUrl": "Adres van de app",
     "user": "Gebruiker:",
     "proxmoxNote": " Enkel realm pve of pbs; root@pam blijft het break-glass account.",
@@ -322,7 +322,7 @@
     "edit": "Bewerken",
     "rotate": "Roteren…",
     "shareItem": "Delen…",
-    "shareLinkHint": "Een eenmalige link voor iemand zonder VaultX",
+    "shareLinkHint": "Een eenmalige link voor iemand zonder Vault-X",
     "shareLink": "Delen via link…",
     "toTrash": "Naar prullenbak",
     "username": "Gebruikersnaam",
@@ -337,7 +337,7 @@
     "unsecuredAfter": "; werkt dat, pas dan het adres aan (Bewerken > Website).",
     "unsecuredLan": " Op je eigen netwerk geeft NPM https met een eigen certificaat.",
     "createdOn": "· aangemaakt {date}",
-    "passkeyHint": "Aanmelden met een passkey uit de kluis kan met VaultX Invuller of de Bitwarden-apps. De private sleutel verlaat je kluis niet.",
+    "passkeyHint": "Aanmelden met een passkey uit de kluis kan met Vault-X Invuller of de Bitwarden-apps. De private sleutel verlaat je kluis niet.",
     "cardholder": "Kaarthouder",
     "brand": "Merk",
     "cardNumber": "Kaartnummer",
@@ -428,7 +428,7 @@
     "rsa": "RSA 4096 (voor oudere toestellen)",
     "creating": "Sleutel maken…",
     "create": "Sleutel maken",
-    "createdHint": "In je browser gemaakt; enkel versleuteld gaat hij naar VaultX. Of plak hieronder een bestaande private sleutel.",
+    "createdHint": "In je browser gemaakt; enkel versleuteld gaat hij naar Vault-X. Of plak hieronder een bestaande private sleutel.",
     "privateKey": "Private sleutel",
     "publicKey": "Publieke sleutel",
     "publicHint": "Uit de private sleutel; dit zet je op de server in ~/.ssh/authorized_keys.",
@@ -469,8 +469,8 @@
       "other": "Samengevoegd: {count} items staan in de prullenbak."
     },
     "doneKept": {
-      "one": "Samengevoegd: {count} item staat in de prullenbak; {kept} bleef staan (bijlagen, of een passkey die VaultX niet kan lezen).",
-      "other": "Samengevoegd: {count} items staan in de prullenbak; {kept} bleven staan (bijlagen, of een passkey die VaultX niet kan lezen)."
+      "one": "Samengevoegd: {count} item staat in de prullenbak; {kept} bleef staan (bijlagen, of een passkey die Vault-X niet kan lezen).",
+      "other": "Samengevoegd: {count} items staan in de prullenbak; {kept} bleven staan (bijlagen, of een passkey die Vault-X niet kan lezen)."
     }
   }
 }

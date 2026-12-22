@@ -36,7 +36,7 @@ class NpmQuickSetup(BaseModel):
 class NpmQuickSetupOut(BaseModel):
     organization_id: UUID
     organization_created: bool
-    organization_name: str = Field("", description="Name of the organization VaultX chose or created")
+    organization_name: str = Field("", description="Name of the organization Vault-X chose or created")
     connection_id: UUID
     sync: SyncResultOut
 

@@ -57,7 +57,7 @@ GROUPS: dict[str, str] = {
     "ntfy": N_("Notifications (ntfy)"),
     "hibp": N_("Have I Been Pwned"),
     "push": N_("Push notifications on phones (Bitwarden relay)"),
-    "media": N_("Sync with media"),
+    "media": N_("Sync with HomeCloud-X"),
     "over": N_("About & updates"),
     "taal": N_("Language"),
 }
@@ -95,7 +95,7 @@ FIELDS: tuple[FieldDef, ...] = (
         "bool",
         N_(
             "Off (recommended): an unknown Authentik account can only link to an existing account; an "
-            "administrator creates new accounts. On: the choice screen also offers 'New VaultX "
+            "administrator creates new accounts. On: the choice screen also offers 'New Vault-X "
             "account'."
         ),
     ),
@@ -162,7 +162,7 @@ FIELDS: tuple[FieldDef, ...] = (
         "bool",
         N_(
             "Off (recommended): ClusterForge reports service down, backups, host certificates and the "
-            "LDAP outpost. Only switch this on when VaultX runs without ClusterForge."
+            "LDAP outpost. Only switch this on when Vault-X runs without ClusterForge."
         ),
     ),
     FieldDef(
@@ -199,21 +199,27 @@ FIELDS: tuple[FieldDef, ...] = (
     FieldDef(
         "media_sync_url",
         "media",
-        N_("Media URL"),
+        N_("HomeCloud-X URL"),
         "url",
         N_(
-            "E.g. https://media.example.com. Now and then VaultX puts an encrypted, read-only snapshot "
+            "E.g. https://media.example.com. Now and then Vault-X puts an encrypted, read-only snapshot "
             "of your vaults and notes there (docs/media-sync.md)."
         ),
     ),
-    FieldDef("media_sync_token", "media", N_("Media token"), "secret", N_("Created in media for VaultX.")),
+    FieldDef(
+        "media_sync_token",
+        "media",
+        N_("HomeCloud-X token"),
+        "secret",
+        N_("Created in HomeCloud-X for Vault-X."),
+    ),
     FieldDef(
         "media_sync_passphrase",
         "media",
         N_("Snapshot passphrase"),
         "secret",
         N_(
-            "Encrypts the whole snapshot (on top of the vault encryption). Keep it outside VaultX as "
+            "Encrypts the whole snapshot (on top of the vault encryption). Keep it outside Vault-X as "
             "well (for example in your emergency kit): without it nobody can open the snapshot, not "
             "even you."
         ),
@@ -237,7 +243,7 @@ FIELDS: tuple[FieldDef, ...] = (
         N_("Releases on GitHub"),
         "url",
         N_(
-            "The repository with the VaultX releases, e.g. https://github.com/<organization>/vaultx. "
+            "The repository with the Vault-X releases, e.g. https://github.com/<organization>/vaultx. "
             "About & updates only asks it when an administrator clicks Check. Empty = "
             "VAULTX_UPDATES_REPO."
         ),

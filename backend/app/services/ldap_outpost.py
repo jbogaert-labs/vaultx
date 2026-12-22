@@ -115,7 +115,7 @@ def app_settings(setup: LdapSetup, password: str, host: str) -> str:
     transport = "SSL - Encrypted" if parts.scheme == "ldaps" else "TCP - Standard"
     base = setup.base_dn
     lines = [
-        _("# LDAP through Authentik (VaultX). Users and groups come from Authentik."),
+        _("# LDAP through Authentik (Vault-X). Users and groups come from Authentik."),
         f"Server:            {url}",
         f"Base DN:           {base}",
         f"Bind DN:           {setup.bind_dn}",
@@ -435,16 +435,16 @@ class LdapOutpostService:
             + (
                 _(" Authentik rolls it out itself through the chosen service connection.")
                 if req.service_connection
-                else _(" You roll it out yourself with the docker compose snippet VaultX shows afterwards.")
+                else _(" You roll it out yourself with the docker compose snippet Vault-X shows afterwards.")
             ),
-            _("Then: with 'Test bind' VaultX checks that the bind account sees users and groups."),
+            _("Then: with 'Test bind' Vault-X checks that the bind account sees users and groups."),
         ]
         return plan
 
     async def preview(self, p: Principal, org_id: UUID, req: LdapRequest) -> LdapPlan:
         org = await self._org(p, org_id, "setup")
         if not self.settings.authentik_api_enabled:
-            raise InvalidOperationError(_("The Authentik API is not set up on the VaultX server"))
+            raise InvalidOperationError(_("The Authentik API is not set up on the Vault-X server"))
         existing = await self.setup_for(org_id)
         await self.db.commit()
         try:
@@ -475,7 +475,7 @@ class LdapOutpostService:
                     message += (
                         _(" Rolling back in Authentik did not fully succeed: ") + "; ".join(errors)
                         if errors
-                        else _(" VaultX rolled back what it created in Authentik.")
+                        else _(" Vault-X rolled back what it created in Authentik.")
                     )
                     await self.audit.record(
                         "ldap.setup",
@@ -570,7 +570,7 @@ class LdapOutpostService:
                         "name": state["provider_name"],
                         "slug": slug,
                         "provider": state["provider_pk"],
-                        "meta_description": _("LDAP for apps without OIDC, created by VaultX"),
+                        "meta_description": _("LDAP for apps without OIDC, created by Vault-X"),
                         "policy_engine_mode": "any",
                     }
                 )

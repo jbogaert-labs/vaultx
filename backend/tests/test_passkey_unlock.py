@@ -77,7 +77,7 @@ async def grant(c, email: str, answer: dict, *, client_id: str = "web", identifi
             "client_id": client_id,
             "deviceType": "9",
             "deviceIdentifier": identifier,
-            "deviceName": "VaultX-webkluis (Chrome)",
+            "deviceName": "Vault-X-webkluis (Chrome)",
         },
     )
 
@@ -133,7 +133,7 @@ async def test_add_and_unlock_the_web_vault(admin, make_client):
     assert r.status_code == 400 and r.json()["error_description"] == "invalid_passkey"
 
     device = next(
-        d for d in (await c.get(VAULT)).json()["devices"] if d["name"] == "VaultX-webkluis (Chrome)"
+        d for d in (await c.get(VAULT)).json()["devices"] if d["name"] == "Vault-X-webkluis (Chrome)"
     )
     assert device["login_via"] == "passkey"
     logins = [a for a in await audit_rows() if a.action == "vault.login"]

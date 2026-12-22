@@ -19,7 +19,7 @@ TRUE_EMAIL = 'return {"email": request.user.email, "email_verified": True}'
 def _mappings(email_expression: str = TRUE_EMAIL) -> list[dict[str, Any]]:
     expr = {"email": email_expression}
     return [
-        {"pk": f"pk-{s}", "name": f"VaultX {s}", "scope_name": s, "expression": expr.get(s, "return {}")}
+        {"pk": f"pk-{s}", "name": f"Vault-X {s}", "scope_name": s, "expression": expr.get(s, "return {}")}
         for s in ("openid", "email", "profile", "offline_access")
     ]
 
@@ -27,7 +27,7 @@ def _mappings(email_expression: str = TRUE_EMAIL) -> list[dict[str, Any]]:
 def _provider(**over: Any) -> dict[str, Any]:
     p = {
         "pk": 7,
-        "name": "VaultX",
+        "name": "Vault-X",
         "client_id": "vaultx",
         "client_type": "confidential",
         "grant_types": ["authorization_code"],
@@ -63,7 +63,7 @@ def test_a_provider_as_documented_is_fine():
     res = oidc_provider.check(_provider(), _mappings(), get_settings())
     assert res.ok and res.problems == []
     assert res.summary == (
-        f"Provider VaultX (client-id vaultx): redirect-URI's voor {PUBLIC}, {EXTRA}, scopes openid email "
+        f"Provider Vault-X (client-id vaultx): redirect-URI's voor {PUBLIC}, {EXTRA}, scopes openid email "
         "profile, signing key in orde; email_verified: true"
     )
 
@@ -137,7 +137,7 @@ def test_mappings_the_token_cannot_see_give_info_not_warn():
 def test_email_verified_from_the_mapping():
     default = 'return {\n    "email": request.user.email,\n    "email_verified": False\n}\n'
     [(lvl, msg)] = _problems(_provider(), _mappings(default))
-    assert lvl == INFO and "(VaultX email) geeft email_verified: false" in msg and "docs/authentik.md" in msg
+    assert lvl == INFO and "(Vault-X email) geeft email_verified: false" in msg and "docs/authentik.md" in msg
     # Zonder email_verified in de mapping is het voor VaultX ook false.
     [(lvl, _)] = _problems(_provider(), _mappings('return {"email": request.user.email}'))
     assert lvl == INFO
@@ -203,7 +203,7 @@ async def test_doctor_reads_the_provider_by_client_id(fake_authentik):
     _vaultx_provider(fake_authentik)
     found = [f for f in await _run(fake_authentik) if f.check == "authentik-provider"]
     assert [f.level for f in found] == [OK, INFO]  # de standaard e-mailmapping: email_verified false
-    assert found[0].message.startswith("Provider VaultX (client-id ")
+    assert found[0].message.startswith("Provider Vault-X (client-id ")
     assert "email_verified: false" in found[1].message
     req = [r for r in fake_authentik.requests if r.url.path == "/api/v3/providers/oauth2/"][-1]
     assert req.url.params["client_id"] == get_settings().oidc_client_id

@@ -1074,7 +1074,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
                 </button>
                 {obsidianOn && (
                   <button className="menu-item" onClick={() => (setMenu(false), setObsidian(true))}>
-                    Obsidian (VaultX Sync)…
+                    Obsidian (Vault-X Sync)…
                   </button>
                 )}
                 {dailyOn && (

@@ -33,5 +33,5 @@ database to prove it works. The self-update also makes a backup first.
     encrypted with a key that is not on the server.
 
 !!! tip "Off-site"
-    Copy the dumps to another machine. The optional plugin *Sync with media* also keeps an
+    Copy the dumps to another machine. The optional plugin *Sync with HomeCloud-X* also keeps an
     encrypted, read-only snapshot elsewhere.

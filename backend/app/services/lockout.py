@@ -66,7 +66,7 @@ def _notify(table: str, pk: Any, max_failed: int, lockout_minutes: int) -> None:
         )
         if vault
         else _(
-            "After {failed} failed attempts in a row a VaultX account is locked for {minutes} minutes. "
+            "After {failed} failed attempts in a row a Vault-X account is locked for {minutes} minutes. "
             "Wasn't that you? Check in the audit log where it came from.",
             failed=max_failed,
             minutes=lockout_minutes,

@@ -205,7 +205,7 @@ class RecoveryKeyService:
             _("Master password reset with a recovery key"),
             _(
                 "Someone set a new master password for a vault with its recovery key; all devices were "
-                "signed out. Wasn't that you? Change your VaultX password and master password now."
+                "signed out. Wasn't that you? Change your Vault-X password and master password now."
             ),
             priority=ntfy.WAARSCHUWING,
             tags=("key",),

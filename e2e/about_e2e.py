@@ -158,10 +158,10 @@ def main() -> None:
             expect(page.get_by_label("Einde volgen")).to_be_checked()
 
             step("Uitleg voor ClusterForge en de sponsorknoppen")
-            page.get_by_text("Draait VaultX in ClusterForge?").click()
+            page.get_by_text("Draait Vault-X in ClusterForge?").click()
             expect(page.get_by_text("de cluster kan stukgaan")).to_be_visible()
             support = page.locator(
-                ".card", has=page.get_by_role("heading", name="VaultX steunen")
+                ".card", has=page.get_by_role("heading", name="Vault-X steunen")
             )
             expect(
                 support.get_by_role("link", name="💖 Sponsor op GitHub")

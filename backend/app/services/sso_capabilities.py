@@ -9,8 +9,8 @@ Pure gegevens, geen netwerk. Methodes:
 - ``none``: heeft zelf geen login (forward-auth is de enige afscherming);
 - ``external``: logt in via een account buiten je homelab (bv. plex.tv), niet omzetten.
 
-Wat VaultX aanbeveelt: OIDC, anders LDAP, anders forward-auth via NPM. SAML staat in het
-overzicht, maar VaultX maakt (nog) geen SAML-provider aan: een app die enkel SAML kent, krijgt
+Wat Vault-X aanbeveelt: OIDC, anders LDAP, anders forward-auth via NPM. SAML staat in het
+overzicht, maar Vault-X maakt (nog) geen SAML-provider aan: een app die enkel SAML kent, krijgt
 forward-auth als aanbeveling met SAML als opmerking.
 """
 
@@ -61,11 +61,11 @@ APPS: dict[str, AppInfo] = {
     "opnsense": _i("OPNsense", LDAP),
     "truenas": _i("TrueNAS", LDAP, keywords=("freenas", "truenas-scale")),
     "nginx-proxy-manager": _i("Nginx Proxy Manager"),
-    "pentest-dashboard": _i("Pentest-dashboard"),
-    "homepage": _i("Homepage", OIDC),
-    "cssthema": _i("cssthema", OIDC),
+    "pentest-dashboard": _i("LabStrike"),
+    "homepage": _i("LabBeacon", OIDC),
+    "cssthema": _i("LookForge", OIDC),
     "authentik": _i("Authentik", note=N_("Is itself the identity source.")),
-    "vaultx": _i("VaultX", OIDC),
+    "vaultx": _i("Vault-X", OIDC),
     "wger": _i("wger", HEADER, note=N_("Authentication Proxy (header, AUTH_PROXY_HEADER); no OIDC.")),
     "rustdesk": _i(
         "RustDesk",
@@ -179,7 +179,7 @@ APPS: dict[str, AppInfo] = {
         OIDC,
         HEADER,
         keywords=("homeassistant", "hass"),
-        note=N_("OIDC only with the custom integration sso_login (SSO plugin in VaultX). ") + API_CLIENTS,
+        note=N_("OIDC only with the custom integration sso_login (SSO plugin in Vault-X). ") + API_CLIENTS,
         redirect="{url}/auth/sso_login/callback",
     ),
     "node-red": _i("Node-RED", note=N_("Own login; forward auth in front, exempt webhooks.")),

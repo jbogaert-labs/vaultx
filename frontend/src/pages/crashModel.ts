@@ -56,7 +56,7 @@ export function issueUrl(repo: string, o: Pick<CrashOverview, "version" | "commi
     params.set(
       "what",
       `${r.source === "server" ? "The server" : "The web interface"} reported ${r.kind}: ${r.message.slice(0, 500)}\n\n` +
-        `Seen ${r.count}× (first ${r.first_seen}, last ${r.last_seen}), VaultX ${r.version}.`,
+        `Seen ${r.count}× (first ${r.first_seen}, last ${r.last_seen}), Vault-X ${r.version}.`,
     );
     if (r.source === "browser" && r.user_agent) params.set("client", r.user_agent.slice(0, 200));
     let stack = r.stack;

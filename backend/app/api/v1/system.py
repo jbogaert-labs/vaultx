@@ -8,13 +8,13 @@ commit draait en wanneer hij zich laatst meldde.
 ``GET /system/jobs`` (backlog 279): per achtergrondtaak en per node de laatste ronde
 (app/services/job_runs.py).
 
-``GET /system/releases`` (backlog 183): wat er nieuw is sinds de vorige versie die deze VaultX draaide,
+``GET /system/releases`` (backlog 183): wat er nieuw is sinds de vorige versie die deze Vault-X draaide,
 met *Gezien* per beheerder (``POST /system/releases/seen``), zie app/services/releases.py.
-``GET /system/updates`` (backlog 184, ook plugin updates): staat er op GitHub een nieuwere VaultX?
+``GET /system/updates`` (backlog 184, ook plugin updates): staat er op GitHub een nieuwere Vault-X?
 ``GET /system/updates/components`` (backlog 270, idem): welke versie van Authentik en NPM draait, en is er
 een nieuwere?
 
-``/system/live-sync/npm`` (backlog 174, ook plugin NPM): de proxy hosts van VaultX waar NPM de
+``/system/live-sync/npm`` (backlog 174, ook plugin NPM): de proxy hosts van Vault-X waar NPM de
 WebSocket-upgrade naar de hub laat vallen, met een voorbeeld en het herstel in één klik via NPM beheren
 (app/services/live_sync_fix.py).
 """
@@ -135,7 +135,7 @@ async def system_jobs(p: CurrentPrincipal, db: DbSession, settings: SettingsDep)
 @router.get(
     "/system/releases",
     summary=(
-        "What's new in this version: PRs since the previous version VaultX ran (instance administrators)"
+        "What's new in this version: PRs since the previous version Vault-X ran (instance administrators)"
     ),
 )
 async def system_releases(p: CurrentPrincipal, db: DbSession) -> dict[str, Any]:
@@ -158,13 +158,13 @@ async def system_releases_seen(body: ReleaseSeenIn, p: CurrentPrincipal, db: DbS
     if not p.is_admin:
         raise PermissionDeniedError(_("Only instance administrators see what's new."))
     if not await releases.mark_seen(db, p.user.id, body.release_id):
-        raise NotFoundError(_("VaultX doesn't know that version."))
+        raise NotFoundError(_("Vault-X doesn't know that version."))
     await db.commit()
 
 
 @updates_router.get(
     "/system/updates",
-    summary="Is there a newer VaultX on GitHub? (plugin updates, instance administrators)",
+    summary="Is there a newer Vault-X on GitHub? (plugin updates, instance administrators)",
 )
 async def system_updates(
     p: CurrentPrincipal,
@@ -218,8 +218,8 @@ class HubHostOut(BaseModel):
     how: Literal["toggle", "block"] | None = Field(
         description="toggle = turn on Websockets Support, block = the block vaultx:websockets in Advanced"
     )
-    write_enabled: bool = Field(description="'VaultX may change' is on for the connection")
-    blocked: list[str] = Field(description="Why VaultX can't repair this itself (empty = it can)")
+    write_enabled: bool = Field(description="'Vault-X may change' is on for the connection")
+    blocked: list[str] = Field(description="Why Vault-X can't repair this itself (empty = it can)")
 
 
 class HubFixApply(BaseModel):
@@ -227,7 +227,7 @@ class HubFixApply(BaseModel):
 
 
 @live_sync_router.get(
-    "/npm", response_model=list[HubHostOut], summary="VaultX hosts where NPM drops the websockets"
+    "/npm", response_model=list[HubHostOut], summary="Vault-X hosts where NPM drops the websockets"
 )
 async def hub_hosts(p: CurrentPrincipal, svc: ManageDep):
     return await LiveSyncFixService(svc).hosts(p)

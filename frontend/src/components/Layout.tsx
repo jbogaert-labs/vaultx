@@ -71,7 +71,7 @@ export function Layout() {
       <aside className={menuOpen ? "sidebar open" : "sidebar"} aria-label={t("shell.mainMenu")}>
         <div className="brand">
           <img src="/favicon.svg" alt="" width={28} height={28} />
-          <span>VaultX</span>
+          <span>Vault-X</span>
           {me?.is_admin && <small>admin</small>}
           <button
             type="button"
