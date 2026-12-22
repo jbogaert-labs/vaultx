@@ -45,7 +45,11 @@
       "title": "Page not found",
       "text": "This address does not exist in Vault-X (anymore). Pick a page in the menu.",
       "home": "To the dashboard"
-    }
+    },
+    "theme": "Appearance",
+    "themeSystem": "Follow the system",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -69,7 +73,8 @@
     "system": "System status",
     "integrations": "Integrations",
     "plugins": "Plugins",
-    "about": "About & updates"
+    "about": "About & updates",
+    "houseStyle": "House style"
   },
   "about": {
     "title": "About & updates",

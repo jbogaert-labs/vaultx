@@ -1,3 +1,4 @@
+import { BrandLogo } from "../components/houseStyle";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { api, isLocal } from "../api/client";
@@ -238,7 +239,7 @@ export function LoginPage() {
     return (
       <main className="login">
         <div className="login-card">
-          <img src="/favicon.svg" alt="" width={48} height={48} />
+          <BrandLogo size={48} />
           <h1>Vault-X</h1>
           <p className="muted" role="status">
             {redirecting ? t("login.redirecting") : t("login.loading")}
@@ -366,7 +367,7 @@ export function LoginPage() {
   return (
     <main className="login">
       <div className="login-card">
-        <img src="/favicon.svg" alt="" width={48} height={48} />
+        <BrandLogo size={48} />
         <h1>Vault-X</h1>
         <p className="muted">
           {methods.password && methods.authentik

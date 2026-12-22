@@ -122,6 +122,8 @@ class MeOut(UserOut):
     auth_method: str
     # Standaardtaal van de installatie (geldt als locale leeg is).
     default_locale: str = "en"
+    # "dark" of "light"; leeg = zoals het systeem.
+    theme: str | None = None
     # Een tweede stap na het VaultX-wachtwoord (authenticator-app of beveiligingssleutel). Zonder
     # vraagt de webinterface een beheerder met een wachtwoord om er een in te stellen.
     login_second_factor: bool = False

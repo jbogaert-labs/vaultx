@@ -10,6 +10,15 @@ Bijna alles stel je in Vault-X zelf in, je hoeft zelden bestanden aan te passen:
   het menu en doet niets.
 - **Je taal**: onder je naam in het menu (English, Nederlands). Wie niets kiest, krijgt de
   standaardtaal van de installatie.
+- **Donker of licht**: ook onder je naam. Zonder keuze volgt Vault-X het systeem. De keuze gaat met je
+  account mee naar elke browser.
+- **Huisstijl** (beheerders): een accentkleur, een achtergrond en een logo voor iedereen. De kleur geldt voor
+  knoppen, links en wat geselecteerd is; voor links en randen past Vault-X een te lichte of te donkere kleur
+  aan, zodat ze leesbaar blijft in donker en in licht. De achtergrond vult het scherm achter de inhoud, en je
+  zet ze uit zonder de afbeelding te verliezen. PNG, JPEG of WebP, een logo tot 1 MB en een achtergrond tot
+  5 MB; SVG wordt geweigerd omdat er script in kan zitten. De afbeeldingen staan in de database, dus ze zitten
+  in de back-up van de database en zijn gelijk op elke node van een cluster. De loginpagina toont ze ook: wie
+  die pagina kan openen, kan ze zien. Zonder huisstijl ziet alles eruit zoals altijd.
 
 ## Omgevingsvariabelen (`.env`)
 

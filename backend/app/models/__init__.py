@@ -22,6 +22,7 @@ from app.models.configs import VaultConfigFile, VaultConfigVersion
 from app.models.crash_report import CrashReport
 from app.models.device_unlock import VaultDeviceUnlock
 from app.models.fill_event import VaultFillEvent
+from app.models.house_style import HouseStyle, HouseStyleImage
 from app.models.integration import IntegrationSetting
 from app.models.inventory import InventoryApp, VaultAppMark
 from app.models.ldap_setup import LdapSetup
@@ -102,6 +103,8 @@ __all__ = [
     "VaultxRelease",
     "VaultxReleaseSeen",
     "PluginState",
+    "HouseStyle",
+    "HouseStyleImage",
     "IntegrationSetting",
     "VaultAppMark",
     "AccountResetRequest",
