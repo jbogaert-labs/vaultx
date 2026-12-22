@@ -106,6 +106,21 @@ class VaultCipherVersionRepository(Repository[VaultCipherVersion]):
         rows = await self.db.scalars(stmt.order_by(VaultCipherVersion.id.desc()).limit(limit))
         return list(rows)
 
+    async def of_cipher(self, cipher: VaultCipher, limit: int) -> list[VaultCipherVersion]:
+        """Versies van dit item, nieuwste eerst. Enkel van de huidige eigenaar: wat een persoonlijk
+        item was voor het gedeeld werd, is met de sleutel van die persoon versleuteld."""
+        rows = await self.db.scalars(
+            select(VaultCipherVersion)
+            .where(
+                VaultCipherVersion.cipher_id == cipher.id,
+                VaultCipherVersion.user_id.is_not_distinct_from(cipher.user_id),
+                VaultCipherVersion.organization_id.is_not_distinct_from(cipher.organization_id),
+            )
+            .order_by(VaultCipherVersion.id.desc())
+            .limit(limit)
+        )
+        return list(rows)
+
     async def owned(self, user_id: UUID, version_id: int) -> VaultCipherVersion | None:
         return await self.db.scalar(
             select(VaultCipherVersion).where(

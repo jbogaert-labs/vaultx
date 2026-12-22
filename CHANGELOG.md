@@ -18,6 +18,7 @@ A shorter first start, better on a phone, and clearer guides. The name is now wr
 - The login page of an installation without accounts shows the command that creates the first
   administrator. An unknown address gets a page that says so.
 - A guide to uninstall Vault-X, for Docker and for Debian without Docker.
+- **Earlier versions of an item** in the web vault: see what changed, view a version and restore it.
 - **A question before a verification code is replaced or deleted**, in the web vault and in Vault-X Invuller.
 - Vault-X Invuller warns when a login is saved without a web address and offers the address of the open page.
 - The vault list can show the items added last first, in the web vault and in Vault-X Invuller.
@@ -269,6 +270,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #556 | **Earlier versions of an item in the web vault**. Vault-X already kept the last 50 versions of every item, but only an administrator could reach them on the server. *Earlier versions…* in an item now lists them with what changed, shows the content with secrets covered, and restores one. Restoring makes a version again, and everything is decrypted in the browser. In a shared vault only for members who may edit and see passwords | - | nothing |
 | #555 | **No login or code lost without a word**. The web vault and Vault-X Invuller ask before an existing verification code (TOTP) is replaced or deleted. Vault-X Invuller warns when a login has no web address and offers the address of the open page, says when *Save in Vault-X?* expired after 10 minutes or saving failed, and keeps the suggestion until an edited login is saved. Both can list the items added last first | - | nothing |
 | #554 | **Vault-X, written the same everywhere**. The app, Vault-X Invuller, Vault-X Sync, the README and the docs now say Vault-X: other products are called VaultX. Technical names stay as they are: repository, images, paths, settings, API, extension IDs, and what Vault-X created earlier in Authentik and Nginx Proxy Manager. *Sync with media* is now called *Sync with HomeCloud-X*, and the SSO pages use the names LabBeacon, LabStrike and LookForge | - | nothing. The menu entry of an installed web app or an authenticator app keeps the old name until you add it again |
 | #553 | **Shared repository checks**. Every pull request is checked for Dutch text in the English version, dead links in Markdown and own names or private addresses, with the workflow all projects share. The work list moved from the root to `docs/backlog.md` | - | nothing |

@@ -86,12 +86,15 @@ import { useCopy } from "../vault/clipboard";
 import { addToHistory } from "../vault/generatorHistory";
 import { UsernameInput } from "../vault/usernameInput";
 import { prettyCode, useLiveCodes, type LiveCode } from "../vault/liveCodes";
+import { FieldRow } from "../vault/fieldRow";
+import { Reprompt } from "../vault/reprompt";
 import { VirtualList, type VirtualListHandle } from "../vault/virtualList";
 import { t, t as tx, useT } from "../i18n";
 
 // Exporteren met bijlagen en importeren (backlog 207): apart geladen, enkel als je het opent.
 const TransferDialog = lazy(() => import("../vault/transferDialog"));
 // Vensters die je zelden opent, laden pas dan (backlog 267): Mijn kluis blijft klein.
+const ItemVersionsDialog = lazy(() => import("../vault/itemVersionsDialog").then((m) => ({ default: m.ItemVersionsDialog })));
 const SendsDialog = lazy(() => import("../vault/sendsDialog").then((m) => ({ default: m.SendsDialog })));
 const ShareItemDialog = lazy(() => import("../vault/shareItemDialog").then((m) => ({ default: m.ShareItemDialog })));
 const AppsDialog = lazy(() => import("../vault/appsDialog").then((m) => ({ default: m.AppsDialog })));
@@ -1749,61 +1752,6 @@ function ItemIcon({ item }: { item: ItemView }) {
 
 // --------------------------------------------------------------------------- bekijken
 
-function FieldRow({
-  label,
-  value,
-  secret = false,
-  mono = false,
-  multiline = false,
-  link = null,
-  copy,
-  copied,
-}: {
-  label: string;
-  value: string;
-  secret?: boolean;
-  mono?: boolean;
-  multiline?: boolean;
-  link?: string | null;
-  copy: (label: string, value: string) => Promise<void>;
-  copied: string | null;
-}) {
-  const t = useT();
-  const [shown, setShown] = useState(false);
-  if (!value) return null;
-  const display = secret && !shown ? "••••••••••••" : value;
-  return (
-    <div className="wv-field">
-      <div className="wv-field-label muted small">{label}</div>
-      <div className="wv-field-row">
-        {link ? (
-          <a className={`wv-field-value${mono ? " mono" : ""}`} href={link} target="_blank" rel="noopener noreferrer">
-            {display}
-          </a>
-        ) : multiline ? (
-          <pre className={`wv-field-value wv-pre${mono ? " mono" : ""}`}>{display}</pre>
-        ) : (
-          <span className={`wv-field-value${mono || secret ? " mono" : ""}`}>{display}</span>
-        )}
-        <span className="wv-field-actions">
-          {secret && (
-            <button className="btn btn-ghost" onClick={() => setShown(!shown)}>
-              {shown ? t("items.fieldRow.hide") : t("items.fieldRow.show")}
-            </button>
-          )}
-          <button
-            className="btn btn-ghost"
-            onClick={() => void copy(label, value)}
-            aria-label={`${copied === label ? t("common.copied") : t("common.copy")}: ${label}`}
-          >
-            {copied === label ? t("common.copied") : t("common.copy")}
-          </button>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 /** Lopende code in een rij van *Verificatiecodes*: klikken kopieert. `live` null = master password eerst. */
 function LiveCodeButton({ name, live, onCopy }: { name: string; live: LiveCode | null; onCopy: (code: string) => void }) {
   const t = useT();
@@ -1908,6 +1856,7 @@ function ItemDetail({
   const [rotating, setRotating] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [linking, setLinking] = useState(false);
+  const [versions, setVersions] = useState(false);
   const org = item.organizationId ? orgs.find((o) => o.id === item.organizationId) : undefined;
   const shareTargets = orgs.filter((o) => writableCollections(o).length > 0);
   const refresh = () => qc.invalidateQueries({ queryKey: SYNC_KEY });
@@ -2178,6 +2127,18 @@ function ItemDetail({
           )}
           <Attachments item={item} userKey={userKey} />
           {item.passwordHistory.length > 0 && <PasswordHistory item={item} copy={copy} copied={copied} />}
+          {item.edit && item.viewPassword && !item.deletedDate && (
+            <div className="wv-group">
+              <button className="btn-link" onClick={() => setVersions(true)}>
+                {t("items.versions.open")}
+              </button>
+            </div>
+          )}
+          {versions && (
+            <Suspense fallback={null}>
+              <ItemVersionsDialog item={item} userKey={userKey} onClose={() => setVersions(false)} />
+            </Suspense>
+          )}
         </>
       )}
       <div className="muted small wv-dates">
@@ -2185,37 +2146,6 @@ function ItemDetail({
         {item.login.passwordRevisionDate && <>{" "}{t("items.itemDetail.passwordChanged", { date: formatDate(item.login.passwordRevisionDate) })}</>}
       </div>
     </div>
-  );
-}
-
-function Reprompt({ verify, onOk }: { verify: (pw: string) => Promise<boolean>; onOk: () => void }) {
-  const t = useT();
-  const [pw, setPw] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [wrong, setWrong] = useState(false);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const ok = await verify(pw).finally(() => setBusy(false));
-    if (ok) onOk();
-    else setWrong(true);
-  };
-  return (
-    <form className="form wv-group" onSubmit={submit} style={{ maxWidth: 420 }}>
-      <p className="muted small" style={{ margin: 0 }}>
-        {t("items.reprompt.intro")}
-      </p>
-      <label className="field">
-        <span>Master password</span>
-        <input type="password" autoComplete="current-password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
-      </label>
-      {wrong && <div className="error-box">{t("items.reprompt.wrong")}</div>}
-      <div className="form-actions">
-        <button className="btn btn-primary" disabled={busy || !pw}>
-          {busy ? t("items.reprompt.checking") : t("items.reprompt.show")}
-        </button>
-      </div>
-    </form>
   );
 }
 

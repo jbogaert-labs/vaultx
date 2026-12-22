@@ -103,6 +103,7 @@ All guides: [README.md](README.md). New? Start with
 **Web vault**
 
 - View and edit your items on My vault, like the Vaultwarden web vault: search, quick switcher (Ctrl+O, recently opened items first), folders, favourites, logins, notes, cards and identities, password generator, live TOTP codes (copy with `t` or ⏱️ in the list), custom fields, attachments and trash
+- Earlier versions of an item (the last 50): see what changed, view one with secrets covered and restore it ([bitwarden.md](bitwarden.md#previous-versions-of-items-nothing-is-silently-lost))
 - Everything is decrypted and encrypted in the browser, in the same format as the Bitwarden apps; two-step verification and the device list apply here too. See [bitwarden.md](bitwarden.md#web-vault-in-vault-x)
 - Equivalent domains like Bitwarden (plugin `domeinen`): groups of domains or IP addresses that count as one site when filling in, also in the Bitwarden apps and the Invuller ([bitwarden.md](bitwarden.md#equivalent-domains))
 

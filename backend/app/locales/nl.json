@@ -1957,6 +1957,7 @@
   "You don't have the key of this shared vault yet; have yourself confirmed.": "Je hebt de sleutel van deze gedeelde kluis nog niet; laat je bevestigen.",
   "You get in through Authentik.": "Je komt binnen via Authentik.",
   "You may not edit in that collection.": "Je mag niet bewerken in die collectie.",
+  "You may not see earlier versions of this item": "Je mag de vorige versies van dit item niet zien",
   "You may only view this item.": "Je mag dit item enkel bekijken.",
   "You only manage emergency access logged in to Vault-X, not with an API key.": "Noodtoegang beheer je enkel ingelogd in Vault-X, niet met een API-sleutel.",
   "You signed in with a Vault-X password, not through Authentik.": "Je meldde je aan met een Vault-X-wachtwoord, niet via Authentik.",

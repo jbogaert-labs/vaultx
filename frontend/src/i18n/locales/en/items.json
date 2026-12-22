@@ -481,5 +481,38 @@
       "one": "Merged: {count} item is in the trash; {kept} stayed (attachments, or a passkey Vault-X can't read).",
       "other": "Merged: {count} items are in the trash; {kept} stayed (attachments, or a passkey Vault-X can't read)."
     }
+  },
+  "versions": {
+    "open": "Earlier versions…",
+    "title": "Earlier versions of {name}",
+    "intro": "Vault-X keeps the last 50 versions of an item. They are decrypted in this browser.",
+    "empty": "This item has not been changed yet.",
+    "saved": "Saved on {date}",
+    "replaced": "Replaced on {date}",
+    "replacedBy": "Replaced on {date} by {client}",
+    "changed": "Changed after this: {fields}",
+    "nothing": "No difference in the content after this",
+    "view": "View",
+    "hide": "Close",
+    "restore": "Restore",
+    "restoreAsk": "Restore this version?",
+    "restoreText": "The item gets the content of {date}. The current content becomes an earlier version itself, so you can go back. Folder, favorite and attachments stay.",
+    "restored": "Restored.",
+    "broken": "This version cannot be (fully) decrypted, so it cannot be restored.",
+    "fields": {
+      "name": "name",
+      "username": "username",
+      "password": "password",
+      "totp": "verification code",
+      "uris": "web address",
+      "passkeys": "passkeys",
+      "notes": "notes",
+      "fields": "custom fields",
+      "card": "card",
+      "identity": "identity",
+      "sshKey": "SSH key",
+      "reprompt": "master password re-prompt"
+    },
+    "totp": "Verification code (TOTP key)"
   }
 }

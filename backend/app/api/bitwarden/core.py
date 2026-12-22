@@ -16,9 +16,9 @@ from app.api.bitwarden.deps import BitwardenRoute, Caller, vault_enabled
 from app.api.bitwarden.sends import send_json
 from app.api.deps import DbSession, SettingsDep
 from app.core.config import Settings
-from app.core.errors import ConflictError, InvalidOperationError
+from app.core.errors import ConflictError, InvalidOperationError, PermissionDeniedError
 from app.core.i18n import _
-from app.repositories import VaultDeviceRepository
+from app.repositories import VaultCipherVersionRepository, VaultDeviceRepository
 from app.schemas.bitwarden import (
     AttachmentIn,
     CipherCreateIn,
@@ -31,6 +31,7 @@ from app.schemas.bitwarden import (
     MoveIn,
     UserKeyIdIn,
     cipher_json,
+    cipher_version_json,
     collection_json,
     device_json,
     folder_json,
@@ -52,7 +53,7 @@ from app.services.browser_profile import BrowserProfileService
 from app.services.fill_events import FillEventService, valid_host
 from app.services.ldap_esso import ldap_hosts
 from app.services.sso_beheer import autofill_accounts
-from app.services.vault import VaultService
+from app.services.vault import CIPHER_VERSIONS_KEPT, VaultService
 from app.services.vault_auth_requests import AuthRequestService, decode_request_email
 from app.services.vault_auth_requests import is_on as auth_requests_on
 from app.services.vault_domains import domains_json, save_groups
@@ -573,6 +574,21 @@ async def get_cipher(cipher_id: UUID, c: Caller, db: DbSession, settings: Settin
     if found is not None:
         return await _org_cipher_out(c, db, settings, found[0])
     return await _cipher_out(c, db, settings, await VaultService(db).get_cipher(c, cipher_id))
+
+
+@router.get("/ciphers/{cipher_id}/versions", summary="Earlier versions of an item (still encrypted)")
+async def cipher_versions(cipher_id: UUID, c: Caller, db: DbSession, settings: SettingsDep) -> dict[str, Any]:
+    """Terugzetten is een gewone wijziging (PUT) door de client: die maakt zelf ook een versie."""
+    found = await OrgCipherService(db).find(c, cipher_id)
+    if found is None:
+        cipher = await VaultService(db).get_cipher(c, cipher_id)
+    else:
+        cipher, perm, _unused = found
+        if perm.read_only or perm.hide_passwords:
+            raise PermissionDeniedError(_("You may not see earlier versions of this item"))
+    current = await _cipher_out(c, db, settings, cipher)
+    rows = await VaultCipherVersionRepository(db).of_cipher(cipher, CIPHER_VERSIONS_KEPT)
+    return list_json([cipher_version_json(v, current) for v in rows])
 
 
 @router.put("/ciphers/{cipher_id}")
