@@ -2,14 +2,50 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import { useMe, usePluginOn } from "../api/hooks";
-import type { Application, Dashboard } from "../api/types";
+import type { Application, Dashboard, VaultStatus } from "../api/types";
 import { AuditTable } from "../components/AuditTable";
 import { AuthentikEventsCard } from "../components/authentikEvents";
+import { GettingStarted } from "../components/gettingStarted";
 import { StatusBadge } from "../components/catalog";
 import { Card, Empty, ErrorBox, Loading, PageHeader, Stat } from "../components/ui";
 import { formatDate, roleLabels, userLabel } from "../format";
-import { useT } from "../i18n";
+import { useNamespaces, useT } from "../i18n";
 import { ReleaseNotice } from "./systemReleases";
+
+/** The vault at a glance for someone who is not an administrator, with the way in. */
+function MyVaultCard() {
+  const t = useT();
+  const vault = useQuery({ queryKey: ["vault"], queryFn: () => api.get<VaultStatus>("/api/v1/me/vault"), retry: false });
+  const ready = useNamespaces("myvault");
+  const s = vault.data;
+  if (!s) return null;
+  return (
+    <>
+    <Card
+      title={t("dashboard.myVault.title")}
+      actions={
+        <Link className="btn" to="/vault">
+          {s.enrolled ? t("dashboard.myVault.open") : t("dashboard.myVault.activate")}
+        </Link>
+      }
+    >
+      {s.enrolled ? (
+        <div className="stats">
+          <Stat label={t("dashboard.myVault.items")} value={s.item_count} />
+          <Stat label={t("dashboard.myVault.devices")} value={s.devices.filter((d) => !d.revoked_at).length} />
+          <Stat
+            label={t("dashboard.myVault.changed")}
+            value={s.revision_date ? formatDate(s.revision_date) : t("dashboard.myVault.never")}
+          />
+        </div>
+      ) : (
+        <p className="muted">{t("dashboard.myVault.notActivated")}</p>
+      )}
+    </Card>
+    {ready && <GettingStarted status={s} />}
+    </>
+  );
+}
 
 export function DashboardPage() {
   const t = useT();
@@ -47,14 +83,22 @@ export function DashboardPage() {
           <Stat label={t("dashboard.sessions")} value={data.active_sessions} />
           <Stat label={t("dashboard.logins24")} value={data.logins_24h} />
           <Stat label={t("dashboard.denied24")} value={data.denied_24h} />
-          <Stat label={t("dashboard.apps")} value={apps.length} hint={t("dashboard.viaAuthentik", { count: protectedCount })} />
+          {npmOn && (
+            <Stat label={t("dashboard.apps")} value={apps.length} hint={t("dashboard.viaAuthentik", { count: protectedCount })} />
+          )}
         </div>
       ) : (
-        <div className="stats">
-          <Stat label={t("dashboard.myOrganizations")} value={data.organizations} />
-          <Stat label={t("dashboard.myTeams")} value={data.teams} />
-          <Stat label={t("dashboard.apps")} value={apps.length} hint={t("dashboard.viaAuthentik", { count: protectedCount })} />
-        </div>
+        <>
+          {/* Most people come for their vault: it comes first. */}
+          <MyVaultCard />
+          <div className="stats">
+            <Stat label={t("dashboard.myOrganizations")} value={data.organizations} />
+            <Stat label={t("dashboard.myTeams")} value={data.teams} />
+            {npmOn && (
+              <Stat label={t("dashboard.apps")} value={apps.length} hint={t("dashboard.viaAuthentik", { count: protectedCount })} />
+            )}
+          </div>
+        </>
       )}
       {me?.is_admin && systemOn && <ReleaseNotice />}
       {data.warnings.length > 0 && (

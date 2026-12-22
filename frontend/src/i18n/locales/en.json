@@ -260,7 +260,11 @@
     "forgot": "Forgot your password or cannot log in?",
     "or": "or",
     "viaAuthentikAt": "Log in via Authentik (on {host})",
-    "authentikElsewhere": "Authentik does not work on this address. The button opens the login page on the public name of VaultX."
+    "authentikElsewhere": "Authentik does not work on this address. The button opens the login page on the public name of VaultX.",
+    "firstUser": {
+      "text": "No accounts yet. Create the first administrator on the server:",
+      "after": "It asks for a password; then log in here with that e-mail address."
+    }
   },
   "dashboard": {
     "welcome": "Welcome, {name}",
@@ -291,7 +295,17 @@
     "noMemberships": "You are not a member of an organization yet.",
     "recent": "Recent events",
     "viewAll": "View all",
-    "noEvents": "No events yet."
+    "noEvents": "No events yet.",
+    "myVault": {
+      "title": "My vault",
+      "open": "Open my vault",
+      "activate": "Activate my vault",
+      "items": "Items",
+      "notActivated": "Your vault is not activated yet. Activate it to use the Bitwarden apps, VaultX Invuller and the web vault.",
+      "devices": "Connected devices",
+      "changed": "Last change",
+      "never": "Not yet"
+    }
   },
   "links": {
     "highlightMatch": {

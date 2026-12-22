@@ -9,6 +9,7 @@
     "standaard": "default"
   },
   "waitsFor": "waits for",
+  "waitsForSetup": "Starts by itself once the connection is set up under",
   "background": "Background: {list}",
   "open": "Open",
   "integrations": "Set up in Integrations",

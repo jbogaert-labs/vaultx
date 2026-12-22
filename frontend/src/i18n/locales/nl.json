@@ -260,7 +260,11 @@
     "forgot": "Wachtwoord vergeten of kan je niet inloggen?",
     "or": "of",
     "viaAuthentikAt": "Inloggen via Authentik (op {host})",
-    "authentikElsewhere": "Authentik kan niet op dit adres. De knop opent de loginpagina op de publieke naam van VaultX."
+    "authentikElsewhere": "Authentik kan niet op dit adres. De knop opent de loginpagina op de publieke naam van VaultX.",
+    "firstUser": {
+      "text": "Nog geen accounts. Maak de eerste beheerder aan op de server:",
+      "after": "Het vraagt een wachtwoord; meld je daarna hier aan met dat e-mailadres."
+    }
   },
   "dashboard": {
     "welcome": "Welkom, {name}",
@@ -291,7 +295,17 @@
     "noMemberships": "Je bent nog geen lid van een organisatie.",
     "recent": "Recente gebeurtenissen",
     "viewAll": "Alles bekijken",
-    "noEvents": "Nog geen gebeurtenissen."
+    "noEvents": "Nog geen gebeurtenissen.",
+    "myVault": {
+      "title": "Mijn kluis",
+      "open": "Mijn kluis openen",
+      "activate": "Mijn kluis activeren",
+      "items": "Items",
+      "notActivated": "Je kluis is nog niet geactiveerd. Activeer hem om de Bitwarden-apps, VaultX Invuller en de webkluis te gebruiken.",
+      "devices": "Gekoppelde toestellen",
+      "changed": "Laatste wijziging",
+      "never": "Nog niet"
+    }
   },
   "links": {
     "highlightMatch": {

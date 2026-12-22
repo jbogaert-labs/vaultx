@@ -396,7 +396,7 @@ class IntegrationService:
         owner = {g: p.key for p in plugins.PLUGINS for g in p.integration_groups}
         groups: list[dict[str, Any]] = []
         for gid, label in GROUPS.items():
-            if gid in owner and not plugins.is_enabled(owner[gid], self.settings):
+            if gid in owner and not plugins.shows_settings(owner[gid], self.settings):
                 continue
             fields = []
             for fd in (f for f in FIELDS if f.group == gid):

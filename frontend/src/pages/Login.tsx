@@ -36,6 +36,8 @@ interface Methods {
   authentik_url?: string | null;
   /** Standaardtaal van de installatie (Integraties > Taal), zolang niemand ingelogd is. */
   default_locale?: string;
+  /** A new installation without any account: the command for the first administrator. */
+  first_user_command?: string | null;
 }
 
 // Hoogstens twee automatische pogingen per minuut, ook als er onderweg iets misloopt (bv. een
@@ -374,6 +376,15 @@ export function LoginPage() {
                 ? t("login.intro.ldap")
                 : t("login.intro.authentik")}
         </p>
+        {methods.first_user_command && (
+          <div className="info-box small" role="note">
+            <p>{t("login.firstUser.text")}</p>
+            <pre className="wide-pre">
+              <code>{methods.first_user_command}</code>
+            </pre>
+            <p>{t("login.firstUser.after")}</p>
+          </div>
+        )}
         {params.get("logged_out") && <div className="info-box">{t("login.loggedOut")}</div>}
         {local && methods.authentik && (methods.silent || methods.auto_redirect) && (
           <div className="info-box small">{t("login.emergency")}</div>

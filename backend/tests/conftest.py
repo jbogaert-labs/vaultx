@@ -100,6 +100,17 @@ def migrated_db() -> None:
     )
 
 
+@pytest.fixture(autouse=True)
+def existing_installation(request, monkeypatch) -> None:
+    """The integration plugins (Authentik, NPM, media) are on, as in an installation that uses them.
+    A test about the defaults of a new installation carries @pytest.mark.new_installation."""
+    if request.node.get_closest_marker("new_installation"):
+        return
+    from app import plugins
+
+    monkeypatch.setattr(plugins, "_CONNECTIONS", {k: lambda s: True for k in plugins._CONNECTIONS})
+
+
 @pytest_asyncio.fixture(autouse=True)
 async def clean_db(migrated_db: None):
     from sqlalchemy import text

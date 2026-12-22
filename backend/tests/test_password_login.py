@@ -35,6 +35,24 @@ async def test_methods_endpoint(make_client):
     assert m["authentik"] is True and m["password"] is True
 
 
+async def test_login_page_shows_the_first_user_command_only_without_accounts(make_client, monkeypatch):
+    """A new installation says how to create the first administrator."""
+    from app.services import about
+
+    monkeypatch.setattr(about, "_exists", lambda markers: markers == about.DOCKER_MARKERS)
+    c = await make_client()
+    cmd = (await c.get("/auth/methods")).json()["first_user_command"]
+    assert cmd.startswith(
+        "cd <your VaultX folder> && sudo docker compose exec backend python -m app.cli create-user"
+    )
+    # Debian without Docker: with the settings loaded, otherwise the command has no database.
+    monkeypatch.setattr(about, "_exists", lambda markers: False)
+    cmd = (await c.get("/auth/methods")).json()["first_user_command"]
+    assert cmd.startswith("set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend && ")
+    await c.login("jordan")
+    assert (await c.get("/auth/methods")).json()["first_user_command"] is None
+
+
 async def test_admin_creates_account_and_user_logs_in(admin, make_client):
     u = await create(admin, display_name="Carol")
     assert u["has_password"] is True and u["has_authentik"] is False

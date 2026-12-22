@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "e2e"))
 sys.path.insert(0, str(ROOT / "backend"))
 
 from a11y import problems as a11y_problems
+from integrations import enable_integrations
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http
 
 CSRF = {"X-VaultX-CSRF": "1"}
@@ -172,6 +173,7 @@ def main() -> None:
             env=env,
             check=True,
         )
+        enable_integrations(env["VAULTX_DATABASE_URL"])
 
     def start_backend(with_media_env: bool) -> subprocess.Popen:
         proc = subprocess.Popen(

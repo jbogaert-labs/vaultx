@@ -203,6 +203,10 @@ def test_last_migrations_go_down_and_up_with_data(rollback_db):
     assert again.returncode == 0, f"upgrade {target} -> {head} met data:\n{again.stderr[-3000:]}"
     after = _counts(engine, set(filled))
     assert set(after) == set(filled)
-    assert all(after[name] == 1 for name in kept), {k: after[k] for k in kept if after[k] != 1}
+    # Migration 0085 pins the eight integration plugins for an installation with accounts.
+    grown = {"plugin_states": 9}
+    assert all(after[name] == grown.get(name, 1) for name in kept), {
+        k: after[k] for k in kept if after[k] != grown.get(k, 1)
+    }
     check = _alembic(url, "check")
     assert check.returncode == 0, check.stdout[-2000:] + check.stderr[-2000:]

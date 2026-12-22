@@ -86,8 +86,12 @@ disappear.
 
 Most plugins are on by default; the ones that are off by default say so in the table (for example
 *Push notifications on phones* (`push`), which sends ids to Bitwarden's relay, so you turn it on
-yourself: see [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push)). A plugin that is
-off:
+yourself: see [bitwarden-gsm.md](bitwarden-gsm.md#push-notifications-plugin-push)). The plugins
+that need Authentik,
+Nginx Proxy Manager or media (`npm`, `authentik`, `ldap`, `sso-migratie`, `sso-beheer`, `sso-plugins`,
+`config-backup`, `media-sync`) start by themselves once that connection is set up under *Settings >
+Integrations*: an Authentik API token, an NPM connection, or the address and token of media. An
+installation that already had accounts before this default keeps them on. A plugin that is off:
 
 - returns `404` on its API routes (with the message that the plugin is off),
 - disappears from the menu,

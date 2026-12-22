@@ -62,7 +62,7 @@ export function QuickNpmSetup({ always = false, title }: { always?: boolean; tit
     onSuccess: (r) => {
       setSecret("");
       setDone(r);
-      for (const key of ["setup", "catalog", "orgs", "npm", "sso-migration"])
+      for (const key of ["setup", "catalog", "orgs", "npm", "sso-migration", "plugins"])
         void qc.invalidateQueries({ queryKey: [key] });
     },
   });

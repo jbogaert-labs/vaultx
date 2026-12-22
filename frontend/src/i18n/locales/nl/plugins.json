@@ -9,6 +9,7 @@
     "standaard": "standaard"
   },
   "waitsFor": "wacht op",
+  "waitsForSetup": "Start vanzelf zodra de koppeling ingesteld is bij",
   "background": "Achtergrond: {list}",
   "open": "Openen",
   "integrations": "Instellen bij Integraties",

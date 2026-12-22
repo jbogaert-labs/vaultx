@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -53,6 +53,9 @@ class Plugin:
     requires: tuple[str, ...] = ()
     background: tuple[str, ...] = ()
     default_enabled: bool = True
+    # Connections (keys of _CONNECTIONS) that turn this plugin on by default once they are all set up,
+    # instead of default_enabled. Until then it is off, and Settings > Integrations still shows its fields.
+    starts_with: tuple[str, ...] = ()
     # Instellingen (velden van Settings, als env VAULTX_<NAAM>) die enkel voor deze plugin dienen.
     env: tuple[str, ...] = ()
     # Nog niet stabiel: label *Experimental* in de app en in docs/plugins.md; kan nog
@@ -69,6 +72,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "maintenance page and the network switch assistant.",
         "integratie",
         pages=("/npm", "/catalog"),
+        starts_with=("npm",),
         background=("NPM synchronization", "app monitoring"),
         env=(
             "npm_sync_interval_minutes",
@@ -87,6 +91,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "integratie",
         pages=("/toegang", "/mijn-apps"),
         integration_groups=("authentik",),
+        starts_with=("authentik",),
         background=("expiring temporary access",),
         env=(
             "authentik_api_url",
@@ -120,6 +125,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Set up and monitor the Authentik LDAP outpost, LDAP login and the MFA step on the outpost.",
         "integratie",
         requires=("authentik",),
+        starts_with=("authentik",),
         background=("monitoring the LDAP outpost",),
         env=(
             "ldap_check_interval_minutes",
@@ -140,6 +146,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "and a cleanup list for Authentik."
         ),
         "integratie",
+        starts_with=("npm", "authentik"),
         pages=("/sso/migratie",),
         requires=("npm", "authentik"),
     ),
@@ -153,6 +160,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "Authentik does the SSO itself; nothing changes in the apps."
         ),
         "integratie",
+        starts_with=("npm", "authentik"),
         pages=("/sso",),
         requires=("sso-migratie",),
     ),
@@ -164,6 +172,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "them out over SSH; you type the SSH password for each rollout and it is never stored."
         ),
         "integratie",
+        starts_with=("authentik",),
         pages=("/sso/plugins",),
         background=("daily check of the rolled-out SSO plugins",),
         env=("sso_plugins_check_hours",),
@@ -744,6 +753,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Config backup",
         "Nightly export of the NPM and Authentik configuration.",
         "beheer",
+        starts_with=("npm or authentik",),
         pages=("/config-exports",),
         background=("nightly config export",),
         env=(
@@ -760,6 +770,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "and restore if VaultX is broken."
         ),
         "beheer",
+        starts_with=("media",),
         integration_groups=("media",),
         background=("snapshot to media",),
         env=(
@@ -919,6 +930,8 @@ CATEGORIES: dict[str, str] = {
 # --- stand per node (cache, zoals de integratie-instellingen) ---------------------------------
 
 _db_states: dict[str, bool] = {}
+# Whether an NPM connection exists (read with the states): one of the signs that NPM is in use.
+_npm_connected = False
 _loaded_at = float("-inf")
 _lock: asyncio.Lock | None = None
 
@@ -931,6 +944,30 @@ def source(settings: Settings, key: str) -> str:
     if key in _db_states:
         return "vaultx"
     return "env" if key in _env_disabled(settings) else "standaard"
+
+
+# What "set up" means per connection. Without any of them a new installation starts with a short menu.
+# Installations from before this default got an explicit state in migration 0085, so nothing changed there.
+_CONNECTIONS: dict[str, Callable[[Settings], bool]] = {
+    "authentik": lambda s: s.authentik_api_enabled,
+    "npm": lambda s: _npm_connected,
+    "npm or authentik": lambda s: _npm_connected or s.authentik_api_enabled,
+    "media": lambda s: bool(s.media_sync_url and s.media_sync_token),
+}
+
+
+def _default(plugin: Plugin, settings: Settings) -> bool:
+    if plugin.starts_with:
+        return all(_CONNECTIONS[c](settings) for c in plugin.starts_with)
+    return plugin.default_enabled
+
+
+def shows_settings(key: str, settings: Settings) -> bool:
+    """Whether Settings > Integrations shows the fields of this plugin. A plugin that only waits for its
+    connection must show them, otherwise nobody could set it up."""
+    if BY_KEY[key].starts_with and source(settings, key) == "standaard":
+        return True
+    return is_enabled(key, settings)
 
 
 def is_enabled(key: str, settings: Settings | None = None) -> bool:
@@ -946,7 +983,7 @@ def is_enabled(key: str, settings: Settings | None = None) -> bool:
     elif key in _env_disabled(settings):
         own = False
     else:
-        own = plugin.default_enabled
+        own = _default(plugin, settings)
     return own and all(is_enabled(r, settings) for r in plugin.requires)
 
 
@@ -955,11 +992,12 @@ def enabled_keys(settings: Settings | None = None) -> list[str]:
 
 
 async def load(db: AsyncSession) -> None:
-    global _db_states, _loaded_at
-    from app.models import PluginState
+    global _db_states, _loaded_at, _npm_connected
+    from app.models import NpmConnection, PluginState
 
     rows = (await db.execute(select(PluginState))).scalars().all()
     _db_states = {r.key: r.enabled for r in rows if r.key in BY_KEY}
+    _npm_connected = await db.scalar(select(exists().where(NpmConnection.id.is_not(None)))) or False
     _loaded_at = time.monotonic()
 
 
@@ -986,8 +1024,9 @@ async def refresh(settings: Settings) -> None:
 
 def reset_cache() -> None:
     """Voor tests: alles terug naar de env-variabele/standaard."""
-    global _db_states, _loaded_at
+    global _db_states, _loaded_at, _npm_connected
     _db_states = {}
+    _npm_connected = False
     _loaded_at = float("-inf")
 
 
@@ -1014,7 +1053,7 @@ async def skip_round(key: str, settings: Settings) -> bool:
 def overview(settings: Settings) -> list[dict]:
     out = []
     for p in PLUGINS:
-        own = _db_states.get(p.key, p.key not in _env_disabled(settings) and p.default_enabled)
+        own = _db_states.get(p.key, p.key not in _env_disabled(settings) and _default(p, settings))
         blocked = [r for r in p.requires if not is_enabled(r, settings)]
         out.append(
             {
@@ -1031,6 +1070,8 @@ def overview(settings: Settings) -> list[dict]:
                 "integration_groups": list(p.integration_groups),
                 "background": list(p.background),
                 "experimental": p.experimental,
+                # Off by default until its connection is set up (Settings > Integrations).
+                "waits_for_setup": bool(p.starts_with) and not own and source(settings, p.key) == "standaard",
                 "source": source(settings, p.key),
             }
         )

@@ -646,7 +646,26 @@ async def methods(request: Request, db: DbSession, settings: SettingsDep) -> dic
         "redirect_to": None,
         # Taal van de loginpagina zolang niemand ingelogd is (Instellingen > Integraties > Taal).
         "default_locale": settings.default_locale,
+        # A new installation without any account: the command that creates the first administrator,
+        # for this kind of installation. Never shown once an account exists.
+        "first_user_command": None
+        if await db.scalar(select(func.count()).select_from(User))
+        else _first_user(settings),
     }
+
+
+def _first_user(settings: Settings) -> str:
+    from app.services.about import management
+
+    args = "create-user --username admin --email you@example.com --admin"
+    mode = management(settings, 1)["mode"]
+    if mode == "docker":
+        return f"cd <your VaultX folder> && sudo docker compose exec backend python -m app.cli {args}"
+    # Debian container (deploy/debian) and ClusterForge nodes: the code in /opt/vaultx, run as root.
+    return (
+        "set -a; . /etc/vaultx/vaultx.env; set +a; "
+        f"cd /opt/vaultx/backend && /opt/vaultx/venv/bin/python -m app.cli {args}"
+    )
 
 
 def _authentik_elsewhere(settings: Settings) -> str | None:

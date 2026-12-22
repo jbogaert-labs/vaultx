@@ -24,6 +24,8 @@ interface PluginInfo {
   integration_groups: string[];
   background: string[];
   experimental: boolean;
+  /** Off by default until its connection is set up under Integrations. */
+  waits_for_setup: boolean;
   source: "vaultx" | "env" | "standaard";
 }
 
@@ -88,7 +90,12 @@ export function PluginsPage() {
                     <span className="muted small">{SOURCE[p.source]}</span>
                   </label>
                   <p className="muted small">{field(p, "description", p.description)}</p>
-                  {p.blocked_by.length > 0 && (
+                  {p.waits_for_setup && (
+                    <p className="small">
+                      {t("plugins.waitsForSetup")} <Link to="/instellingen/integraties">{t("nav.integrations")}</Link>.
+                    </p>
+                  )}
+                  {!p.waits_for_setup && p.blocked_by.length > 0 && (
                     <p className="small">
                       <Badge tone="warn">{t("plugins.waitsFor")}</Badge> {p.blocked_by.map((k) => names[k] ?? k).join(", ")}
                     </p>

@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "e2e"))
 
 from a11y import problems as a11y_problems
+from integrations import enable_integrations
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http
 
 REMOTE_BASE = "/root/vaultx-sso"  # zoals app.services.sso_plugins.REMOTE_BASE
@@ -175,6 +176,7 @@ def main() -> None:
         env=env,
         check=True,
     )
+    enable_integrations(env["VAULTX_DATABASE_URL"])
     backend = subprocess.Popen(
         [
             sys.executable,

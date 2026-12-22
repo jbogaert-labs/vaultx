@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+from pydantic import SecretStr
 from sqlalchemy import select
 
 from app import plugins
@@ -42,7 +44,7 @@ async def test_all_plugins_on_by_default_and_overview_for_admin(admin):
         "uitnodigen",
         "kluis-passkey",
     }
-    assert {p.key for p in plugins.PLUGINS if not p.default_enabled} == off
+    assert {p.key for p in plugins.PLUGINS if not p.default_enabled} == off  # starts_with: see below
     assert set(body["enabled"]) == set(plugins.BY_KEY) - off
     push = next(p for p in body["plugins"] if p["key"] == "push")
     assert not push["enabled"] and not push["switched_on"] and push["source"] == "standaard"
@@ -104,6 +106,13 @@ async def test_env_fallback_and_db_wins():
         assert plugins.source(settings, "rotatie") == "vaultx"
     finally:
         settings.plugins_disabled = old
+
+
+async def test_the_menu_gets_only_the_enabled_list(admin):
+    """Every page asks which plugins are on; the full overview is only for the Plugins page."""
+    small = (await admin.get("/api/v1/plugins", params={"full": "false"})).json()
+    assert set(small) == {"enabled"} and "notities" in small["enabled"]
+    assert "plugins" in (await admin.get("/api/v1/plugins")).json()
 
 
 async def test_non_admin_sees_enabled_list_only_and_cannot_change(make_client):
@@ -227,3 +236,62 @@ def test_plugin_texts_are_translated_for_the_web_interface():
         if p.background:
             assert entry["background"] == ", ".join(p.background), p.key
     assert en["categories"] == plugins.CATEGORIES
+
+
+NPM = {"base_url": "http://npm.lan:81", "identity": "admin@example.com", "secret": "npm-secret"}
+INTEGRATION_PLUGINS = (
+    "npm",
+    "authentik",
+    "ldap",
+    "sso-migratie",
+    "sso-beheer",
+    "sso-plugins",
+    "config-backup",
+    "media-sync",
+)
+
+
+@pytest.mark.new_installation
+async def test_integration_plugins_wait_for_their_connection(monkeypatch):
+    """A new installation without Authentik, NPM or media starts with a short menu."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "authentik_api_token", None)
+    monkeypatch.setattr(settings, "media_sync_url", None)
+    monkeypatch.setattr(settings, "media_sync_token", None)
+    plugins.reset_cache()
+    assert not any(plugins.is_enabled(k, settings) for k in INTEGRATION_PLUGINS)
+    assert plugins.is_enabled("notities", settings) and plugins.is_enabled("invuller", settings)
+    rows = {r["key"]: r for r in plugins.overview(settings)}
+    for k in INTEGRATION_PLUGINS:
+        assert rows[k]["switched_on"] is False and rows[k]["waits_for_setup"] is True, k
+    # Their fields stay on the Integrations page, otherwise nobody could set them up.
+    assert plugins.shows_settings("authentik", settings) and plugins.shows_settings("media-sync", settings)
+
+    # An API token turns on what needs only Authentik.
+    monkeypatch.setattr(settings, "authentik_api_token", SecretStr("token"))
+    on = {k for k in INTEGRATION_PLUGINS if plugins.is_enabled(k, settings)}
+    assert on == {"authentik", "ldap", "sso-plugins", "config-backup"}
+
+    monkeypatch.setattr(settings, "media_sync_url", "https://media.example.com")
+    monkeypatch.setattr(settings, "media_sync_token", SecretStr("token"))
+    assert plugins.is_enabled("media-sync", settings)
+
+    # The choice of an administrator wins, and off then also hides the fields.
+    async with get_sessionmaker()() as db:
+        db.add(PluginState(key="npm", enabled=True))
+        db.add(PluginState(key="authentik", enabled=False))
+        await db.commit()
+        await plugins.load(db)
+    assert plugins.is_enabled("npm", settings) and not plugins.is_enabled("authentik", settings)
+    assert not plugins.shows_settings("authentik", settings)
+    assert not {r["key"]: r for r in plugins.overview(settings)}["authentik"]["waits_for_setup"]
+
+
+@pytest.mark.new_installation
+async def test_npm_plugin_starts_with_the_first_connection(admin, fake_npm):
+    before = (await admin.get("/api/v1/plugins", params={"full": "false"})).json()["enabled"]
+    assert "npm" not in before and "sso-migratie" not in before
+    r = await admin.post_json("/api/v1/setup/npm", NPM)
+    assert r.status_code == 201, r.text
+    after = (await admin.get("/api/v1/plugins", params={"full": "false"})).json()["enabled"]
+    assert {"npm", "authentik", "sso-migratie", "sso-beheer"} <= set(after)
