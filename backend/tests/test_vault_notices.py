@@ -17,6 +17,19 @@ async def _kinds(c) -> list[str]:
     return [n["kind"] for n in r.json()["notices"]]
 
 
+async def _locked(user_id: str) -> None:
+    async with get_sessionmaker()() as db:
+        await AuditService(db).record(
+            "auth.login",
+            Actor(type="user", label="alice"),
+            outcome="failure",
+            target_type="user",
+            target_id=user_id,
+            details={"method": "password", "reason": "wrong password", "locked_minutes": 15},
+        )
+        await db.commit()
+
+
 async def test_notices_device_failed_logins_emergency_and_dismiss(make_client):
     c, account, _payload, _bw = await _person(make_client, "alice", [])
     # Het eerste apparaat (bij het instellen) geeft geen melding.
@@ -62,10 +75,14 @@ async def test_notices_device_failed_logins_emergency_and_dismiss(make_client):
     assert await _kinds(other) == []
 
 
-async def test_notices_need_a_vault(make_client):
+async def test_account_without_a_vault_sees_a_blocked_sign_in(make_client):
     c = await make_client()
     await c.login("zonderkluis")
-    assert (await c.get(NOTICES)).status_code == 404
+    assert await _kinds(c) == []
+    await _locked((await c.get("/api/v1/me")).json()["id"])
+    assert await _kinds(c) == ["account_locked"]
+    assert (await c.post(f"{NOTICES}/dismiss", headers={"x-vaultx-csrf": "1"})).status_code == 204
+    assert await _kinds(c) == []
 
 
 async def test_notice_and_ntfy_for_a_new_unlock_passkey(admin, make_client, ntfy_box):
@@ -116,16 +133,7 @@ async def test_notice_when_password_sign_in_was_locked(make_client):
     """Security review VX-35: a lock no longer shows at sign-in, so the owner sees it in the notices."""
     c, _account, _payload, _bw = await _person(make_client, "alice", [])
     me = (await c.get("/api/v1/me")).json()["id"]
-    async with get_sessionmaker()() as db:
-        await AuditService(db).record(
-            "auth.login",
-            Actor(type="user", label="alice"),
-            outcome="failure",
-            target_type="user",
-            target_id=me,
-            details={"method": "password", "reason": "wrong password", "locked_minutes": 15},
-        )
-        await db.commit()
+    await _locked(me)
     r = (await c.get(NOTICES)).json()
     [n] = [n for n in r["notices"] if n["kind"] == "account_locked"]
     assert n["title"] == "Aanmelden met je VaultX-wachtwoord werd vergrendeld"

@@ -15,6 +15,7 @@ from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.i18n import _, set_user_locale
 from app.core.network import client_ip, from_outside, is_external
 from app.repositories import MembershipRepository, UserRepository
+from app.services.api_keys import looks_like_api_key
 from app.services.oidc import OIDCError, OIDCProvider
 from app.services.principal import Principal
 from app.services.sessions import SessionService
@@ -47,6 +48,9 @@ async def current_principal(
 ) -> Principal:
     authz = request.headers.get("authorization", "")
     if authz.lower().startswith("bearer "):
+        if looks_like_api_key(authz[7:].strip()):
+            # Only the few addresses that take stats_principal accept a dashboard API key.
+            raise PermissionDeniedError(_("This key can only read /stats (/api/v1/stats)"))
         # API-clients: Authentik access token (JWT), gevalideerd tegen de JWKS.
         try:
             claims = await oidc.validate_access_token(authz[7:].strip())

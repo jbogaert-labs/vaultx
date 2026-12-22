@@ -374,8 +374,9 @@ async def _account(p: CurrentPrincipal, db: DbSession, settings: SettingsDep):
     response_model=VaultNoticesOut,
     summary="Security notices: new device, failed sign-ins, emergency access",
 )
-async def vault_notices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> VaultNoticesOut:
-    account = await _account(p, db, settings)
+async def vault_notices(p: CurrentPrincipal, db: DbSession) -> VaultNoticesOut:
+    # Also without a vault: a blocked sign-in concerns the account itself.
+    account = await VaultAccountRepository(db).get(p.user.id)
     return VaultNoticesOut.model_validate(await VaultNotices(db).list(p.user, account))
 
 
@@ -384,9 +385,9 @@ async def vault_notices(p: CurrentPrincipal, db: DbSession, settings: SettingsDe
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Mark all current security notices as seen",
 )
-async def dismiss_vault_notices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
-    account = await _account(p, db, settings)
-    await VaultNotices(db).dismiss(account)
+async def dismiss_vault_notices(p: CurrentPrincipal, db: DbSession) -> Response:
+    account = await VaultAccountRepository(db).get(p.user.id)
+    await VaultNotices(db).dismiss(p.user, account)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

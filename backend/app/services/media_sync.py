@@ -243,6 +243,17 @@ def open_blob(blob: bytes, passphrase: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- media
 
 
+def _readable_reason(r: httpx.Response) -> str:
+    """The sentence in an error answer of media, without the JSON or HTML around it."""
+    try:
+        data = r.json()
+    except ValueError:
+        plain = r.text.strip()
+        return "" if plain.startswith("<") else plain[:200]
+    detail = data.get("detail") if isinstance(data, dict) else None
+    return detail[:200] if isinstance(detail, str) else ""
+
+
 @dataclass
 class MediaClient:
     url: str
@@ -259,15 +270,15 @@ class MediaClient:
 
     @staticmethod
     def _check(r: httpx.Response, what: str) -> None:
-        if r.status_code >= 400:
+        if r.status_code in (401, 403):
             raise MediaSyncError(
-                _(
-                    "Media refused {what}: HTTP {status_code} {value}",
-                    what=what,
-                    status_code=r.status_code,
-                    value=r.text[:200],
-                )
+                _("Media refused the token. Check the token under Integrations > Sync with media.")
             )
+        if r.status_code >= 400:
+            log.warning("Sync with media: %s answered HTTP %s: %s", what, r.status_code, r.text[:200])
+            message = _("Media refused {what} (HTTP {status_code})", what=what, status_code=r.status_code)
+            reason = _readable_reason(r)
+            raise MediaSyncError(f"{message}: {reason}" if reason else message)
 
     async def put_snapshot(self, snap_id: str, blob: bytes, header: dict[str, Any]) -> dict[str, Any]:
         digest = hashlib.sha256(blob).hexdigest()

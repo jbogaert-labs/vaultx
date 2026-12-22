@@ -531,3 +531,12 @@ async def test_status_shows_retention_and_last_prune(admin, media, monkeypatch):
     # Zonder media te vragen: geen lijst, wel het beleid.
     s = (await admin.get("/api/v1/media-sync/status?remote=false")).json()
     assert s["snapshots"] is None and s["snapshot_count"] is None and s["retention"]["keep_last"] == 2
+
+
+async def test_wrong_token_gives_a_readable_sentence(admin, media):
+    media.token = "something-else-1234567890"
+    r = await admin.post_json("/api/v1/media-sync/push", {})
+    assert r.status_code == 422
+    assert r.json()["detail"] == (
+        "Media weigert het token. Kijk het token na bij Integraties > Sync met media."
+    )

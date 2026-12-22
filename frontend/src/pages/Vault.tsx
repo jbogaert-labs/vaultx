@@ -61,7 +61,10 @@ export function VaultPage({ tab = "items" }: { tab?: "items" | "settings" }) {
         subtitle={t("myvault.vaultPage.subtitle")}
       />
       {!s.enrolled ? (
-        <Enroll s={s} onDone={refresh} />
+        <>
+          <VaultNotices />
+          <Enroll s={s} onDone={refresh} />
+        </>
       ) : (
         <>
           <nav className="page-tabs" aria-label={t("myvault.vaultPage.sections")}>
