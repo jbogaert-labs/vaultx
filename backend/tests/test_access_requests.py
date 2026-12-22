@@ -126,3 +126,68 @@ async def test_approve_refused_when_user_left_the_organization(admin, make_clien
     r = await admin.post_json(f"{url}/{req['id']}/decide", {"approve": True, "group": "admins"})
     assert r.status_code == 422 and "niet (meer) actief" in r.json()["detail"]
     assert "gast" not in await _members(fake_authentik, "admins")
+
+
+def _factory(fake_authentik):
+    return lambda: AuthentikClient(
+        "http://authentik.test", AUTHENTIK_TOKEN, transport=fake_authentik.transport
+    )
+
+
+async def _request(admin, make_client, fake_npm, fake_authentik):
+    base = await _setup(admin, fake_npm, fake_authentik)
+    url = f"/api/v1/organizations/{base.split('/')[4]}/access-requests"
+    gast = await make_client()
+    await gast.login("gast", groups=["vaultx:thuis"])
+    app_id = (await gast.get("/api/v1/me/apps")).json()["requestable"][0]["application_id"]
+    r = await gast.post_json("/api/v1/me/access-requests", {"application_id": app_id})
+    assert r.status_code == 201, r.text
+    [req] = (await admin.get(url)).json()["requests"]
+    return gast, f"{url}/{req['id']}"
+
+
+async def _sql(statement: str) -> None:
+    async with get_engine().begin() as conn:
+        await conn.execute(text(statement))
+
+
+async def test_ending_that_was_interrupted_is_picked_up_again(admin, make_client, fake_npm, fake_authentik):
+    """De node viel uit terwijl ze de toegang wegnam: vroeger bleef de toegang dan voor altijd staan."""
+    gast, url = await _request(admin, make_client, fake_npm, fake_authentik)
+    r = await admin.post_json(url + "/decide", {"approve": True, "group": "admins", "days": 7})
+    assert r.status_code == 200, r.text
+    await _sql("UPDATE access_requests SET status = 'ending', ended_at = now(), expires_at = now()")
+    assert await expire_due(get_settings(), _factory(fake_authentik)) == 0, "een andere node is bezig"
+    await _sql("UPDATE access_requests SET ended_at = now() - interval '10 minutes'")
+    assert await expire_due(get_settings(), _factory(fake_authentik)) == 1
+    assert "gast" not in await _members(fake_authentik, "admins")
+    [done] = (await gast.get("/api/v1/me/access-requests")).json()
+    assert done["status"] == "expired"
+
+
+async def test_ending_when_the_group_is_gone(admin, make_client, fake_npm, fake_authentik):
+    gast, url = await _request(admin, make_client, fake_npm, fake_authentik)
+    r = await admin.post_json(url + "/decide", {"approve": True, "group": "admins", "days": 7})
+    assert r.status_code == 200, r.text
+    await _sql(
+        "UPDATE access_requests SET expires_at = now(), group_pk = '00000000-0000-4000-8000-000000000000'"
+    )
+    assert await expire_due(get_settings(), _factory(fake_authentik)) == 1
+    [done] = (await gast.get("/api/v1/me/access-requests")).json()
+    assert done["status"] == "expired"
+
+
+async def test_approval_after_someone_else_denied_leaves_no_access(
+    admin, make_client, fake_npm, fake_authentik, monkeypatch
+):
+    _, url = await _request(admin, make_client, fake_npm, fake_authentik)
+    original = AuthentikClient.add_user_to_group
+
+    async def add(self, group, user):
+        await original(self, group, user)
+        await _sql("UPDATE access_requests SET status = 'denied'")
+
+    monkeypatch.setattr(AuthentikClient, "add_user_to_group", add)
+    r = await admin.post_json(url + "/decide", {"approve": True, "group": "admins", "days": 7})
+    assert r.status_code == 422, r.text
+    assert "gast" not in await _members(fake_authentik, "admins")

@@ -29,6 +29,7 @@ from app.repositories import (
 from app.schemas.notes import NoteContent, NoteCreate, NoteTransferReport
 from app.schemas.vault import ENC_STRING_TYPE2
 from app.services.audit import AuditService
+from app.services.key_rotation import recheck_generation
 from app.services.principal import Principal
 
 # Een nieuwe versie in de geschiedenis hoogstens om de zoveel tijd (de editor bewaart
@@ -254,6 +255,7 @@ class NotesService:
         account = await self.accounts.lock(p.user.id)
         if account is None:
             raise NotFoundError(_("Activate your vault first on the My vault page"))
+        recheck_generation(self.db, account)
         if await self.files.usage(account.user_id) + len(data) > quota_bytes:
             raise InvalidOperationError(
                 _("Your storage for attachments is full; delete unused attachments first")

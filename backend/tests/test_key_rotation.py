@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import os
@@ -437,3 +438,32 @@ async def test_plugin_off(make_client, admin):
     assert (
         await c.put(f"{UP}/{os.urandom(16).hex()}/rows", json={}, headers=c.mutating_headers())
     ).status_code == 404
+
+
+async def test_a_write_during_the_commit_waits_and_is_refused(make_client):
+    """Een notitie en een bijlage die vertrekken terwijl de rotatie bewaard wordt: de controle zag nog de
+    oude sleutel. Zonder slot kwamen ze erna binnen, versleuteld met een sleutel die niet meer bestaat."""
+    c, account, _, _ = await _person(make_client, "jordan", [])
+    user_id = await _user_id(c)
+    headers = {**c.mutating_headers(), "X-VaultX-Key-Generation": "1"}
+    body = note(account, "Wifi", "x")
+    file_headers = {
+        **headers,
+        "Content-Type": "application/octet-stream",
+        "X-VaultX-File-Name": account.enc("a.png"),
+    }
+    async with get_sessionmaker()() as db:
+        await db.execute(select(VaultAccount).where(VaultAccount.user_id == user_id).with_for_update())
+        writes = [
+            asyncio.create_task(c.post("/api/v1/me/notes", json=body, headers=headers)),
+            asyncio.create_task(
+                c.post("/api/v1/me/notes/files", content=enc_file(account, b"png"), headers=file_headers)
+            ),
+        ]
+        await asyncio.sleep(0.7)
+        assert not any(w.done() for w in writes)
+        await db.execute(update(VaultAccount).where(VaultAccount.user_id == user_id).values(key_generation=2))
+        await db.commit()
+    answers = await asyncio.gather(*writes)
+    assert [r.status_code for r in answers] == [409, 409], [r.text for r in answers]
+    assert (await c.get("/api/v1/me/notes")).json() == []

@@ -375,6 +375,16 @@ async def test_change_settings_in_authentik_with_preview(admin, fake_authentik):
     assert [u["url"] for u in fake_authentik.providers[pk]["redirect_uris"]] == change["redirect_uris"]
     assert fake_authentik.bindings_for("proxmoxve")
 
+    # Een app-link of een regex die er al staat, hoort te blijven; een nieuwe moet een volledig adres zijn.
+    odd = "app.immich:///oauth-callback"
+    fake_authentik.providers[pk]["redirect_uris"].append({"matching_mode": "strict", "url": odd})
+    more = [odd, *change["redirect_uris"], "https://pve2.example.com"]
+    r = await _put_json(admin, url, {"redirect_uris": more})
+    assert r.status_code == 200, r.text
+    assert {u["url"] for u in fake_authentik.providers[pk]["redirect_uris"]} == set(more)
+    r = await admin.post_json(url + "/preview", {"redirect_uris": [*more, "app.ander:///x"]})
+    assert r.status_code == 422, r.text
+
     # Geen groep meer = iedereen: geweigerd. Onbekende groep: geweigerd. Geen redirect URI: geweigerd.
     for body, text in (
         ({"groups": []}, "minstens één groep"),

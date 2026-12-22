@@ -481,7 +481,15 @@ async def plan_change(
     if change.redirect_uris is not None:
         if app.kind != "oauth2":
             raise InvalidOperationError(_("Redirect URIs only exist with an OIDC provider"))
-        new_list = list(dict.fromkeys(_url(u, "Redirect URI") for u in change.redirect_uris if u.strip()))
+        # Wat er al staat blijft zoals het is: een app-link (app.immich:///...) of een regex is geen
+        # http(s)-adres. Enkel een nieuwe URI moet volledig zijn.
+        new_list = list(
+            dict.fromkeys(
+                u.strip() if u.strip() in app.redirect_uris else _url(u, "Redirect URI")
+                for u in change.redirect_uris
+                if u.strip()
+            )
+        )
         if not new_list:
             raise InvalidOperationError(
                 _("Keep at least one redirect URI, otherwise the login no longer works")

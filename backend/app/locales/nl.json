@@ -821,6 +821,7 @@
   "NPM connection could not be deleted": "NPM-koppeling kon niet verwijderd worden",
   "NPM connection not found": "NPM-koppeling niet gevonden",
   "NPM connections": "NPM-koppelingen",
+  "NPM did not answer when Vault-X checked the change ({message}).": "NPM antwoordde niet toen Vault-X de wijziging nakeek ({message}).",
   "NPM didn't renew it: renew it through Manage NPM and check that port 80 is reachable.": "NPM vernieuwde het niet: vernieuw het via NPM beheren en kijk na of poort 80 bereikbaar is.",
   "NPM doesn't accept this certificate: {message}": "NPM aanvaardt dit certificaat niet: {message}",
   "NPM doesn't answer in time ({base_url})": "NPM antwoordt niet op tijd ({base_url})",

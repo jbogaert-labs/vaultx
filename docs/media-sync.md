@@ -25,8 +25,12 @@ not need to.
 - Users, organizations, teams, memberships, vault accounts (with the **encrypted** user key and KDF
   settings), folders, items with versions and attachments, shared vaults, notes with versions and
   attachments, the [Configs vault](configs-kluis.md) with versions, emergency access, security keys.
-- Not: Sends, signed-in devices, sessions, NPM/Authentik configuration (that is what the config
-  backup is for), audit.
+- Also: the recovery key of a vault, what each person archived in a shared vault, linked
+  Authentik accounts, the Vault-X profile for browsers, and Links (collections and their members, tags,
+  highlights and feeds).
+- Not: Sends, published notes and shared link collections (make those links again), signed-in devices, unlocking
+  with a device, sessions, API keys, archived copies of web pages, NPM/Authentik configuration (that is what the
+  config backup is for), statistics and reminders, audit.
 - The vault content is already end-to-end encrypted; on top of that the whole snapshot goes through
   AES-256-GCM with a key from the passphrase (PBKDF2-SHA256, 600,000 iterations). HomeCloud-X only sees
   the header: time, instance, Vault-X version, schema and counts.

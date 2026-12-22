@@ -6,6 +6,7 @@ import asyncio
 import json
 from datetime import datetime
 
+import psycopg
 import pytest
 import pytest_asyncio
 
@@ -279,3 +280,40 @@ def test_access_log_with_token_keeps_the_uvicorn_format():
     # Een kant-en-klare boodschap zonder argumenten wordt ook gemaskeerd.
     record = logging.LogRecord("uvicorn.error", logging.INFO, __file__, 1, f"open {path}", None, None)
     assert _RedactTokenFilter().filter(record) and "geheim" not in record.getMessage()
+
+
+async def test_listener_notices_a_connection_that_went_silent(monkeypatch):
+    """Valt PostgreSQL hard weg, dan komt er geen fout: de controle merkt het en luistert opnieuw."""
+    from app.services import vault_push
+
+    monkeypatch.setattr(vault_push, "LISTEN_CHECK_TIMEOUT", 0.2)
+    h = NotificationHub(get_settings().database_url)
+    h.check_seconds = 0.1
+    real = psycopg.AsyncConnection.connect
+    opened = []
+
+    async def connect(*args, **kwargs):
+        assert kwargs["keepalives"] == 1
+        db = await real(*args, **kwargs)
+        opened.append(db)
+        if len(opened) == 1:
+            execute = db.execute
+
+            async def silent(query, *a, **kw):
+                if str(query) == "SELECT 1":
+                    await asyncio.sleep(60)
+                return await execute(query, *a, **kw)
+
+            db.execute = silent
+        return db
+
+    monkeypatch.setattr(vault_push.psycopg.AsyncConnection, "connect", connect)
+    h.start()
+    try:
+        for _ in range(100):
+            if len(opened) > 1:
+                break
+            await asyncio.sleep(0.1)
+        assert len(opened) > 1
+    finally:
+        await h.stop()
