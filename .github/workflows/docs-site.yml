@@ -5,13 +5,19 @@ name: Docs site
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
     paths: ["docs/**", "mkdocs.yml", "compose.yaml", ".github/workflows/docs-site.yml"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
