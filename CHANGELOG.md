@@ -3,6 +3,21 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which VaultX itself reads for *What's new* and the update check.
 
+## [0.9.7] - 2026-12-22
+
+A small security release.
+
+### Security
+
+- **Sign-in while temporarily blocked**: after too many wrong passwords, password sign-in and vault
+  sign-in give the same general answer whatever is entered, wrong passwords during the block keep
+  counting, and the owner sees a notice in *My vault* that sign-in was blocked.
+
+### Upgrading
+
+No migrations and no new Python packages. A blocked sign-in now answers `401` with the general
+"incorrect or temporarily blocked" message instead of `429`.
+
 ## [0.9.6] - 2026-12-21
 
 A security release. It fixes the findings of an external security review (VX-01 to VX-34) and of our own
