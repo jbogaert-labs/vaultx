@@ -49,7 +49,9 @@ from app.services.webauthn import SCOPE_LOGIN, WebAuthnError, WebAuthnService
 
 log = logging.getLogger(__name__)
 
-WRONG_CREDENTIALS = N_("Username or password is incorrect")
+WRONG_CREDENTIALS = N_(
+    "Username or password is incorrect, or sign-in is temporarily blocked after too many attempts"
+)
 TEMPORARY_EXPIRED = N_(
     "Your temporary password has expired. Ask your system administrator to reset your account again."
 )
@@ -371,18 +373,20 @@ class PasswordLoginService:
         actor = Actor.for_user(user, meta)
         valid = await run_in_threadpool(verify_password, password, user.password_hash)
         if user.locked_until is not None and user.locked_until > now:
-            # Security review VX-10: only a correct password learns about the lock; a wrong one gets the
-            # same answer as an unknown name, so the lock doesn't tell which accounts exist.
-            if not valid:
-                await self._deny(user, actor, "failure", _("wrong password (account temporarily locked)"))
-                raise AuthenticationError(_(WRONG_CREDENTIALS))
-            await self._deny(user, actor, "denied", _("temporarily locked after too many wrong passwords"))
-            raise TooManyAttemptsError(
-                _(
-                    "Too many failed attempts. Password login for this account is temporarily locked; "
-                    "try again later."
-                )
+            # Security review VX-35: during a lock the answer never depends on the password (the same one
+            # as for a wrong password or an unknown name), so the lock can't confirm a guessed password.
+            # Wrong passwords keep counting: reaching the limit again extends the lock.
+            locked = False if valid else await self._count_failure(user, now)
+            await self._deny(
+                user,
+                actor,
+                "denied" if valid else "failure",
+                _("temporarily locked after too many wrong passwords")
+                if valid
+                else _("wrong password (account temporarily locked)"),
+                locked=locked,
             )
+            raise AuthenticationError(_(WRONG_CREDENTIALS))
         if not valid:
             locked = await self._count_failure(user, now)
             await self._deny(user, actor, "failure", _("wrong password"), locked=locked)

@@ -67,6 +67,11 @@ UNKNOWN_KDF_PRESETS: tuple[tuple[int, int, int | None, int | None], ...] = (
 )
 
 log = logging.getLogger(__name__)
+# Wrong master password, unknown address and a locked vault all get this answer (security review VX-35).
+WRONG_MASTER = N_(
+    "Email address or master password is incorrect, or sign-in is temporarily blocked after too many "
+    "attempts."
+)
 
 
 def totp_context(user_id: UUID) -> str:
@@ -448,7 +453,7 @@ class VaultAuthService:
             log.info("Vault login for an unknown email address refused")
             raise IdentityError(
                 "invalid_grant",
-                _("Email address or master password is incorrect."),
+                _(WRONG_MASTER),
                 "invalid_username_or_password",
             )
 
@@ -458,37 +463,26 @@ class VaultAuthService:
         assert user is not None
         actor = Actor.for_user(user, meta)
 
-        if account.locked_until is not None and account.locked_until > now and not valid:
-            # Security review VX-10: a wrong master password during the lock gets the usual answer.
-            await self.audit.record(
-                "vault.login",
-                actor,
-                outcome="failure",
-                target_type="vault",
-                target_id=account.user_id,
-                details={"reason": _("wrong master password"), "client": device_type_name(device_type)},
-            )
-            await self.db.commit()
-            raise IdentityError(
-                "invalid_grant",
-                _("Email address or master password is incorrect."),
-                "invalid_username_or_password",
-            )
         if account.locked_until is not None and account.locked_until > now:
+            # Security review VX-35: during a lock the answer never depends on the master password (the
+            # same one as for a wrong password or an unknown address), so the lock can't confirm a guess.
+            # Wrong passwords keep counting: reaching the limit again extends the lock.
+            details = {
+                "reason": _("temporarily locked") if valid else _("wrong master password"),
+                "client": device_type_name(device_type),
+            }
+            if not valid and await self._count_failure(account, now):
+                details["locked_until"] = account.locked_until.isoformat()
             await self.audit.record(
                 "vault.login",
                 actor,
-                outcome="denied",
+                outcome="denied" if valid else "failure",
                 target_type="vault",
                 target_id=account.user_id,
-                details={"reason": _("temporarily locked"), "client": device_type_name(device_type)},
+                details=details,
             )
             await self.db.commit()
-            raise IdentityError(
-                "invalid_grant",
-                _("Too many failed attempts. Try again in a few minutes."),
-                "account_locked",
-            )
+            raise IdentityError("invalid_grant", _(WRONG_MASTER), "invalid_username_or_password")
 
         if not valid:
             details = {"reason": _("wrong master password"), "client": device_type_name(device_type)}
@@ -505,7 +499,7 @@ class VaultAuthService:
             await self.db.commit()
             raise IdentityError(
                 "invalid_grant",
-                _("Email address or master password is incorrect."),
+                _(WRONG_MASTER),
                 "invalid_username_or_password",
             )
 

@@ -38,7 +38,7 @@ EMERGENCY = {
 
 @dataclass(slots=True)
 class Notice:
-    kind: str  # device | failed_logins | emergency | passkey
+    kind: str  # device | failed_logins | account_locked | emergency | passkey
     level: str  # info | warn | bad
     at: datetime
     title: str
@@ -151,6 +151,36 @@ class VaultNotices:
             )
         ]
 
+    async def _account_locked(self, user_id: UUID, since: datetime) -> list[Notice]:
+        """Security review VX-35: the lock no longer shows at sign-in, so its owner sees it here."""
+        rows = (
+            await self.db.execute(
+                select(AuditLog.occurred_at, AuditLog.ip_address)
+                .where(
+                    AuditLog.action == "auth.login",
+                    AuditLog.target_id == str(user_id),
+                    AuditLog.details["locked_minutes"].is_not(None),
+                    AuditLog.occurred_at > since,
+                )
+                .order_by(AuditLog.occurred_at.desc())
+                .limit(1)
+            )
+        ).all()
+        return [
+            Notice(
+                "account_locked",
+                "warn",
+                at,
+                _("Password sign-in to your VaultX account was locked"),
+                _(
+                    "Too many wrong passwords{where}; sign-in with your password was blocked for a while. If "
+                    "it wasn't you, change your password and turn on a second step.",
+                    where=_(" from {value}", value=ip) if ip else "",
+                ),
+            )
+            for at, ip in rows
+        ]
+
     async def _emergency(self, user_id: UUID, since: datetime) -> list[Notice]:
         rows = (
             await self.db.execute(
@@ -245,6 +275,7 @@ class VaultNotices:
         notices = [
             *await self._emergency(user.id, since),
             *await self._failed(user.id, since),
+            *await self._account_locked(user.id, since),
             *await self._unlock_passkeys(user.id, since),
             *await self._devices(user.id, since),
         ]

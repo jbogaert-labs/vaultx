@@ -85,7 +85,7 @@ async def test_lockout_after_too_many_failures(admin, make_client):
     for _ in range(5):
         assert (await pw_login(c, "carol", "fout-wachtwoord-123")).status_code == 401
     r = await pw_login(c, "carol")
-    assert r.status_code == 429
+    assert r.status_code == 401  # VX-35: also the right password gets the usual answer during the lock
     # Een beheerder die het wachtwoord reset, heft de vergrendeling op.
     users = (await admin.get("/api/v1/users", params={"q": "carol"})).json()["items"]
     detail = (await admin.get(f"/api/v1/users/{users[0]['id']}")).json()
