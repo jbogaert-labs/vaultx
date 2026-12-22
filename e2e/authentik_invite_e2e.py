@@ -125,7 +125,7 @@ def sign_up(link: str, shots: Path | None) -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_context().new_page()
+        page = browser.new_context(locale="nl-BE").new_page()
         page.goto(link)
         try:
             page.wait_for_selector("input[name=username]", timeout=60000)
@@ -156,7 +156,7 @@ def sign_up(link: str, shots: Path | None) -> None:
             page.screenshot(path=str(shots / "uitnodiging-aangemeld.png"))
         page.context.close()
 
-        again = browser.new_context().new_page()
+        again = browser.new_context(locale="nl-BE").new_page()
         again.goto(link)
         again.wait_for_function(
             f"() => /invalid invite|invite not found|ongeldige uitnodiging/i.test(({PAGE_TEXT})())",

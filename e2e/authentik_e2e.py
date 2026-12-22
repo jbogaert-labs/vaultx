@@ -44,7 +44,7 @@ async def main():
         b = await p.chromium.launch(
             executable_path=os.environ.get("CHROMIUM_PATH") or None
         )
-        ctx = await b.new_context(viewport={"width": 1400, "height": 900})
+        ctx = await b.new_context(viewport={"width": 1400, "height": 900}, locale="nl-BE")
         page = await ctx.new_page()
         errors = []
         page.on(
@@ -76,7 +76,7 @@ async def main():
         print("alice logout ->", page.url)
 
         # bob in nieuwe context
-        ctx2 = await b.new_context(viewport={"width": 1400, "height": 900})
+        ctx2 = await b.new_context(viewport={"width": 1400, "height": 900}, locale="nl-BE")
         page2 = await ctx2.new_page()
         await page2.goto(f"{BASE}/")
         await page2.get_by_text("Inloggen met Authentik").click()

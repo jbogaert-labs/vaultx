@@ -10,7 +10,9 @@ const outcomeTone = { success: "good", failure: "warn", denied: "bad" } as const
 export function AuditTable({ items, compact = false }: { items: AuditEntry[]; compact?: boolean }) {
   // De zinnen per actie staan in de naamruimte audit; die laadt hier, want de tabel staat ook op het
   // dashboard en bij gebruikers, organisaties en apps.
-  const ready = useNamespaces("audit");
+  // The names of plugins come from the namespace of the Plugins page, only when a line needs them.
+  const names = items.some((i) => i.action === "plugin.updated") ? ["plugins"] : [];
+  const ready = useNamespaces("audit", ...names);
   const t = useT();
   if (!ready) return <Loading />;
   return (

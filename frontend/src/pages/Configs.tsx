@@ -428,7 +428,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   };
 
   const restoreFile = (f: ConfigFile) =>
-    run("Terugzetten…", async () => {
+    run(tx("configsUi.configs.restoring"), async () => {
       const busyPaths = taken(new Set([f.id]));
       await store.restore(f.id);
       // Intussen een ander bestand met hetzelfde pad: dit krijgt een vrije naam.

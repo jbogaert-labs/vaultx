@@ -460,7 +460,7 @@ the highlights included.
 
 Edge: Favourites > ... > Export favourites (Chrome and Firefox have the same
 HTML export). Links > Import > Browser bookmarks. Everything goes under the collection
-"Geïmporteerde bladwijzers" (imported bookmarks), with your folders as subcollections. Tags (Firefox) and
+"Imported bookmarks" ("Geïmporteerde bladwijzers" in Dutch), with your folders as subcollections. Tags (Firefox) and
 descriptions come along.
 
 ### Raindrop.io

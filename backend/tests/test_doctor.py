@@ -205,8 +205,8 @@ async def test_doctor_lists_disabled_and_waiting_plugins(admin):
     assert all(f.level == doctor.INFO for f in found)
     text = " | ".join(f.message for f in found)
     # De naam van de plugin is die uit PLUGINS (Engels); de webinterface vertaalt namen enkel op Plugins.
-    assert "LDAP outpost staat aan maar werkt niet: wacht op authentik" in text
-    assert "Uitgeschakeld: authentik" in text
+    assert "LDAP-outpost staat aan maar werkt niet: wacht op Authentik-automatisering" in text
+    assert "Uitgeschakeld: Authentik-automatisering" in text
 
 
 async def test_doctor_only_runs_the_chosen_checks(admin, make_client, fake_npm, fake_authentik):

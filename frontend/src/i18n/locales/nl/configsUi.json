@@ -97,7 +97,8 @@
     "title": "Configs-kluis",
     "subtitle": "Versleutelde configs, scripts, txt-bestanden en templates in mappen, met versies.",
     "folder": "Map",
-    "searchResults": "Zoekresultaten"
+    "searchResults": "Zoekresultaten",
+    "restoring": "Terugzetten…"
   },
   "model": {
     "aPathMayNotContain": "Een pad mag geen .. bevatten",
@@ -242,7 +243,8 @@
     "now": "nu",
     "versionCap": "Versie {n}",
     "with": "met",
-    "swap": "Omwisselen"
+    "swap": "Omwisselen",
+    "restore": "Terugzetten"
   },
   "store": {
     "changedElsewhereInTheMeantime": "Intussen elders gewijzigd",

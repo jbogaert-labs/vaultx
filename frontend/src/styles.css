@@ -1166,3 +1166,4 @@ pre.log { max-height: 260px; overflow: auto; font-size: 12px; white-space: pre-w
 .info-box pre {
   text-align: left;
 }
+.login-locale { margin-top: 8px; }

@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { api, isLocal } from "../api/client";
 import { ErrorBox } from "../components/ui";
 import { getAssertion, webAuthnSupported } from "../webauthn";
+import { LoginLocalePicker } from "../components/LocalePicker";
 import { locale, setDefaultLocale, useT } from "../i18n";
 
 const ERRORS = new Set([
@@ -638,6 +639,7 @@ export function LoginPage() {
             </p>
           </>
         )}
+        <LoginLocalePicker />
       </div>
     </main>
   );

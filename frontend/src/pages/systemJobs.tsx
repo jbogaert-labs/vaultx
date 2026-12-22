@@ -26,6 +26,7 @@ export interface Job {
   key: string;
   label: string;
   plugin: string | null;
+  plugin_name: string | null;
   plugin_on: boolean;
   period_seconds: number | null;
   state: JobState;
@@ -140,7 +141,7 @@ function JobRows({ job, here }: { job: Job; here: string }) {
   };
   const span = Math.max(job.runs.length, 1);
   const off = !job.plugin_on
-    ? t("system.jobs.pluginOff", { plugin: job.plugin ?? "" })
+    ? t("system.jobs.pluginOff", { plugin: job.plugin_name ?? "" })
     : job.period_seconds === null
       ? t("system.jobs.settingOff")
       : null;

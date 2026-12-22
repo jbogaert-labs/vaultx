@@ -260,7 +260,7 @@ export function FileView({
         {file.deleted_at ? (
           <div className="configs-actions">
             <button className="btn" onClick={onRestore}>
-              Terugzetten
+              {tx("configsUi.panels.restore")}
             </button>
           </div>
         ) : draft ? (
@@ -543,7 +543,7 @@ export function TrashView({ files, onRestore, onRemove }: { files: ConfigFile[];
                 <td title={formatDate(f.deleted_at)}>{relative(f.deleted_at)}</td>
                 <td className="right nowrap">
                   <button className="btn btn-ghost" onClick={() => onRestore(f)}>
-                    Terugzetten
+                    {tx("configsUi.panels.restore")}
                   </button>
                   <button className="btn btn-ghost btn-danger-text" onClick={() => onRemove([f])}>
                     {tx("configsUi.panels.deletePermanently")}

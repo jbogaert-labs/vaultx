@@ -1,11 +1,12 @@
 import { Suspense, useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
-import { logout } from "../api/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { api, logout } from "../api/client";
 import { PAGE_PLUGIN, pluginOn, useMe, usePluginOn, usePlugins } from "../api/hooks";
 import { useAppManifest } from "../appManifest";
 import { setCrashReporting } from "../crashReporter";
 import { userLabel } from "../format";
-import { setLocale, useT } from "../i18n";
+import { setLocale, takeLoginLocale, useT } from "../i18n";
 import { LocalePicker } from "./LocalePicker";
 import { MfaNudge } from "./mfaNudge";
 import { VaultKeyProvider } from "../notes/session";
@@ -41,10 +42,20 @@ export function Layout() {
   const { data: me } = useMe();
   const { data: plugins } = usePlugins();
   const t = useT();
-  // Taal: de keuze van de gebruiker, anders de standaardtaal van de installatie.
+  const qc = useQueryClient();
   useEffect(() => {
-    if (me) setLocale(me.locale ?? null, me.default_locale);
-  }, [me]);
+    if (!me) return;
+    if (me.locale) return setLocale(me.locale, me.default_locale);
+    // Picked on the login page and no own choice yet: that becomes the choice in the profile.
+    const picked = takeLoginLocale();
+    if (picked) {
+      setLocale(picked, me.default_locale);
+      void api.put("/api/v1/me/locale", { locale: picked }).then(() => qc.invalidateQueries({ queryKey: ["me"] }));
+      return;
+    }
+    // No own choice: the browser language, else the installation default.
+    setLocale(null, me.default_locale);
+  }, [me, qc]);
   useAppManifest(usePluginOn("app-installeren"));
   // Crashrapporten uit de browser: enkel aangemeld en met de plugin aan.
   const crashOn = usePluginOn("crashrapporten") && !!plugins && !!me;

@@ -1493,7 +1493,7 @@ def main() -> None:
             page.unroute("**/api/v1/sso-migration/opruimen")
 
             step("Gebruikers: deactiveren en meteen afmelden in Authentik (backlog 269; Authentik nagebootst)")
-            bob_ctx = browser.new_context()
+            bob_ctx = browser.new_context(locale="nl-BE")
             fake.next_claims = {
                 "sub": "bob",
                 "email": "bob@example.com",
@@ -1558,7 +1558,7 @@ def main() -> None:
             }
             others = []
             for _ in range(2):
-                other_ctx = browser.new_context()
+                other_ctx = browser.new_context(locale="nl-BE")
                 fake.next_claims = dict(jordan_claims)
                 other_page = other_ctx.new_page()
                 other_page.goto(f"{ui}/auth/login?next=/")

@@ -251,6 +251,7 @@ async def _rows(db: AsyncSession) -> list[BackgroundRun] | None:
 
 async def overview(db: AsyncSession, settings: Settings, now: datetime | None = None) -> dict[str, Any]:
     """Voor Systeemstatus: per taak de stand en per node de laatste ronde."""
+    from app import plugins
     from app.services import nodes
 
     now = now or datetime.now(UTC)
@@ -271,6 +272,7 @@ async def overview(db: AsyncSession, settings: Settings, now: datetime | None = 
                 "key": job.key,
                 "label": _(job.label),
                 "plugin": job.plugin,
+                "plugin_name": _(plugins.BY_KEY[job.plugin].name) if job.plugin else None,
                 "plugin_on": on,
                 "period_seconds": period,
                 "state": state,

@@ -534,7 +534,7 @@
       },
       "help": {
         "linkwarden": "In Linkwarden: Settings > Data > Export Data. Collections (with nesting), links, tags and pinned links come along; archived files are not in that export. A VaultX export works here too, highlights included.",
-        "bookmarks": "In Edge: Favorites > ... > Export favorites. Chrome and Firefox have the same export. Folders become subcollections of \"Geïmporteerde bladwijzers\".",
+        "bookmarks": "In Edge: Favorites > ... > Export favorites. Chrome and Firefox have the same export. Folders become subcollections of \"Imported bookmarks\".",
         "raindrop": "In Raindrop.io: Settings > Backups > Export > CSV. Everything goes under the collection \"Raindrop.io\", with your collections as subcollections. Tags, notes and dates come along, favourites are pinned and highlights go into the description. VaultX skips what is in the trash.",
         "pocket": "Pocket emailed a zip with part_000000.csv (and more parts for a long list): unzip it and pick all the CSV files at once. Everything goes into the collection \"Pocket\", with the tags and the date you saved it. Unread goes on the reading list, archived to Read."
       },

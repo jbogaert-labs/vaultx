@@ -264,7 +264,7 @@ def browser_check(proxy: str, http_port: int, shots: Path | None) -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch(args=[resolver_rules(SUFFIX, proxy, http_port)])
         for user, allowed in (("alice-ak-e2e", True), ("eve-ak-e2e", False)):
-            page = browser.new_context(ignore_https_errors=True).new_page()
+            page = browser.new_context(ignore_https_errors=True, locale="nl-BE").new_page()
             page.goto(f"http://app{SUFFIX}/")
             try:
                 page.wait_for_selector("input[name=uidField]", timeout=60000)

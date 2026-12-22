@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { api } from "../api/client";
 import type { Me } from "../api/types";
-import { available, setLocale, supported, translate, useT } from "../i18n";
+import { available, defaultLocale, pickLoginLocale, setLocale, translate, useLocale, useT } from "../i18n";
 
 export function LocalePicker({ me }: { me: Me }) {
   const t = useT();
@@ -16,7 +16,7 @@ export function LocalePicker({ me }: { me: Me }) {
     onMutate: (locale) => setLocale(locale, me.default_locale),
     onSettled: () => void qc.invalidateQueries({ queryKey: ["me"] }),
   });
-  const def = supported(me.default_locale) ?? "en";
+  const def = defaultLocale(me.default_locale);
   const defName = translate(def, "_name");
   return (
     <div className="small">
@@ -31,6 +31,27 @@ export function LocalePicker({ me }: { me: Me }) {
         onChange={(e) => save.mutate(e.target.value || null)}
       >
         <option value="">{t("shell.languageDefault", { name: defName })}</option>
+        {available().map((l) => (
+          <option key={l.code} value={l.code} lang={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Taalkeuze op de loginpagina: onthouden in deze browser, en na het aanmelden je keuze als je er nog geen had. */
+export function LoginLocalePicker() {
+  const t = useT();
+  const id = useId();
+  const current = useLocale();
+  return (
+    <div className="small login-locale">
+      <label htmlFor={id} className="muted">
+        {t("shell.language")}
+      </label>{" "}
+      <select id={id} className="locale-select" value={current} onChange={(e) => pickLoginLocale(e.target.value)}>
         {available().map((l) => (
           <option key={l.code} value={l.code} lang={l.code}>
             {l.name}

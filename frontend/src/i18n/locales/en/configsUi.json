@@ -97,7 +97,8 @@
     "title": "Configs vault",
     "subtitle": "Encrypted configs, scripts, txt files and templates in folders, with versions.",
     "folder": "Folder",
-    "searchResults": "Search results"
+    "searchResults": "Search results",
+    "restoring": "Restoring…"
   },
   "model": {
     "aPathMayNotContain": "A path may not contain ..",
@@ -242,7 +243,8 @@
     "now": "now",
     "versionCap": "Version {n}",
     "with": "with",
-    "swap": "Swap"
+    "swap": "Swap",
+    "restore": "Restore"
   },
   "store": {
     "changedElsewhereInTheMeantime": "Changed elsewhere in the meantime",

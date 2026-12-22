@@ -440,7 +440,7 @@ async def _vault_marks(db: AsyncSession, user_ids: list[UUID], out: Collected) -
             .order_by(VaultExpiryMark.expires_on)
         )
         for (m,) in rows.all():
-            what = _("the expiry date of a card") if m.source == "kaart" else _("the field vx:verloopt")
+            what = _("the expiry date of a card") if m.source == "kaart" else _("the field vx:expires")
             out.items.append(
                 Expiring(
                     key=f"kluis:{m.user_id}:{m.cipher_id}",

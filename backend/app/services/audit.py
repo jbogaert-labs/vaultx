@@ -118,7 +118,7 @@ class AuditService:
         organization_id: UUID | None = None,
         target_type: str | None = None,
         target_id: UUID | str | None = None,
-        message: str = "Onvoldoende rechten",
+        message: str | None = None,
     ) -> PermissionDeniedError:
         """Legt een geweigerde actie vast en commit meteen; geeft de fout terug om te raisen.
 
@@ -133,7 +133,7 @@ class AuditService:
             target_id=target_id,
         )
         await self.db.commit()
-        return PermissionDeniedError(message)
+        return PermissionDeniedError(message or _("Not enough rights"))
 
     async def verify(
         self, organization_id: UUID | None, batch: int = 1000, *, until_id: int | None = None

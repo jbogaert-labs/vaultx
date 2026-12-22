@@ -5,9 +5,14 @@
 
 import { useEffect } from "react";
 import { api } from "../api/client";
+import { locale } from "../i18n";
 import type { ItemView } from "./items";
 
-export const EXPIRY_FIELD = "vx:verloopt";
+/** Het eigen veld voor een vervaldatum: `vx:expires`, of in het Nederlands `vx:verloopt` (beide werken). */
+export const EXPIRY_FIELDS = ["vx:expires", "vx:verloopt"];
+export function expiryFieldName(): string {
+  return locale().startsWith("nl") ? "vx:verloopt" : "vx:expires";
+}
 
 export interface ExpiryMark {
   cipher_id: string;
@@ -78,7 +83,7 @@ export function expiryMarks(items: ItemView[]): ExpiryMark[] {
     if (item.deletedDate) continue;
     const found: ExpiryMark[] = [];
     for (const f of item.fields) {
-      if (f.name.trim().toLowerCase() !== EXPIRY_FIELD) continue;
+      if (!EXPIRY_FIELDS.includes(f.name.trim().toLowerCase())) continue;
       const on = parseExpiry(f.value ?? "");
       if (on) found.push({ cipher_id: item.id, expires_on: on, source: "veld" });
     }

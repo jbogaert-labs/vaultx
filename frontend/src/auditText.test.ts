@@ -124,7 +124,7 @@ describe("describeAudit", () => {
 
   it("toont plugins, integraties en tweede stappen leesbaar", () => {
     expect(describeAudit(entry("plugin.updated", { ntfy: true, passkeys: false, sends: null }))).toBe(
-      "Plugins wijzigen: ntfy aan, passkeys uit, sends standaard",
+      "Plugins wijzigen: Meldingen (ntfy) aan, Passkeys uit, Send standaard",
     );
     expect(describeAudit(entry("integration.updated", { keys: ["ntfy_token", "ntfy_url"], cleared: ["ntfy_token"] }))).toBe(
       "Integraties wijzigen: ntfy_token, ntfy_url, gewist: ntfy_token",

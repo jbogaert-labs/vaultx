@@ -61,7 +61,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import __version__
 from app.core.config import Settings
 from app.core.deadline import TestTimeout, within
-from app.core.i18n import N_, _
+from app.core.i18n import N_, _, current_locale
 from app.core.security import open_secret
 from app.models import AuditChainCheck, AuditLog, LdapSetup, NpmConnection, Organization, User
 from app.services import live_sync, oidc_provider, proxy_check
@@ -173,11 +173,11 @@ TABLE_LABELS = {
     "link_highlights": N_("highlights in Links"),
     "link_upload_parts": N_("pieces of files still being uploaded to Links"),
     "vault_attachments": N_("attachments in the vault"),
-    "vault_ciphers": "kluisitems",
+    "vault_ciphers": N_("vault items"),
     "vault_cipher_versions": N_("versions of vault items"),
     "vault_cipher_archives": N_("archived vault items"),
     "vault_note_files": N_("note attachments"),
-    "vault_notes": "notities",
+    "vault_notes": N_("notes"),
     "vault_note_versions": N_("note versions"),
     "vault_sends": "Sends",
     "vault_config_versions": N_("versions in the configs vault"),
@@ -194,13 +194,18 @@ ARCHIVE_LABELS = {
 TOP_TABLES = 5
 
 
+def _decimal(text: str) -> str:
+    """A decimal comma in Dutch, a point in English (and in the stored source text)."""
+    return text.replace(".", ",") if current_locale().startswith("nl") else text
+
+
 def _size(n: float) -> str:
-    """Bytes leesbaar, met een komma zoals in het Nederlands: 512 B, 3,4 MB, 1,2 GB."""
+    """Bytes leesbaar: 512 B, 3.4 MB, 1.2 GB (in het Nederlands met een komma)."""
     for unit in ("B", "kB", "MB", "GB"):
         if n < 1024:
-            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}".replace(".", ",")
+            return f"{n:.0f} {unit}" if unit == "B" else _decimal(f"{n:.1f} {unit}")
         n /= 1024
-    return f"{n:.1f} TB".replace(".", ",")
+    return _decimal(f"{n:.1f} TB")
 
 
 async def _database_size(db: AsyncSession) -> list[Finding]:
@@ -1065,6 +1070,8 @@ async def _plugins(db: AsyncSession, settings: Settings) -> list[Finding]:
     except Exception:  # noqa: BLE001 - tabel nog niet gemigreerd: dan geldt env/standaard
         await db.rollback()
     rows = plugins.overview(settings)
+    # The visible names, not the keys (which are partly Dutch).
+    names = {r["key"]: r["name"] for r in rows}
     out: list[Finding] = []
     for r in rows:
         if r["switched_on"] and r["blocked_by"]:
@@ -1074,13 +1081,13 @@ async def _plugins(db: AsyncSession, settings: Settings) -> list[Finding]:
                     INFO,
                     _(
                         "{name} is on but doesn't work: waiting for {value} (Settings > Plugins)",
-                        name=r["name"],
-                        value=", ".join(r["blocked_by"]),
+                        name=_(r["name"]),
+                        value=", ".join(_(names.get(k, k)) for k in r["blocked_by"]),
                     ),
                 )
             )
     # Een plugin die standaard uit staat (push) en nooit aangezet werd, is geen keuze om te melden.
-    off = [r["key"] for r in rows if not r["switched_on"] and r["source"] != "standaard"]
+    off = [_(r["name"]) for r in rows if not r["switched_on"] and r["source"] != "standaard"]
     if off:
         out.append(Finding("plugins", INFO, _("Switched off: {value}", value=", ".join(off))))
     # Backlog 110: VaultX Sync-toestellen die de laatste 24 uur tegen de limiet liepen.
