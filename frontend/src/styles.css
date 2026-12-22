@@ -64,7 +64,9 @@ pre { font-size: 12px; background: var(--surface-2); padding: 8px; border-radius
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; padding: 0 6px; }
 .brand small { color: var(--muted); font-weight: 500; font-size: 12px; }
-.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+/* A long menu scrolls by itself; the name, Sign out and the language stay in view at the bottom. */
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.brand .menu-toggle { display: none; margin-left: auto; }
 .sidebar nav a { color: var(--text); padding: 8px 10px; border-radius: 8px; font-weight: 500; }
 .sidebar nav a:hover { background: var(--surface-2); text-decoration: none; }
 .sidebar nav a.active { background: var(--info-bg); color: var(--info-fg); }
@@ -92,7 +94,8 @@ pre { font-size: 12px; background: var(--surface-2); padding: 8px; border-radius
 .stat-hint { color: var(--muted); font-size: 12px; }
 
 /* Tables */
-.table-wrap { overflow-x: auto; }
+/* relative: screen-reader texts inside (position: absolute) stay within the scroll area. */
+.table-wrap { overflow-x: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
 td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -166,13 +169,16 @@ input:disabled { background: var(--surface-2); color: var(--muted); }
 .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; width: min(380px, 100%); text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; box-shadow: var(--shadow); }
 .login-card p { margin: 0; }
 
-@media (max-width: 760px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
-  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
-  .whoami { margin-top: 0; border-top: none; padding: 0; }
+@media (max-width: 800px) {
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  /* Phone: the menu sits behind a button at the top instead of above every page. */
+  .sidebar { position: static; height: auto; gap: 10px; padding: 10px 14px; border-right: none; border-bottom: 1px solid var(--border); }
+  .brand .menu-toggle { display: inline-flex; }
+  .sidebar:not(.open) nav, .sidebar:not(.open) .whoami { display: none; }
+  .sidebar nav { overflow: visible; }
+  .sidebar nav a { padding: 10px; }
   .content { padding: 18px 16px; }
-  .grid-2 { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 /* Touch screens: 16px text in fields, so phones do not zoom in when a field gets the focus. */
 @media (pointer: coarse) {
@@ -435,7 +441,7 @@ li.task-cancelled { text-decoration: line-through; opacity: 0.6; }
 .md code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 .md pre code { background: none; padding: 0; }
 .md blockquote { margin: 0.6em 0; padding: 2px 14px; border-left: 3px solid var(--border); color: var(--muted); }
-.md table { width: auto; margin: 0.6em 0; }
+.md table { display: block; width: auto; max-width: 100%; margin: 0.6em 0; overflow-x: auto; }
 .md th, .md td { border: 1px solid var(--border); padding: 5px 10px; text-transform: none; letter-spacing: 0; font-size: 13px; }
 .md hr { border: none; border-top: 1px solid var(--border); margin: 1.2em 0; }
 .md mark { background: #ffe58a; color: #1b1f27; padding: 0 2px; border-radius: 3px; }
@@ -780,9 +786,17 @@ details.callout summary { color: inherit; }
   .wv-detail { grid-column: 1 / -1; border-top: 1px solid var(--border); }
   .wv-items { max-height: 50vh; }
 }
+.wv-picker { display: none; }
 @media (max-width: 720px) {
-  .wv { grid-template-columns: 1fr; }
+  .wv { grid-template-columns: minmax(0, 1fr); }
   .wv-side { border-right: none; border-bottom: 1px solid var(--border); }
+  /* Phone: types, folders and the rest in one list instead of a long menu above the items. */
+  .wv-side > .wv-nav { display: none; }
+  .wv-picker { display: block; order: -1; }
+  .wv-picker select { width: 100%; }
+  /* One row that scrolls sideways, so the first item stays on the first screen. */
+  .wv-side-foot { flex-direction: row; border-top: none; padding-top: 0; overflow-x: auto; }
+  .wv-side-foot > * { flex: none; }
 }
 
 /* Links (fase 10) */
@@ -1171,3 +1185,14 @@ pre.log { max-height: 260px; overflow: auto; font-size: 12px; white-space: pre-w
   text-align: left;
 }
 .login-locale { margin-top: 8px; }
+.getting-started-body > summary { cursor: pointer; margin-bottom: 6px; }
+@media (min-width: 801px) { .getting-started-body > summary { display: none; } }
+/* Phone: nothing makes the page wider than the screen. Rows of buttons and fields wrap instead. */
+@media (max-width: 800px) {
+  .page-header, .actions, .content .row, .card-head { flex-wrap: wrap; }
+  .page-header .actions { flex-shrink: 1; }
+  .content .row > *, .content .field, .content .actions > * { min-width: 0; max-width: 100%; }
+  .content input, .content select, .content textarea { max-width: 100%; }
+  .kv { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .kv dd { word-break: normal; overflow-wrap: anywhere; }
+}

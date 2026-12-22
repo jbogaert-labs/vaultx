@@ -207,10 +207,10 @@
     "browser_extension.delete": "Delete browser extension",
     "security.csp_violation": "CSP report from a browser",
     "inventory.clusterforge.sync": "Fetch inventory from ClusterForge",
-    "media_sync.start": "Start sync with media",
-    "media_sync.push": "Send snapshot to media",
-    "media_sync.verify": "Verify snapshot at media",
-    "media_sync.restore": "Restore snapshot from media",
+    "media_sync.start": "Start sync with HomeCloud-X",
+    "media_sync.push": "Send snapshot to HomeCloud-X",
+    "media_sync.verify": "Verify snapshot at HomeCloud-X",
+    "media_sync.restore": "Restore snapshot from HomeCloud-X",
     "npm.sync": "Synchronize NPM hosts",
     "npm.quick_setup": "Quick NPM setup",
     "npm.network_change": "Apply network change in NPM",
@@ -281,7 +281,7 @@
     "sso_migration.breakglass": "Create break-glass item",
     "sso_migration.breakglass_tested": "Test break-glass login",
     "sso_beheer.authentik": "Set up Authentik from SSO management",
-    "sso_beheer.authentik_icons": "Put VaultX icons in Authentik",
+    "sso_beheer.authentik_icons": "Put Vault-X icons in Authentik",
     "sso_beheer.app": "Link app in SSO management",
     "sso_beheer.autofill": "Link vault item in SSO management",
     "sso_plugin.install": "Roll out SSO plugin",
@@ -497,12 +497,12 @@
     "fromTo": "from {from} to {to}",
     "wsToggle": "Websockets Support turned on",
     "wsBlock": "block in Advanced",
-    "vaultxUser": "VaultX user {name}",
+    "vaultxUser": "Vault-X user {name}",
     "incomplete": "not completed",
     "viaClient": "via {client}"
   },
   "via": {
-    "invuller": "via VaultX Invuller",
+    "invuller": "via Vault-X Invuller",
     "linkwarden": "via the Linkwarden extension"
   },
   "access": {
@@ -591,7 +591,7 @@
   },
   "linkSources": {
     "linkwarden": "from Linkwarden",
-    "vaultx": "from a VaultX export",
+    "vaultx": "from a Vault-X export",
     "bookmarks": "from bookmarks",
     "raindrop": "from Raindrop.io",
     "pocket": "from Pocket"

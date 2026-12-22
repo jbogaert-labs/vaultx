@@ -87,7 +87,7 @@ def wildcard_cert(npm: httpx.Client) -> int:
 
     name = f"*{SUFFIX}"
     for c in npm.get("/nginx/certificates").raise_for_status().json():
-        if c.get("nice_name") == "VaultX publish-e2e":
+        if c.get("nice_name") == "Vault-X publish-e2e":
             return c["id"]
     key = ec.generate_private_key(ec.SECP256R1())
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
@@ -103,7 +103,7 @@ def wildcard_cert(npm: httpx.Client) -> int:
         .add_extension(x509.SubjectAlternativeName([x509.DNSName(name)]), False)
         .sign(key, hashes.SHA256())
     )
-    created = npm.post("/nginx/certificates", json={"provider": "other", "nice_name": "VaultX publish-e2e"})
+    created = npm.post("/nginx/certificates", json={"provider": "other", "nice_name": "Vault-X publish-e2e"})
     cert_id = created.raise_for_status().json()["id"]
     npm.post(
         f"/nginx/certificates/{cert_id}/upload",

@@ -33,19 +33,19 @@ def _check_url(value: str | None) -> str | None:
 
 def _check_app_url(value: str | None) -> str | None:
     """The address of a catalogue app: like _check_url, and never loopback or link-local (security review
-    VX-02: VaultX fetches the icon and the readable copy of these addresses)."""
+    VX-02: Vault-X fetches the icon and the readable copy of these addresses)."""
     value = _check_url(value)
     if value is None:
         return value
     host = (urlsplit(value).hostname or "").lower().rstrip(".")
     if host == "localhost" or host.endswith(".localhost"):
-        raise ValueError(_("This address points to VaultX itself; use the address of the app"))
+        raise ValueError(_("This address points to Vault-X itself; use the address of the app"))
     try:
         blocked = icons.never_allowed(host.strip("[]"))
     except ValueError:  # a host name, not an IP address
         blocked = False
     if blocked:
-        raise ValueError(_("This address points to VaultX itself; use the address of the app"))
+        raise ValueError(_("This address points to Vault-X itself; use the address of the app"))
     return value
 
 
@@ -117,7 +117,7 @@ class NpmConnectionCreate(BaseModel):
     verify_tls: bool = True
     enabled: bool = True
     write_enabled: bool = Field(
-        False, description="VaultX may set Authentik protection (account: Proxy Hosts = Manage)"
+        False, description="Vault-X may set Authentik protection (account: Proxy Hosts = Manage)"
     )
     authentik_outpost_url: str | None = Field(
         None,
@@ -128,14 +128,14 @@ class NpmConnectionCreate(BaseModel):
     probe_host: str | None = Field(
         None,
         max_length=255,
-        description="Address where VaultX checks the proxy hosts; empty = host of base_url",
+        description="Address where Vault-X checks the proxy hosts; empty = host of base_url",
     )
     probe_http_port: int = Field(80, ge=1, le=65535)
     probe_https_port: int = Field(443, ge=1, le=65535)
     authentik_outpost_pk: str | None = Field(
         None,
         max_length=64,
-        description="Outpost in Authentik where VaultX puts providers itself; empty = create nothing",
+        description="Outpost in Authentik where Vault-X puts providers itself; empty = create nothing",
     )
     theme_css_template: str | None = Field(
         None,
@@ -275,7 +275,7 @@ class CheckOut(BaseModel):
 
 
 class HostConfigOut(BaseModel):
-    """De velden die VaultX in NPM wijzigt, zoals NPM ze kent."""
+    """De velden die Vault-X in NPM wijzigt, zoals NPM ze kent."""
 
     advanced_config: str = ""
     locations: list[dict[str, Any]] = Field(default_factory=list)
@@ -286,16 +286,16 @@ class ProtectionPlanOut(BaseModel):
     npm_id: int
     domain: str
     modified_on: str | None = Field(
-        description="Send along when running: that way VaultX refuses if the host changed in the meantime"
+        description="Send along when running: that way Vault-X refuses if the host changed in the meantime"
     )
     can_apply: bool
     checks: list[CheckOut]
     steps: list[str]
     before: HostConfigOut
     after: HostConfigOut
-    probe_url: str | None = Field(description="Where VaultX reaches the host afterwards")
+    probe_url: str | None = Field(description="Where Vault-X reaches the host afterwards")
     authentik: dict[str, Any] | None = Field(
-        None, description="Phase 4: what VaultX creates or cleans up in Authentik; null = nothing"
+        None, description="Phase 4: what Vault-X creates or cleans up in Authentik; null = nothing"
     )
 
 
@@ -420,7 +420,7 @@ class PublishPlanOut(BaseModel):
     can_apply: bool
     checks: list[CheckOut]
     steps: list[str]
-    host: dict[str, Any] = Field(description="The host as VaultX creates it in NPM")
+    host: dict[str, Any] = Field(description="The host as Vault-X creates it in NPM")
     certificate: CertificateOut | None = None
     probe_url: str | None = None
     authentik: dict[str, Any] | None = None
@@ -518,7 +518,7 @@ class AuthentikOutpostOut(BaseModel):
 
 
 class AuthentikOutpostsOut(BaseModel):
-    configured: bool = Field(description="Is the Authentik API set up on the VaultX server?")
+    configured: bool = Field(description="Is the Authentik API set up on the Vault-X server?")
     api_url: str
     outposts: list[AuthentikOutpostOut] = Field(default_factory=list)
     error: str | None = None

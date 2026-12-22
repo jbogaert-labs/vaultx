@@ -47,17 +47,17 @@ USER_RIGHT = "authentik_core.view_user"
 MAX_SESSIONS = 20 * PAGE_SIZE
 NOT_SET = N_("The Authentik API is not set up (Integrations > Authentik API).")
 NO_DELETE = N_(
-    "The Authentik token may not end sessions. Give the VaultX service account in Authentik the "
+    "The Authentik token may not end sessions. Give the Vault-X service account in Authentik the "
     "right {right} (through its role), or use an administrator's token."
 )
 ONLY_OWN = N_(
-    "Authentik only shows sessions of VaultX's own token, or none. Is nobody else really signed in? "
+    "Authentik only shows sessions of Vault-X's own token, or none. Is nobody else really signed in? "
     "Without the right {right} Authentik only shows the token's own sessions, without an "
-    "error. Give the VaultX service account that right (through its role), or use an administrator's "
+    "error. Give the Vault-X service account that right (through its role), or use an administrator's "
     "token."
 )
 NO_VIEW = N_(
-    "The Authentik token may not read the sessions. Give the VaultX service account in Authentik the "
+    "The Authentik token may not read the sessions. Give the Vault-X service account in Authentik the "
     "right {right} (through its role), or use an administrator's token."
 )
 

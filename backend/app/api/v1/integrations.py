@@ -1,4 +1,4 @@
-"""Instellingen > Integraties: Authentik-API, ntfy en HIBP in VaultX zelf instellen (standalone,
+"""Instellingen > Integraties: Authentik-API, ntfy en HIBP in Vault-X zelf instellen (standalone,
 zonder env-bestand of ClusterForge). Enkel voor instantiebeheerders."""
 
 from __future__ import annotations
@@ -135,8 +135,8 @@ async def test_ntfy(body: NtfyTest, request: Request, p: CurrentPrincipal, setti
             }
         return {"ok": False, "message": exc.message}
     msg = ntfy.Message(
-        _("Test notification from VaultX"),
-        _("VaultX notifications arrive here. Sent from Settings > Integrations."),
+        _("Test notification from Vault-X"),
+        _("Vault-X notifications arrive here. Sent from Settings > Integrations."),
         ntfy.DEFAULT,
         ("white_check_mark",),
         "/instellingen/integraties",

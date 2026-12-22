@@ -461,46 +461,48 @@ export function FolderView({
       ) : !node.folders.length && !node.files.length ? (
         <Empty>{tx("configsUi.panels.thisFolderIsEmpty")}</Empty>
       ) : (
-        <table className="configs-table">
-          <thead>
-            <tr>
-              <th>{tx("configsUi.panels.name")}</th>
-              <th>{tx("configsUi.panels.language")}</th>
-              <th className="right">{tx("configsUi.panels.size")}</th>
-              <th>{tx("configsUi.panels.modified")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {node.folders.map((f) => (
-              <tr key={`d:${f.path}`}>
-                <td>
-                  <button className="link-btn" onClick={() => onFolder(f.path)}>
-                    📁 {f.name}
-                  </button>
-                </td>
-                <td className="muted">{tx("configsUi.panels.folder")}</td>
-                <td className="right muted">
-                  {countFiles(f)} {countFiles(f) === 1 ? tx("configsUi.panels.file") : tx("configsUi.panels.files")}
-                </td>
-                <td />
+        <div className="table-wrap">
+          <table className="configs-table">
+            <thead>
+              <tr>
+                <th>{tx("configsUi.panels.name")}</th>
+                <th>{tx("configsUi.panels.language")}</th>
+                <th className="right">{tx("configsUi.panels.size")}</th>
+                <th>{tx("configsUi.panels.modified")}</th>
               </tr>
-            ))}
-            {node.files.map((f) => (
-              <tr key={f.id}>
-                <td>
-                  <button className="link-btn" onClick={() => onFile(f.id)}>
-                    {baseName(f.path)}
-                  </button>
-                </td>
-                <td className="muted">{languageName(languageOf(f.path, f.body, f.lang))}</td>
-                <td className="right muted nowrap">{sizeLabel(byteLength(f.body))}</td>
-                <td className="muted nowrap" title={formatDate(f.updated_at)}>
-                  {relative(f.updated_at)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {node.folders.map((f) => (
+                <tr key={`d:${f.path}`}>
+                  <td>
+                    <button className="link-btn" onClick={() => onFolder(f.path)}>
+                      📁 {f.name}
+                    </button>
+                  </td>
+                  <td className="muted">{tx("configsUi.panels.folder")}</td>
+                  <td className="right muted">
+                    {countFiles(f)} {countFiles(f) === 1 ? tx("configsUi.panels.file") : tx("configsUi.panels.files")}
+                  </td>
+                  <td />
+                </tr>
+              ))}
+              {node.files.map((f) => (
+                <tr key={f.id}>
+                  <td>
+                    <button className="link-btn" onClick={() => onFile(f.id)}>
+                      {baseName(f.path)}
+                    </button>
+                  </td>
+                  <td className="muted">{languageName(languageOf(f.path, f.body, f.lang))}</td>
+                  <td className="right muted nowrap">{sizeLabel(byteLength(f.body))}</td>
+                  <td className="muted nowrap" title={formatDate(f.updated_at)}>
+                    {relative(f.updated_at)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
@@ -523,36 +525,38 @@ export function TrashView({ files, onRestore, onRemove }: { files: ConfigFile[];
       {!trashed.length ? (
         <Empty>{tx("configsUi.panels.theTrashIsEmpty")}</Empty>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{tx("configsUi.panels.path")}</th>
-              <th>{tx("configsUi.panels.deleted")}</th>
-              <th>
-                <span className="sr-only">{tx("configsUi.panels.actions")}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {trashed.map((f) => (
-              <tr key={f.id}>
-                <td className="mono">
-                  {f.kind === "folder" ? "📁 " : ""}
-                  {f.path}
-                </td>
-                <td title={formatDate(f.deleted_at)}>{relative(f.deleted_at)}</td>
-                <td className="right nowrap">
-                  <button className="btn btn-ghost" onClick={() => onRestore(f)}>
-                    {tx("configsUi.panels.restore")}
-                  </button>
-                  <button className="btn btn-ghost btn-danger-text" onClick={() => onRemove([f])}>
-                    {tx("configsUi.panels.deletePermanently")}
-                  </button>
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{tx("configsUi.panels.path")}</th>
+                <th>{tx("configsUi.panels.deleted")}</th>
+                <th>
+                  <span className="sr-only">{tx("configsUi.panels.actions")}</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {trashed.map((f) => (
+                <tr key={f.id}>
+                  <td className="mono">
+                    {f.kind === "folder" ? "📁 " : ""}
+                    {f.path}
+                  </td>
+                  <td title={formatDate(f.deleted_at)}>{relative(f.deleted_at)}</td>
+                  <td className="right nowrap">
+                    <button className="btn btn-ghost" onClick={() => onRestore(f)}>
+                      {tx("configsUi.panels.restore")}
+                    </button>
+                    <button className="btn btn-ghost btn-danger-text" onClick={() => onRemove([f])}>
+                      {tx("configsUi.panels.deletePermanently")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -26,7 +26,7 @@ router = APIRouter(tags=["inventory"])
     summary="ClusterForge passes on its full list of apps",
     description=(
         "With the API key of an instance administrator (`Authorization: Bearer vxk_...`). Always "
-        "send all apps: whatever is missing disappears from VaultX. Only name, address, group and "
+        "send all apps: whatever is missing disappears from Vault-X. Only name, address, group and "
         "kind of login; never passwords. Schema: `docs/contract/clusterforge-inventory.schema.json`."
     ),
 )

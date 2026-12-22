@@ -24,13 +24,13 @@ class MaintenanceDuration(BaseModel):
 
 
 class MaintenanceState(BaseModel):
-    active: bool = Field(description="The host now shows the VaultX maintenance page")
+    active: bool = Field(description="The host now shows the Vault-X maintenance page")
     title: str | None = None
     text: str | None = None
     retry_after: int | None = Field(None, description="Retry-After in seconds")
     lan: bool = Field(description="Your LAN gets through to the app")
     lang: str | None = None
-    vaultx_self: bool = Field(description="This is VaultX itself: no maintenance page possible")
+    vaultx_self: bool = Field(description="This is Vault-X itself: no maintenance page possible")
     durations: list[MaintenanceDuration]
     lan_networks: list[str] = Field(description="VAULTX_LAN_NETWORKS")
     lan_possible: bool = Field(description="nginx can recognize at least one of those networks")

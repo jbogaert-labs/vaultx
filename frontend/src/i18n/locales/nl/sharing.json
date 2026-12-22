@@ -61,7 +61,7 @@
     "allowed": "Wat mag die persoon na goedkeuring",
     "allowView": "Je items bekijken",
     "allowTakeOver": "Je kluis overnemen: een nieuw master password zetten",
-    "takeOverNote": "Na overnemen werkt je huidige master password niet meer, worden al je apparaten afgemeld en gaat de tweestapsverificatie van je kluis uit. Je VaultX-login via Authentik blijft wat hij is.",
+    "takeOverNote": "Na overnemen werkt je huidige master password niet meer, worden al je apparaten afgemeld en gaat de tweestapsverificatie van je kluis uit. Je Vault-X-login via Authentik blijft wat hij is.",
     "yourMaster": "Je master password",
     "masterLabel": "Master password voor noodtoegang",
     "grant": "Toegang geven",
@@ -74,7 +74,7 @@
     "doneBefore": "Log in een Bitwarden-app in met",
     "doneAfter": "en het nieuwe master password. Alle apparaten van {name} zijn afgemeld en de tweestapsverificatie van die kluis staat uit.",
     "introBefore": "Je kiest een nieuw master password voor de kluis van",
-    "introAfter": ". Je browser pakt de sleutel van die kluis opnieuw in; VaultX ziet het wachtwoord niet. Daarna werkt het oude master password niet meer, worden alle apparaten van {name} afgemeld en gaat de tweestapsverificatie van die kluis uit. De eigenaar ziet dit in de auditlog.",
+    "introAfter": ". Je browser pakt de sleutel van die kluis opnieuw in; Vault-X ziet het wachtwoord niet. Daarna werkt het oude master password niet meer, worden alle apparaten van {name} afgemeld en gaat de tweestapsverificatie van die kluis uit. De eigenaar ziet dit in de auditlog.",
     "newMaster": "Nieuw master password",
     "again": "Nog eens",
     "mismatch": "De twee wachtwoorden verschillen",
@@ -98,7 +98,7 @@
     "inBitwarden": "in een Bitwarden-app bij",
     "accountSecurity": "Accountbeveiliging",
     "fingerprintPhrase": "Vingerafdrukzin",
-    "orInVaultX": ", of in de webkluis van VaultX bij"
+    "orInVaultX": ", of in de webkluis van Vault-X bij"
   },
   "ownPhrase": {
     "yours": "Je vingerafdrukzin:"
@@ -148,7 +148,7 @@
     "copyLink": "Link kopiëren"
   },
   "sendsDialog": {
-    "introBefore": "Deel een wachtwoord, tekst of bestand met iemand zonder VaultX: die opent de link in de browser. De sleutel zit enkel in de link, de server ziet de inhoud nooit. Sends verdwijnen vanzelf na de gekozen tijd. Een kluisitem deel je met",
+    "introBefore": "Deel een wachtwoord, tekst of bestand met iemand zonder Vault-X: die opent de link in de browser. De sleutel zit enkel in de link, de server ziet de inhoud nooit. Sends verdwijnen vanzelf na de gekozen tijd. Een kluisitem deel je met",
     "shareViaLink": "Delen via link…",
     "introAfter": "bij het item.",
     "created": "Send gemaakt. Kopieer de link nu en geef hem door.",
@@ -182,7 +182,7 @@
     "file": "Bestand",
     "fileLabel": "Bestand om te delen",
     "fileNote": "Wordt in je browser versleuteld; telt mee in je opslag voor bijlagen.",
-    "once": "Eenmalig: de link werkt één keer, daarna wist VaultX de inhoud",
+    "once": "Eenmalig: de link werkt één keer, daarna wist Vault-X de inhoud",
     "maxOpen": "Hoogstens zo vaak openen",
     "passwordOptional": "Wachtwoord (optioneel)",
     "hideText": "Tekst pas tonen na een klik",
@@ -216,7 +216,7 @@
   },
   "sharedVaultsDialog": {
     "title": "Gedeelde kluizen",
-    "intro": "Een gedeelde kluis hoort bij een organisatie in VaultX. Wie erin mag, volgt uit je Authentik-groepen (organisatie en teams); per collectie kies je welk team of welke persoon mag lezen of bewerken. Ook de Bitwarden-apps tonen de gedeelde items.",
+    "intro": "Een gedeelde kluis hoort bij een organisatie in Vault-X. Wie erin mag, volgt uit je Authentik-groepen (organisatie en teams); per collectie kies je welk team of welke persoon mag lezen of bewerken. Ook de Bitwarden-apps tonen de gedeelde items.",
     "noOrg": "Je bent nog geen lid van een organisatie."
   },
   "orgPanel": {
@@ -285,11 +285,11 @@
     "passwordAfter": ", en kan hem daar intrekken.",
     "another": "Nog een link maken",
     "done": "Klaar",
-    "intro": "Voor iemand zonder VaultX: die ziet de gekozen velden in de browser, elk met een kopieerknop. De sleutel zit enkel in de link; de server kan de inhoud niet lezen.",
+    "intro": "Voor iemand zonder Vault-X: die ziet de gekozen velden in de browser, elk met een kopieerknop. De sleutel zit enkel in de link; de server kan de inhoud niet lezen.",
     "noFields": "Dit item heeft geen velden om te delen.",
     "what": "Wat deel je?",
     "nameForRecipient": "Naam die de ontvanger ziet",
-    "once": "Eenmalig: de link werkt één keer, daarna wist VaultX de inhoud",
+    "once": "Eenmalig: de link werkt één keer, daarna wist Vault-X de inhoud",
     "passwordOptional": "Wachtwoord (optioneel)",
     "hideContent": "Inhoud pas tonen na een klik",
     "tooMuch": "Te veel om in één link te delen ({length} tekens, hoogstens {SHARE_MAX_CHARS}). Kies minder velden.",

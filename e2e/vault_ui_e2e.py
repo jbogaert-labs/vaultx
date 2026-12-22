@@ -258,6 +258,8 @@ def main() -> None:
             page.get_by_label("Herhaal master password").fill(OLD_PW)
             page.get_by_label("Ik begrijp").check()
             page.get_by_role("button", name="Kluis activeren").click()
+            # Activating opens the vault at once; lock it so login with device starts from a locked vault.
+            page.get_by_role("button", name="Vergrendelen", exact=True).click(timeout=30_000)
 
             step("Inloggen met apparaat: de webkluis keurt een Bitwarden-client goed en weigert er een")
             login_with_device(page, ui, f"http://127.0.0.1:{api_port}", shot)

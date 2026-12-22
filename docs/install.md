@@ -37,14 +37,14 @@ What the installer (v2) does:
 3. It checks that Docker Compose v2 (or newer) is there.
 4. New install: it checks that the ports are free (8080 for http, 8443 for https) and lets you
    choose another one when a port is already in use.
-5. New install (Linux): it asks to serve VaultX over **HTTPS with a self-signed certificate** made
+5. New install (Linux): it asks to serve Vault-X over **HTTPS with a self-signed certificate** made
    with openssl (it offers to install openssl when it is missing). See [HTTPS](#https).
 6. It downloads [`compose.yaml`](https://github.com/jbogaert-labs/vaultx/blob/main/compose.yaml)
    from the repository to `/opt/vaultx` (Windows: `%USERPROFILE%\vaultx`).
 7. It creates `.env` next to it with random secrets (Linux: mode 600). An existing `.env` is
    **never overwritten**.
 8. It runs `docker compose pull` and `docker compose up -d`: PostgreSQL, the database migrations,
-   the backend and the web interface. When the VaultX images cannot be downloaded, it
+   the backend and the web interface. When the Vault-X images cannot be downloaded, it
    [builds them from the source code](#building-from-the-source-code) instead.
 9. Linux: it asks to create the first **admin account** (username, email address, password twice).
    When you update, it asks whether to create an admin account or reset the password of one.
@@ -71,7 +71,7 @@ cd /opt/vaultx && sudo docker compose exec backend python -m app.cli set-passwor
 
 | | Without optional parts (minimum) | With everything (recommended) |
 |---|---|---|
-| What you can do | The vault for the Bitwarden apps and VaultX Invuller, the web vault, local login with a second factor; every plugin off | Every plugin on, with real data: Links (readable copies, files, RSS), notes with attachments, Send with files, Authentik and NPM automation, the nightly backup check |
+| What you can do | The vault for the Bitwarden apps and Vault-X Invuller, the web vault, local login with a second factor; every plugin off | Every plugin on, with real data: Links (readable copies, files, RSS), notes with attachments, Send with files, Authentik and NPM automation, the nightly backup check |
 | CPU | 1 core, 64-bit: amd64 (x86-64) or arm64 | 2 cores |
 | Memory (RAM) | 1 GB; Windows with Docker Desktop: 4 GB | 2 GB; Windows: 8 GB |
 | Free disk space | 2 GB | 10 GB, and more as attachments, Links files and backups grow |
@@ -79,16 +79,16 @@ cd /opt/vaultx && sudo docker compose exec backend python -m app.cli set-passwor
 | Proxmox LXC | unprivileged, with nesting and keyctl enabled | the same |
 | Software, Windows | Windows 10 or 11 (64-bit) with Docker Desktop (the installer offers it via winget) | Docker Desktop with the WSL 2 backend |
 
-VaultX has no optional containers: plugins run in the backend, so "with everything" mainly needs
+Vault-X has no optional containers: plugins run in the backend, so "with everything" mainly needs
 more disk space, and a bit more memory and CPU for the background jobs.
 
 - **First installation from the source code** (when the images cannot be downloaded): building
-  VaultX temporarily needs about 2 GB of free memory and 6 GB of free disk space.
+  Vault-X temporarily needs about 2 GB of free memory and 6 GB of free disk space.
 - **Cluster** (ClusterForge, 3 nodes): per node about the same as one machine, plus 150 to 250 MB
   for PostgreSQL with Patroni.
 
 Measured on v0.9.7 with 2,000 vault items, 2,000 notes and 150 users: about 0.4 GB of memory in total
-(VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). A fresh Docker install uses 231 MB after 10 minutes.
+(Vault-X 230 MB, PostgreSQL 170 MB, nginx 10 MB). A fresh Docker install uses 231 MB after 10 minutes.
 
 The installer stops below the left column (the minimum) and warns below the right column (with
 everything). To install anyway, set `VAULTX_SKIP_CHECKS=1`, for example
@@ -106,7 +106,7 @@ after that, change them in `.env`.
 | `VAULTX_HTTPS_PORT` | `8443` | Port over https, when HTTPS is set up (Linux) |
 | `VAULTX_HTTPS` | asks | `1`: set up HTTPS without asking; `0`: do not (Linux) |
 | `VAULTX_TLS_NAMES` | | Extra host names or IP addresses for the certificate, comma separated (Linux) |
-| `VAULTX_PUBLIC_URL` | `http(s)://<this host>:<port>` (Windows: `http://localhost:<port>`) | Address people use to open VaultX |
+| `VAULTX_PUBLIC_URL` | `http(s)://<this host>:<port>` (Windows: `http://localhost:<port>`) | Address people use to open Vault-X |
 | `VAULTX_ADMIN_USER`, `VAULTX_ADMIN_EMAIL`, `VAULTX_ADMIN_PASSWORD` | | Create this admin account without asking, on a new install (Linux) |
 | `NONINTERACTIVE` | | `1`: no questions: install Docker when it is missing, take the next free port, set up HTTPS unless `VAULTX_HTTPS=0` (Linux) |
 | `VAULTX_SKIP_CHECKS` | | `1`: continue below the minimum requirements |
@@ -148,7 +148,7 @@ The Bitwarden apps, passkeys and the web vault need HTTPS. There are two ways:
   command with `bash -s -- --https` (also on an existing install). The installer makes a
   certificate with openssl in `/opt/vaultx/tls` (valid 10 years, for the host name, every IP address
   of the machine and `VAULTX_TLS_NAMES`) and adds a small nginx in `compose.override.yaml` that
-  serves VaultX on port 8443. It sets `VAULTX_PUBLIC_URL` to the https address and
+  serves Vault-X on port 8443. It sets `VAULTX_PUBLIC_URL` to the https address and
   `VAULTX_COOKIE_SECURE=true`. The browser warns once about the certificate; the Bitwarden apps
   need it trusted on the device. Your own certificate: put `vaultx.crt` and `vaultx.key` in
   `/opt/vaultx/tls`; the installer keeps it. `--renew-cert` makes a new self-signed one.
@@ -156,7 +156,7 @@ The Bitwarden apps, passkeys and the web vault need HTTPS. There are two ways:
 - **Your own reverse proxy** (for example Nginx Proxy Manager) with a real certificate: point it
   at port 8080, set `VAULTX_PUBLIC_URL=https://vault.example.com` and `VAULTX_COOKIE_SECURE=true`
   in `.env`, then run `docker compose up -d` in the install directory. Turn on HSTS in the proxy
-  (Nginx Proxy Manager: tab SSL, *HSTS Enabled*). VaultX itself sends the other security headers
+  (Nginx Proxy Manager: tab SSL, *HSTS Enabled*). Vault-X itself sends the other security headers
   and serves `/.well-known/security.txt`.
 
 ## Docker Compose by hand
@@ -178,12 +178,12 @@ builds the images from that checkout (with the same `.env` next to `compose.yaml
 ## Debian / LXC without Docker
 
 See [docs/debian-ct.md](https://github.com/jbogaert-labs/vaultx/blob/main/docs/debian-ct.md) in
-the repository: VaultX in `/opt/vaultx` with systemd and nginx. After the first
+the repository: Vault-X in `/opt/vaultx` with systemd and nginx. After the first
 `deploy/debian/update.sh` you can update with one click (see [Updating](updating.md)).
 
 ## Without Authentik
 
-VaultX works without Authentik: you log in with e-mail, master password and a second factor.
+Vault-X works without Authentik: you log in with e-mail, master password and a second factor.
 Authentik single sign-on, Nginx Proxy Manager and the other integrations can be added later under
 *Settings > Integrations*.
 
@@ -196,7 +196,7 @@ Make a [backup](backups.md) first if you may want your vault back.
 !!! danger "All data is gone after this"
     `down -v` deletes the database with every vault, note and setting. Only a backup brings it back.
 
-First stop VaultX and remove its containers, data and images, and only then delete the folder
+First stop Vault-X and remove its containers, data and images, and only then delete the folder
 (`docker compose` needs the files in it). As root, leave out sudo:
 
 ```bash

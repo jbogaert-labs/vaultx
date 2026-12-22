@@ -25,9 +25,10 @@ ICON_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; sandbox",
 }
 KNOWN_TTL = 60.0
-# How long a request waits for an icon that is not in the cache yet. After that it gets the neutral
+# How long a request waits for an icon that is not in the cache yet. Short: without HTTP/2 a browser has
+# six connections, and icons that wait must not hold up the rest of the page. After that it gets the neutral
 # fallback with a short cache time; the fetch goes on in the background and the next request has it.
-ROUTE_WAIT = 2.0
+ROUTE_WAIT = 0.3
 PENDING_MAX_AGE = 60
 
 
@@ -129,7 +130,8 @@ async def icon(domain: str, request: Request, settings: SettingsDep) -> Response
     if not done:
         return _fallback(PENDING_MAX_AGE, "pending")
     if found is None:
-        return _fallback()
+        # Fetching is paused (no outbound internet?): try again later instead of caching "no icon".
+        return _fallback(PENDING_MAX_AGE, "pending") if _cache(request).paused else _fallback()
     return Response(
         found.data,
         media_type=found.content_type,
@@ -138,8 +140,8 @@ async def icon(domain: str, request: Request, settings: SettingsDep) -> Response
 
 
 def icon_resolver(request: Request, db: AsyncSession, settings: Settings) -> IconFor:
-    """Voor Authentik (backlog 268): het publieke adres van het pictogram van een domein, enkel als VaultX
-    er echt een vond (niet het neutrale bolletje) en VaultX een https-adres heeft."""
+    """Voor Authentik (backlog 268): het publieke adres van het pictogram van een domein, enkel als Vault-X
+    er echt een vond (niet het neutrale bolletje) en Vault-X een https-adres heeft."""
 
     async def resolve(domain: str) -> str | None:
         base = settings.public_url.rstrip("/")

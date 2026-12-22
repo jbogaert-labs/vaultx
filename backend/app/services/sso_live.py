@@ -357,7 +357,7 @@ async def _run_checks(
             )
         else:
             why = err or f"HTTP {status}"
-            add("let_op", "app_down", _("App not reachable from VaultX ({why})", why=why), why=why)
+            add("let_op", "app_down", _("App not reachable from Vault-X ({why})", why=why), why=why)
 
 
 async def check_app(app: LiveApp, public_base: str, http: httpx.AsyncClient | None = None) -> dict[str, Any]:
@@ -454,16 +454,16 @@ async def plan_change(
         if not app.icon_known:
             raise InvalidOperationError(
                 _(
-                    "The VaultX token doesn't see this app in the Authentik application list, and so "
+                    "The Vault-X token doesn't see this app in the Authentik application list, and so "
                     "not its icon either"
                 )
             )
         if app.has_icon:
-            raise InvalidOperationError(_("This app already has an icon in Authentik; VaultX leaves that"))
+            raise InvalidOperationError(_("This app already has an icon in Authentik; Vault-X leaves that"))
         url = await vaultx_icon(app, icon_for)
         if url is None:
             raise InvalidOperationError(
-                _("VaultX knows no icon for this app (or VaultX has no https address, VAULTX_PUBLIC_URL)")
+                _("Vault-X knows no icon for this app (or Vault-X has no https address, VAULTX_PUBLIC_URL)")
             )
         steps.append(_("Icon: {url}", url=url))
         actions.append(("icon", url))
@@ -504,7 +504,7 @@ async def plan_change(
     if change.groups is not None and (not app.pk or not app.groups_known):
         raise InvalidOperationError(
             _(
-                "Changing groups isn't possible here: the VaultX Authentik token doesn't see the "
+                "Changing groups isn't possible here: the Vault-X Authentik token doesn't see the "
                 "application or its policy bindings (give the token read rights, or change the group "
                 "in Authentik)"
             )

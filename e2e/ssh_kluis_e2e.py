@@ -680,7 +680,7 @@ def agent_steps(page, ctx, client: PyClient, ui: str, shots: Path | None) -> Non
         r3 = httpx.put(f"{client.api}/api/ciphers/{nas}/delete", headers=client.headers)
         assert r3.status_code in (200, 204), r3.text
         agent.proc.send_signal(signal.SIGHUP)
-        agent.wait_for(r"Bijgewerkt uit VaultX: 3 sleutels \(weg: NAS sleutel\)")
+        agent.wait_for(r"Bijgewerkt uit Vault-X: 3 sleutels \(weg: NAS sleutel\)")
         assert "NAS sleutel" not in [c for _, c in ac.identities()]
         assert len(list((cfg / "keys").iterdir())) == 3
 
@@ -699,7 +699,7 @@ def agent_steps(page, ctx, client: PyClient, ui: str, shots: Path | None) -> Non
         assert r4.status == 200, r4.text()
         agent.proc.send_signal(signal.SIGHUP)
         assert agent.proc.wait(timeout=60) == 0, agent.output
-        assert "staat uit in VaultX" in agent.output, agent.output
+        assert "staat uit in Vault-X" in agent.output, agent.output
         assert not sock.exists()
         r5 = ctx.request.put(
             f"{ui}/api/v1/plugins",
@@ -926,6 +926,8 @@ def main() -> None:
             page.get_by_label("Herhaal master password").fill(PASSWORD)
             page.get_by_label("Ik begrijp").check()
             page.get_by_role("button", name="Kluis activeren").click()
+            # Activating opens the vault at once; lock it to go through unlocking below.
+            page.get_by_role("button", name="Vergrendelen", exact=True).click(timeout=30_000)
             expect(
                 page.get_by_role("heading", name="Kluis ontgrendelen")
             ).to_be_visible(timeout=30_000)

@@ -13,7 +13,7 @@ days, fine, does not expire.
 |-----|--------------|---------------|
 | Certificates of NPM hosts in use | instance administrator | Let's Encrypt: 14, 7 and 1 day ahead (NPM renews by itself around 30 days, so 14 days = renewing went wrong). Uploaded yourself: 30, 7 and 1 day. Expired = **urgent** (the site is down). |
 | Certificates in Authentik (*System > Certificates*) | instance administrator | only for what a provider (OAuth2, SAML, LDAP, proxy) or brand uses |
-| VaultX's API token in Authentik | instance administrator | if Authentik shows the expiry date (see below) |
+| Vault-X's API token in Authentik | instance administrator | if Authentik shows the expiry date (see below) |
 | API keys (`vxk_`, plugin *Dashboard API*) | the owner | about the keys of instance administrators |
 | Vault items with an expiry date | the owner | about the items of instance administrators |
 | Pending requests for emergency access to your vault (plugin *Emergency access*) | the owner of the vault | 1 day before access opens and when it is open (priority 5 if the trusted person may take over); [ntfy](ntfy.md) already reports the request itself. *Resolved* when you approve, refuse or revoke it. |
@@ -42,20 +42,20 @@ trash does not count.
   day 3 (warning), expired 4 (degraded), or 5 if the trusted person may take over your vault.
   Priorities below ntfy's minimum priority are not sent.
 - **Certificates** (NPM and Authentik) are infrastructure: ClusterForge reports those. The page does
-  show them, with *reported by ClusterForge*; only with `VAULTX_NTFY_INFRA` (VaultX without
-  ClusterForge) VaultX sends reminders about them itself (5 if a site with an expired certificate is
+  show them, with *reported by ClusterForge*; only with `VAULTX_NTFY_INFRA` (Vault-X without
+  ClusterForge) Vault-X sends reminders about them itself (5 if a site with an expired certificate is
   down).
 - **Renewed** (a later expiry date): one notification *Resolved: ...* with the new date. **Gone** (key
   revoked, item deleted, certificate no longer in use): also *Resolved*.
-- Every hour one node checks everything. If Authentik is down, VaultX decides nothing about the
-  Authentik rows (no false *Resolved*). If ntfy is not set, VaultX remembers nothing either: the
+- Every hour one node checks everything. If Authentik is down, Vault-X decides nothing about the
+  Authentik rows (no false *Resolved*). If ntfy is not set, Vault-X remembers nothing either: the
   reminders come as soon as ntfy works.
 - The notification only says what expires (certificate name, name of the API key) and where you renew
   it, never a person, email address or token.
 
-## VaultX's Authentik token
+## Vault-X's Authentik token
 
-VaultX looks for its own token: it asks Authentik who it is (`/core/users/me/`), which API tokens that
+Vault-X looks for its own token: it asks Authentik who it is (`/core/users/me/`), which API tokens that
 account has, and compares their key (`view_key`, allowed for your own tokens). Found and *expiring*
 ticked: that date. If it does not expire, it says "does not expire". If the token may not read that
 (or it is a token of another account), it says why, without reminders. You set a new token in
@@ -63,8 +63,8 @@ ticked: that date. If it does not expire, it says "does not expire". If the toke
 
 ## What is not in it
 
-- The token of media and the ntfy token: only media or ntfy itself knows their expiry date.
-- Devices of VaultX Sync and other Bitwarden apps: their tokens don't expire, you sign them out in
+- The token of HomeCloud-X and the ntfy token: only HomeCloud-X or ntfy itself knows their expiry date.
+- Devices of Vault-X Sync and other Bitwarden apps: their tokens don't expire, you sign them out in
   *Notes* or *My vault > Apps, devices and security*.
 
 ## In the database

@@ -140,7 +140,7 @@ async def as_vaultx(url: str, token: str, member_pk: int) -> None:
         except AuthentikError as exc:
             assert exc.status == 403, (exc.status, exc.message)
         else:
-            raise AssertionError("herstellink gelukt met enkel de rol VaultX")
+            raise AssertionError("herstellink gelukt met enkel de rol Vault-X")
         print("    Herstellink: geweigerd zonder de rol VaultX herstellink")
 
 
@@ -188,7 +188,7 @@ def main() -> None:
         print(f"    rol {name}: precies de {len(rights)} rechten uit het bestand")
     group = ak.one("/core/groups/", name=SA)
     assert group is not None and group["roles"] == [roles["VaultX"]["pk"]], group
-    print(f"    groep {SA} met enkel de rol VaultX")
+    print(f"    groep {SA} met enkel de rol Vault-X")
 
     step("Wat VaultX doet, met het token van het serviceaccount")
     user, token = sa_token(ak)
@@ -222,7 +222,7 @@ def main() -> None:
     # Opruimen: groep en app van deze test (de blueprint zelf mag blijven).
     for g in ak.get("/core/groups/", search=SUFFIX):
         ak.c.delete(f"/core/groups/{g['pk']}/")
-    print("OK: de rechten van VaultX in Authentik kloppen")
+    print("OK: de rechten van Vault-X in Authentik kloppen")
 
 
 if __name__ == "__main__":

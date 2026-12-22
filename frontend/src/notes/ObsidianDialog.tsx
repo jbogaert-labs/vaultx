@@ -82,7 +82,7 @@ export function ObsidianDialog({ open, onClose }: { open: boolean; onClose: () =
   });
   const latest = manifest.data?.version;
   return (
-    <Modal title="Obsidian: VaultX Sync" open={open} onClose={onClose}>
+    <Modal title="Obsidian: Vault-X Sync" open={open} onClose={onClose}>
       <p>
         {t("notesUi.obsidianDialog.useObsidianAsEditorWith")}
       </p>

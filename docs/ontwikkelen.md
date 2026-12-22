@@ -1,4 +1,4 @@
-# Developing VaultX
+# Developing Vault-X
 
 Building it yourself, the repository structure, developing and testing, and the main design
 choices. Used to be in README.nl.md. Short version: [CONTRIBUTING.md](../CONTRIBUTING.md).

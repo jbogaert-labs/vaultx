@@ -1,4 +1,4 @@
-"""VaultX Invuller: een pagina bewaren in Links (backlog 211), met het token van de extensie.
+"""Vault-X Invuller: een pagina bewaren in Links (backlog 211), met het token van de extensie.
 
 Dezelfde links als in de webinterface (/api/v1/links), maar met het kluis-token van de Invuller in
 plaats van de sessie van de browser: zo werkt het ook met enkel de lokale login (zonder Authentik) en
@@ -48,7 +48,7 @@ def _out(link: Link) -> InvullerLink:
 @router.post(
     "/lookup",
     response_model=InvullerLookup,
-    summary="VaultX Invuller: is this address already in Links? With the collections and tags for the form",
+    summary="Vault-X Invuller: is this address already in Links? With the collections and tags for the form",
 )
 async def lookup(body: InvullerLookupIn, c: Caller, db: DbSession) -> InvullerLookup:
     svc = LinksService(db)
@@ -68,12 +68,12 @@ async def lookup(body: InvullerLookupIn, c: Caller, db: DbSession) -> InvullerLo
     "",
     response_model=InvullerLink,
     status_code=status.HTTP_201_CREATED,
-    summary="VaultX Invuller: save a page to Links",
+    summary="Vault-X Invuller: save a page to Links",
 )
 async def create(body: LinkIn, c: Caller, db: DbSession) -> InvullerLink:
     return _out(await LinksService(db).create(_principal(c), body, via="invuller"))
 
 
-@router.patch("/{link_id}", response_model=InvullerLink, summary="VaultX Invuller: update a link")
+@router.patch("/{link_id}", response_model=InvullerLink, summary="Vault-X Invuller: update a link")
 async def update(link_id: UUID, body: LinkUpdate, c: Caller, db: DbSession) -> InvullerLink:
     return _out(await LinksService(db).update(_principal(c), link_id, body))

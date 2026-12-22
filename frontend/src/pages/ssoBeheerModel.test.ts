@@ -73,8 +73,8 @@ describe("teksten in de taal van de gebruiker (webcheck 13/12)", () => {
     const ok = check("app_ok", "App bereikbaar (app.example.com, HTTP 200)", { host: "app.example.com", status: 200 });
     expect(checkText(en, ok)).toBe("App reachable (app.example.com, HTTP 200)");
     expect(checkText(nl, ok)).toBe(ok.message);
-    const bad = check("app_down", "App niet bereikbaar vanaf VaultX (ongeldig adres)", { why: "ongeldig adres" });
-    expect(checkText(en, bad)).toBe("App not reachable from VaultX (invalid address)");
+    const bad = check("app_down", "App niet bereikbaar vanaf Vault-X (ongeldig adres)", { why: "ongeldig adres" });
+    expect(checkText(en, bad)).toBe("App not reachable from Vault-X (invalid address)");
     expect(checkText(nl, bad)).toBe(bad.message);
   });
 

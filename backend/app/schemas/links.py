@@ -278,14 +278,14 @@ class LinkMergeResult(BaseModel):
 
 
 class InvullerLookupIn(BaseModel):
-    """Backlog 211: VaultX Invuller vraagt of de pagina al in Links staat (POST: het adres van de
+    """Backlog 211: Vault-X Invuller vraagt of de pagina al in Links staat (POST: het adres van de
     pagina komt zo niet in de logs van de webserver)."""
 
     url: str = Field(min_length=1, max_length=MAX_URL)
 
 
 class InvullerLink(BaseModel):
-    """Een link zoals VaultX Invuller hem toont en bewerkt (geen archieven of tekst)."""
+    """Een link zoals Vault-X Invuller hem toont en bewerkt (geen archieven of tekst)."""
 
     id: UUID
     url: str
@@ -417,7 +417,7 @@ class OpmlSkipped(BaseModel):
 
 
 class OpmlImportOut(BaseModel):
-    added: int = Field(description="VaultX now follows this many feeds; they're fetched within 5 minutes")
+    added: int = Field(description="Vault-X now follows this many feeds; they're fetched within 5 minutes")
     skipped: list[OpmlSkipped]
     collections_created: int
 
@@ -445,7 +445,7 @@ class LinkCheckSummary(BaseModel):
 
     kapot: int
     onbereikbaar: int = Field(description="Not yet unreachable three times in a row")
-    overgeslagen: int = Field(description="Addresses VaultX doesn't fetch (LAN, no http or https)")
+    overgeslagen: int = Field(description="Addresses Vault-X doesn't fetch (LAN, no http or https)")
     nagekeken: int
     links: int
 

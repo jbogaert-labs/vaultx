@@ -513,7 +513,7 @@ class VaultAuthService:
                 details={"reason": _("user deactivated"), "client": device_type_name(device_type)},
             )
             await self.db.commit()
-            raise IdentityError("invalid_grant", _("Your VaultX account is deactivated."), "user_disabled")
+            raise IdentityError("invalid_grant", _("Your Vault-X account is deactivated."), "user_disabled")
 
         device = await self.devices.by_identifier(account.user_id, device_identifier)
         remember_token: str | None = None
@@ -706,7 +706,7 @@ class VaultAuthService:
                 details={**details, "reason": _("user deactivated")},
             )
             await self.db.commit()
-            raise IdentityError("invalid_grant", _("Your VaultX account is deactivated."), "user_disabled")
+            raise IdentityError("invalid_grant", _("Your Vault-X account is deactivated."), "user_disabled")
         device = await self.devices.by_identifier(account.user_id, device_identifier)
         return await self._issue(
             account,
@@ -905,7 +905,7 @@ class VaultAuthService:
                 details={**details, "reason": _("user deactivated")},
             )
             await self.db.commit()
-            raise IdentityError("invalid_grant", _("Your VaultX account is deactivated."), "user_disabled")
+            raise IdentityError("invalid_grant", _("Your Vault-X account is deactivated."), "user_disabled")
 
         device = await self.devices.by_identifier(account.user_id, device_identifier)
         remember_token: str | None = None
@@ -1042,7 +1042,7 @@ class VaultAuthService:
                 details={**details, "reason": _("user deactivated")},
             )
             await self.db.commit()
-            raise IdentityError("invalid_grant", _("Your VaultX account is deactivated."), "user_disabled")
+            raise IdentityError("invalid_grant", _("Your Vault-X account is deactivated."), "user_disabled")
 
         device = await self.devices.by_identifier(account.user_id, device_identifier)
         remember_token: str | None = None
@@ -1160,7 +1160,7 @@ class VaultAuthService:
                 details={**details, "reason": _("user deactivated")},
             )
             await self.db.commit()
-            raise IdentityError("invalid_grant", _("Your VaultX account is deactivated."), "user_disabled")
+            raise IdentityError("invalid_grant", _("Your Vault-X account is deactivated."), "user_disabled")
         wrapped = cred.wrapped_user_key
         device = await self.devices.by_identifier(account.user_id, device_identifier)
         grant = await self._issue(

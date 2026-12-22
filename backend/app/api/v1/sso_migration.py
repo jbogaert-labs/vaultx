@@ -114,7 +114,7 @@ async def set_status(org_id: UUID, app_id: UUID, data: SsoStatusIn, p: CurrentPr
 
 
 @router.post(
-    base + "/preview", response_model=SsoPlanOut, summary="Dry run: what VaultX would do; changes nothing"
+    base + "/preview", response_model=SsoPlanOut, summary="Dry run: what Vault-X would do; changes nothing"
 )
 async def preview(org_id: UUID, app_id: UUID, data: SsoRequestIn, p: CurrentPrincipal, svc: SsoDep):
     return _plan_out(await svc.preview(p, org_id, app_id, _req(data)))
@@ -132,7 +132,7 @@ async def apply(org_id: UUID, app_id: UUID, data: SsoRequestIn, p: CurrentPrinci
 @router.post(
     base + "/rollback/preview",
     response_model=SsoPlanOut,
-    summary="Dry run of rolling back SSO: what VaultX removes in Authentik or NPM",
+    summary="Dry run of rolling back SSO: what Vault-X removes in Authentik or NPM",
 )
 async def rollback_preview(org_id: UUID, app_id: UUID, p: CurrentPrincipal, svc: SsoDep):
     return _plan_out(await svc.rollback_preview(p, org_id, app_id))

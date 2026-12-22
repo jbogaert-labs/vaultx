@@ -38,7 +38,7 @@ describe("versies", () => {
   });
 });
 
-describe("apparaten met VaultX Invuller", () => {
+describe("apparaten met Vault-X Invuller", () => {
   const base = { type: 2, type_name: "Chrome-extensie", created_at: "2026-12-01T00:00:00Z", revoked_at: null };
   const devices: VaultDevice[] = [
     {

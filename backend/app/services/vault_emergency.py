@@ -101,7 +101,7 @@ class EmergencyService:
     def _need_session(p: Principal) -> None:
         if p.auth_method != "session":
             raise PermissionDeniedError(
-                _("You only manage emergency access logged in to VaultX, not with an API key.")
+                _("You only manage emergency access logged in to Vault-X, not with an API key.")
             )
 
     async def _account(self, user_id: UUID) -> VaultAccount:

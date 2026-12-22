@@ -230,7 +230,7 @@ code{font:10pt ui-monospace,monospace;word-break:break-all}td{padding:.2em .8em 
 <h1>${k("heading")}</h1>
 <p>${k("made", { date: opts.today })}</p>
 <table>
-<tr><td>VaultX</td><td>${esc(opts.url)}</td></tr>
+<tr><td>Vault-X</td><td>${esc(opts.url)}</td></tr>
 <tr><td>${k("account")}</td><td>${esc(opts.email)}</td></tr>
 <tr><td>${k("fileOnUsb")}</td><td>${file}</td></tr>
 <tr><td>${k("contents")}</td><td>${contents}</td></tr>

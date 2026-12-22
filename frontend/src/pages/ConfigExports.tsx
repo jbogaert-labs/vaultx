@@ -66,42 +66,44 @@ export function ConfigExportsPage() {
         {items.length === 0 ? (
           <Empty>{t("configsUi.configExports.noExportYetClickExport")}</Empty>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>{t("configsUi.configExports.when")}</th>
-                <th>{t("configsUi.configExports.kind")}</th>
-                <th>Status</th>
-                <th>{t("configsUi.configExports.contents")}</th>
-                <th><span className="sr-only">{t("configsUi.configExports.actions")}</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((e) => {
-                const st = STATUS[e.status] ?? STATUS.running;
-                return (
-                  <tr key={e.id}>
-                    <td>{formatDate(e.created_at)}</td>
-                    <td>{e.trigger === "nightly" ? "nachtelijk" : "handmatig"}</td>
-                    <td>
-                      <Badge tone={st.tone} title={e.errors.join("\n")}>
-                        {st.label}
-                      </Badge>
-                      {e.errors.length > 0 && <div className="small muted">{e.errors[0]}</div>}
-                    </td>
-                    <td className="small">{counts(e)}</td>
-                    <td>
-                      {e.status !== "running" && (
-                        <a className="btn btn-ghost" href={`/api/v1/config-exports/${e.id}/download`}>
-                          {t("configsUi.configExports.download")}
-                        </a>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{t("configsUi.configExports.when")}</th>
+                  <th>{t("configsUi.configExports.kind")}</th>
+                  <th>Status</th>
+                  <th>{t("configsUi.configExports.contents")}</th>
+                  <th><span className="sr-only">{t("configsUi.configExports.actions")}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((e) => {
+                  const st = STATUS[e.status] ?? STATUS.running;
+                  return (
+                    <tr key={e.id}>
+                      <td>{formatDate(e.created_at)}</td>
+                      <td>{e.trigger === "nightly" ? "nachtelijk" : "handmatig"}</td>
+                      <td>
+                        <Badge tone={st.tone} title={e.errors.join("\n")}>
+                          {st.label}
+                        </Badge>
+                        {e.errors.length > 0 && <div className="small muted">{e.errors[0]}</div>}
+                      </td>
+                      <td className="small">{counts(e)}</td>
+                      <td>
+                        {e.status !== "running" && (
+                          <a className="btn btn-ghost" href={`/api/v1/config-exports/${e.id}/download`}>
+                            {t("configsUi.configExports.download")}
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </>

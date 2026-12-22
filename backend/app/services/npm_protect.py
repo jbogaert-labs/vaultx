@@ -258,7 +258,7 @@ def _common_checks(plan: Plan, host: dict[str, Any]) -> None:
             "nginx_offline",
             _(
                 "NPM already reports an nginx error for this host. Fix that in NPM first; otherwise "
-                "VaultX can't tell whether its change works."
+                "Vault-X can't tell whether its change works."
             ),
         )
 
@@ -285,10 +285,10 @@ def has_forward_auth(host: dict[str, Any]) -> bool:
 
 
 SELF_MESSAGE = N_(
-    "This is VaultX itself. With Authentik forward auth in front, the Bitwarden extension, the "
+    "This is Vault-X itself. With Authentik forward auth in front, the Bitwarden extension, the "
     "apps and unlocking the web vault no longer work (their requests are redirected to "
-    "Authentik). VaultX signs in through Authentik itself (OIDC); don't put forward auth in front "
-    "of VaultX."
+    "Authentik). Vault-X signs in through Authentik itself (OIDC); don't put forward auth in front "
+    "of Vault-X."
 )
 
 
@@ -307,7 +307,7 @@ def plan_protect(host: dict[str, Any], outpost_url: str | None, own: Iterable[st
         )
         return plan
     if is_managed(host):
-        plan.block("already_managed", _("VaultX has already protected this host with Authentik."))
+        plan.block("already_managed", _("Vault-X has already protected this host with Authentik."))
         return plan
 
     host_cfg = host.get("advanced_config") or ""
@@ -321,7 +321,7 @@ def plan_protect(host: dict[str, Any], outpost_url: str | None, own: Iterable[st
         plan.block(
             "already_protected",
             _(
-                "This host has already been protected with Authentik by hand. VaultX leaves that "
+                "This host has already been protected with Authentik by hand. Vault-X leaves that "
                 "config alone."
             ),
         )
@@ -339,7 +339,7 @@ def plan_protect(host: dict[str, Any], outpost_url: str | None, own: Iterable[st
         plan.block(
             "custom_root_location",
             _(
-                "Advanced contains its own 'location /'. VaultX can't set a custom location '/' next "
+                "Advanced contains its own 'location /'. Vault-X can't set a custom location '/' next "
                 "to it; first move that config to a custom location in NPM."
             ),
         )
@@ -356,9 +356,9 @@ def plan_protect(host: dict[str, Any], outpost_url: str | None, own: Iterable[st
             ),
         )
     if not all(balanced(c) for c in (host_cfg, *(loc.get("advanced_config") or "" for loc in locations))):
-        plan.block("syntax", _("The existing config has unbalanced braces; VaultX doesn't change it."))
+        plan.block("syntax", _("The existing config has unbalanced braces; Vault-X doesn't change it."))
     if any(not isinstance(loc.get("path"), str) for loc in locations):
-        plan.block("location_invalid", _("A custom location has no path; VaultX doesn't change this host."))
+        plan.block("location_invalid", _("A custom location has no path; Vault-X doesn't change this host."))
     if plan.blocked:
         return plan
 
@@ -446,14 +446,16 @@ def plan_unprotect(host: dict[str, Any]) -> Plan:
     plan.after = _snapshot(host)
     _common_checks(plan, host)
     if not is_managed(host):
-        plan.block("not_managed", _("This host has no VaultX Authentik config."))
+        plan.block("not_managed", _("This host has no Vault-X Authentik config."))
     if plan.blocked:
         return plan
 
     host_cfg = host.get("advanced_config") or ""
     if has_block(host_cfg):
         plan.after["advanced_config"] = strip_block(host_cfg)
-        plan.steps.append(_("Advanced of the host: remove the VaultX block (outpost location and redirect)."))
+        plan.steps.append(
+            _("Advanced of the host: remove the Vault-X block (outpost location and redirect).")
+        )
     new_locations: list[dict[str, Any]] = []
     for loc in _locations(host):
         loc = sanitize_location(loc)
@@ -463,17 +465,17 @@ def plan_unprotect(host: dict[str, Any]) -> Plan:
             cfg = HEADER_LOGIN_RE.sub("", cfg)
             loc["advanced_config"] = cfg
             plan.steps.append(
-                _("Custom location '{value}': remove VaultX header login.", value=loc.get("path"))
+                _("Custom location '{value}': remove Vault-X header login.", value=loc.get("path"))
             )
         if CREATED_MARK in cfg and not strip_block(cfg).strip():
             plan.steps.append(
-                _("Remove custom location '{value}' that VaultX created.", value=loc.get("path"))
+                _("Remove custom location '{value}' that Vault-X created.", value=loc.get("path"))
             )
             continue
         if has_block(cfg):
             loc["advanced_config"] = strip_block(cfg)
             plan.steps.append(
-                _("Custom location '{value}': remove VaultX auth_request.", value=loc.get("path"))
+                _("Custom location '{value}': remove Vault-X auth_request.", value=loc.get("path"))
             )
         new_locations.append(loc)
     plan.after["locations"] = new_locations
@@ -493,7 +495,7 @@ def _check_syntax(plan: Plan) -> None:
         loc.get("advanced_config") or "" for loc in plan.after.get("locations") or []
     ]
     if not all(balanced(c) for c in configs):
-        plan.block("syntax", _("The new config has unbalanced braces; VaultX doesn't apply it."))
+        plan.block("syntax", _("The new config has unbalanced braces; Vault-X doesn't apply it."))
         plan.after = copy.deepcopy(plan.before)
 
 

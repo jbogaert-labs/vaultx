@@ -33,6 +33,8 @@ def activate(page: Page) -> None:
     page.get_by_label("Herhaal master password").fill(PASSWORD)
     page.get_by_label("Ik begrijp").check()
     page.get_by_role("button", name="Kluis activeren").click()
+    # Activating opens the vault at once; lock it to go through unlocking below.
+    page.get_by_role("button", name="Vergrendelen", exact=True).click(timeout=30_000)
     unlock(page)
 
 

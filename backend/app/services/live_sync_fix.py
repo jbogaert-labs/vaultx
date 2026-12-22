@@ -105,7 +105,7 @@ class LiveSyncFixService:
         if not serves_vaultx(host, own_hosts(self.settings)):
             raise InvalidOperationError(
                 _(
-                    "This proxy host doesn't serve VaultX (VAULTX_PUBLIC_URL or VAULTX_EXTRA_ORIGINS). "
+                    "This proxy host doesn't serve Vault-X (VAULTX_PUBLIC_URL or VAULTX_EXTRA_ORIGINS). "
                     "You change other hosts through Manage NPM."
                 )
             )

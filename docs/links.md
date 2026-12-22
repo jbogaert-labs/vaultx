@@ -1,7 +1,7 @@
 # Links (like Linkwarden)
 
 "Links" in the menu is a bookmark manager like [Linkwarden](https://linkwarden.app):
-you save links with a title, description and tags in collections, and VaultX keeps
+you save links with a title, description and tags in collections, and Vault-X keeps
 archived versions (screenshot, PDF, readable version, full page).
 
 This is the first part. What is still to come is at the bottom.
@@ -11,20 +11,20 @@ This is the first part. What is still to come is at the bottom.
 - **Collections**, nested as deep as you like, with a name, description and colour. You can move a
   collection through "Edit collection" (not into itself or one of its own
   subcollections). Deleting a collection takes its subcollections and their links along,
-  just as in Linkwarden; VaultX first asks for confirmation with the number of links.
+  just as in Linkwarden; Vault-X first asks for confirmation with the number of links.
 - **Links** with URL, title, description, collection (or "No collection") and tags.
   A star pins a link; "Pinned" shows them all.
 - **Tags**: click a tag to filter. Under "Tags > manage" you rename or delete
   a tag; renaming to an existing name merges the two.
 - **Search** in title, URL, description, tags, your highlights and the text of archived pages (a
-  readable copy VaultX kept itself, the text from a Linkwarden import or from an RSS feed).
+  readable copy Vault-X kept itself, the text from a Linkwarden import or from an RSS feed).
   Several words must all occur, each somewhere. In title, URL, description and tags
   part of a word is enough; in a page's text the start of a word (`dedup` finds
   *deduplication*, `plication` does not), with PostgreSQL full-text: even with thousands of saved pages
-  that stays fast. If VaultX finds the word in the text, the link shows **the snippet of text
+  that stays fast. If Vault-X finds the word in the text, the link shows **the snippet of text
   around the hit**, with the search word marked. An address in the text stays one word
   (`vaultx.example` finds *vaultx.example.com*), a hyphen does not (`e-mail`). A single letter only searches
-  the text as a whole word. VaultX searches the first 100,000 characters of a page (a long
+  the text as a whole word. Vault-X searches the first 100,000 characters of a page (a long
   article fits easily). Sort by date or name.
 - **Quick switcher (Ctrl+O, ⌘O on Mac)**, as in Notes, the Configs vault and the web vault: type
   part of the title (letters in order are enough), the address or a tag and press Enter; the link
@@ -51,17 +51,17 @@ This is the first part. What is still to come is at the bottom.
 
 Links are not end-to-end encrypted like the vault and the notes: archiving, searching
 the text, RSS and secret share links only work if the server can read the URL and the text.
-They belong to your VaultX account, not to your vault, and are only visible to you
+They belong to your Vault-X account, not to your vault, and are only visible to you
 (except a collection you share yourself, see below). Creating, deleting, collections, tags and imports are in the
 audit log (`links.*`).
 
 ## RSS feeds (plugin `links-rss`)
 
 As in Linkwarden you follow RSS and Atom feeds per collection. The plugin is **off by default**:
-on means VaultX fetches those feeds from the internet itself (*Settings > Plugins* >
+on means Vault-X fetches those feeds from the internet itself (*Settings > Plugins* >
 *RSS feeds in Links*). Then the **RSS feeds** button is at the bottom of the Links sidebar.
 
-- Paste the address of the feed, or simply of the site: VaultX then looks for the feed the page points to
+- Paste the address of the feed, or simply of the site: Vault-X then looks for the feed the page points to
   (`<link rel="alternate" type="application/rss+xml">`). Choose the collection and click **Follow**.
 - When you follow, the **5 newest items** go into the collection at once, then every hour what is
   new (at most 50 at a time). Every item becomes a regular link with tag `#rss`, with the title, a
@@ -69,15 +69,15 @@ on means VaultX fetches those feeds from the internet itself (*Settings > Plugin
 - A link you delete does not come back. An address you already have as a link is not added
   again.
 - Per feed you see when it was fetched and what it gave. If it fails (e.g. *the server answered HTTP
-  500*), the reason is shown and VaultX waits longer for the next attempt: 2, 4, 8 ... hours,
+  500*), the reason is shown and Vault-X waits longer for the next attempt: 2, 4, 8 ... hours,
   at most 24. **Fetch now** works every 30 seconds.
 - **Unfollow** leaves the links. Deleting a collection also removes its feeds.
 - RSS 2.0 (and 0.9x), RSS 1.0 (RDF) and Atom 1.0. At most 100 feeds per user.
 
-Security: VaultX fetches a feed with the same secured fetch as the website icons. The
+Security: Vault-X fetches a feed with the same secured fetch as the website icons. The
 address is resolved and checked right before connecting, also after every redirect: only
 public addresses or your own apps from NPM and the catalogue. An **administrator** may also follow a feed on the
-LAN. At most 2 MB, 10 seconds and 3 redirects; VaultX refuses XML with custom entities
+LAN. At most 2 MB, 10 seconds and 3 redirects; Vault-X refuses XML with custom entities
 (no XML bombs), and HTML from a feed becomes plain text (no scripts). A feed address sometimes contains
 a personal key: the audit log (`links.feed.*`) and the server log only show the host.
 
@@ -91,33 +91,33 @@ At the bottom of the **RSS feeds** dialog is *From another reader (OPML)* (backl
   NetNewsWire, ...), choose the file and the collection, and click **Import**. With *Keep folders from the
   file* (on by default) every folder becomes a subcollection of that collection; an existing
   subcollection with the same name is reused. Off, everything goes into the chosen collection.
-- VaultX does not fetch the feeds at once: they are ready for the next round, **within 5 minutes**, and
+- Vault-X does not fetch the feeds at once: they are ready for the next round, **within 5 minutes**, and
   the first time only the **5 newest items** come in, just as with *Follow*. That way a large
   file does not flood your collections.
 - Skipped, with the reason: a feed you already follow in that collection (also twice in
   the same file), an address that is not http(s) and what falls above 100 feeds. For feeds that
-  do not fit, VaultX creates no empty collections.
+  do not fit, Vault-X creates no empty collections.
 - **Export my feeds (OPML)** gives all your feeds in one OPML file (2.0), per collection a folder
   with its path (e.g. *News / Tech*), to read into another reader. The file contains the full
   feed addresses, including a personal key if there is one: keep it to yourself.
-- At most 1 MB and 2000 lines; VaultX refuses XML with custom entities. The audit log only has
+- At most 1 MB and 2000 lines; Vault-X refuses XML with custom entities. The audit log only has
   counts (`links.feed.import`, `links.feed.export`), never addresses.
 
 ## Keeping a readable copy (plugin `links-archief`)
 
 As in Linkwarden you keep a **readable copy** of a link: the page's text without
-menus, ads, scripts or images. You read it in VaultX, even when the site has disappeared or
+menus, ads, scripts or images. You read it in Vault-X, even when the site has disappeared or
 changed, and the Links search field also finds words from that text. The plugin is **off by
-default**: on means VaultX fetches those pages itself (*Settings > Plugins* > *Readable copy in
+default**: on means Vault-X fetches those pages itself (*Settings > Plugins* > *Readable copy in
 Links*).
 
-- A link without a copy has the button **Keep copy**. VaultX fetches the page at once; then
+- A link without a copy has the button **Keep copy**. Vault-X fetches the page at once; then
   the link shows **Readable**. If the link had no title yet, it gets the page's.
 - In the readable version you see when it was saved, and you can **Save again** (the page
   changed) or **Delete copy** (the text to search in goes too). You replace a copy from
   a Linkwarden import the same way.
 - At the bottom of the sidebar, **Readable copies**: keep new links automatically? *No* (default),
-  *Links I add myself* (in Links or through the API) or *Also links from RSS feeds*. An import (Linkwarden, bookmarks, Raindrop.io, Pocket) keeps nothing by itself. VaultX keeps those links in
+  *Links I add myself* (in Links or through the API) or *Also links from RSS feeds*. An import (Linkwarden, bookmarks, Raindrop.io, Pocket) keeps nothing by itself. Vault-X keeps those links in
   the background, at most 20 per minute; until then they show *Being saved…*. If it fails,
   it tries again after 10 minutes and after an hour; after that the link shows the reason (*Save again*) and
   under Readable copies you can **retry** all failed ones.
@@ -125,19 +125,19 @@ Links*).
 What stays: headings, paragraphs, lists, quotes, code, tables, definitions, figure captions and
 links (absolute, only http, https and mailto). What goes: scripts, styles, forms, buttons,
 iframes, video, images, navigation, sidebars, footers, comments and share buttons, and all
-attributes except a link's address. VaultX finds the article like Firefox's reader view
+attributes except a link's address. Vault-X finds the article like Firefox's reader view
 (Readability, which Linkwarden uses too): every paragraph gives points to the block it is
 in, a block with many links loses points, and the block with the most points is the article. The
 copy has the same format as the one from Linkwarden and the web interface sanitises it once more when
-showing it. A page that only loads its content with JavaScript has no readable text: VaultX
-says so then. VaultX does not keep a PDF or image (only HTML and text).
+showing it. A page that only loads its content with JavaScript has no readable text: Vault-X
+says so then. Vault-X does not keep a PDF or image (only HTML and text).
 
 Security: the same secured fetch as the RSS feeds and the website icons. Only public
 addresses or your own apps from NPM and the catalogue; an **administrator** may also keep a page on the LAN.
-If one of your own apps redirects to another host (the Authentik sign-in page), VaultX
+If one of your own apps redirects to another host (the Authentik sign-in page), Vault-X
 keeps nothing: no cookies or credentials go along, so you would only get the sign-in page.
 At most 2 MB per page (a larger one: the start, with a notice), 10 seconds per step, 25 in
-total, 3 redirects. The site sees your VaultX server, not your browser. The audit log
+total, 3 redirects. The site sees your Vault-X server, not your browser. The audit log
 (`links.archive.*`) and the server log only show the host; what is kept in the background is not
 in the audit log. With several nodes one node keeps a link each time (an atomic claim).
 
@@ -145,7 +145,7 @@ in the audit log. With several nodes one node keeps a link each time (an atomic 
 
 Like Linkwarden's *highlights* you mark pieces of text in a **readable copy**, with a colour
 and a note. It works with every readable copy: from a Linkwarden import or from the
-`links-archief` plugin. The plugin is **on by default** (everything stays in VaultX); you can turn it off under
+`links-archief` plugin. The plugin is **on by default** (everything stays in Vault-X); you can turn it off under
 *Settings > Plugins* > *Highlights in Links*. Off = no highlights shown or created; what you
 highlighted is kept and is back when you turn the plugin on.
 
@@ -167,7 +167,7 @@ highlighted is kept and is back when you turn the plugin on.
   the found piece in the highlight's colour; clicking it opens the copy at that spot. The
   highlights stay findable without a copy too.
 
-VaultX keeps the highlighted piece itself, with what comes before and after it and roughly where it was.
+Vault-X keeps the highlighted piece itself, with what comes before and after it and roughly where it was.
 That way it finds a highlight again when you **save the copy again** and the text shifted. If the
 piece is no longer there, the highlight stays in the list, with *No longer found in this copy*. Without a
 copy (deleted) the highlights stay too: under Highlights it then says *no readable copy any more*
@@ -186,8 +186,8 @@ Linkwarden database brings your Linkwarden highlights along (see Importing).
 
 ## Finding broken links (plugin `links-controle`)
 
-Sites disappear or move. With this plugin VaultX checks **once a week** whether every link still
-answers. The plugin is **off by default**: on means VaultX visits those sites itself
+Sites disappear or move. With this plugin Vault-X checks **once a week** whether every link still
+answers. The plugin is **off by default**: on means Vault-X visits those sites itself
 (*Settings > Plugins* > *Find broken links*).
 
 - The Links sidebar then has **Broken**, with the count. At the top of that list it says how many of
@@ -208,14 +208,14 @@ When is a link broken?
 | An address on the LAN (for a regular user) or no http/https | not checked |
 
 If in a round none of at least three links that answered last time answers, it is
-VaultX's own network: that round does not count and VaultX tries again after an hour,
+Vault-X's own network: that round does not count and Vault-X tries again after an hour,
 for at most a day.
 
 Security and privacy: the same secured fetch as the readable copy, the RSS feeds and the
 website icons. Only public addresses or your own apps from NPM and the catalogue; an
-**administrator** also has links on the LAN checked. VaultX reads at most 16 kB of the answer and
-sends no cookies or credentials. The site sees your VaultX server's IP address (and the
-User-Agent *VaultX link check*), not your browser. At most 20 links per minute and 2 per site per
+**administrator** also has links on the LAN checked. Vault-X reads at most 16 kB of the answer and
+sends no cookies or credentials. The site sees your Vault-X server's IP address (and the
+User-Agent *Vault-X link check*), not your browser. At most 20 links per minute and 2 per site per
 round; with several nodes one node checks a link each time. Checking again by hand is in
 the audit log (`links.check`) with only the host and the outcome; the weekly round is not. Turning the plugin
 off stops the rounds and hides *Broken*; the state is kept until you turn it on again.
@@ -230,9 +230,9 @@ default**: on means anyone with such a link can read that collection (*Settings 
   link is valid (1 day, 7, 30 or 90 days or 1 year; never forever), whether the **subcollections**
   are included (also those added later) and optionally who it is for: only you see that label.
 - **Create secret link** shows the link, `https://vaultx.example.com/gedeeld#…`, with **Copy**.
-  **You see it once**: VaultX only keeps a hash (SHA-256) of the secret part. Lost it? Create
+  **You see it once**: Vault-X only keeps a hash (SHA-256) of the secret part. Lost it? Create
   a new one and revoke the old one. The link starts with the address from `VAULTX_PUBLIC_URL`, even if you
-  opened VaultX through the LAN.
+  opened Vault-X through the LAN.
 - Whoever opens the link sees, without signing in, the collection's name and description and per link
   the title, the address, the description, the tags and the date, with a search field (subcollections each
   under their own heading). Not: readable copies, screenshots or page text, the label or
@@ -292,10 +292,10 @@ Which image:
 
 1. the **preview image** (`preview`) from a Linkwarden import;
 2. or the image the page itself declares for a preview (`og:image` or `twitter:image`), which
-   VaultX keeps along with a **new readable copy** (plugin `links-archief`). With the same secured
+   Vault-X keeps along with a **new readable copy** (plugin `links-archief`). With the same secured
    fetch as the copy and the website icons, at most 512 KB and only PNG, JPEG or WebP, checked
    on content (no SVG). If that fails, the copy still succeeds, without an image; a previous
-   image then stays. *Save again* replaces it. If `links-kaarten` is off, VaultX fetches
+   image then stays. *Save again* replaces it. If `links-kaarten` is off, Vault-X fetches
    no image;
 3. otherwise the top of the **screenshot** from Linkwarden;
 4. otherwise the site's icon.
@@ -307,13 +307,13 @@ whether an image came along, not its address.
 
 A PDF or image you want to keep, such as an invoice, manual or photo of a
 rating plate, you keep as a **link without an address**, like the uploaded files in Linkwarden. The plugin
-is **on by default** (everything stays in VaultX); you can turn it off under *Settings > Plugins* >
+is **on by default** (everything stays in Vault-X); you can turn it off under *Settings > Plugins* >
 *Keep files in Links*.
 
 - **Add link** > **File**: choose the file, with a title (empty = the file name without
   extension), description, collection, tags and pinning as with a regular link. Or **drop** a
   file onto Links: that dialog then opens with the file already chosen.
-- A **PDF** or an image in **PNG, JPEG, WebP or GIF**, up to **100 MB**. VaultX looks at the
+- A **PDF** or an image in **PNG, JPEG, WebP or GIF**, up to **100 MB**. Vault-X looks at the
   content (the first bytes), not at the name or at what the browser says; it refuses anything else.
 - In the list it shows with 📄 or 🖼️ and the type and size (*PDF · 1.6 MB*) instead of a host.
   The **title opens the file** in a new tab (your browser's PDF viewer or image);
@@ -328,7 +328,7 @@ How uploading works: the browser sends the file in pieces of **768 KB** (a piece
 connection is retried twice), and then one request assembles the pieces in
 PostgreSQL. That way nginx's default limit (`client_max_body_size 1m`) is enough: **no extra
 nginx line** is needed, not in the ClusterForge nginx template either. An aborted upload
-(*Abort*, closing the dialog, an error) removes its pieces; whatever is left anyway, VaultX cleans up
+(*Abort*, closing the dialog, an error) removes its pieces; whatever is left anyway, Vault-X cleans up
 after half a day. One user can have at most 200 MB of pieces lying around at a time.
 
 The file is an archive of the link: a PDF as `pdf`, an image as `screenshot`. So it is
@@ -343,9 +343,9 @@ The audit log only has `bestand` (`pdf` or `afbeelding`, image) and the size wit
 After a few imports (Linkwarden, the bookmarks of two browsers) the same page is often in Links more than
 once. **Duplicates** in the sidebar shows the links that end up at the same address, per group with
 the collection, the date, the tags, the copies and the highlights of each link. The plugin is **on by
-default** (everything stays in VaultX); you can turn it off under *Settings > Plugins* > *Clean up duplicate links*.
+default** (everything stays in Vault-X); you can turn it off under *Settings > Plugins* > *Clean up duplicate links*.
 
-The same address means: equal after cleaning up. VaultX leaves out:
+The same address means: equal after cleaning up. Vault-X leaves out:
 
 - tracking codes: everything starting with `utm_`, and `fbclid`, `gclid`, `msclkid`, `mc_cid`, `mc_eid`,
   `igshid`, `yclid`, `_hsenc`, `mkt_tok`, Matomo's campaigns (`pk_campaign`, `mtm_source`, ...)
@@ -357,7 +357,7 @@ http and https count as the same address, as do the parameters in another order.
 host do not count, in the path they do (`/Docs` and `/docs` can be two pages); another
 parameter (`?id=1` and `?id=2`) or another host (`shop.example.com`) is another page.
 
-Per group you choose which link **stays**; VaultX suggests one: a pinned one, otherwise one in
+Per group you choose which link **stays**; Vault-X suggests one: a pinned one, otherwise one in
 a collection, otherwise the oldest. **Merge** (two clicks: *Sure?*) keeps that link's
 address, collection and date, and adds what the others have:
 
@@ -369,7 +369,7 @@ address, collection and date, and adds what the others have:
 - the reading state (plugin `links-leeslijst`): what you last did with one of them.
 
 Then the others go. All or nothing. **Merge all** does that for the first 200 groups
-with the suggestion; if there are more, VaultX says how many are left. In the audit log:
+with the suggestion; if there are more, Vault-X says how many are left. In the audit log:
 `links.merge` with the counts and only the host, never the address.
 
 ## Reading list (plugin `links-leeslijst`)
@@ -393,19 +393,19 @@ button at the top of the reading list), most recently read first.
   link that already has a reading state here keeps it. Merging **Duplicates** keeps what you last did
   with one of them.
 
-The plugin is **on by default** (everything stays in VaultX); you can turn it off under *Settings >
+The plugin is **on by default** (everything stays in Vault-X); you can turn it off under *Settings >
 Plugins* > *Reading list in Links*. Then you see no reading list and no buttons, but what was on it
 is kept. Putting on or off the reading list and reading do not go into the audit log (reading is not administration);
 a bulk action does, like the others (`links.bulk`).
 
 ## Bookmarks bar in Links (plugin `links-bladwijzerbalk`, experimental)
 
-With VaultX Invuller (from 0.9.15) your **browser's bookmarks bar is a collection in Links**, in both
+With Vault-X Invuller (from 0.9.15) your **browser's bookmarks bar is a collection in Links**, in both
 directions. A folder on the bar is a subcollection, a bookmark a link, in the same order.
 
-- **Turning it on**, per browser: click the VaultX icon > **Settings** > *Bookmarks bar in Links* >
+- **Turning it on**, per browser: click the Vault-X icon > **Settings** > *Bookmarks bar in Links* >
   **Sync the bookmarks bar with a collection in Links**. The extension then asks for permission for your
-  bookmarks. The first time VaultX creates the collection **Bookmarks bar** (*Bladwijzerbalk* in Dutch; you may rename it) and merges what
+  bookmarks. The first time Vault-X creates the collection **Bookmarks bar** (*Bladwijzerbalk* in Dutch; you may rename it) and merges what
   was already in Links and on the bar: nothing is lost, duplicates go in once.
 - **From the bar to Links**: what you add, rename, move or delete on the bar is in Links within a
   minute (half a minute after the change, and otherwise at every sync every 5 minutes).
@@ -415,20 +415,20 @@ directions. A folder on the bar is a subcollection, a bookmark a link, in the sa
 - In Links the collection shows *· Bookmarks bar*, and in that collection the list sorts by
   **Order of the bar** by default (the subfolders in the sidebar too).
 - Tags, description, readable copies, highlights and the reading state are not on the bar and stay with the
-  link, even if you rename the bookmark or drag it to another folder (VaultX recognises it by its address).
+  link, even if you rename the bookmark or drag it to another folder (Vault-X recognises it by its address).
 - **Only in the browser** stays what Links cannot keep: bookmarklets (`javascript:`), separators and
   Firefox smart folders (`place:`), internal pages (`chrome://`, `about:`) and folders without a name. They
   stay where they are; the popup says how many. A file in Links (link without an address) is
   not on the bar.
-- **Large deletions** wait for you, as with the VaultX profile: if a browser would remove at least 20 bookmarks
+- **Large deletions** wait for you, as with the Vault-X profile: if a browser would remove at least 20 bookmarks
   and more than half from Links (e.g. a new, empty profile), the popup first asks
   **Apply anyway** or **Restore from Links**.
 - **Deleting the collection** in Links removes nothing from the bar: at the next round the browser creates a new
   collection with what is on its bar.
-- If two browsers (or you in the web interface) write at the same time, VaultX refuses the second (409) and it merges
+- If two browsers (or you in the web interface) write at the same time, Vault-X refuses the second (409) and it merges
   again: no change is lost.
 
-With the **VaultX profile** as well: that then syncs the rest (other bookmarks, the Firefox menu, the settings)
+With the **Vault-X profile** as well: that then syncs the rest (other bookmarks, the Firefox menu, the settings)
 and leaves the bar to Links. The difference: the profile is end-to-end encrypted, Links is not. Like the rest
 of Links the server can read the addresses and titles of your bar; that is why search, tags and readable
 copies work on it. The audit log has one `links.bar.sync` row per round with changes, with counts and hosts,
@@ -448,12 +448,12 @@ first import the JSON export and later the database with the files.
 
 ### Linkwarden still runs: the export
 
-In Linkwarden: Settings > Data > Export Data. In VaultX: Links > Import >
+In Linkwarden: Settings > Data > Export Data. In Vault-X: Links > Import >
 Linkwarden export. Collections with their nesting, links, tags, pinned links and the
 original dates come along. Archived files and highlights are not in that
 export; for those there is the database import below. Uploaded files (a PDF or
 image as a link, without a URL) are not in it either: the import skips them and reports
-them; the database import brings them along. You import a VaultX export in the same place, with
+them; the database import brings them along. You import a Vault-X export in the same place, with
 the highlights included.
 
 ### Your browser's bookmarks
@@ -465,32 +465,32 @@ descriptions come along.
 
 ### Raindrop.io
 
-In Raindrop.io: Settings > Backups > Export > CSV. In VaultX: Links > Import >
+In Raindrop.io: Settings > Backups > Export > CSV. In Vault-X: Links > Import >
 Raindrop.io (.csv). Everything goes under the collection "Raindrop.io", with your collections as
 subcollections (a `/` in the folder becomes a subfolder, as Raindrop.io itself imports). What is in
-*Unsorted* goes into "Raindrop.io" itself; what is in the trash VaultX skips, with a
+*Unsorted* goes into "Raindrop.io" itself; what is in the trash Vault-X skips, with a
 notice saying how many. Tags, the note (or else the excerpt) as description and the date come
 along, and a favourite is pinned. Highlights have no position in the text in that export:
-VaultX puts them in the description under *Highlights from Raindrop.io*. VaultX does not fetch the image (`cover`):
+Vault-X puts them in the description under *Highlights from Raindrop.io*. Vault-X does not fetch the image (`cover`):
 if you keep a readable copy, the page's preview image comes along
 (see *Cards* above).
 
 ### Pocket
 
 Pocket e-mailed a zip with `part_000000.csv` (and more parts for a long list). Unpack it and
-choose all CSV files at once in Links > Import > Pocket (.csv): VaultX imports them one after
+choose all CSV files at once in Links > Import > Pocket (.csv): Vault-X imports them one after
 another and adds everything up. Everything goes into the collection "Pocket", with the tags and the date on which you
 saved it. With the *Reading list in Links* plugin on, what was unread goes on the reading list and
-what was archived under *Read*. Pocket did not keep when you read something: VaultX takes the
+what was archived under *Read*. Pocket did not keep when you read something: Vault-X takes the
 time of saving. If the reading list is off, the links come along without a reading state and the
 import says how many; turn the plugin on and import again, and the reading state is added after all.
 
-Chose the wrong one of the two? VaultX still reads the file correctly (Pocket has a
+Chose the wrong one of the two? Vault-X still reads the file correctly (Pocket has a
 `time_added` column) and says so in the notices. At most 100,000 links per file.
 
 ### Straight from the Linkwarden database
 
-When Linkwarden no longer runs but the PostgreSQL database is still there. VaultX only
+When Linkwarden no longer runs but the PostgreSQL database is still there. Vault-X only
 reads (read-only connection) and brings collections with nesting, links, tags, pinned
 links, dates and the saved page text along. With `--files` also the archives and the
 **uploaded files** (PDFs and images without a URL): those become a file in Links if the
@@ -500,10 +500,10 @@ collection is already there.
 
 Your **highlights** come along too, with their note: only those of the chosen
 Linkwarden user, and only if the *Highlights in Links* plugin is on (otherwise
-the import reports how many were skipped). The colour becomes VaultX's nearest: yellow, green,
+the import reports how many were skipped). The colour becomes Vault-X's nearest: yellow, green,
 blue, and red becomes pink. A Linkwarden without highlights simply gives none.
 
-On the VaultX server, as root:
+On the Vault-X server, as root:
 
 ```sh
 set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
@@ -514,7 +514,7 @@ DSN=postgresql://linkwarden@192.168.1.193:5433/linkwarden
 /opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --list-users
 # Only read and count
 /opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --from alex --dry-run
-# Import into your VaultX account (username or e-mail)
+# Import into your Vault-X account (username or e-mail)
 /opt/vaultx/venv/bin/python -m app.cli import-linkwarden --dsn $DSN --from alex --to alex \
   --files /path/to/linkwarden/data
 ```
@@ -522,13 +522,13 @@ DSN=postgresql://linkwarden@192.168.1.193:5433/linkwarden
 - `--from` is the Linkwarden user (id, username or e-mail); you may leave it out if there is
   only one user with collections.
 - `--files` is the folder Linkwarden uses as `STORAGE_FOLDER` (`data` by default, in
-  Docker usually the volume on `/data/data`). Copy that folder to the VaultX server first
-  (e.g. `rsync -a old-host:/path/linkwarden/data/ /root/linkwarden-data/`). VaultX looks for
+  Docker usually the volume on `/data/data`). Copy that folder to the Vault-X server first
+  (e.g. `rsync -a old-host:/path/linkwarden/data/ /root/linkwarden-data/`). Vault-X looks for
   the files at the path in the database (`archives/<collection>/<link>.pdf`,
   ...) and reports how many are missing. Linkwarden with S3 storage: download the bucket to
   a folder first.
-- If you only have a dump: restore it into a temporary database next to VaultX's first,
-  with the VaultX database user as owner, and point `--dsn` at it:
+- If you only have a dump: restore it into a temporary database next to Vault-X's first,
+  with the Vault-X database user as owner, and point `--dsn` at it:
 
   ```sh
   sudo -u postgres createdb -O vaultx linkwarden_old
@@ -550,19 +550,19 @@ command line.
 
 Compared with Linkwarden:
 
-2. VaultX archives further itself: the readable copy is there (plugin `links-archief`);
+2. Vault-X archives further itself: the readable copy is there (plugin `links-archief`);
    screenshot, PDF and full page need a headless Chromium. Searching the text with the
    snippet around the hit is there too, and cards with the page's image (plugin
    `links-kaarten`), and keeping files as a link (plugin `links-bestanden`).
-3. Sharing with other VaultX users and teams is there (plugin `links-samenwerken`), and a public
+3. Sharing with other Vault-X users and teams is there (plugin `links-samenwerken`), and a public
    read-only page through a secret link (plugin `links-delen`).
 4. Highlights in the readable version are there (plugin `links-markeringen`), also in *Export*,
    importing and the import from the Linkwarden database.
 
 ## Saving from the browser
 
-**VaultX Invuller** (VaultX's browser extension, from 0.9.5) replaces Linkwarden's
-browser extension: right-click > *VaultX* > *Save page in Links…* (or *Save link in Links…* on a
+**Vault-X Invuller** (Vault-X's browser extension, from 0.9.5) replaces Linkwarden's
+browser extension: right-click > *Vault-X* > *Save page in Links…* (or *Save link in Links…* on a
 link), or in the popup *Tab* > *Save in Links*. With collection, tags and the selected
 text as description; if the address is already there, the Invuller says so and you update that link. See
 [invuller.md](invuller.md#saving-in-links-095-plugin-links).
@@ -570,35 +570,35 @@ text as description; if the address is already there, the Invuller says so and y
 ### With the Linkwarden extension (plugin `links-linkwarden`)
 
 If you prefer Linkwarden's official browser extension (Chrome, Edge, Firefox, Safari), it
-also saves into VaultX. The plugin is **off by default** (on = a new way to write into Links with a
+also saves into Vault-X. The plugin is **off by default** (on = a new way to write into Links with a
 key); turn it on under *Settings > Plugins*. Then the Links sidebar has
 **Linkwarden extension**:
 
 1. Install the extension ([Chrome Web Store](https://chromewebstore.google.com/detail/linkwarden/pnidmkljnhbjfffciajlcpeldoljnidn),
    [Firefox](https://addons.mozilla.org/firefox/addon/linkwarden/)).
-2. In the extension's settings choose the method **API Key** and fill in your VaultX as address,
+2. In the extension's settings choose the method **API Key** and fill in your Vault-X as address,
    followed by `/api/linkwarden` (e.g. `https://vaultx.example.com/api/linkwarden`; the dialog
    shows the right address to copy).
 3. Create a **key** in the dialog (`vxl_…`, valid for 30 days to a year) and paste it into the
-   *API Key* field. You see it once; VaultX only keeps a hash.
+   *API Key* field. You see it once; Vault-X only keeps a hash.
 
 What works: saving a page with name, description, collection and tags (choose existing tags or
 type new ones), the context menu (*Add link to Linkwarden*, *Save all tabs to Linkwarden*), the
 badge on the button when a page is already in Links, and *Upload image from browser* (a screenshot of
 the page, PNG, up to 10 MB; goes with the link as a screenshot). The default collection *Unorganized*
 saves without a collection; another name saves into your top-level collection with that name,
-which VaultX creates if it does not exist yet (like Linkwarden).
+which Vault-X creates if it does not exist yet (like Linkwarden).
 
 What does not work: signing in with username and password (the extension then says *Invalid
 credentials*); the key is the only way, and it only works for these routes, never for your
 vault, notes or `/api/v1`. Signing out in the extension leaves the key valid: you revoke it in
-VaultX, in the same dialog.
+Vault-X, in the same dialog.
 
 The **Linkwarden phone app** is experimental and is marked as such in the *Linkwarden extension* dialog:
 it uses much more of the Linkwarden API (signing in with a password, the overview, reading,
-archives) and does not work with VaultX yet. Saving from your phone goes through VaultX as an app (below).
+archives) and does not work with Vault-X yet. Saving from your phone goes through Vault-X as an app (below).
 
-Linkwarden counts with numbers, VaultX with UUIDs: the number of a collection, tag or link in the
+Linkwarden counts with numbers, Vault-X with UUIDs: the number of a collection, tag or link in the
 extension is the first 6 bytes of the UUID. In the audit log a link that came in this way shows as
 *Add link: …, through the Linkwarden extension*, and a screenshot as *Upload a screenshot for a link*.
 On the nodes nginx lets 12 MB through for that upload (`deploy/debian/nginx-vaultx.conf`,
@@ -607,7 +607,7 @@ error, but the link itself is saved.
 
 ## Saving from your phone
 
-Install VaultX as an app (plugin `app-installeren`, see [app.md](app.md)); on Android VaultX
+Install Vault-X as an app (plugin `app-installeren`, see [app.md](app.md)); on Android Vault-X
 then appears under **Share**. Sharing a page opens *Add link* with address and title already filled in (the first
 `http(s)://` address from what the app shared). You save it yourself with *Add*; without an address in what
 you shared, the dialog says so. The browser opens `/links/delen?title=…&text=…&url=…` for this.
@@ -665,6 +665,6 @@ vxl_…`) under `/api/linkwarden/api/v1`: `GET /collections`, `GET /tags`, `GET 
 /archives/{n}?format=0|1|2` (multipart `file`), `GET /users/me`, `GET /config`, in Linkwarden's
 shape (`{"response": …}`, also on an error).
 
-For VaultX Invuller (with the extension's vault token, not the session): `POST
+For Vault-X Invuller (with the extension's vault token, not the session): `POST
 /api/vaultx/links/lookup` (`url`; returns the links with that address, at most 5, with `exact`, plus your
 collections and the most used tags), `POST /api/vaultx/links` and `PATCH /api/vaultx/links/{id}`.

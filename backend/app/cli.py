@@ -258,7 +258,7 @@ async def reset_account(
             raise VaultXError(
                 _(
                     (
-                        "The code is valid, but there is no unique VaultX account for {login}. Nothing was "
+                        "The code is valid, but there is no unique Vault-X account for {login}. Nothing was "
                         "changed."
                     ),
                     login=f"{request.login!r}",
@@ -401,7 +401,7 @@ async def _find_user(db, login: str) -> User:
         if name in {(u.username or "").lower(), (u.email or "").lower()}
     ]
     if len(matches) != 1:
-        raise VaultXError(_("No unique VaultX account found for {login}", login=f"{login!r}"))
+        raise VaultXError(_("No unique Vault-X account found for {login}", login=f"{login!r}"))
     return matches[0]
 
 
@@ -449,7 +449,7 @@ async def import_linkwarden(args: argparse.Namespace) -> int:
             print(_("  note: {w}", w=w))
         return 0
     if not args.to:
-        raise VaultXError(_("Give with --to the VaultX account (username or email) the links go to"))
+        raise VaultXError(_("Give with --to the Vault-X account (username or email) the links go to"))
     try:
         async with get_sessionmaker()() as db:
             await plugins.load(db)  # markeringen enkel als de plugin aan staat
@@ -510,14 +510,14 @@ def _print_account_reset(res: AccountReset) -> None:
     print(_("  Valid until:           {until} (reset again after that)", until=until))
     print()
     print(_("Give this password to the user in person. At the first login the user immediately picks"))
-    print(_("their own password; the temporary one gives no access to VaultX by itself."))
+    print(_("their own password; the temporary one gives no access to Vault-X by itself."))
     print()
     print(_("  - security keys for the password login removed: {login_keys}", login_keys=res.login_keys))
     print(
         _("  - two-step login of the vault (authenticator app, keys, recovery code): ")
         + (_("turned off") if res.vault_two_factor else _("was not on or deliberately kept"))
     )
-    print(_("  - VaultX sessions revoked: {sessions_revoked}", sessions_revoked=res.sessions_revoked))
+    print(_("  - Vault-X sessions revoked: {sessions_revoked}", sessions_revoked=res.sessions_revoked))
     if res.reactivated:
         print(_("  - the account was deactivated and is active again"))
     print()
@@ -793,7 +793,7 @@ async def ntfy_test() -> int:
         await ntfy.send(
             settings,
             ntfy.Message(
-                _("Test notification from VaultX"),
+                _("Test notification from Vault-X"),
                 _("Sent from node {value} with python -m app.cli ntfy-test.", value=socket.gethostname()),
                 ntfy.DEFAULT,
                 ("white_check_mark",),
@@ -844,7 +844,7 @@ async def media_command(args) -> int:  # type: ignore[no-untyped-def]
                 blob, header = media_sync.seal(payload, passphrase)
             else:
                 result = await media_sync.push(db, settings, actor)
-                print(_("To media: {id} ({size} bytes)", id=result["id"], size=result["size"]))
+                print(_("To HomeCloud-X: {id} ({size} bytes)", id=result["id"], size=result["size"]))
                 blob = None
             if args.out:
                 if blob is None:
@@ -911,7 +911,7 @@ async def preflight(target: str, as_json: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="python -m app.cli", description=_("Manage VaultX accounts"))
+    parser = argparse.ArgumentParser(prog="python -m app.cli", description=_("Manage Vault-X accounts"))
     sub = parser.add_subparsers(dest="command", required=True)
     c = sub.add_parser("create-user", help=_("Create a regular account"))
     c.add_argument("--username", required=True)
@@ -982,7 +982,7 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     src.add_argument("--file", help=_("Linkwarden export (.json) or browser bookmarks (.html)"))
-    li.add_argument("--to", help=_("VaultX account (username or email) that gets the links"))
+    li.add_argument("--to", help=_("Vault-X account (username or email) that gets the links"))
     li.add_argument("--from", dest="source_user", help=_("Linkwarden user (id, username or email)"))
     li.add_argument("--files", help=_("Folder with the Linkwarden files (STORAGE_FOLDER, default data)"))
     li.add_argument("--list-users", action="store_true", help=_("Only show the Linkwarden users"))
@@ -1026,22 +1026,28 @@ def main(argv: list[str] | None = None) -> int:
     vb.add_argument("--admin-url", help=_("Other database user to create the temporary database"))
     vb.add_argument("--max-age-hours", type=int, default=48, help=_("Warn if the dump is older"))
     vb.add_argument("--json", action="store_true", help=_("Output as JSON"))
-    mp = sub.add_parser("media-push", help=_("Send a snapshot to media (docs/media-sync.md)"))
+    mp = sub.add_parser("media-push", help=_("Send a snapshot to HomeCloud-X (docs/media-sync.md)"))
     mp.add_argument("--out", help=_("Also (or only, with --no-upload) keep as a file"))
-    mp.add_argument("--no-upload", action="store_true", help=_("Don't send to media, only --out"))
+    mp.add_argument("--no-upload", action="store_true", help=_("Don't send to HomeCloud-X, only --out"))
     mr = sub.add_parser(
-        "media-restore", help=_("Restore a snapshot from media (or from a file) into this empty VaultX")
+        "media-restore",
+        help=_("Restore a snapshot from HomeCloud-X (or from a file) into this empty Vault-X"),
     )
-    mr.add_argument("--file", help=_("Snapshot file instead of media"))
-    mr.add_argument("--id", default="latest", help=_("Id of the snapshot on media (default the newest)"))
+    mr.add_argument("--file", help=_("Snapshot file instead of HomeCloud-X"))
+    mr.add_argument(
+        "--id", default="latest", help=_("Id of the snapshot on HomeCloud-X (default the newest)")
+    )
     mr.add_argument("--yes", action="store_true", help=_("Don't ask for confirmation"))
     mv = sub.add_parser(
         "media-verify",
         help=_(
-            "Fetch a snapshot from media, open it and compare it with the live database (changes nothing)"
+            "Fetch a snapshot from HomeCloud-X, open it and compare it with the live database "
+            "(changes nothing)"
         ),
     )
-    mv.add_argument("--id", default="latest", help=_("Id of the snapshot on media (default the newest)"))
+    mv.add_argument(
+        "--id", default="latest", help=_("Id of the snapshot on HomeCloud-X (default the newest)")
+    )
     mv.add_argument("--json", action="store_true", help=_("Output as JSON (like doctor --json)"))
     pf = sub.add_parser(
         "preflight",
@@ -1086,7 +1092,7 @@ def main(argv: list[str] | None = None) -> int:
             if ssop.is_extern(plugin):
                 print(
                     _(
-                        "{key} {version}: rolled out outside VaultX, no bundle",
+                        "{key} {version}: rolled out outside Vault-X, no bundle",
                         key=plugin.key,
                         version=plugin.version,
                     )

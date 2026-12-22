@@ -49,10 +49,10 @@ b.fs.files.set("Infra/Proxmox.md", "versie B");
 await sync(a);
 rep = await sync(b);
 assert(rep.conflicts.length === 1, "geen conflict gemeld");
-assert(b.fs.files.get("Infra/Proxmox.md") === "versie A", "VaultX-versie niet op het pad");
+assert(b.fs.files.get("Infra/Proxmox.md") === "versie A", "Vault-X-versie niet op het pad");
 assert(b.fs.files.get(rep.conflicts[0]) === "versie B", "lokale versie kwijt");
 
-console.log("A verwijdert het canvas: B verliest het ook (in VaultX in de prullenbak)");
+console.log("A verwijdert het canvas: B verliest het ook (in Vault-X in de prullenbak)");
 a.fs.files.delete("Bord.canvas");
 await sync(a);
 await sync(b);
@@ -60,7 +60,7 @@ assert(!b.fs.files.has("Bord.canvas"), "canvas niet weg bij B");
 const notes = await a.remote.listNotes();
 assert(notes.some((n) => n.doc.title === "Bord" && n.deleted), "canvas niet in de prullenbak");
 
-console.log("VaultX kent de versie van VaultX Sync per toestel");
+console.log("Vault-X kent de versie van Vault-X Sync per toestel");
 const dv = await http({
   url: `${server.replace(/\/+$/, "")}/api/v1/me/notes/sync-devices`,
   method: "GET",

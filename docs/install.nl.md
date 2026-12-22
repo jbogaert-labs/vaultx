@@ -39,7 +39,7 @@ Wat het installatiescript (v2) doet:
 3. Het controleert dat Docker Compose v2 (of nieuwer) er is.
 4. Nieuwe installatie: het controleert dat de poorten vrij zijn (8080 voor http, 8443 voor https)
    en laat je een andere kiezen als een poort al in gebruik is.
-5. Nieuwe installatie (Linux): het vraagt of VaultX **HTTPS met een zelfondertekend certificaat**
+5. Nieuwe installatie (Linux): het vraagt of Vault-X **HTTPS met een zelfondertekend certificaat**
    (gemaakt met openssl) moet krijgen; ontbreekt openssl, dan biedt het aan om het te installeren.
    Zie [HTTPS](#https).
 6. Het haalt [`compose.yaml`](https://github.com/jbogaert-labs/vaultx/blob/main/compose.yaml) uit
@@ -47,7 +47,7 @@ Wat het installatiescript (v2) doet:
 7. Het maakt daarnaast `.env` met willekeurige geheimen (Linux: rechten 600). Een bestaande `.env`
    wordt **nooit overschreven**.
 8. Het doet `docker compose pull` en `docker compose up -d`: PostgreSQL, de databasemigraties, de
-   backend en de webinterface. Zijn de images van VaultX niet te downloaden, dan
+   backend en de webinterface. Zijn de images van Vault-X niet te downloaden, dan
    [bouwt het ze uit de broncode](#bouwen-uit-de-broncode).
 9. Linux: het vraagt om het eerste **beheerdersaccount** aan te maken (gebruikersnaam,
    e-mailadres, twee keer het wachtwoord). Bij een update vraagt het of je een beheerdersaccount
@@ -75,7 +75,7 @@ cd /opt/vaultx && sudo docker compose exec backend python -m app.cli set-passwor
 
 | | Zonder optionele onderdelen (minimum) | Met alles (aanbevolen) |
 |---|---|---|
-| Wat je ermee kan | De kluis voor de Bitwarden-apps en VaultX Invuller, de webkluis, lokaal aanmelden met een tweede stap; alle plugins uit | Alle plugins aan, met echte gegevens: Links (leesbare kopieën, bestanden, RSS), notities met bijlagen, Send met bestanden, automatisering van Authentik en NPM, de nachtelijke controle van de back-up |
+| Wat je ermee kan | De kluis voor de Bitwarden-apps en Vault-X Invuller, de webkluis, lokaal aanmelden met een tweede stap; alle plugins uit | Alle plugins aan, met echte gegevens: Links (leesbare kopieën, bestanden, RSS), notities met bijlagen, Send met bestanden, automatisering van Authentik en NPM, de nachtelijke controle van de back-up |
 | CPU | 1 kern, 64-bit: amd64 (x86-64) of arm64 | 2 kernen |
 | Geheugen (RAM) | 1 GB; Windows met Docker Desktop: 4 GB | 2 GB; Windows: 8 GB |
 | Vrije schijfruimte | 2 GB | 10 GB, en meer naarmate bijlagen, bestanden in Links en back-ups groeien |
@@ -83,16 +83,16 @@ cd /opt/vaultx && sudo docker compose exec backend python -m app.cli set-passwor
 | Proxmox LXC | unprivileged, met nesting en keyctl aan | hetzelfde |
 | Software, Windows | Windows 10 of 11 (64-bit) met Docker Desktop (het script biedt het aan via winget) | Docker Desktop met de WSL 2-backend |
 
-VaultX heeft geen optionele containers: plugins draaien in de backend, dus "met alles" vraagt
+Vault-X heeft geen optionele containers: plugins draaien in de backend, dus "met alles" vraagt
 vooral meer schijfruimte, en wat meer geheugen en CPU voor de taken op de achtergrond.
 
-- **Eerste installatie uit de broncode** (als de images niet te downloaden zijn): VaultX bouwen
+- **Eerste installatie uit de broncode** (als de images niet te downloaden zijn): Vault-X bouwen
   vraagt tijdelijk ongeveer 2 GB vrij geheugen en 6 GB vrije schijfruimte.
 - **Cluster** (ClusterForge, 3 nodes): per node ongeveer hetzelfde als op één machine, plus 150 tot
   250 MB voor PostgreSQL met Patroni.
 
 Gemeten op v0.9.7 met 2.000 kluisitems, 2.000 notities en 150 gebruikers: samen ongeveer 0,4 GB
-geheugen (VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). Een verse Docker-installatie gebruikt na 10
+geheugen (Vault-X 230 MB, PostgreSQL 170 MB, nginx 10 MB). Een verse Docker-installatie gebruikt na 10
 minuten 231 MB.
 
 Onder de linkerkolom (het minimum) stopt het script, onder de rechterkolom (met alles) waarschuwt
@@ -111,7 +111,7 @@ installatie; daarna pas je ze aan in `.env`.
 | `VAULTX_HTTPS_PORT` | `8443` | Poort over https, als HTTPS ingesteld is (Linux) |
 | `VAULTX_HTTPS` | vraagt | `1`: HTTPS instellen zonder te vragen; `0`: niet (Linux) |
 | `VAULTX_TLS_NAMES` | | Extra hostnamen of IP-adressen voor het certificaat, gescheiden door komma's (Linux) |
-| `VAULTX_PUBLIC_URL` | `http(s)://<deze host>:<poort>` (Windows: `http://localhost:<poort>`) | Adres waarop mensen VaultX openen |
+| `VAULTX_PUBLIC_URL` | `http(s)://<deze host>:<poort>` (Windows: `http://localhost:<poort>`) | Adres waarop mensen Vault-X openen |
 | `VAULTX_ADMIN_USER`, `VAULTX_ADMIN_EMAIL`, `VAULTX_ADMIN_PASSWORD` | | Dit beheerdersaccount aanmaken zonder te vragen, bij een nieuwe installatie (Linux) |
 | `NONINTERACTIVE` | | `1`: geen vragen: Docker installeren als het ontbreekt, de volgende vrije poort nemen, HTTPS instellen tenzij `VAULTX_HTTPS=0` (Linux) |
 | `VAULTX_SKIP_CHECKS` | | `1`: doorgaan onder de minimumvereisten |
@@ -153,7 +153,7 @@ De Bitwarden-apps, passkeys en de webkluis hebben HTTPS nodig. Er zijn twee mani
   voer de installatieopdracht uit met `bash -s -- --https` (ook bij een bestaande installatie). Het
   script maakt met openssl een certificaat in `/opt/vaultx/tls` (10 jaar geldig, voor de hostnaam,
   elk IP-adres van de machine en `VAULTX_TLS_NAMES`) en zet een kleine nginx in
-  `compose.override.yaml` die VaultX op poort 8443 serveert. Het zet `VAULTX_PUBLIC_URL` op het
+  `compose.override.yaml` die Vault-X op poort 8443 serveert. Het zet `VAULTX_PUBLIC_URL` op het
   https-adres en `VAULTX_COOKIE_SECURE=true`. De browser waarschuwt één keer over het certificaat;
   de Bitwarden-apps hebben het nodig als vertrouwd certificaat op het toestel. Een eigen
   certificaat: zet `vaultx.crt` en `vaultx.key` in `/opt/vaultx/tls`; het script laat het staan.
@@ -163,7 +163,7 @@ De Bitwarden-apps, passkeys en de webkluis hebben HTTPS nodig. Er zijn twee mani
   poort 8080 wijzen, zet `VAULTX_PUBLIC_URL=https://vault.example.com` en
   `VAULTX_COOKIE_SECURE=true` in `.env` en doe `docker compose up -d` in de installatiemap. Zet HSTS
   aan in de proxy (Nginx Proxy Manager: tab SSL, *HSTS Enabled*). De andere security-headers en
-  `/.well-known/security.txt` levert VaultX zelf.
+  `/.well-known/security.txt` levert Vault-X zelf.
 
 ## Docker Compose met de hand
 
@@ -184,12 +184,12 @@ de images uit die checkout (met dezelfde `.env` naast `compose.yaml`).
 ## Debian / LXC zonder Docker
 
 Zie [docs/debian-ct.md](https://github.com/jbogaert-labs/vaultx/blob/main/docs/debian-ct.md) in de
-repository: VaultX in `/opt/vaultx` met systemd en nginx. Na de eerste `deploy/debian/update.sh`
+repository: Vault-X in `/opt/vaultx` met systemd en nginx. Na de eerste `deploy/debian/update.sh`
 kun je met één klik bijwerken (zie [Bijwerken](updating.md)).
 
 ## Zonder Authentik
 
-VaultX werkt zonder Authentik: je logt in met e-mail, master password en een tweede factor.
+Vault-X werkt zonder Authentik: je logt in met e-mail, master password en een tweede factor.
 Single sign-on via Authentik, Nginx Proxy Manager en de andere integraties stel je later in bij
 *Instellingen > Integraties*.
 
@@ -203,7 +203,7 @@ Maak eerst een [back-up](backups.md) als je je kluis misschien nog terug wilt.
     `down -v` wist de database met alle kluizen, notities en instellingen. Enkel een back-up brengt
     ze terug.
 
-Stop eerst VaultX en verwijder de containers, gegevens en images, en wis pas daarna de map
+Stop eerst Vault-X en verwijder de containers, gegevens en images, en wis pas daarna de map
 (`docker compose` heeft de bestanden erin nodig). Als root laat je sudo weg:
 
 ```bash

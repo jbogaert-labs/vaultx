@@ -52,7 +52,7 @@ async def get_login(org_id: UUID, app_id: UUID, p: CurrentPrincipal, svc: LoginD
 
 
 @router.post(
-    "/preview", response_model=AppLoginPlanOut, summary="What VaultX would do in Authentik; changes nothing"
+    "/preview", response_model=AppLoginPlanOut, summary="What Vault-X would do in Authentik; changes nothing"
 )
 async def preview_login(org_id: UUID, app_id: UUID, data: AppLoginIn, p: CurrentPrincipal, svc: LoginDep):
     return _plan_out(await svc.preview(p, org_id, app_id, _request(data)))

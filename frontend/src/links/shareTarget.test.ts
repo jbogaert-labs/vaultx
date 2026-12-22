@@ -3,7 +3,7 @@ import { firstUrl, sharedLink } from "./shareTarget";
 
 const share = (values: Record<string, string>) => sharedLink(new URLSearchParams(values));
 
-describe("Delen > VaultX (backlog 249)", () => {
+describe("Delen > Vault-X (backlog 249)", () => {
   it("Chrome op Android: titel van de pagina, het adres in text", () => {
     expect(share({ title: "Portainer docs", text: "https://docs.example.com/start" })).toEqual({
       url: "https://docs.example.com/start",

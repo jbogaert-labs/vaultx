@@ -28,7 +28,7 @@ router = APIRouter(
     dependencies=[Depends(plugins.require("links")), Depends(plugins.require(PLUGIN))],
 )
 NO_SESSIONS = N_(
-    "Signing in with username and password isn't possible with VaultX: choose the API Key method "
+    "Signing in with username and password isn't possible with Vault-X: choose the API Key method "
     "in the extension, with a key from Links > Linkwarden extension."
 )
 
@@ -55,7 +55,7 @@ async def session_create() -> None:
 @router.delete("/session", summary="Sign out in the extension (a key stays valid)")
 async def session_delete(p: KeyPrincipal) -> dict[str, str]:
     # Zoals Linkwarden: afmelden trekt enkel een sessie in, nooit een API-sleutel. Intrekken doe je in Links.
-    return {"response": _("Signed out in the extension; the key stays valid until you revoke it in VaultX.")}
+    return {"response": _("Signed out in the extension; the key stays valid until you revoke it in Vault-X.")}
 
 
 @router.get("/config", summary="Server settings (only what clients need)")

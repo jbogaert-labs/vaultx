@@ -168,7 +168,7 @@ def _key(passphrase: str, salt: bytes, iterations: int) -> bytes:
 
 def seal(payload: dict[str, Any], passphrase: str) -> tuple[bytes, dict[str, Any]]:
     if len(passphrase) < 12:
-        raise MediaSyncError(_("The passphrase for media must have at least 12 characters"))
+        raise MediaSyncError(_("The passphrase for HomeCloud-X must have at least 12 characters"))
     plain = gzip.compress(json.dumps(payload, separators=(",", ":")).encode(), mtime=0)
     salt, nonce = secrets.token_bytes(16), secrets.token_bytes(12)
     counts = {k: len(v) for k, v in payload["tables"].items()}
@@ -196,7 +196,7 @@ def seal(payload: dict[str, Any], passphrase: str) -> tuple[bytes, dict[str, Any
 
 def read_header(blob: bytes) -> tuple[dict[str, Any], bytes, bytes]:
     if not blob.startswith(MAGIC):
-        raise MediaSyncError(_("No VaultX snapshot"))
+        raise MediaSyncError(_("No Vault-X snapshot"))
     rest = blob[len(MAGIC) :]
     nl = rest.find(b"\n")
     if nl < 0:
@@ -243,6 +243,17 @@ def open_blob(blob: bytes, passphrase: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- media
 
 
+def _readable_reason(r: httpx.Response) -> str:
+    """The sentence in an error answer of media, without the JSON or HTML around it."""
+    try:
+        data = r.json()
+    except ValueError:
+        plain = r.text.strip()
+        return "" if plain.startswith("<") else plain[:200]
+    detail = data.get("detail") if isinstance(data, dict) else None
+    return detail[:200] if isinstance(detail, str) else ""
+
+
 @dataclass
 class MediaClient:
     url: str
@@ -259,15 +270,20 @@ class MediaClient:
 
     @staticmethod
     def _check(r: httpx.Response, what: str) -> None:
-        if r.status_code >= 400:
+        if r.status_code in (401, 403):
             raise MediaSyncError(
                 _(
-                    "Media refused {what}: HTTP {status_code} {value}",
-                    what=what,
-                    status_code=r.status_code,
-                    value=r.text[:200],
+                    "HomeCloud-X refused the token. Check the token under Integrations > "
+                    "Sync with HomeCloud-X."
                 )
             )
+        if r.status_code >= 400:
+            log.warning("Sync with HomeCloud-X: %s answered HTTP %s: %s", what, r.status_code, r.text[:200])
+            message = _(
+                "HomeCloud-X refused {what} (HTTP {status_code})", what=what, status_code=r.status_code
+            )
+            reason = _readable_reason(r)
+            raise MediaSyncError(f"{message}: {reason}" if reason else message)
 
     async def put_snapshot(self, snap_id: str, blob: bytes, header: dict[str, Any]) -> dict[str, Any]:
         digest = hashlib.sha256(blob).hexdigest()
@@ -319,7 +335,7 @@ class MediaClient:
 
 def client_from(settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> MediaClient:
     if not configured(settings):
-        raise MediaSyncError(_("Sync with media is not set up (Integrations > Sync with media)"))
+        raise MediaSyncError(_("Sync with HomeCloud-X is not set up (Integrations > Sync with HomeCloud-X)"))
     return MediaClient(settings.media_sync_url, settings.media_sync_token.get_secret_value(), transport)  # type: ignore[arg-type,union-attr]
 
 
@@ -425,15 +441,15 @@ async def push(db: AsyncSession, settings: Settings, actor, transport=None) -> d
     try:
         await client.put_viewer(viewer_html())
     except MediaSyncError as exc:  # de snapshot staat er; een oude viewer werkt nog
-        log.warning("Media: viewer not updated: %s", exc)
+        log.warning("HomeCloud-X: viewer not updated: %s", exc)
     pruned: dict[str, Any] = {"deleted": [], "supported": True}
     try:
         pruned = await prune(settings, client)
     except (MediaSyncError, httpx.HTTPError, ValueError, KeyError) as exc:  # de snapshot staat er
-        log.warning("Media: old snapshots not cleaned up: %s", exc)
+        log.warning("HomeCloud-X: old snapshots not cleaned up: %s", exc)
         pruned = {"deleted": [], "supported": True, "error": str(exc)[:200]}
     if not pruned["supported"]:
-        log.info("Media doesn't know DELETE /snapshots/{id} yet: cleanup skipped")
+        log.info("HomeCloud-X doesn't know DELETE /snapshots/{id} yet: cleanup skipped")
     await AuditService(db).record(
         "media_sync.push",
         actor,
@@ -473,8 +489,8 @@ async def restore(db: AsyncSession, settings: Settings, payload: dict[str, Any],
         raise MediaSyncError(
             _(
                 (
-                    "Snapshot has database schema {value}, this VaultX has {value2}. First install a "
-                    "VaultX version with the same schema (see the snapshot header)."
+                    "Snapshot has database schema {value}, this Vault-X has {value2}. First install a "
+                    "Vault-X version with the same schema (see the snapshot header)."
                 ),
                 value=payload.get("schema"),
                 value2=_schema_head(),
@@ -482,7 +498,7 @@ async def restore(db: AsyncSession, settings: Settings, payload: dict[str, Any],
         )
     if not await restorable(db):
         raise MediaSyncError(
-            _("This VaultX already has vaults: restoring is only possible into an empty vault")
+            _("This Vault-X already has vaults: restoring is only possible into an empty vault")
         )
 
     data: dict[str, list[dict[str, Any]]] = payload["tables"]
@@ -571,7 +587,7 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
     details: dict[str, Any] = {"snapshot": snap_id}
     try:
         if not configured(settings):
-            raise MediaSyncError(_("Sync with media is not set up (URL, token and passphrase)"))
+            raise MediaSyncError(_("Sync with HomeCloud-X is not set up (URL, token and passphrase)"))
         blob = await client_from(settings).get_snapshot(snap_id)
         header, _unused, _unused = read_header(blob)
         details.update(created_at=header.get("created_at"), size=len(blob))
@@ -591,7 +607,7 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
             blob,
             settings.media_sync_passphrase.get_secret_value(),  # type: ignore[union-attr]
         )
-        findings.append(Finding(name, OK, _("Opened with the passphrase of this VaultX")))
+        findings.append(Finding(name, OK, _("Opened with the passphrase of this Vault-X")))
         tables = payload.get("tables") or {}
         counts = {t: len(tables.get(t) or []) for t in ("vault_accounts", "vault_ciphers", "vault_notes")}
         details["counts"] = counts
@@ -603,14 +619,14 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
             )
         head = _schema_head()
         if payload.get("schema") == head:
-            findings.append(Finding(name, OK, _("Database schema {head}, like this VaultX", head=head)))
+            findings.append(Finding(name, OK, _("Database schema {head}, like this Vault-X", head=head)))
         else:
             findings.append(
                 Finding(
                     name,
                     WARN,
                     _(
-                        "Snapshot has schema {value}, this VaultX {head}: restoring needs VaultX {value2}",
+                        "Snapshot has schema {value}, this Vault-X {head}: restoring needs Vault-X {value2}",
                         value=payload.get("schema"),
                         head=head,
                         value2=payload.get("vaultx_version"),
@@ -788,11 +804,11 @@ async def scheduled_round(settings: Settings) -> dict[str, Any] | None:
             await ntfy.problem(
                 settings,
                 ntfy.MEDIA_KEY,
-                _("Sync with media failed"),
+                _("Sync with HomeCloud-X failed"),
                 _(
                     (
-                        "The scheduled snapshot to media failed: {value}\nIntegrations > Sync with media "
-                        "shows the last attempt."
+                        "The scheduled snapshot to HomeCloud-X failed: {value}\nIntegrations > "
+                        "Sync with HomeCloud-X shows the last attempt."
                     ),
                     value=str(exc)[:300],
                 ),
@@ -812,7 +828,7 @@ async def run_scheduler(settings: Settings) -> None:
                 async with job_runs.track("media-sync"):
                     await scheduled_round(settings)
         except Exception as exc:  # noqa: BLE001
-            log.warning("Sync with media failed: %s", exc)
+            log.warning("Sync with HomeCloud-X failed: %s", exc)
         await asyncio.sleep(15 * 60)
 
 

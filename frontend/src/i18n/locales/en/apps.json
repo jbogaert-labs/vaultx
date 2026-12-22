@@ -2,8 +2,8 @@
   "myApps": {
     "title": "My apps",
     "subtitle": "The apps Authentik lets you into, and apps with their own login. One click to open.",
-    "authentikError": "Couldn't read Authentik ({error}): VaultX shows what it can.",
-    "notLinked": "Your VaultX account isn't linked to an Authentik user (you didn't sign in through Authentik). You only see apps that everyone may open and apps with their own login.",
+    "authentikError": "Couldn't read Authentik ({error}): Vault-X shows what it can.",
+    "notLinked": "Your Vault-X account isn't linked to an Authentik user (you didn't sign in through Authentik). You only see apps that everyone may open and apps with their own login.",
     "empty": "No apps found. Ask an administrator to add you to an organization or a team.",
     "passwordInVault": "Password in your vault",
     "login": {
@@ -21,7 +21,7 @@
       },
       "unknown": {
         "label": "maybe",
-        "hint": "Authentik decides; VaultX can't say for sure whether you get in."
+        "hint": "Authentik decides; Vault-X can't say for sure whether you get in."
       }
     }
   },

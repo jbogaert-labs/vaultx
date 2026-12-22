@@ -18,7 +18,7 @@ class AuthentikTokenOut(BaseModel):
     intent: str = Field(description="api of app_password")
     kind: str = Field(description='"API token" or "app password"')
     owner: TokenOwnerOut
-    own: bool = Field(description="Of the user behind the VaultX Authentik token")
+    own: bool = Field(description="Of the user behind the Vault-X Authentik token")
     never: bool = Field(description="Never expires")
     expires: datetime | None = None
     days_left: int | None = None

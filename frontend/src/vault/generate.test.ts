@@ -59,6 +59,16 @@ describe("keuze onthouden", () => {
   it("de laatste keuze blijft, rommel in de opslag niet", () => {
     saveChoice({ ...CHOICE_DEFAULTS, kind: "passphrase" });
     expect(loadChoice().kind).toBe("passphrase");
+    // Stored by 0.9.7 or older: the settings stay, an unknown or wrong one falls back.
+    localStorage.setItem(
+      "vx-generator",
+      JSON.stringify({ kind: "passphrase", password: { length: 32, symbols: "x" }, passphrase: { words: 7 } }),
+    );
+    expect(loadChoice()).toEqual({
+      kind: "passphrase",
+      chars: { ...CHOICE_DEFAULTS.chars, length: 32 },
+      words: { ...CHOICE_DEFAULTS.words, words: 7 },
+    });
     localStorage.setItem("vx-generator", "{kapot");
     expect(loadChoice()).toEqual(CHOICE_DEFAULTS);
   });

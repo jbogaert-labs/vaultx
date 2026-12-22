@@ -312,7 +312,7 @@ class KeyRotationService:
             return [_("You don't have a vault yet.")]
         if account.account_keys_v2:
             out.append(
-                _("Your vault has the newer v2 keys of a Bitwarden app; VaultX can't rotate those yet.")
+                _("Your vault has the newer v2 keys of a Bitwarden app; Vault-X can't rotate those yet.")
             )
         legacy = await self.db.scalar(
             text(

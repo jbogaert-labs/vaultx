@@ -1,7 +1,7 @@
 # Runbook: LDAP login no longer works
 
 For when you can no longer get into an app that signs in through Authentik's LDAP outpost (OPNsense,
-TrueNAS, ...), or into VaultX through the tab **Authentik (LDAP)**. Follow the steps in order; step 1
+TrueNAS, ...), or into Vault-X through the tab **Authentik (LDAP)**. Follow the steps in order; step 1
 always gets you in, the rest looks for the cause.
 
 Is Authentik itself down (the web interface does not answer)? Then first
@@ -11,7 +11,7 @@ Is Authentik itself down (the web interface does not answer)? Then first
 
 - **In the app:** open the item **"Break-glass: &lt;app&gt;"** in your vault and log in with that local
   account. It is separate from LDAP and Authentik. OPNsense: also `root` with its own password.
-- **In VaultX:** on the LAN `https://<VIP or node IP>/login?lokaal=1`, tab **VaultX account**, or from
+- **In Vault-X:** on the LAN `https://<VIP or node IP>/login?lokaal=1`, tab **Vault-X account**, or from
   outside through *Log in with Authentik* (OIDC, does not use the outpost).
 
 ## 2. One person or everyone?
@@ -49,7 +49,7 @@ docker compose logs --tail 100 authentik-ldap
 - In Authentik: *Applications > Outposts*, the outpost "VaultX LDAP-outpost" must have a recent *Last
   seen*.
 
-A bind by hand (replace the base DN; VaultX shows the bind password under *Show bind password*, which
+A bind by hand (replace the base DN; Vault-X shows the bind password under *Show bind password*, which
 goes into the audit log):
 
 ```bash
@@ -60,24 +60,24 @@ ldapsearch -x -H ldap://<outpost-host>:389 \
 
 `Invalid credentials (49)` for the bind account: check in Authentik whether the user
 `vaultx-ldap-bind-<organization>` still exists and is active, and whether its app password has not
-expired. Since when? Then set up the outpost again from VaultX.
+expired. Since when? Then set up the outpost again from Vault-X.
 
 ## 4. Rolling back MFA
 
 Since *Require MFA…* everyone binds with `password;123456` (code from the authenticator app), or
 approves a Duo push. If that works for nobody, or you want to go back at once:
 
-**With VaultX:** SSO migration page > LDAP outpost > *Second factor at LDAP login* > *Restore previous
-flow*. VaultX restores the previous bind flow and removes its own flow, stages and policy.
+**With Vault-X:** SSO migration page > LDAP outpost > *Second factor at LDAP login* > *Restore previous
+flow*. Vault-X restores the previous bind flow and removes its own flow, stages and policy.
 
-**Without VaultX** (VaultX down, or you can't get in):
+**Without Vault-X** (Vault-X down, or you can't get in):
 
 1. Authentik admin > *Applications > Providers* > **VaultX LDAP** (or with a number) > *Edit*.
 2. Set **Bind flow** back to `default-authentication-flow` (or the flow from
    `VAULTX_AUTHENTIK_LDAP_BIND_FLOW` if you changed that) and click *Update*.
 3. Wait a minute (the outpost fetches its config) or `docker compose restart authentik-ldap`.
-4. Later, when VaultX works again: the card then says the provider is no longer on VaultX's flow. Click
-   **Clean up VaultX's flow**: that removes the flow `vaultx-ldap-mfa-<organization>`, its stages and
+4. Later, when Vault-X works again: the card then says the provider is no longer on Vault-X's flow. Click
+   **Clean up Vault-X's flow**: that removes the flow `vaultx-ldap-mfa-<organization>`, its stages and
    the policy `vaultx-ldap-mfa-<organization>-geen-serviceaccounts`, and leaves the bind flow you chose.
    After that *Require MFA…* works again.
 
@@ -93,7 +93,7 @@ flow*. VaultX restores the previous bind flow and removes its own flow, stages a
   change after its next refresh (a few minutes). Faster: `docker compose restart authentik-ldap`.
 - **Account locked or disabled** in Authentik: *Directory > Users*, look at *Active* and that user's
   *Events* (*Events > Logs*, filter on `login_failed`).
-- **VaultX itself (tab Authentik (LDAP))**: after 5 wrong attempts wait 15 minutes
+- **Vault-X itself (tab Authentik (LDAP))**: after 5 wrong attempts wait 15 minutes
   (`VAULTX_LDAP_LOGIN_MAX_FAILED`, `VAULTX_LDAP_LOGIN_LOCKOUT_MINUTES`).
 
 ## 6. Certificate (LDAPS on 636)

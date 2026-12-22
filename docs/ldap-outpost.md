@@ -4,10 +4,10 @@ Apps that do not know OpenID Connect (OPNsense, TrueNAS) sign in via LDAP. There
 OpenLDAP: **Authentik's LDAP outpost** answers the LDAP queries with the users and groups from
 Authentik. Your LDAP account and your SSO account are therefore the same, with the same password.
 
-VaultX sets that up per organization, from the **SSO migration** page (card *LDAP outpost*, visible
+Vault-X sets that up per organization, from the **SSO migration** page (card *LDAP outpost*, visible
 as soon as an app of that organization has LDAP as target).
 
-## What VaultX creates in Authentik
+## What Vault-X creates in Authentik
 
 First *Dry run* shows everything that would happen and what stands in the way; nothing changes.
 Then *Set up LDAP outpost* creates in one go (and rolls everything back if a step fails):
@@ -22,7 +22,7 @@ Then *Set up LDAP outpost* creates in one go (and rolls everything back if a ste
    `vaultx-ldap-bind-<organization>`). No admin rights, no other providers.
 4. An **outpost** "VaultX LDAP-outpost" of type LDAP with that provider.
 
-VaultX stores the bind password encrypted; retrieving it is recorded in the audit log.
+Vault-X stores the bind password encrypted; retrieving it is recorded in the audit log.
 
 ## Running the outpost
 
@@ -47,18 +47,18 @@ VaultX stores the bind password encrypted; retrieving it is recorded in the audi
 
   `docker compose up -d`, and *Deploy and status* then shows when the outpost last checked in. For
   LDAPS (636), choose a certificate on the provider in Authentik; without a certificate only
-  `ldap://` on 389 works (VaultX warns about that).
+  `ldap://` on 389 works (Vault-X warns about that).
 
 ## Testing
 
-Under *Address of the outpost*, fill in how VaultX and the apps reach the outpost (e.g.
+Under *Address of the outpost*, fill in how Vault-X and the apps reach the outpost (e.g.
 `ldaps://192.168.1.162:636`). *Test bind* binds with the bind account and counts the users and
 groups it sees. With a username and password it also binds as that user, as OPNsense does. Only
 after a successful test can an app go to LDAP on the SSO migration page.
 
 ## Monitoring
 
-Every 10 minutes VaultX itself binds as the bind account on the outpost (like *Test bind*, without
+Every 10 minutes Vault-X itself binds as the bind account on the outpost (like *Test bind*, without
 a test user). The card shows under *Monitoring* whether the outpost answers and since when it does
 not. If it does not answer, a warning with a link to the page appears at the top of the dashboard.
 Only a change (working to down and back) goes into the audit log (`ldap.health`). With several
@@ -85,7 +85,7 @@ request and also check whether Authentik sees a running instance of the outpost 
 OPNsense stays last: only convert it when all other apps work and the break-glass account has been
 tested.
 
-## Permissions of the VaultX service account in Authentik
+## Permissions of the Vault-X service account in Authentik
 
 On top of the permissions from [npm.md](npm.md) and [autologin.md](autologin.md):
 
@@ -109,13 +109,13 @@ authentik_core.view_token
 authentik_core.view_token_key
 ```
 
-Permissions in Authentik go through roles: VaultX creates a role `vaultx-ldap-bind-<organization>`
+Permissions in Authentik go through roles: Vault-X creates a role `vaultx-ldap-bind-<organization>`
 per organization with only `search_full_directory` on this one provider and puts only the bind
 account in that role. If you use an admin's token, you do not need this list.
 
 ## MFA on the LDAP outpost
 
-The provider VaultX creates has MFA support on. Whether a second factor is also *required* depends
+The provider Vault-X creates has MFA support on. Whether a second factor is also *required* depends
 on the bind flow. Authentik's default flow only asks a second factor from those who already have an
 authenticator; whoever has none binds with just the password. The card shows under *Second factor
 for LDAP login* how it is now: **none**, **optional** or **required**, and whether it works with a
@@ -128,25 +128,25 @@ This is how you sign in to an LDAP app:
 - **Push (Duo)**: only the password; Authentik sends a push that you approve.
 - WebAuthn/FIDO2 is not possible over LDAP.
 
-*Make MFA required…* first shows what VaultX does and, after *Yes*, creates its own flow
+*Make MFA required…* first shows what Vault-X does and, after *Yes*, creates its own flow
 `vaultx-ldap-mfa-<organization>`: identification, password (app passwords too), authenticator
-validation (code, recovery code or Duo; without authenticator: refused) and login. VaultX's bind
+validation (code, recovery code or Duo; without authenticator: refused) and login. Vault-X's bind
 account is a service account and skips the authenticator validation (expression policy
 `vaultx-ldap-mfa-<organization>-geen-serviceaccounts`); otherwise monitoring would fail. If a step
-fails, VaultX cleans everything up again and the old flow stays.
+fails, Vault-X cleans everything up again and the old flow stays.
 
 Note: whoever has no authenticator in Authentik yet can no longer sign in via LDAP afterwards. Set
 up an authenticator in Authentik first (*Settings > MFA devices*). The app's break-glass account
 keeps working.
 
-*Restore previous flow* puts back the flow from before and deletes VaultX's flow, stages and
+*Restore previous flow* puts back the flow from before and deletes Vault-X's flow, stages and
 policy. *Remove* on the outpost cleans them up too. If you put the bind flow back by hand in
-Authentik (e.g. because VaultX was down), the card shows **Clean up VaultX flow**: that only cleans
+Authentik (e.g. because Vault-X was down), the card shows **Clean up Vault-X flow**: that only cleans
 up and leaves your choice in place. See [runbook-ldap-login.md](runbook-ldap-login.md).
 
 The Invuller fills in `password;code` by itself (see [invuller.md](invuller.md), LDAP apps).
 
-Extra permissions for the VaultX service account:
+Extra permissions for the Vault-X service account:
 
 ```
 authentik_providers_ldap.change_ldapprovider
@@ -178,14 +178,14 @@ break-glass account stays.
 ## Test against a real Authentik
 
 `e2e/ldap_outpost_e2e.py` (CI job *autologin-e2e*): service account with exactly the permissions
-above, set up, start the outpost container with the snippet from VaultX, bind with the bind account,
+above, set up, start the outpost container with the snippet from Vault-X, bind with the bind account,
 alice (member) can and eve (not a member) cannot, and remove.
 
-## Signing in to VaultX via LDAP (FR-606)
+## Signing in to Vault-X via LDAP (FR-606)
 
 Next to *Sign in with Authentik* (OIDC) you can choose **Authentik (LDAP)** on the login page:
 username and password of your Authentik account, and the code from your authenticator app if you
-use MFA (VaultX then binds with `password;code`). Handy when Authentik's web flow does not work but
+use MFA (Vault-X then binds with `password;code`). Handy when Authentik's web flow does not work but
 the outpost does (it caches users), and on the LAN without forwarding.
 
 - **Which outpost:** `VAULTX_LDAP_URL` and `VAULTX_LDAP_BASE_DN` (and `VAULTX_LDAP_VERIFY_TLS`) if
@@ -193,12 +193,12 @@ the outpost does (it caches users), and on the LAN without forwarding.
   an outpost the login page does not show the choice. Turning it off:
   `VAULTX_LDAP_LOGIN_ENABLED=false`.
 - **The same account as via OIDC:** the `uid` the outpost returns is the `sub` Authentik sends in
-  OIDC by default (*hashed user ID*), so no second account appears. VaultX deliberately links only on
-  that uid, not on e-mail or username (a user can sometimes change those). If VaultX's OIDC provider
+  OIDC by default (*hashed user ID*), so no second account appears. Vault-X deliberately links only on
+  that uid, not on e-mail or username (a user can sometimes change those). If Vault-X's OIDC provider
   uses another *Subject mode*, set it to *Based on the User's hashed ID*.
 - **Group sync:** `memberOf` gives the same groups as OIDC: `vaultx:<org>`, roles and teams, and
   `VAULTX_OIDC_ADMIN_GROUPS` for admins, updated on every sign-in.
-- **E-mail as login:** VaultX looks up the e-mail address with the outpost's bind account (only for
+- **E-mail as login:** Vault-X looks up the e-mail address with the outpost's bind account (only for
   an outpost from the SSO migration page).
 - **Guessing:** after 5 wrong attempts per username (20 per IP) no more attempts for a quarter of an
   hour (`VAULTX_LDAP_LOGIN_MAX_FAILED`, `VAULTX_LDAP_LOGIN_LOCKOUT_MINUTES`); everything in the audit

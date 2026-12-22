@@ -112,9 +112,9 @@ export function buildSshConfig(input: SshConfigInput): SshConfigResult {
   const include = configPath(input.path) ?? input.path;
   const agent = input.agentSocket ? configPath(input.agentSocket) : null;
   const lines = [
-    `# Gemaakt door vaultx-ssh-agent ${input.version} uit je VaultX-kluis: één blok per login met een`,
+    `# Gemaakt door vaultx-ssh-agent ${input.version} uit je Vault-X-kluis: één blok per login met een`,
     "# ssh://-adres en een gekoppelde SSH-sleutel. Wordt overschreven zolang de agent loopt; pas de",
-    "# logins aan in VaultX. Zet bovenaan ~/.ssh/config:",
+    "# logins aan in Vault-X. Zet bovenaan ~/.ssh/config:",
     `#   Include ${include}`,
     "",
   ];

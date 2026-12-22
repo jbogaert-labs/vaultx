@@ -83,7 +83,7 @@ KINDS: tuple[Kind, ...] = (
     ),
     Kind(
         "login-2fa",
-        N_("authenticator app of VaultX logins"),
+        N_("authenticator app of Vault-X logins"),
         N_("sign in with the recovery code, or python -m app.cli reset-login-2fa <user>"),
         lambda: select(User.id, User.login_totp_secret).where(User.login_totp_secret.is_not(None)),
         lambda key: f"login-totp:{key}",

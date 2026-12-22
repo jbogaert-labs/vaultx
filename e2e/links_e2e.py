@@ -788,7 +788,7 @@ def main() -> None:
             pub.on("pageerror", lambda e: errors.append(f"gedeeld: {e}"))
             pub.goto(shared_url)
             expect(pub.get_by_role("heading", level=1, name="Leeslijst")).to_be_visible()
-            expect(pub.get_by_text("2 links · gedeeld via VaultX")).to_be_visible()
+            expect(pub.get_by_text("2 links · gedeeld via Vault-X")).to_be_visible()
             restic = pub.get_by_role("link", name="Restic-handleiding")
             expect(restic).to_have_attribute("href", "https://restic.example.org/docs")
             expect(restic).to_have_attribute("rel", "noopener noreferrer")

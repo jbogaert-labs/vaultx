@@ -36,7 +36,7 @@ async def setup(make_client, sub="jordan", claims=MFA):
 async def register(c, account, identifier="ext-chrome-0001"):
     _, blob = device_blob(account.user_key)
     r = await c.post_json(
-        BASE, {"device_identifier": identifier, "name": "VaultX Invuller (Chrome)", "blob": blob}
+        BASE, {"device_identifier": identifier, "name": "Vault-X Invuller (Chrome)", "blob": blob}
     )
     return r, blob
 
@@ -52,7 +52,7 @@ async def test_register_open_and_list(make_client):
     assert r.status_code == 200 and r.json() == {"blob": blob}
     assert r.headers["cache-control"] == "no-store, no-transform"
     devices = (await c.get(BASE)).json()["devices"]
-    assert [d["name"] for d in devices] == ["VaultX Invuller (Chrome)"] and devices[0]["last_used_at"]
+    assert [d["name"] for d in devices] == ["Vault-X Invuller (Chrome)"] and devices[0]["last_used_at"]
     assert (await c.get(f"{BASE}/{uid}")).json()["active"] is True
     inv = (await c.get("/api/v1/stats")).json()["invuller"]
     assert inv["devices_with_authentik_unlock"] == 1 and inv["users_with_authentik_unlock"] == 1

@@ -74,7 +74,7 @@ async def test_overview_unseen_per_admin_and_seen_only_moves_forward(admin, make
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["unseen"] is False and body["releases"] == [] and body["latest_id"] is None
-    assert body["since"] is not None  # vanaf hier houdt VaultX bij
+    assert body["since"] is not None  # vanaf hier houdt Vault-X bij
 
     await _observe(V2, B, ago=timedelta(days=1))
     await _observe(V3, C)

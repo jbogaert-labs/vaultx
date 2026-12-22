@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "VaultX Invuller",
-  "short_name": "VaultX",
+  "name": "Vault-X Invuller",
+  "short_name": "Vault-X",
   "version": "0.9.20",
   "default_locale": "en",
   "description": "__MSG_extDescription__",

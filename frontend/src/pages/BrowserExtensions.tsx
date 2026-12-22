@@ -338,29 +338,31 @@ export function BrowserExtensionsPage() {
         {devices.length === 0 ? (
           <Empty>{t("extensions.devices.none")}</Empty>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>{t("extensions.devices.device")}</th>
-                <th>{t("extensions.devices.kind")}</th>
-                <th>{t("extensions.devices.version")}</th>
-                <th>{t("extensions.devices.lastSeen")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {devices.map((d) => (
-                <tr key={d.id}>
-                  <td>{d.name}</td>
-                  <td>{d.browser}</td>
-                  <td>
-                    {d.version ?? "?"}{" "}
-                    {d.update && <Badge tone="warn">{t("extensions.state.update", { version: available ?? "" })}</Badge>}
-                  </td>
-                  <td>{formatDate(d.lastSeen)}</td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{t("extensions.devices.device")}</th>
+                  <th>{t("extensions.devices.kind")}</th>
+                  <th>{t("extensions.devices.version")}</th>
+                  <th>{t("extensions.devices.lastSeen")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {devices.map((d) => (
+                  <tr key={d.id}>
+                    <td>{d.name}</td>
+                    <td>{d.browser}</td>
+                    <td>
+                      {d.version ?? "?"}{" "}
+                      {d.update && <Badge tone="warn">{t("extensions.state.update", { version: available ?? "" })}</Badge>}
+                    </td>
+                    <td>{formatDate(d.lastSeen)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         <p className="small muted">{t("extensions.devices.note")}</p>
       </Card>

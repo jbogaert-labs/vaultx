@@ -94,7 +94,7 @@ async function barRound(opts) {
     remote = await api("GET", BAR_API);
   } catch (e) {
     if (e instanceof ApiError && e.status === 404) {
-      await local.set("bar", { ...st, error: t("De bladwijzerbalk in Links staat uit in VaultX (Instellingen > Plugins)."), errorCode: "plugin-off" });
+      await local.set("bar", { ...st, error: t("De bladwijzerbalk in Links staat uit in Vault-X (Instellingen > Plugins)."), errorCode: "plugin-off" });
       return barStatus();
     }
     throw e;

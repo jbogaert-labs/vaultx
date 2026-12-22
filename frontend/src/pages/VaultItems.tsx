@@ -447,10 +447,12 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   const autoChecked = useRef(false);
   useEffect(() => {
     if (!healthOn || autoChecked.current || !sync.data || !leaks.data?.due || pwnedBusy !== null) return;
+    // Nothing to check yet (a vault that was just activated): wait, so the daily check is not used up.
+    if (health.checked === 0) return;
     autoChecked.current = true;
     runPwned();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runPwned is een gewone functie van deze render; autoChecked laat dit maar eens lopen
-  }, [healthOn, sync.data, leaks.data, pwnedBusy]);
+  }, [healthOn, sync.data, leaks.data, pwnedBusy, health.checked]);
   // Items met een leesbare TOTP-sleutel: ⏱ in de lijst en `t` (backlog 169).
   const totpIds = useMemo(
     () => new Set(items.filter((i) => i.type === 1 && i.login.totp && parseTotp(i.login.totp)).map((i) => i.id)),
@@ -678,7 +680,14 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   if (sync.isLoading) return <Loading />;
   if (!sync.data) return <ErrorBox error={sync.error} />;
 
-  const nav = (f: Filter, label: ReactNode, count?: number) => (
+  // The same choices as one list, for a phone (the side menu is hidden there).
+  const choices: { key: string; f: Filter; label: string }[] = [];
+  const nav = (f: Filter, label: ReactNode, count?: number, plain?: string) => {
+    const text = plain ?? (typeof label === "string" ? label : "");
+    choices.push({ key: JSON.stringify(f), f, label: count === undefined ? text : `${text} (${count})` });
+    return navButton(f, label, count);
+  };
+  const navButton = (f: Filter, label: ReactNode, count?: number) => (
     <button
       key={JSON.stringify(f)}
       className={sameFilter(filter, f) ? "active" : undefined}
@@ -756,6 +765,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                         {c.readOnly && !o.manager && <span className="muted small">{" "}{t("items.vaultBrowser.readOnly")}</span>}
                       </>,
                       counts.org(o.id, c.id),
+                      `${o.name} / ${c.name}`,
                     )}
                   </div>
                 ))}
@@ -781,6 +791,25 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         <div className="wv-nav">
           {(counts.archive > 0 || filter.kind === "archive") && nav({ kind: "archive" }, t("items.vaultBrowser.archive"), counts.archive)}
           {nav({ kind: "trash" }, t("items.vaultBrowser.trash"), counts.trash)}
+        </div>
+        <div className="wv-picker">
+          <select
+            aria-label={t("items.vaultBrowser.show")}
+            value={JSON.stringify(filter)}
+            onChange={(e) => {
+              const hit = choices.find((c) => c.key === e.target.value);
+              if (!hit) return;
+              setFilter(hit.f);
+              setSelectedId(null);
+              setPicked(new Set());
+            }}
+          >
+            {choices.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="wv-side-foot">
           <button className="btn btn-ghost" onClick={() => void refresh()} disabled={sync.isFetching}>
@@ -2667,11 +2696,11 @@ function PasswordInput({ value, onChange }: { value: string; onChange: (v: strin
     saveChoice(next);
     void generate(next, true);
   };
-  const setPw = (patch: Partial<GeneratorOptions>) => update({ ...choice, password: { ...choice.password, ...patch } });
+  const setPw = (patch: Partial<GeneratorOptions>) => update({ ...choice, chars: { ...choice.chars, ...patch } });
   const setPp = (patch: Partial<PassphraseOptions>) =>
-    update({ ...choice, passphrase: { ...choice.passphrase, ...patch } });
-  const pw = choice.password;
-  const pp = choice.passphrase;
+    update({ ...choice, words: { ...choice.words, ...patch } });
+  const pw = choice.chars;
+  const pp = choice.words;
   return (
     <div className="field">
       <span>{t("items.passwordInput.password")}</span>

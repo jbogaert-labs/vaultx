@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 
 import httpx
@@ -93,6 +94,10 @@ async def test_status_and_enroll(make_client):
     assert r.status_code == 201, r.text
     st = r.json()
     assert st["enrolled"] is True and st["kdf_iterations"] == 600_000
+    # A fingerprint of the encrypted user key (never the key itself) and its generation.
+    assert st["key_generation"] == 1
+    assert st["key_fingerprint"] == hashlib.sha256(payload["user_key"].encode()).hexdigest()
+    assert payload["user_key"] not in r.text
     r = await c.post_json("/api/v1/me/vault", payload)
     assert r.status_code == 409
 
@@ -420,7 +425,7 @@ async def test_lockout_after_failed_logins(make_client, monkeypatch):
 async def test_config_and_registration(make_client):
     c = await make_client()
     cfg = (await c.get("/api/config")).json()
-    assert cfg["server"]["name"] == "VaultX"
+    assert cfg["server"]["name"] == "Vault-X"
     assert cfg["environment"]["identity"].endswith("/identity")
     assert cfg["settings"]["disableUserRegistration"] is True
     r = await c.post("/identity/accounts/register/send-verification-email", json={"email": "x@example.com"})
@@ -607,7 +612,7 @@ async def test_old_bitwarden_client_is_flagged(make_client):
     assert bitwarden_outdated("2025.1.0", "browser") and bitwarden_outdated("2026.9.0-beta", "cli")
     assert not bitwarden_outdated(BITWARDEN_TESTED, "browser")
     assert not bitwarden_outdated("2027.1.0", "browser") and not bitwarden_outdated(None, "browser")
-    assert not bitwarden_outdated("0.1.0", "vaultx-sync")  # VaultX Sync heeft eigen versies
+    assert not bitwarden_outdated("0.1.0", "vaultx-sync")  # Vault-X Sync heeft eigen versies
 
     c = await make_client()
     account = await enroll(c, "oud")

@@ -1,0 +1,19 @@
+# Dutch text in the English version, dead links in Markdown, own names and private addresses.
+# The workflow is shared by all projects: https://github.com/jbogaert-labs/.github/blob/main/checks/README.md
+name: Repository checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  checks:
+    if: github.event.action != 'closed'
+    uses: jbogaert-labs/.github/.github/workflows/repo-checks.yml@main
+    secrets:
+      OWN_NAMES: ${{ secrets.OWN_NAMES }}

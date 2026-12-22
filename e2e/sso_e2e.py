@@ -79,7 +79,7 @@ def vaultx_provider(ak: Authentik, redirect_uri: str) -> tuple[str, str, str]:
         time.sleep(3)
     # Authentik meldt standaard email_verified=False; VaultX wil een geverifieerd adres om een kluis te
     # activeren. Zoals in docs/authentik.md: een eigen e-mailmapping die het adres als geverifieerd meldt.
-    name = "VaultX e2e: e-mail (geverifieerd)"
+    name = "Vault-X e2e: e-mail (geverifieerd)"
     for m in ak.get("/propertymappings/provider/scope/", name=name):
         ak.c.delete(f"/propertymappings/provider/scope/{m['pk']}/")
     email_map = ak.c.post(
@@ -114,7 +114,7 @@ def vaultx_provider(ak: Authentik, redirect_uri: str) -> tuple[str, str, str]:
     ).raise_for_status()
     ak.c.post(
         "/core/applications/",
-        json={"name": "VaultX (sso-e2e)", "slug": SLUG, "provider": provider.json()["pk"]},
+        json={"name": "Vault-X (sso-e2e)", "slug": SLUG, "provider": provider.json()["pk"]},
     ).raise_for_status()
     return (
         client_id,

@@ -31,7 +31,7 @@ def github(
     def handler(request: httpx.Request) -> httpx.Response:
         if calls is not None:
             calls.append(f"{request.url.host}{request.url.path}")
-        assert "authorization" not in request.headers  # VaultX stuurt niets mee
+        assert "authorization" not in request.headers  # Vault-X stuurt niets mee
         if request.url.host == "api.github.com" and request.url.path == f"/repos/{repo}/commits/main":
             return httpx.Response(
                 200, json={"sha": sha, "commit": {"committer": {"date": "2026-12-08T18:00:00Z"}}}

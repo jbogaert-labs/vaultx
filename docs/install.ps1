@@ -1,4 +1,4 @@
-# VaultX installer for Windows, with Docker Desktop. In PowerShell:
+# Vault-X installer for Windows, with Docker Desktop. In PowerShell:
 #
 #   irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 #
@@ -7,10 +7,10 @@
 #   1. checks the CPU (64-bit x86 or ARM), the memory and the free disk space;
 #   2. offers to install Docker Desktop with winget when it is missing;
 #   3. stops with a clear message when Docker is not running;
-#   4. downloads compose.yaml from the VaultX repository (branch main) to %USERPROFILE%\vaultx;
+#   4. downloads compose.yaml from the Vault-X repository (branch main) to %USERPROFILE%\vaultx;
 #   5. creates .env there with random secrets, unless it already exists;
-#   6. runs "docker compose pull" and "docker compose up -d" and opens VaultX in the browser. When
-#      the VaultX images cannot be downloaded (no published release yet, or no access to ghcr.io),
+#   6. runs "docker compose pull" and "docker compose up -d" and opens Vault-X in the browser. When
+#      the Vault-X images cannot be downloaded (no published release yet, or no access to ghcr.io),
 #      it builds them from the source code on GitHub instead: a few minutes.
 #
 # Optional settings (environment variables, e.g. $env:VAULTX_HTTP_PORT = "8081"):
@@ -27,8 +27,8 @@
         [CmdletBinding()]
         param()
 
-        # Requirements, the same values as in README.md and docs/install.md: the minimum is VaultX
-        # without optional parts (every plugin off), the recommendation is VaultX with everything
+        # Requirements, the same values as in README.md and docs/install.md: the minimum is Vault-X
+        # without optional parts (every plugin off), the recommendation is Vault-X with everything
         # (every plugin on, with attachments, Links files and backups). Docker Desktop itself needs
         # 4 GB of memory, so Windows needs more than Linux.
         $MinCpus = 1
@@ -62,7 +62,7 @@
         $arch = $env:PROCESSOR_ARCHITEW6432
         if (-not $arch) { $arch = $env:PROCESSOR_ARCHITECTURE }
         if ($arch -ne 'AMD64' -and $arch -ne 'ARM64') {
-            Write-Fail "This CPU ($arch) is not supported: VaultX images exist for 64-bit x86 (amd64) and ARM (arm64)."
+            Write-Fail "This CPU ($arch) is not supported: Vault-X images exist for 64-bit x86 (amd64) and ARM (arm64)."
             return
         }
         $cpus = [Environment]::ProcessorCount
@@ -90,10 +90,10 @@
         if ($ramGB -lt ($RecRamGB * 0.9)) { $short += "$RecRamGB GB memory" }
         if ($diskMB -lt $RecDiskMB) { $short += "$RecDiskMB MB free disk space" }
         if ($short.Count -eq 0) {
-            Write-Step 'Enough for VaultX with everything (every plugin on).'
+            Write-Step 'Enough for Vault-X with everything (every plugin on).'
         } else {
-            if ($problems.Count -eq 0) { Write-Step 'Enough for VaultX without optional parts (every plugin off).' }
-            Write-Warning ('With everything (every plugin on, with attachments, Links files and backups) VaultX recommends ' + ($short -join ', ') + '.')
+            if ($problems.Count -eq 0) { Write-Step 'Enough for Vault-X without optional parts (every plugin off).' }
+            Write-Warning ('With everything (every plugin on, with attachments, Links files and backups) Vault-X recommends ' + ($short -join ', ') + '.')
         }
 
         # 2. Docker Desktop
@@ -105,7 +105,7 @@
             }
             $answer = Read-Host 'Install Docker Desktop now with winget? [y/N]'
             if ($answer -notmatch '^(y|yes)$') {
-                Write-Fail 'VaultX needs Docker Desktop. Install it (winget install -e --id Docker.DockerDesktop), start it, and run this command again.'
+                Write-Fail 'Vault-X needs Docker Desktop. Install it (winget install -e --id Docker.DockerDesktop), start it, and run this command again.'
                 return
             }
             Write-Step 'Installing Docker Desktop (winget install -e --id Docker.DockerDesktop)'
@@ -166,7 +166,7 @@
             $url = "http://localhost:$port"
             $date = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
             $lines = @(
-                "# VaultX settings, created by install.ps1 on $date.",
+                "# Vault-X settings, created by install.ps1 on $date.",
                 '# Keep this file private and back it up: without VAULTX_SECRET_KEY the stored settings of the',
                 '# integrations cannot be decrypted. install.ps1 never overwrites it; after a change, run',
                 '# "docker compose up -d" in this folder (or the install command again).',
@@ -178,7 +178,7 @@
                 "POSTGRES_PASSWORD=$(New-Secret 24)",
                 "VAULTX_SECRET_KEY=$(New-Secret 32)",
                 '# Plain http on this computer. The Bitwarden apps on other devices and passkeys need HTTPS:',
-                '# put VaultX behind a reverse proxy, set VAULTX_PUBLIC_URL to the https address and this to true.',
+                '# put Vault-X behind a reverse proxy, set VAULTX_PUBLIC_URL to the https address and this to true.',
                 'VAULTX_COOKIE_SECURE=false',
                 '# Language of the web interface for people who did not choose one (en, nl).',
                 'VAULTX_DEFAULT_LOCALE=en'
@@ -208,18 +208,18 @@
                         Write-Fail "Could not download the images. Check the network, and that VAULTX_IMAGE and VAULTX_VERSION in $envFile exist."
                         return
                     }
-                    Write-Warning 'The VaultX images could not be downloaded (no published release yet, or no access to the registry): building them instead.'
+                    Write-Warning 'The Vault-X images could not be downloaded (no published release yet, or no access to the registry): building them instead.'
                 }
             }
             if (-not $pulled) {
                 if (-not (Build-Images $Repo $version $DocsUrl $BuildRamGB $BuildDiskMB)) { return }
             }
-            Write-Step 'Starting VaultX (database, migrations, backend, web interface)'
+            Write-Step 'Starting Vault-X (database, migrations, backend, web interface)'
             if ((Invoke-Native 'docker' @('compose', 'up', '-d', '--remove-orphans')) -ne 0) {
-                Write-Fail "VaultX did not start. Look at the logs: cd `"$Dir`"; docker compose logs"
+                Write-Fail "Vault-X did not start. Look at the logs: cd `"$Dir`"; docker compose logs"
                 return
             }
-            # Images of an earlier build that nothing uses any more: only those of VaultX.
+            # Images of an earlier build that nothing uses any more: only those of Vault-X.
             Invoke-Native 'docker' @('image', 'prune', '-f', '--filter', 'label=com.docker.compose.project=vaultx') -Quiet | Out-Null
         } finally {
             Pop-Location
@@ -235,13 +235,13 @@
             }
         }
         if ($up) {
-            Write-Step 'VaultX is running.'
+            Write-Step 'Vault-X is running.'
         } else {
-            Write-Warning "VaultX did not answer on port $port within 2 minutes. Look at the logs: cd `"$Dir`"; docker compose logs"
+            Write-Warning "Vault-X did not answer on port $port within 2 minutes. Look at the logs: cd `"$Dir`"; docker compose logs"
         }
 
         Write-Host ''
-        Write-Host "  Open VaultX:    $url"
+        Write-Host "  Open Vault-X:    $url"
         Write-Host "  Documentation:  $DocsUrl"
         Write-Host "  Files:          $Dir (compose.yaml, .env)"
         if ($newInstall) {
@@ -318,7 +318,7 @@
             if ($folders.Count -eq 1 -and -not (Test-Path (Join-Path $unpacked 'docker'))) { $src = $folders[0].FullName }
             $dockerDir = Join-Path $src 'docker'
             if (-not (Test-Path (Join-Path $dockerDir 'backend.Dockerfile')) -or -not (Test-Path (Join-Path $dockerDir 'frontend.Dockerfile'))) {
-                Write-Fail "$sourceUrl is not the source code of VaultX."
+                Write-Fail "$sourceUrl is not the source code of Vault-X."
                 return $false
             }
             # The database image is downloaded as usual; migrate uses the image of the backend.

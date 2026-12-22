@@ -107,14 +107,14 @@ def excalidraw_md() -> str:
         shape("text", 40, 28, 80, 25, text="Router", fontSize=20, fontFamily=5, textAlign="center"),
         shape("arrow", 160, 40, 140, 0, points=[[0, 0], [140, 0]], endArrowhead="arrow"),
         shape("ellipse", 300, 0, 160, 80, backgroundColor="#b2f2bb"),
-        shape("text", 340, 28, 80, 25, text="VaultX", fontSize=20, fontFamily=5, textAlign="center"),
+        shape("text", 340, 28, 80, 25, text="Vault-X", fontSize=20, fontFamily=5, textAlign="center"),
     ]
     scene = {"type": "excalidraw", "version": 2, "elements": elements, "appState": {"viewBackgroundColor": "#ffffff"}}
     return (
         "---\nexcalidraw-plugin: parsed\ntags: [excalidraw]\n---\n"
         "==⚠  Switch to EXCALIDRAW VIEW in the MORE OPTIONS menu of this document. ⚠==\n\n"
         "Uitleg bij het netwerk.\n\n# Excalidraw Data\n\n## Text Elements\nThuisnetwerk ^a1\n\nRouter ^a2\n\n"
-        "VaultX ^a3\n\n%%\n## Drawing\n```json\n" + json.dumps(scene, indent=2) + "\n```\n%%"
+        "Vault-X ^a3\n\n%%\n## Drawing\n```json\n" + json.dumps(scene, indent=2) + "\n```\n%%"
     )
 
 
@@ -271,9 +271,13 @@ def main() -> None:
             tabs = page.get_by_role("link", name="Apps, apparaten en beveiliging")
             expect(tabs).to_be_visible(timeout=30_000)
 
-            step("Notities: fout wachtwoord geweigerd, juist wachtwoord ontgrendelt")
+            step("Notities: open met dezelfde ontgrendeling als de kluis (meteen na activeren)")
             page.get_by_role("link", name="Notities").click()
             expect(page.get_by_role("heading", name="Notities")).to_be_visible()
+            expect(page.get_by_text("Nog geen notities")).to_be_visible(timeout=30_000)
+            page.locator(".notes-side-foot").get_by_role("button", name="Vergrendelen").click()
+
+            step("Notities: fout wachtwoord geweigerd, juist wachtwoord ontgrendelt")
             expect(page.get_by_role("heading", name="Kluis ontgrendelen")).to_be_visible()
             page.locator("input[type=password]").fill("verkeerd wachtwoord")
             page.get_by_role("button", name="Ontgrendelen").click()
@@ -291,7 +295,7 @@ def main() -> None:
             expect(md.locator("a.app-link")).to_have_text("Grafana")
             expect(md.locator(".callout-info .callout-title")).to_have_text("Callouts")
             expect(md.locator("a.tag").first).to_have_text("#vaultx")
-            expect(page.locator(".props")).to_contain_text("handleiding")
+            expect(page.get_by_role("region", name="Eigenschappen")).to_contain_text("handleiding")
             secret = md.locator(".secret")
             expect(secret).not_to_have_class("secret revealed")
             secret.click()
@@ -422,7 +426,7 @@ def main() -> None:
                 editor.input_value()
                 + "\n\nEnergie: $E = mc^2$ en kost $5 of $10.[^bron]\n\n"
                 + "$$\n\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}\n$$\n\n"
-                + "```mermaid\ngraph LR\n  NPM --> Authentik --> VaultX\n```\n\n"
+                + "```mermaid\ngraph LR\n  NPM --> Authentik --> Vault-X\n```\n\n"
                 + "```bash\nsudo systemctl restart vaultx\n```\n\n"
                 + "[^bron]: Einstein, 1905.\n"
             )
@@ -613,7 +617,7 @@ def main() -> None:
 
             step("Obsidian: VaultX Sync downloaden uit VaultX zelf")
             page.locator("button[aria-label=Meer]").click()
-            page.get_by_role("button", name="Obsidian (VaultX Sync)…").click()
+            page.get_by_role("button", name="Obsidian (Vault-X Sync)…").click()
             dialog = page.get_by_role("dialog")
             expect(dialog.get_by_text("versie 0.")).to_be_visible()
             expect(dialog.get_by_role("heading", name="Je toestellen")).to_be_visible()
@@ -935,7 +939,7 @@ def main() -> None:
             assert drawing.evaluate("i => i.naturalWidth") > 400  # de browser leest de SVG
             expect(preview.locator(".excalidraw-texts summary")).to_have_text("Tekst in de tekening (3)")
             preview.locator(".excalidraw-texts summary").click()
-            expect(preview.locator(".excalidraw-texts li")).to_have_text(["Thuisnetwerk", "Router", "VaultX"])
+            expect(preview.locator(".excalidraw-texts li")).to_have_text(["Thuisnetwerk", "Router", "Vault-X"])
             expect(preview).to_contain_text("Uitleg bij het netwerk.")
             expect(preview).not_to_contain_text("Excalidraw Data")
             expect(preview).not_to_contain_text("Switch to EXCALIDRAW VIEW")
@@ -1010,7 +1014,7 @@ def main() -> None:
 
             step("Bijlagen opruimen: wat geen notitie noemt aanvinken en verwijderen (backlog 257)")
             (importdir / "los.png").write_bytes(png(16, 16, (10, 160, 60)))
-            (importdir / "handleiding.pdf").write_bytes(b"%PDF-1.4\n% VaultX-test\n%%EOF\n")
+            (importdir / "handleiding.pdf").write_bytes(b"%PDF-1.4\n% Vault-X-test\n%%EOF\n")
             page.locator("button[aria-label=Meer]").click()
             page.locator("input[accept='.md,.markdown,.txt,.canvas']").set_input_files(
                 [str(importdir / "los.png"), str(importdir / "handleiding.pdf")]

@@ -86,7 +86,7 @@ async def update_user(
     return await _detail(svc, await svc.update(p, user_id, data))
 
 
-@router.put("/{user_id}/password", response_model=UserDetail, summary="Set VaultX password")
+@router.put("/{user_id}/password", response_model=UserDetail, summary="Set Vault-X password")
 async def set_user_password(
     user_id: UUID, data: PasswordSet, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> UserDetail:

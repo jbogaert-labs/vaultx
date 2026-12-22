@@ -111,7 +111,7 @@ async def test_outpost_down_and_disabled(admin, make_client, fake_authentik, fak
     c = await make_client()
     fake_ldap.up = False
     r = await _ldap(c, "jordan", "authentik-wachtwoord")
-    assert r.status_code == 502 and "VaultX-wachtwoord" in r.json()["detail"]
+    assert r.status_code == 502 and "Vault-X-wachtwoord" in r.json()["detail"]
     fake_ldap.up = True
     monkeypatch.setattr(get_settings(), "ldap_login_enabled", False)
     assert (await c.get("/auth/methods")).json()["ldap"] is False

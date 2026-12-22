@@ -397,7 +397,7 @@ async def _ldap(
                 WARN,
                 _(
                     (
-                        "VAULTX_LDAP_URL ({ldap_url}) is ignored: {why}. VaultX uses the tested outpost "
+                        "VAULTX_LDAP_URL ({ldap_url}) is ignored: {why}. Vault-X uses the tested outpost "
                         "from the SSO migration page, if there is one."
                     ),
                     ldap_url=settings.ldap_url,
@@ -863,7 +863,7 @@ async def _npm(
                         _(
                             (
                                 "Proxy host {domains} (NPM id {value}) puts Authentik forward-auth in "
-                                "front of VaultX itself: the Bitwarden extension and unlocking the vault "
+                                "front of Vault-X itself: the Bitwarden extension and unlocking the vault "
                                 "then give 'Failed to fetch'. Remove the auth_request lines from that host "
                                 "in NPM (see docs/npm.md)."
                             ),
@@ -883,7 +883,7 @@ async def _npm(
                         _(
                             (
                                 "Proxy host {domains} (NPM id {value}): {gap} Without WebSocket the "
-                                "Bitwarden apps get no live sync (in the VaultX log: 404 on GET "
+                                "Bitwarden apps get no live sync (in the Vault-X log: 404 on GET "
                                 "/notifications/hub)."
                             ),
                             domains=domains,
@@ -897,7 +897,7 @@ async def _npm(
 
 LIVE_NODES = N_(
     "nginx on the nodes needs a location /notifications/ with proxy_set_header Upgrade and "
-    "Connection (see deploy/debian/nginx-vaultx.conf; with ClusterForge in the VaultX template)."
+    "Connection (see deploy/debian/nginx-vaultx.conf; with ClusterForge in the Vault-X template)."
 )
 
 
@@ -934,7 +934,7 @@ async def _live_sync(settings: Settings, npm_gaps: list[str | None] | None) -> l
         msg = _(
             (
                 "{url} redirects ({status} to {detail}) instead of accepting the WebSocket: is there "
-                "forward-auth or a redirect in front of VaultX? The apps get no live sync this way."
+                "forward-auth or a redirect in front of Vault-X? The apps get no live sync this way."
             ),
             url=url,
             status=result.status,
@@ -943,7 +943,7 @@ async def _live_sync(settings: Settings, npm_gaps: list[str | None] | None) -> l
     elif result.outcome == "refused":
         msg = _(
             (
-                "{url} refuses the WebSocket ({status}) without VaultX answering: an access list or "
+                "{url} refuses the WebSocket ({status}) without Vault-X answering: an access list or "
                 "forward-auth on the host, or a node with older code (during an update). The apps get "
                 "no live sync this way."
             ),
@@ -952,7 +952,7 @@ async def _live_sync(settings: Settings, npm_gaps: list[str | None] | None) -> l
         )
     elif result.outcome == "error":
         msg = _(
-            "{url} answers {status}: the proxy doesn't reach VaultX for the WebSocket.",
+            "{url} answers {status}: the proxy doesn't reach Vault-X for the WebSocket.",
             url=url,
             status=result.status,
         )
@@ -966,13 +966,13 @@ async def _live_sync(settings: Settings, npm_gaps: list[str | None] | None) -> l
             fix = _("NPM passes the upgrade on, so it gets lost on the nodes: ") + _(LIVE_NODES)
         else:
             fix = _(
-                "Turn on Websockets Support in NPM on the VaultX host (with your own location / in "
+                "Turn on Websockets Support in NPM on the Vault-X host (with your own location / in "
                 "Advanced: see docs/bitwarden.md, Live sync). If that's set correctly: "
             ) + _(LIVE_NODES)
         msg = _(
             (
-                "Through {url} the WebSocket upgrade doesn't reach VaultX ({what} instead of the hub): "
-                "the Bitwarden apps get no live sync and VaultX logs 404 on GET /notifications/hub. "
+                "Through {url} the WebSocket upgrade doesn't reach Vault-X ({what} instead of the hub): "
+                "the Bitwarden apps get no live sync and Vault-X logs 404 on GET /notifications/hub. "
                 "{fix}"
             ),
             url=url,
@@ -997,7 +997,7 @@ async def _anonymous_hub(base: str) -> list[Finding]:
             WARN,
             _(
                 (
-                    "Log in with device: through {url} the WebSocket upgrade doesn't reach VaultX "
+                    "Log in with device: through {url} the WebSocket upgrade doesn't reach Vault-X "
                     "({value}). The new device then doesn't hear that you approved the sign-in: the "
                     "Bitwarden extension, the desktop app and the Bitwarden web vault keep waiting (the "
                     "mobile apps ask for it themselves and do work). Turn on Websockets Support in NPM, or "
@@ -1103,7 +1103,7 @@ async def _plugins(db: AsyncSession, settings: Settings) -> list[Finding]:
                 INFO,
                 _(
                     (
-                        "VaultX Sync: {throttled} device(s) hit the limit of {notes_sync_rate_per_minute} "
+                        "Vault-X Sync: {throttled} device(s) hit the limit of {notes_sync_rate_per_minute} "
                         "requests per minute in the last 24 hours (check the sync interval)"
                     ),
                     throttled=throttled,
@@ -1134,7 +1134,7 @@ async def _media(db: AsyncSession, settings: Settings) -> list[Finding]:
             Finding(
                 "media-sync",
                 WARN,
-                _("Last snapshot to media failed: {last_error}", last_error=h["last_error"]),
+                _("Last snapshot to HomeCloud-X failed: {last_error}", last_error=h["last_error"]),
             )
         ]
     elif h["stale"]:
@@ -1143,15 +1143,15 @@ async def _media(db: AsyncSession, settings: Settings) -> list[Finding]:
             if h["age_hours"] is None
             else _("{age_hours} hours ago", age_hours=f"{h['age_hours']:.0f}")
         )
-        out = [Finding("media-sync", WARN, _("Last successful snapshot to media: {when}", when=when))]
+        out = [Finding("media-sync", WARN, _("Last successful snapshot to HomeCloud-X: {when}", when=when))]
     elif h["age_hours"] is None:
-        out = [Finding("media-sync", INFO, _("No snapshot to media yet (no interval set)"))]
+        out = [Finding("media-sync", INFO, _("No snapshot to HomeCloud-X yet (no interval set)"))]
     else:
         out = [
             Finding(
                 "media-sync",
                 OK,
-                _("Last snapshot to media {age_hours} hours ago", age_hours=f"{h['age_hours']:.0f}"),
+                _("Last snapshot to HomeCloud-X {age_hours} hours ago", age_hours=f"{h['age_hours']:.0f}"),
             )
         ]
     if h["too_big"]:
@@ -1345,7 +1345,7 @@ async def _ntfy(db: AsyncSession, settings: Settings) -> list[Finding]:
                 base=t.base,
                 value="met" if t.token else "zonder",
                 level=level,
-                value2=_("VaultX too (VAULTX_NTFY_INFRA)") if ntfy.infra_on(settings) else "ClusterForge",
+                value2=_("Vault-X too (VAULTX_NTFY_INFRA)") if ntfy.infra_on(settings) else "ClusterForge",
             ),
         )
     ]
@@ -1653,7 +1653,7 @@ def clock_advice(names: list[str], every_node: bool) -> str:
 
 
 _SCOPE_NAMES = {
-    "login": N_("for the VaultX login"),
+    "login": N_("for the Vault-X login"),
     "vault": N_("for the vault"),
     "unlock": N_("to unlock the vault"),
 }
@@ -1702,7 +1702,7 @@ async def _passkeys(db: AsyncSession, settings: Settings) -> list[Finding]:
             )
             if settings.webauthn_rp_id
             else _(
-                "VaultX only has an IP address as its address ({public_origin})",
+                "Vault-X only has an IP address as its address ({public_origin})",
                 public_origin=settings.public_origin,
             )
         )
@@ -1714,7 +1714,7 @@ async def _passkeys(db: AsyncSession, settings: Settings) -> list[Finding]:
                     (
                         "{why}: security keys and passkeys only work on a domain name. The second step "
                         "then goes through the authenticator app or the recovery code. If you do want "
-                        "them: give VaultX a domain name (e.g. through NPM) and set it in "
+                        "them: give Vault-X a domain name (e.g. through NPM) and set it in "
                         "VAULTX_PUBLIC_URL."
                     ),
                     why=why,
@@ -1731,7 +1731,7 @@ async def _passkeys(db: AsyncSession, settings: Settings) -> list[Finding]:
                 _(
                     (
                         "VAULTX_PUBLIC_URL is {public_origin}: browsers only offer security keys and "
-                        "passkeys over https (or on localhost). Put https in front of VaultX (e.g. NPM "
+                        "passkeys over https (or on localhost). Put https in front of Vault-X (e.g. NPM "
                         "with a certificate) and set VAULTX_PUBLIC_URL to https://{host}."
                     ),
                     public_origin=settings.public_origin,
@@ -1747,7 +1747,7 @@ async def _passkeys(db: AsyncSession, settings: Settings) -> list[Finding]:
                 WARN,
                 _(
                     (
-                        "The rp-id {rp} (VAULTX_WEBAUTHN_RP_ID) doesn't match the address of VaultX "
+                        "The rp-id {rp} (VAULTX_WEBAUTHN_RP_ID) doesn't match the address of Vault-X "
                         "({host}): the browser then refuses every key. Leave VAULTX_WEBAUTHN_RP_ID empty "
                         "(then {host} applies) or set it to {host} or a parent domain of it."
                     ),
@@ -2025,7 +2025,7 @@ async def _audit(db: AsyncSession, now: datetime | None = None) -> list[Finding]
                     _(
                         (
                             "Chain {value} broken at entry #{broken_at_id} ({reason}), found {value2}: "
-                            "someone changed or deleted entries outside VaultX. Keep a dump "
+                            "someone changed or deleted entries outside Vault-X. Keep a dump "
                             "(docs/runbook-server-overgenomen.md)"
                         ),
                         value=label(r.chain),
@@ -2133,7 +2133,7 @@ def _packages() -> list[Finding]:
             _(
                 (
                     "{value} of {total} packages on this node don't match requirements.txt: {listed}. Run "
-                    "{pip} install -r {REQUIREMENTS} and restart VaultX (systemctl restart cf-vaultx)."
+                    "{pip} install -r {REQUIREMENTS} and restart Vault-X (systemctl restart cf-vaultx)."
                 ),
                 value=len(problems),
                 total=total,

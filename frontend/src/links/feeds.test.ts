@@ -51,11 +51,11 @@ describe("opmlNotice (backlog 272)", () => {
     expect(
       opmlNotice({ added: 4, collections_created: 2, skipped: [{ name: "Raar", reason: "geen http(s)-adres" }] }, "RSS"),
     ).toBe(
-      "4 feeds gevolgd in RSS (2 nieuwe collecties). VaultX haalt ze binnen 5 minuten op, de eerste keer de 5 " +
+      "4 feeds gevolgd in RSS (2 nieuwe collecties). Vault-X haalt ze binnen 5 minuten op, de eerste keer de 5 " +
         "nieuwste items. 1 overgeslagen (zie hieronder).",
     );
     expect(opmlNotice({ added: 1, collections_created: 1, skipped: [] }, "RSS")).toBe(
-      "1 feed gevolgd in RSS (1 nieuwe collectie). VaultX haalt ze binnen 5 minuten op, de eerste keer de 5 " +
+      "1 feed gevolgd in RSS (1 nieuwe collectie). Vault-X haalt ze binnen 5 minuten op, de eerste keer de 5 " +
         "nieuwste items.",
     );
     expect(opmlNotice({ added: 0, collections_created: 0, skipped: [{ name: "A", reason: "x" }] }, "RSS")).toBe(

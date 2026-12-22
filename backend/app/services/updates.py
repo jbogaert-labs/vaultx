@@ -113,7 +113,7 @@ async def _fetch(repo: str, branch: str, now: datetime) -> dict[str, Any]:
         return {
             **out,
             "message": _(
-                "GitHub not reachable ({name__}); nothing wrong with VaultX.", name__=type(exc).__name__
+                "GitHub not reachable ({name__}); nothing wrong with Vault-X.", name__=type(exc).__name__
             ),
         }
     by_pr = {int(row["pr"]): row for row in rows}

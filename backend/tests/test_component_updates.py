@@ -17,7 +17,7 @@ URL = "/api/v1/system/updates/components"
 
 def github(calls: list[str], *, authentik: str | None = "version/2026.8.3", npm: str | None = "v2.13.0"):
     def handler(request: httpx.Request) -> httpx.Response:
-        assert "authorization" not in request.headers  # VaultX stuurt niets mee
+        assert "authorization" not in request.headers  # Vault-X stuurt niets mee
         calls.append(request.url.path)
         tags = {
             "/repos/goauthentik/authentik/releases/latest": authentik,

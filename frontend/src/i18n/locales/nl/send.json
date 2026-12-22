@@ -1,6 +1,6 @@
 {
   "confirmText": {
-    "onceConfirm": "Deze link werkt maar één keer. Na het openen wist VaultX de inhoud van de server.",
+    "onceConfirm": "Deze link werkt maar één keer. Na het openen wist Vault-X de inhoud van de server.",
     "oneLeft": "Deze link werkt nog maar één keer.",
     "nLeft": "Deze link werkt nog {remaining} keer."
   },
@@ -17,7 +17,7 @@
     "downloadAgain": "Opnieuw downloaden",
     "download": "Downloaden",
     "downloaded": "Gedownload en ontsleuteld in je browser.",
-    "onceFile": "Deze link is eenmalig: na het downloaden wist VaultX het bestand van de server en werkt de link niet meer.",
+    "onceFile": "Deze link is eenmalig: na het downloaden wist Vault-X het bestand van de server en werkt de link niet meer.",
     "expires": "Verloopt op {date}",
     "content": "Inhoud van de Send",
     "hide": "Verbergen",
@@ -37,7 +37,7 @@
   "openSend": {
     "goneShort": "Deze Send bestaat niet meer.",
     "openFailed": "De Send kon niet geopend worden.",
-    "unsupported": "Dit soort Send kan VaultX niet tonen.",
+    "unsupported": "Dit soort Send kan Vault-X niet tonen.",
     "badKey": "De sleutel in de link klopt niet. Kopieer de volledige link opnieuw."
   },
   "downloadSendFile": {

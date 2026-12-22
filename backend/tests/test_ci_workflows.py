@@ -114,3 +114,20 @@ def test_pull_requests_stop_old_runs_and_drafts_run_only_the_fast_jobs():
             assert OPEN in cond, f"{wf.name}: job {name} runs for a closed pull request"
             if wf.name == "ci.yml":
                 assert (READY in cond) == (name not in FAST), f"job {name}: fast or heavy?"
+
+
+def test_a_rerun_of_the_release_can_publish_the_docs():
+    """A re-run keeps the artifacts of earlier attempts and deploy-pages refuses two with one name, so
+    each build names its own and the publishing job takes over exactly that name."""
+    if not (WORKFLOWS / "release.yml").exists():
+        pytest.skip("only in the source repository")
+    found = jobs((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))
+    build, publish = "\n".join(found["docs"]), "\n".join(found["docs-publish"])
+    assert "artifact=github-pages-${GITHUB_RUN_ATTEMPT}" in build
+    assert "name: ${{ steps.name.outputs.artifact }}" in build
+    assert "upload-pages-artifact" not in publish, "a re-run of this job alone needs no new build"
+    assert (
+        publish.count("artifact_name: ${{ needs.docs.outputs.artifact }}")
+        == publish.count("deploy-pages@")
+        == 2
+    )

@@ -51,7 +51,7 @@ from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
 DB = os.environ.get("VAULTX_DATABASE_URL", "postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_test")
 SUFFIX = ".vaultx-manage-e2e.test"
-PREFIX = "VaultX manage-e2e"
+PREFIX = "Vault-X manage-e2e"
 CSRF = {"X-VaultX-CSRF": "1"}
 THEME = (
     "location / {\n"
@@ -567,7 +567,7 @@ def ui_check(ui: str, fake: FakeOIDCProvider, path: str, app_id: int, shots: Pat
         port = dialog.get_by_label("Poort", exact=True)
         port.fill("9999")
         dialog.get_by_role("button", name="Voorbeeld bekijken").click()
-        expect(dialog.get_by_text("Wat VaultX in NPM doet")).to_be_visible(timeout=20000)
+        expect(dialog.get_by_text("Wat Vault-X in NPM doet")).to_be_visible(timeout=20000)
         shot(page, "04-voorbeeld")
         dialog.get_by_role("button", name="Opslaan").click()
         expect(dialog.get_by_text("Teruggezet")).to_be_visible(timeout=60000)

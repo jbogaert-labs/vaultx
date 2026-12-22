@@ -1,11 +1,10 @@
 import { type ComponentType, lazy, useEffect } from "react";
-import { Navigate, Outlet, createBrowserRouter } from "react-router";
+import { Link, Navigate, Outlet, createBrowserRouter } from "react-router";
 import { ApiError, loginUrl } from "./api/client";
 import { useMe } from "./api/hooks";
 import { Layout } from "./components/Layout";
-import { SsoTabsLayout } from "./components/ssoTabs";
 import { ErrorBox, Loading } from "./components/ui";
-import { loadNamespaces, t } from "./i18n";
+import { loadNamespaces, t, useT } from "./i18n";
 import { DashboardPage } from "./pages/Dashboard";
 import { LoginPage } from "./pages/Login";
 
@@ -42,6 +41,7 @@ function page<K extends string>(load: () => Promise<Record<K, ComponentType<any>
 }
 const RELOAD_KEY = "vx-chunk-reload";
 
+const SsoTabsLayout = page(() => import("./components/ssoTabs"), "SsoTabsLayout");
 const NotesPage = page(() => import("./pages/Notes"), "NotesPage", ["notesUi"]);
 const ConfigsPage = page(() => import("./pages/Configs"), "ConfigsPage", ["configsUi"]);
 const LinksPage = page(() => import("./pages/Links"), "LinksPage", ["linksUi"]);
@@ -101,6 +101,19 @@ function RequireAuth() {
 // vóór de router de URL leest. De sleutel blijft in het #-deel en gaat dus nooit naar een server.
 if (window.location.pathname === "/" && window.location.hash.startsWith("#/send/")) {
   window.history.replaceState(null, "", "/send" + window.location.hash);
+}
+
+function NotFoundPage() {
+  const t = useT();
+  return (
+    <div className="card">
+      <h1>{t("shell.notFound.title")}</h1>
+      <p className="muted">{t("shell.notFound.text")}</p>
+      <p>
+        <Link to="/">{t("shell.notFound.home")}</Link>
+      </p>
+    </div>
+  );
 }
 
 export const router = createBrowserRouter([
@@ -167,6 +180,8 @@ export const router = createBrowserRouter([
           { path: "sso-beheer", element: <Navigate to="/sso" replace /> },
           { path: "toegang", element: <AccessPage /> },
           { path: "mijn-apps", element: <MyAppsPage /> },
+          // Any other address: a page that says so, with the menu still there.
+          { path: "*", element: <NotFoundPage /> },
         ],
       },
     ],

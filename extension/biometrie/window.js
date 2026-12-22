@@ -25,7 +25,7 @@
   function explain(err) {
     const name = err && err.name;
     if (name === "NotAllowedError") return new Error(t("Geannuleerd, of het toestel liet het niet toe."));
-    if (name === "SecurityError") return new Error(t("De browser laat dit niet toe voor dit adres van VaultX (een IP-adres werkt enkel in Chromium)."));
+    if (name === "SecurityError") return new Error(t("De browser laat dit niet toe voor dit adres van Vault-X (een IP-adres werkt enkel in Chromium)."));
     if (name === "NotSupportedError") return new Error(t("Dit toestel kan geen passkey met PRF maken."));
     return err instanceof Error ? err : new Error(String(err));
   }
@@ -49,8 +49,8 @@
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name: "VaultX Invuller", ...(opts.rpId ? { id: opts.rpId } : {}) },
-        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: opts.userName, displayName: t("VaultX Invuller op deze browser") },
+        rp: { name: "Vault-X Invuller", ...(opts.rpId ? { id: opts.rpId } : {}) },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: opts.userName, displayName: t("Vault-X Invuller op deze browser") },
         pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
         authenticatorSelection: { userVerification: "required", residentKey: "discouraged" },
         ...(opts.exclude ? { excludeCredentials: [{ type: "public-key", id: fromB64(opts.exclude) }] } : {}),
@@ -111,7 +111,7 @@
           done,
           go,
           h("div", { class: "row" }, h("button", { type: "button", onclick: () => window.close() }, t("Annuleren"))),
-          h("p", { class: "muted small" }, t("De sleutel blijft op dit toestel. VaultX ziet hem nooit; je master password blijft altijd werken.")))),
+          h("p", { class: "muted small" }, t("De sleutel blijft op dit toestel. Vault-X ziet hem nooit; je master password blijft altijd werken.")))),
     );
     go.focus();
   }

@@ -239,7 +239,7 @@ export function LoginPage() {
       <main className="login">
         <div className="login-card">
           <img src="/favicon.svg" alt="" width={48} height={48} />
-          <h1>VaultX</h1>
+          <h1>Vault-X</h1>
           <p className="muted" role="status">
             {redirecting ? t("login.redirecting") : t("login.loading")}
           </p>
@@ -367,7 +367,7 @@ export function LoginPage() {
     <main className="login">
       <div className="login-card">
         <img src="/favicon.svg" alt="" width={48} height={48} />
-        <h1>VaultX</h1>
+        <h1>Vault-X</h1>
         <p className="muted">
           {methods.password && methods.authentik
             ? t("login.intro.both")

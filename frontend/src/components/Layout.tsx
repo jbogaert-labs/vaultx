@@ -1,5 +1,5 @@
-import { Suspense, useEffect } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Suspense, useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, logout } from "../api/client";
 import { PAGE_PLUGIN, pluginOn, useMe, usePluginOn, usePlugins } from "../api/hooks";
@@ -13,7 +13,9 @@ import { VaultKeyProvider } from "../notes/session";
 import { WebVaultProvider } from "../vault/webSession";
 import { Loading } from "./ui";
 
-const nav = [
+type NavItem = { to: string; label: string; end?: boolean; adminOnly?: boolean };
+
+const nav: NavItem[] = [
   { to: "/", label: "nav.dashboard", end: true },
   { to: "/mijn-apps", label: "nav.myApps" },
   { to: "/vault", label: "nav.vault" },
@@ -60,15 +62,28 @@ export function Layout() {
   // Crashrapporten uit de browser: enkel aangemeld en met de plugin aan.
   const crashOn = usePluginOn("crashrapporten") && !!plugins && !!me;
   useEffect(() => setCrashReporting(crashOn), [crashOn]);
+  // On a phone the menu folds behind a button; a new page closes it again.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setMenuOpen(false), [pathname]);
   return (
     <div className="shell">
-      <aside className="sidebar" aria-label={t("shell.mainMenu")}>
+      <aside className={menuOpen ? "sidebar open" : "sidebar"} aria-label={t("shell.mainMenu")}>
         <div className="brand">
           <img src="/favicon.svg" alt="" width={28} height={28} />
-          <span>VaultX</span>
-          <small>admin</small>
+          <span>Vault-X</span>
+          {me?.is_admin && <small>admin</small>}
+          <button
+            type="button"
+            className="btn btn-ghost menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {t("shell.menu")}
+          </button>
         </div>
-        <nav aria-label={t("shell.pages")}>
+        <nav id="main-nav" aria-label={t("shell.pages")}>
           {nav
             .filter((n) => (!n.adminOnly || me?.is_admin) && pluginOn(plugins?.enabled, PAGE_PLUGIN[n.to]))
             .map((n) => (
@@ -92,13 +107,13 @@ export function Layout() {
       </aside>
       <main className="content">
         {me && <MfaNudge me={me} />}
-        <VaultKeyProvider>
-          <WebVaultProvider>
+        <WebVaultProvider>
+          <VaultKeyProvider>
             <Suspense fallback={<Loading />}>
               <Outlet />
             </Suspense>
-          </WebVaultProvider>
-        </VaultKeyProvider>
+          </VaultKeyProvider>
+        </WebVaultProvider>
       </main>
     </div>
   );

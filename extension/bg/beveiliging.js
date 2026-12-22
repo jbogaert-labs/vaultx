@@ -118,7 +118,7 @@ async function tryPin(pin) {
     throw new Error(t("Je master password of sleutel veranderde: de pincode is gewist. Ontgrendel met je master password."));
   }
   const enc = cfg.ephemeral ? (await session.get("pinUnlock"))?.encUserKey : cfg.encUserKey;
-  if (!enc) throw new Error(t("Na het opnieuw starten van de browser vraagt VaultX eerst je master password."));
+  if (!enc) throw new Error(t("Na het opnieuw starten van de browser vraagt Vault-X eerst je master password."));
   // Eerst tellen, dan proberen: ook een poging die halverwege stopt (venster dicht), telt mee.
   const tries = (cfg.tries || 0) + 1;
   await local.set("pin", { ...cfg, tries });

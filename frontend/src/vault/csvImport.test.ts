@@ -269,6 +269,6 @@ describe("CSV in het Engels", () => {
     expect(FOLDER_NAMES.firefox).toBe("From Firefox");
     expect(Object.keys(FOLDER_NAMES)).toHaveLength(9);
     expect(() => readCsv("\n\n")).toThrow("This CSV is empty.");
-    expect(() => readCsv("a,b\n1,2")).toThrow("VaultX does not know the columns of this CSV (a, b).");
+    expect(() => readCsv("a,b\n1,2")).toThrow("Vault-X does not know the columns of this CSV (a, b).");
   });
 });

@@ -70,10 +70,10 @@ def test_env_names_from_clusterforge(monkeypatch):
 def test_scrub_keeps_secrets_and_people_out():
     text = ntfy.scrub(
         "jordan@example.com: token=abc123 en Bearer eyJhbGciOi.xx faalde; sleutel "
-        "tk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA. Je VaultX-wachtwoord en je tweede stap."
+        "tk_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA. Je Vault-X-wachtwoord en je tweede stap."
     )
     assert "jordan" not in text and "abc123" not in text and "eyJ" not in text and "tk_AAAA" not in text
-    assert "Je VaultX-wachtwoord en je tweede stap." in text
+    assert "Je Vault-X-wachtwoord en je tweede stap." in text
 
 
 async def test_event_once_per_hour_with_count(ntfy_box):
@@ -318,14 +318,14 @@ async def test_verify_backup_and_cli_test(ntfy_box, monkeypatch):
     # Back-ups zijn infra (ClusterForge): standaard meldt VaultX ze niet.
     assert not await cli.backup_notify([Finding("back-up", FAIL, "pg_restore: dump is beschadigd")])
     assert ntfy_box.sent == []
-    monkeypatch.setattr(get_settings(), "ntfy_infra", True)  # VaultX zonder ClusterForge
+    monkeypatch.setattr(get_settings(), "ntfy_infra", True)  # Vault-X zonder ClusterForge
     assert await cli.backup_notify([Finding("back-up", FAIL, "pg_restore: dump is beschadigd")])
     assert not await cli.backup_notify([Finding("back-up", FAIL, "nog steeds")])
     assert await cli.backup_notify([Finding("back-up", OK, "Teruggezet en gecontroleerd")])
     assert ntfy_box.titles() == ["Back-up niet terug te zetten", "Opgelost: Back-up niet terug te zetten"]
     assert "beschadigd" in ntfy_box.sent[0]["message"]
     assert await cli.ntfy_test() == 0
-    assert ntfy_box.titles()[-1] == "Testmelding van VaultX"
+    assert ntfy_box.titles()[-1] == "Testmelding van Vault-X"
 
 
 def test_problem_id_is_stable_and_valid_sequence_id():

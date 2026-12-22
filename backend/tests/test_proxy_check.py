@@ -42,12 +42,12 @@ def levels(result) -> list[tuple[str, str]]:
 def test_good_setup_gives_one_summary():
     r = check(PUBLIC, health(), root())
     assert r.problems == [] and r.ok
-    assert r.summary == f"Via {PUBLIC}: VaultX ziet https, één CSP met meldingen aan VaultX, HSTS aan"
+    assert r.summary == f"Via {PUBLIC}: Vault-X ziet https, één CSP met meldingen aan Vault-X, HSTS aan"
     # Over http (LAN zonder TLS) geen HSTS-vraag.
     r = check("http://vaultx.lan/", health("http"), root())
     assert (
         r.problems == []
-        and r.summary == "Via http://vaultx.lan: VaultX ziet http, één CSP met meldingen aan VaultX"
+        and r.summary == "Via http://vaultx.lan: Vault-X ziet http, één CSP met meldingen aan Vault-X"
     )
 
 
@@ -71,14 +71,14 @@ def test_health_that_cannot_tell_the_scheme_is_info():
             "stuurt door (302 naar auth.example.com)",
         ),
         (Page(502), "antwoordt 502"),
-        (Page(200, httpx.Headers(), b"<html>NPM</html>"), "geen antwoord van VaultX"),
-        (Page(200, httpx.Headers(), b'{"status": "ok"}'), "geen antwoord van VaultX"),
+        (Page(200, httpx.Headers(), b"<html>NPM</html>"), "geen antwoord van Vault-X"),
+        (Page(200, httpx.Headers(), b'{"status": "ok"}'), "geen antwoord van Vault-X"),
     ]
     for page, text in cases:
         r = check(PUBLIC, page, root())
         [(level, msg)] = [p for p in r.problems if "/health" in p[1] or "proto" in p[1]]
         assert level == INFO and text in msg, (text, msg)
-        assert r.ok and "VaultX ziet" not in r.summary
+        assert r.ok and "Vault-X ziet" not in r.summary
 
 
 def test_unreachable_is_one_info_line():
@@ -143,7 +143,7 @@ def test_reporting():
     assert "report-to csp" in msg
     only_uri = no_report + "; report-uri /api/v1/csp-report"
     r = check(PUBLIC, health(), root({**GOOD_PROXY_HEADERS, "content-security-policy": only_uri}))
-    assert r.problems == [] and "één CSP met meldingen aan VaultX" in r.summary
+    assert r.problems == [] and "één CSP met meldingen aan Vault-X" in r.summary
     assert endpoints(['csp="/api/v1/csp-report", other="https://r.example/x"']) == {
         "csp": "/api/v1/csp-report",
         "other": "https://r.example/x",
@@ -165,7 +165,7 @@ def test_hsts_and_root_answers():
         r = check(PUBLIC, health(), page)
         [(level, msg)] = levels(r)
         assert level == INFO and text in msg, msg
-        assert r.ok and r.summary == f"Via {PUBLIC}: VaultX ziet https"
+        assert r.ok and r.summary == f"Via {PUBLIC}: Vault-X ziet https"
 
 
 def test_the_node_nginx_configs_pass():
@@ -234,7 +234,7 @@ async def _proxy_findings(settings=None):
 async def test_doctor_proxy_check():
     [f] = await _proxy_findings()
     assert (f.check, f.level) == ("proxy", OK)
-    assert f.message == "Via http://testserver: VaultX ziet http, één CSP met meldingen aan VaultX"
+    assert f.message == "Via http://testserver: Vault-X ziet http, één CSP met meldingen aan Vault-X"
 
     behind = get_settings().model_copy(update={"public_url": PUBLIC})
     proxy_check.TRANSPORT = httpx.MockTransport(
@@ -263,4 +263,4 @@ async def test_health_reports_the_scheme_vaultx_sees(app, make_client):
         assert (await client.get(url)).json()["proto"] == "http"
         proxy_check.TRANSPORT = None  # echt netwerk, enkel naar 127.0.0.1
         r = await probe(f"http://127.0.0.1:{port}")
-    assert r.summary.startswith(f"Via http://127.0.0.1:{port}: VaultX ziet http")
+    assert r.summary.startswith(f"Via http://127.0.0.1:{port}: Vault-X ziet http")

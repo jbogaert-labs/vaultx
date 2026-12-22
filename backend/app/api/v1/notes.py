@@ -37,8 +37,8 @@ router = APIRouter(prefix="/me/notes", tags=["notes"])
 async def notes_caller(
     request: Request, db: DbSession, settings: SettingsDep, oidc: OIDCDep, meta: MetaDep
 ) -> Principal | VaultCaller:
-    """De webinterface (sessie of Authentik-token) of een kluisclient met een VaultX-access-token
-    van /identity/connect/token, zoals de Obsidian-plugin VaultX Sync. Die laatste logt in zoals de
+    """De webinterface (sessie of Authentik-token) of een kluisclient met een Vault-X-access-token
+    van /identity/connect/token, zoals de Obsidian-plugin Vault-X Sync. Die laatste logt in zoals de
     Bitwarden-apps (master password, tweede stap, apparaat) en ziet hier enkel zijn eigen notities."""
     authz = request.headers.get("authorization", "")
     if authz.lower().startswith("bearer ") and plugins.is_enabled("obsidian-sync", settings):
@@ -83,7 +83,7 @@ async def _throttle(db, settings: Settings, caller: VaultCaller) -> None:
         _(
             (
                 "Too many requests from this device (max. {notes_sync_rate_per_minute} per minute). Check "
-                "the sync interval of VaultX Sync."
+                "the sync interval of Vault-X Sync."
             ),
             notes_sync_rate_per_minute=settings.notes_sync_rate_per_minute,
         ),
@@ -92,7 +92,7 @@ async def _throttle(db, settings: Settings, caller: VaultCaller) -> None:
 
 
 async def _note_client_version(db, caller: VaultCaller, version: str | None) -> None:
-    """VaultX Sync meldt zijn versie bij elke aanvraag; enkel een wijziging wordt bewaard."""
+    """Vault-X Sync meldt zijn versie bij elke aanvraag; enkel een wijziging wordt bewaard."""
     if note_client_version(caller.device, version, SYNC_CLIENT_NAME):
         await db.commit()
 
@@ -130,7 +130,7 @@ async def list_notes(
 @router.get(
     "/changes",
     response_model=NoteChangesOut,
-    summary="What changed since last time (VaultX Sync)",
+    summary="What changed since last time (Vault-X Sync)",
     description=(
         "Without since, or with a since older than 90 days: the whole list (full=true). "
         "After that only what changed, and the ids of what's permanently gone. Send the "
@@ -212,7 +212,7 @@ def _max_blob(settings: Settings) -> int:
 @router.get(
     "/sync-devices",
     response_model=list[SyncDeviceOut],
-    summary="My devices with VaultX Sync (Obsidian) and their version",
+    summary="My devices with Vault-X Sync (Obsidian) and their version",
     dependencies=[Depends(plugins.require("obsidian-sync"))],
 )
 async def sync_devices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> list[SyncDeviceOut]:

@@ -36,7 +36,7 @@ class RotationOut(BaseModel):
 
 
 async def _update_npm_connections(db, settings, data: RotationIn) -> list[str]:
-    """Gebruikt een NPM-koppeling van VaultX hetzelfde account, dan krijgt ze het nieuwe wachtwoord."""
+    """Gebruikt een NPM-koppeling van Vault-X hetzelfde account, dan krijgt ze het nieuwe wachtwoord."""
     key = settings.secret_key.get_secret_value()
     target = base_url(data.url).lower()
     done: list[str] = []
@@ -51,7 +51,7 @@ async def _update_npm_connections(db, settings, data: RotationIn) -> list[str]:
         except (ValueError, InvalidOperationError, InvalidTag):  # kapotte koppeling: overslaan
             continue
         conn.secret_ciphertext = seal_secret(key, data.new or "", f"npm:{conn.id}")
-        done.append(_("NPM connection '{name}' in VaultX got the new password.", name=conn.name))
+        done.append(_("NPM connection '{name}' in Vault-X got the new password.", name=conn.name))
     return done
 
 

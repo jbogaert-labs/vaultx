@@ -12,6 +12,11 @@ import { t, useT } from "../i18n";
 const HIDE_KEY = "vaultx.aan-de-slag.verborgen";
 const GUIDE_URL = "https://github.com/jbogaert-labs/vaultx/blob/main/docs/aan-de-slag.md";
 
+/** A phone-sized screen (the same width where the menu folds). */
+function narrow(): boolean {
+  return typeof window !== "undefined" && !!window.matchMedia?.("(max-width: 800px)").matches;
+}
+
 function hidden(): boolean {
   try {
     return window.localStorage.getItem(HIDE_KEY) === "1";
@@ -93,22 +98,25 @@ export function GettingStarted({ status }: { status: VaultStatus }) {
           {t("myvault.gettingStarted.hide")}
         </button>
       </div>
-      <ol className="getting-started-steps">
-        {steps.map((x) => (
-          <li key={x.id} className={x.done ? "done" : undefined}>
-            <span aria-hidden="true">{x.done ? "✓" : "○"}</span>{" "}
-            <strong>{x.title}</strong>
-            <span className="sr-only">{t(x.done ? "myvault.gettingStarted.done" : "myvault.gettingStarted.todo")}</span>
-            {!x.done && <div className="small muted">{x.how}</div>}
-          </li>
-        ))}
-      </ol>
-      <p className="small muted">
-        {t("myvault.gettingStarted.more")}{" "}
-        <a href={GUIDE_URL} target="_blank" rel="noreferrer">
-          {t("myvault.gettingStarted.guide")}
-        </a>
-      </p>
+      {/* On a phone the steps start folded, so the vault itself comes first. */}
+      <details className="getting-started-body" open={!narrow()}>
+        <summary className="small">{t("myvault.gettingStarted.showSteps")}</summary>
+        <ol className="getting-started-steps">
+          {steps.map((x) => (
+            <li key={x.id} className={x.done ? "done" : undefined}>
+              <span aria-hidden="true">{x.done ? "✓" : "○"}</span> <strong>{x.title}</strong>
+              <span className="sr-only">{t(x.done ? "myvault.gettingStarted.done" : "myvault.gettingStarted.todo")}</span>
+              {!x.done && <div className="small muted">{x.how}</div>}
+            </li>
+          ))}
+        </ol>
+        <p className="small muted">
+          {t("myvault.gettingStarted.more")}{" "}
+          <a href={GUIDE_URL} target="_blank" rel="noreferrer">
+            {t("myvault.gettingStarted.guide")}
+          </a>
+        </p>
+      </details>
     </section>
   );
 }

@@ -52,7 +52,7 @@ async def put_part(
     summary="Save the uploaded parts as a link (a PDF or image, without an address)",
 )
 async def finish_upload(upload_id: UUID, body: LinkFileIn, p: CurrentPrincipal, db: DbSession) -> LinkOut:
-    """Enkel een pdf of een PNG-, JPEG-, WebP- of GIF-afbeelding (VaultX kijkt naar de inhoud, niet naar de
+    """Enkel een pdf of een PNG-, JPEG-, WebP- of GIF-afbeelding (Vault-X kijkt naar de inhoud, niet naar de
     naam). De link heeft een leeg adres; het bestand is het archief `pdf` of, voor een afbeelding,
     `screenshot`. Lukt het niet, dan zijn de stukken weg."""
     return (await _links_out(db, [await LinkFiles(db).finish(p, upload_id, body)]))[0]

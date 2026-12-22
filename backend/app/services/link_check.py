@@ -135,7 +135,7 @@ async def probe(url: str, allow_private: Callable[[str], bool]) -> Outcome:
         ):
             resp, _body, _final = await icons.get_limited(client, url, READ_LIMIT)
     except icons.BlockedAddress:
-        return Outcome("overgeslagen", reason=_("address on the LAN: VaultX doesn't fetch it for you"))
+        return Outcome("overgeslagen", reason=_("address on the LAN: Vault-X doesn't fetch it for you"))
     except httpx.TooManyRedirects:
         return Outcome("onbereikbaar", reason=_("too many redirects"))
     except httpx.InvalidURL:

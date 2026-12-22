@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://docs.jbogaert.be/vaultx/nl/"><b>📖 Documentatie</b></a> ·
-  <a href="https://github.com/orgs/jbogaert-labs/discussions">💬 Vragen &amp; ideeën</a> ·
+  <a href="https://github.com/jbogaert-labs/vaultx/issues">💬 Vragen &amp; ideeën</a> ·
   <a href="https://github.com/sponsors/Jonasz1996">💖 Sponsor</a> ·
   <a href="https://buymeacoffee.com/jbogaertlabs">☕ Buy me a coffee</a>
 </p>
@@ -88,7 +88,7 @@ Gebruik op een gsm de officiële Bitwarden-app. De webinterface is gemaakt voor 
 | Proxmox LXC | unprivileged, met nesting en keyctl aan | |
 | Netwerk | HTTPS, via de installer of je eigen reverse proxy (nodig voor de browserextensie, de Bitwarden-apps en passkeys) | |
 
-Gemeten op v0.9.7 met 2.000 kluisitems, 2.000 notities en 150 gebruikers: samen ongeveer 0,4 GB geheugen (VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). Een verse Docker-installatie gebruikt na 10 minuten 231 MB. Bouwen uit de broncode (als de images niet te downloaden zijn) vraagt tijdelijk ongeveer 2 GB vrij geheugen en 6 GB vrije schijfruimte. Details: [Installatie](https://docs.jbogaert.be/vaultx/nl/install/#vereisten).
+Gemeten op v0.9.7 met 2.000 kluisitems, 2.000 notities en 150 gebruikers: samen ongeveer 0,4 GB geheugen (Vault-X 230 MB, PostgreSQL 170 MB, nginx 10 MB). Een verse Docker-installatie gebruikt na 10 minuten 231 MB. Bouwen uit de broncode (als de images niet te downloaden zijn) vraagt tijdelijk ongeveer 2 GB vrij geheugen en 6 GB vrije schijfruimte. Details: [Installatie](https://docs.jbogaert.be/vaultx/nl/install/#vereisten).
 
 ## Andere manieren om te installeren
 

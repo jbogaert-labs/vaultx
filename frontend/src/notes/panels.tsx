@@ -715,37 +715,39 @@ export function TrashView({
       {!trashed.length ? (
         <Empty>{tx("notesUi.panels.theTrashIsEmpty")}</Empty>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{tx("notesUi.panels.note2")}</th>
-              <th>{tx("notesUi.panels.deleted")}</th>
-              <th><span className="sr-only">{tx("notesUi.panels.actions")}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {trashed.map((n) => (
-              <tr key={n.id}>
-                <td>
-                  {n.title}
-                  {n.folder && <div className="muted small">{n.folder}</div>}
-                </td>
-                <td>{relative(n.deleted_at!)}</td>
-                <td className="right nowrap">
-                  <button className="btn btn-ghost" onClick={() => onRestore(n.id)}>
-                    {tx("notesUi.panels.restore")}
-                  </button>
-                  <button
-                    className="btn btn-ghost btn-danger-text"
-                    onClick={() => confirm(tx("notesUi.panels.permanentlyDeleteTitle", { title: n.title })) && onDelete([n.id])}
-                  >
-                    {tx("notesUi.panels.deletePermanently")}
-                  </button>
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{tx("notesUi.panels.note2")}</th>
+                <th>{tx("notesUi.panels.deleted")}</th>
+                <th><span className="sr-only">{tx("notesUi.panels.actions")}</span></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {trashed.map((n) => (
+                <tr key={n.id}>
+                  <td>
+                    {n.title}
+                    {n.folder && <div className="muted small">{n.folder}</div>}
+                  </td>
+                  <td>{relative(n.deleted_at!)}</td>
+                  <td className="right nowrap">
+                    <button className="btn btn-ghost" onClick={() => onRestore(n.id)}>
+                      {tx("notesUi.panels.restore")}
+                    </button>
+                    <button
+                      className="btn btn-ghost btn-danger-text"
+                      onClick={() => confirm(tx("notesUi.panels.permanentlyDeleteTitle", { title: n.title })) && onDelete([n.id])}
+                    >
+                      {tx("notesUi.panels.deletePermanently")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -36,7 +36,7 @@
     VXI18n.setLang(VXI18n.detect(settings?.language));
     document.documentElement.lang = VXI18n.getLang();
     document.documentElement.dataset.theme = settings?.theme || "system";
-    document.title = "VaultX Invuller";
+    document.title = "Vault-X Invuller";
   }
 
   async function saveUi(patch) {
@@ -70,14 +70,14 @@
     if (!status?.latestVersion) return null;
     return h("p", { class: "warn small update-banner", role: "status" },
       t("Nieuwe versie {latest} beschikbaar (je hebt {version}).", { latest: status.latestVersion, version: status.version }), " ",
-      h("a", { href: `${status.server}/browserextensies`, target: "_blank", rel: "noopener" }, t("Naar Browserextensies in VaultX")));
+      h("a", { href: `${status.server}/browserextensies`, target: "_blank", rel: "noopener" }, t("Naar Browserextensies in Vault-X")));
   }
 
   function bare(node) {
     runCleanups();
     app.replaceChildren(
       h("div", { class: "shell" },
-        h("header", { class: "top" }, h("img", { src: "icons/icon-48.png", alt: "", width: 22, height: 22 }), h("h1", {}, "VaultX Invuller")),
+        h("header", { class: "top" }, h("img", { src: "icons/icon-48.png", alt: "", width: 22, height: 22 }), h("h1", {}, "Vault-X Invuller")),
         h("main", { class: "content pad" }, updateBanner(VXP.state.status), node)),
     );
     const first = app.querySelector("input:not([type=checkbox]):not([value]), input[autofocus]");
@@ -90,8 +90,8 @@
       "form",
       {},
       status.signedOut ? h("p", { class: "warn small" }, status.signedOut) : null,
-      h("p", { class: "muted" }, t("Meld je één keer aan met je VaultX-kluis (e-mail en master password).")),
-      field(t("Adres van VaultX"), h("input", { name: "server", type: "url", required: true, placeholder: "https://vaultx.example.be", value: status.server || "", readonly: status.serverLocked === true })),
+      h("p", { class: "muted" }, t("Meld je één keer aan met je Vault-X-kluis (e-mail en master password).")),
+      field(t("Adres van Vault-X"), h("input", { name: "server", type: "url", required: true, placeholder: "https://vaultx.example.be", value: status.server || "", readonly: status.serverLocked === true })),
       field(t("E-mail"), h("input", { name: "email", type: "email", required: true, autocomplete: "username", value: status.email || "" })),
       field(t("Master password"), h("input", { name: "password", type: "password", required: true, autocomplete: "current-password" })),
       twoFactor
@@ -159,7 +159,7 @@
         res?.reason === "no-session"
           ? t("Je bent niet aangemeld bij Authentik.")
           : res?.reason === "unreachable"
-            ? t("Authentik of VaultX is niet bereikbaar.")
+            ? t("Authentik of Vault-X is niet bereikbaar.")
             : res?.message || status.authentik.message || "";
       authLine.replaceChildren(
         t("Ontgrendelen met Authentik lukte nu niet."),
@@ -187,7 +187,7 @@
         ? field(t("Pincode"), h("input", { name: "pin", type: "password", inputmode: "numeric", required: true, autofocus: true, autocomplete: "off" }))
         : field(t("Master password"), h("input", { name: "password", type: "password", required: true, autofocus: true, autocomplete: "current-password" })),
       status.pin?.set && !status.pin.usable && !withPassword
-        ? h("p", { class: "muted small" }, t("Na het opnieuw starten van de browser vraagt VaultX eerst je master password; daarna werkt de pincode weer."))
+        ? h("p", { class: "muted small" }, t("Na het opnieuw starten van de browser vraagt Vault-X eerst je master password; daarna werkt de pincode weer."))
         : null,
       status.authentik.afterRestart
         ? h("p", { class: "muted small" }, t("Na het opnieuw starten van de browser opent Authentik de kluis pas weer na één keer je master password of pincode."))
@@ -305,7 +305,7 @@
           h("div", { class: "actions" }, out.actions || []))
       : h("header", { class: "top" },
           h("img", { src: "icons/icon-48.png", alt: "", width: 22, height: 22 }),
-          h("h1", {}, "VaultX"),
+          h("h1", {}, "Vault-X"),
           h("div", { class: "actions" }, await headerActions()));
     const active = sub ? (st.stack.find((r) => TOP_VIEWS.has(r.view)) || { view: st.ui.top || "vault" }).view : route.view;
     const nav = h(

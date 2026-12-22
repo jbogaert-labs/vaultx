@@ -1,4 +1,4 @@
-# VaultX backlog
+# Vault-X backlog
 
 Work list that is worked through item by item. Every item becomes its own
 PR on top of the stack, with green CI (or local tests) and a row in the CHANGELOG. Finished items get
@@ -8,11 +8,11 @@ Status: `[ ]` open, `[~]` in progress, `[x]` done (PR).
 
 ## Principle (1/12): Authentik and LDAP are an addition, not a conversion
 
-Your ordinary VaultX login (e-mail + password + MFA) must always keep working: for the extension,
+Your ordinary Vault-X login (e-mail + password + MFA) must always keep working: for the extension,
 when Authentik or the LDAP cluster is down, and also from outside (remote, 4G). Authentik stays
 the default button; local login is always possible via "Sign in without Authentik". No new account
 without confirmation for an unknown Authentik identity. And standalone: every integration can be configured in
-VaultX itself, not only via ClusterForge or the env file.
+Vault-X itself, not only via ClusterForge or the env file.
 
 ## Check round 20/12 (no new features this week)
 
@@ -24,12 +24,12 @@ mentioned too (those numbers collide with older rows and therefore cannot go in 
 312. [x] **Fixes of 20/12 from the former development repository** (#477-#480, labs PR 8): last hard-coded Dutch texts,
      duplicate items with a passkey, raw translation keys, changelog 0.9.5.
 313. [x] **CI, leak scan, dependabot and this work list moved to jbogaert-labs** (#481): `ci.yml` and the other workflows,
-     `.github/scripts/leak-scan.sh` instead of the export check, `.release-allow`, `dependabot.yml`, `BACKLOG.md`.
+     `.github/scripts/leak-scan.sh` instead of the export check, `.release-allow`, `dependabot.yml`, this list.
 314. [x] (#481, #483) **Four red e2e tests from the 0.9.1-0.9.5 code**: Invuller (*Unlock with fingerprint* in
      English in headless Chromium), notes-e2e vault (choice screen for an unknown Authentik account: the page
      did not follow the default language), notes-e2e notes (vaultx-notes is bilingual now: the test sets LC_ALL), sso-e2e
      (the Invuller showed the server's reason, now its own text per reason in its own language).
-315. [ ] **Not VaultX: `bw send -f` with Bitwarden CLI 2026.11.2** (*UploadSendFileError: builder error*): the SDK
+315. [ ] **Not Vault-X: `bw send -f` with Bitwarden CLI 2026.11.2** (*UploadSendFileError: builder error*): the SDK
      ignores the upload address and the CLI replaces `FormData`; the workflow *bitwarden-latest* is red because of it. Follow up
      with a newer CLI.
 316. [x] (#485) **Shared collection from Links (`/gedeeld`) does not follow the visitor's language**: Send and a published
@@ -64,10 +64,10 @@ Round 27 is paused until these items are fixed (281 done but not merged). Then o
      and ntfy. Finished in 0.9.1 and 0.9.2 (#466-#469, #477, #479).
 
 Pentest addendum 14/12 (deep rerun on d7e65ec): general items (headers, TLS, ports, firewall) are done by ClusterForge for
-all apps; in VaultX only what is specific. Cipher order and OCSP/CRL on the VIP come from the ClusterForge template.
+all apps; in Vault-X only what is specific. Cipher order and OCSP/CRL on the VIP come from the ClusterForge template.
 
-291. [x] **No HSTS from VaultX itself** (#433): the proxy in front sets it (NPM or ClusterForge), otherwise the browser gets two.
-292. [x] **BREACH: no compression on responses with secrets** (#434): VaultX itself only compresses the end-to-end encrypted lists;
+291. [x] **No HSTS from Vault-X itself** (#433): the proxy in front sets it (NPM or ClusterForge), otherwise the browser gets two.
+292. [x] **BREACH: no compression on responses with secrets** (#434): Vault-X itself only compresses the end-to-end encrypted lists;
      the rest gets `no-transform`, and the nginx site only compresses the static files.
 
 Client apps 14/12 (test round 14/12): fixes only, test locally, merge without CI, own SHA and short test list.
@@ -94,7 +94,7 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
 
 299. [x] **Default settings** (#450, item 5): clear the clipboard after 30 s, lock after 1 hour instead of 12 hours.
 300. [x] **Per site fill automatically or only after a click** (#452, item 1): new sites after a click by default, with a
-     VaultX icon in the field.
+     Vault-X icon in the field.
 301. [x] **Refuse a server address with http://** (#451, item 2), except localhost and 127.0.0.1.
 302. [x] **Unlock with Authentik: the device half no longer in the browser profile** (#454, item 3): only in memory.
 303. [x] **PIN that survives a restart** (#453, item 4): at least 6 digits, Argon2id, a maximum number of attempts.
@@ -102,7 +102,7 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
      clickjacking protection in Firefox, `strict_min_version` for Firefox for Android. Done in #456: the
      remember token, the bookmarks and Firefox for Android 142; in #465: clickjacking in Firefox (top layer).
      The other six items of the test report follow.
-305. [x] **Weak, reused and exposed passwords** (item 7), with the leak check of your own VaultX (k-anonymity). (#471)
+305. [x] **Weak, reused and exposed passwords** (item 7), with the leak check of your own Vault-X (k-anonymity). (#471)
 306. [x] **Creating passkeys** (item 8), not only using them. (#471)
 307. [ ] **Search from the address bar and a side panel** (item 9): omnibox `vx …`.
 308. [ ] **Queue the TOTP code after filling in and warn when filling in on http** (item 10).
@@ -123,7 +123,7 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
      username: a random word (with digits), a plus address (`you+abc@domain`) or a catch-all address
      (`abc@yourdomain`). Everything in the browser; in the generator and next to the field *Username*.
 278. [x] (#425) **Access: who has not signed in to Authentik for a long time** (Authentik): active Authentik users without
-     a sign-in in 90 days (or never), admins first, with whether they have a VaultX account and a link to
+     a sign-in in 90 days (or never), admins first, with whether they have a Vault-X account and a link to
      Authentik. Nothing changes; not service accounts, the *authentik Default Admin* with a remark.
 279. [x] (#426) **System status: background tasks per node** (cluster): per task (NPM sync, feeds, link check, ntfy, ...)
      when it last ran, on which node, how long and whether it succeeded; `doctor` warns if a task of a plugin
@@ -152,18 +152,18 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
      before).
 267. [x] (#414) **Speed: smaller My vault** (speed): rarely used cards and windows only load when you open them,
      so *My vault* stays well under its budget for what is still to come.
-268. [x] (#415) **Authentik: app icons** (Authentik): an app VaultX creates in Authentik gets the icon
+268. [x] (#415) **Authentik: app icons** (Authentik): an app Vault-X creates in Authentik gets the icon
      from the catalogue; a button sets it for existing apps without an icon. A custom icon in Authentik is
      kept.
-269. [x] (#416) **Access: also sign out in Authentik when deactivating** (Authentik): whoever you deactivate in VaultX can also
+269. [x] (#416) **Access: also sign out in Authentik when deactivating** (Authentik): whoever you deactivate in Vault-X can also
      be signed out everywhere in Authentik right away. Only if you tick it, and never for the *authentik Default Admin*.
-270. [x] (#417) **System status: newer versions of Authentik and NPM** (plugin `updates`): besides VaultX itself also which version
+270. [x] (#417) **System status: newer versions of Authentik and NPM** (plugin `updates`): besides Vault-X itself also which version
      of Authentik and Nginx Proxy Manager runs and whether a newer one exists.
 271. [x] (#418) **System status: check for passkeys and security keys** (`doctor`): does the domain (rp-id) match
-     VaultX's address, does it run over https, and what about the extra addresses; with what to do if it does not match.
+     Vault-X's address, does it run over https, and what about the extra addresses; with what to do if it does not match.
 272. [x] (#419) **Links: import and export RSS feeds as OPML** (plugin `links-rss`): bring your feeds from another reader
      and export them back.
-273. [x] (#420) **Docs: passkeys in VaultX on one page** (docs): the kinds side by side (signing in to VaultX, the vault's second
+273. [x] (#420) **Docs: passkeys in Vault-X on one page** (docs): the kinds side by side (signing in to Vault-X, the vault's second
      step, unlocking the vault, passkeys in your vault for other sites), with what each can and cannot do.
 274. [x] (#421) **Vault overview for admins: unlock passkeys** (admin): per user how many passkeys open the
      vault without a master password, next to two-step verification and security keys; never their names.
@@ -184,7 +184,7 @@ and `/.well-known/security.txt`. ClusterForge's nginx template gets the same lin
      and Safari, and the CSV of Bitwarden, KeePassXC, 1Password and LastPass. Everything in the browser, with a preview first;
      what is already in your vault (same site, username and password) is skipped.
 
-In between (13/12): [x] (#402) **VaultX Invuller 0.9.6: copy verification code and *Copy all***:
+In between (13/12): [x] (#402) **Vault-X Invuller 0.9.6: copy verification code and *Copy all***:
 a third button for the verification code in the list, and a fourth that puts username, password and code on
 the clipboard one after another (every paste in a page queues the next; then, or after a minute, empty).
 
@@ -202,7 +202,7 @@ the clipboard one after another (every paste in a page queues the next; then, or
      creates an Authentik account themselves and is in the chosen team right away. The enrolment flow is in a blueprint an
      admin imports once (an expression policy is code: the token does not get that right); the link is never
      stored, logged or sent via ntfy. Plugin `uitnodigen`, off by default.
-262. [x] **Links: save with the official Linkwarden extension** (#408, Linkwarden): VaultX speaks the part of the
+262. [x] **Links: save with the official Linkwarden extension** (#408, Linkwarden): Vault-X speaks the part of the
      Linkwarden API the browser extension uses (under `/api/linkwarden`), with its own key (`vxl_…`). Plugin
      `links-linkwarden`, off by default. The Linkwarden phone app uses much more of the API: a separate item if needed.
 263. [x] (#409) **Notes: publish a note** (like Obsidian Publish): a note as a read-only page via a
@@ -229,13 +229,13 @@ change in a page that is not translated yet follows that page's style until its 
      back and up again, and checks that nothing blocks. Every update names an `alembic downgrade`; this makes
      sure that also works with data.
 247. [x] (#388) **Protect: change the access of a protected host** (docs/npm.md *Not yet*): from all
-     Authentik users to a team or organisation and back, without removing the protection. VaultX only replaces
+     Authentik users to a team or organisation and back, without removing the protection. Vault-X only replaces
      its own group bindings on the Authentik application, checks afterwards and rolls back if it fails.
 248. [x] (#390) **Links: find duplicate links** (cleaning up after imports): a view *Duplicates* with links that end up at the same address
      (without `utm_` parameters, `www.` or a trailing `/`), per group with collection and date, and
      *Merge*: tags, highlights and archives go to the link you keep.
-249. [x] (#393) **Install as an app, and share to Links from your phone** (PWA): a manifest so the browser installs VaultX as an
-     app, and *Share > VaultX* on Android opens *Add link* with address and title filled in.
+249. [x] (#393) **Install as an app, and share to Links from your phone** (PWA): a manifest so the browser installs Vault-X as an
+     app, and *Share > Vault-X* on Android opens *Add link* with address and title filled in.
 250. [x] (#394) **Notes: edit properties as in Obsidian** (Properties): above the note a field per property
      according to its type (text, list, number, checkbox, date, date and time), with the types from `.obsidian/types.json` like
      Obsidian; add and remove. Only the frontmatter lines change.
@@ -243,10 +243,10 @@ change in a page that is not translated yet follows that page's style until its 
      Authentik (same outpost and access), with the outcome per host; a host that fails is
      rolled back without touching the others.
 252. [x] (#396) **Links: card view with preview image** (Linkwarden, docs/links.md *Not yet*): *List* or *Cards*;
-     a card shows the preview image from the Linkwarden import, and with a new readable copy VaultX also stores
+     a card shows the preview image from the Linkwarden import, and with a new readable copy Vault-X also stores
      the page's image (`og:image`, small, with the same safe fetching as the icons).
 253. [x] (#397) **Links: save a file as a link** (Linkwarden, docs/links.md *Not yet*): upload a pdf or image
-     without an address; VaultX stores it as an archive and shows it in the viewer. The Linkwarden import no longer skips such links.
+     without an address; Vault-X stores it as an archive and shows it in the viewer. The Linkwarden import no longer skips such links.
 
 ## Round 23 (13/12, self-written after round 22: what ends up in the logs, dependencies, ClusterForge, Authentik, Obsidian, Linkwarden, Bitwarden)
 
@@ -254,7 +254,7 @@ change in a page that is not translated yet follows that page's style until its 
      (what you searched for) and `/icons/<domain>/icon.png` (which sites are in your vault and your links). Those become
      `***`; the rest of the line stays. `docs/wat-ziet-de-server.md` says what is still in the log.
 232. [x] (#370) **Database errors without values in the log** (privacy): on a conflict PostgreSQL puts the value in `DETAIL`
-     (`Key (email)=(…) already exists`). VaultX logs the error without that value (table and column stay), with a
+     (`Key (email)=(…) already exists`). Vault-X logs the error without that value (table and column stay), with a
      test per kind of conflict.
 233. [x] (#367) **Update dependencies** (dependabot #360 to #365): FastAPI 0.166, SQLAlchemy 2.1.10, psycopg 3.3.10,
      pydantic-settings 2.16.4, pytest-asyncio 1.5; in the frontend marked 18.4.1 (rebuild the viewer's markdown bundle),
@@ -265,7 +265,7 @@ change in a page that is not translated yet follows that page's style until its 
 235. [x] (#372) **CI: authentik-e2e does not start if port 443 of the runner is taken**: that job's NPM container takes
      80 and 443 of the runner; once every so many runs 443 is taken and the job fails before the test. Other ports, like
      npm-e2e, or wait and report who holds the port.
-236. [x] (#373) **Authentik: one file with all permissions VaultX needs**: the cards on *Access*, *SSO migration*
+236. [x] (#373) **Authentik: one file with all permissions Vault-X needs**: the cards on *Access*, *SSO migration*
      and *System status* each ask for their read permissions. One blueprint (`deploy/authentik/vaultx-rechten.yaml`) for a
      role with exactly those permissions, a table in `docs/toegang.md`, and a test that every permission the code names is in
      it.
@@ -276,7 +276,7 @@ change in a page that is not translated yet follows that page's style until its 
      logins with an `http://` address, asking whether `https://` is possible. Everything in your browser.
 239. [x] (#375) **Notes: calendar for the daily note** (plugin `dagnotitie`), like Obsidian's *Calendar* plugin: a
      month with a dot on every day with a daily note; a click opens or creates that day, with the same settings.
-240. [x] (#380) **Links: highlights in the readable copy** (new plugin, on by default because everything stays in VaultX), like *highlights* in Linkwarden:
+240. [x] (#380) **Links: highlights in the readable copy** (new plugin, on by default because everything stays in Vault-X), like *highlights* in Linkwarden:
      select text and highlight it, with a colour and a note; a list per link and search in the highlights.
 241. [x] (#376) **Access: contents at the top** (UX): the page has about ten cards by now. A list with anchors
      at the top, and every card its own address (`/toegang#sessies`).
@@ -295,15 +295,15 @@ change in a page that is not translated yet follows that page's style until its 
      refresh token, sessions, unlocking with Authentik) and what must be redone (Integrations, NPM, automatic login,
      LDAP bind, second step, CLI key), and the docs (`backup.md`, `wat-ziet-de-server.md`) aligned with it.
 222. [x] (#351) **`verify-backup`: check all end-to-end parts**: the check *versleuteling* (encryption) only checked vault items
-     and keys. Also notes (with versions and attachments), the Configs vault, Sends, the VaultX profile,
+     and keys. Also notes (with versions and attachments), the Configs vault, Sends, the Vault-X profile,
      emergency access, organisation keys, collection names and unlocking with Authentik: everything must be an EncString.
 223. [x] (#352) **Notes: fetch only what changed** (API): `ETag` and `304` on the list of notes and attachments, and
-     `?since=` with only the changed notes and the ids of what is permanently gone. VaultX Sync requested the whole
+     `?since=` with only the changed notes and the ids of what is permanently gone. Vault-X Sync requested the whole
      list every 5 minutes (5000 notes: megabytes, even if nothing changed).
-224. [x] (#353) **VaultX Sync (Obsidian) uses the incremental sync** (223), falling back to the whole list with an older
-     VaultX.
+224. [x] (#353) **Vault-X Sync (Obsidian) uses the incremental sync** (223), falling back to the whole list with an older
+     Vault-X.
 225. [x] (#354) **Web vault: where can two-step verification be turned on?** (new plugin, off by default), like Bitwarden's *Inactive
-     two-step login* report: VaultX fetches the public list of 2fa.directory weekly; the web vault
+     two-step login* report: Vault-X fetches the public list of 2fa.directory weekly; the web vault
      compares it in your browser with your logins without a TOTP key. The server does not see which sites are in your vault.
 226. [x] (#355) **Links: share a collection via a secret link** (new plugin, off by default), like Linkwarden's public collections:
      a page without login with titles, addresses, descriptions and tags, with expiry date,
@@ -315,7 +315,7 @@ change in a page that is not translated yet follows that page's style until its 
      apps where a password is enough are at the top. Read only; missing read permissions are named.
 229. [x] (#358) **Notes: daily note** (new plugin), like *Daily notes* in Obsidian: a button *Today* creates or opens
      today's note in a folder of your choice, with a template; the same settings as Obsidian's plugin,
-     so VaultX Sync and Obsidian use the same note.
+     so Vault-X Sync and Obsidian use the same note.
 230. [x] (#366) **Accessibility and keyboard across rounds 21 and 22**: axe and keyboard navigation in the e2e tests for the
      selection bar and *Broken* in Links, the cards on *Access*, the shared collection and the daily note. *axe found nothing;
      but: dialogs had no name (now their title) and a button that is disabled during its request lost the focus
@@ -330,19 +330,19 @@ change in a page that is not translated yet follows that page's style until its 
 210. [x] (#338) **Links: several links at once** (plugin `links`), like Linkwarden: tick links (also with Shift) and
      move them to a collection in one go, add or remove tags, or delete. One API call with a
      check per link, one line in the audit log.
-211. [x] **Invuller: save a page in Links** (#339): in VaultX Invuller's context menu and popup *Save in Links*
+211. [x] **Invuller: save a page in Links** (#339): in Vault-X Invuller's context menu and popup *Save in Links*
      with collection and tags, and *already in Links* if the address is already there. Replaces Linkwarden's
      browser extension. Only with the plugin `links` on; with the Invuller's token (also without Authentik).
 212. [x] **Authentik: view and sign out active sessions** (#340) (on *Access*, instance admins): per user the
      sessions in Authentik (last used, IP address, browser, expires), with *Sign out* per session or all of
-     that user. In the audit log; if the token lacks the permission, VaultX says which.
+     that user. In the audit log; if the token lacks the permission, Vault-X says which.
 213. [x] **Authentik: tokens that never expire** (#342) (on *Access*, read only): API tokens and app passwords without
      an expiry date or with an expiry date far away, with the owner and a link to Authentik. Tokens Authentik
      manages itself (outposts) are not listed.
 214. [x] **System status: Authentik outposts healthy and up to date** (#343): a check `outposts` that per outpost (proxy and
      LDAP) checks whether every instance had contact in the last minutes and runs the same version as Authentik.
      Never an ERROR, at most *attention*.
-215. [x] **Links: find broken links** (#344, new plugin `links-controle`, off by default): once a week VaultX checks with
+215. [x] **Links: find broken links** (#344, new plugin `links-controle`, off by default): once a week Vault-X checks with
      the secure fetch whether every link still answers, and shows a filter *Broken* (404, 410, unknown host,
      unreachable three times in a row). Nothing is deleted automatically; only the host in the audit log.
 216. [x] **Preflight: announce long migrations in advance** (#345): a migration can say which tables it scans completely;
@@ -353,7 +353,7 @@ change in a page that is not translated yet follows that page's style until its 
 218. [x] **Tests: 5000 notes and 5000 links** (#347): like 208, a time and size limit for the list and sync of Notes
      and for the list and search (also full-text) in Links.
 219. [x] **Docs: what does the server see?** (#348, `docs/wat-ziet-de-server.md`): per part what is end-to-end encrypted
-     (vault, notes, Configs vault, Sends), what VaultX does read (Links and saved pages, audit log, apps,
+     (vault, notes, Configs vault, Sends), what Vault-X does read (Links and saved pages, audit log, apps,
      settings) and what ends up in ntfy notifications, logs and backups.
 
 ## Round 20 (8/12 late, self-written after round 19: Authentik and NPM, key rotation, Linkwarden, integrity)
@@ -369,10 +369,10 @@ change in a page that is not translated yet follows that page's style until its 
      only with an explanation about http on the LAN.
 200. [x] (#326) **Authentik: who has no second factor?** (on *Access*): the active Authentik users without
      TOTP, WebAuthn or another MFA device, admins first, with a link to the user in Authentik.
-     Read only. If the token lacks the permission to read devices, VaultX says which permission.
+     Read only. If the token lacks the permission to read devices, Vault-X says which permission.
 201. [x] (#327) **Authentik: clean-up list** (on *SSO migration*): applications whose host is no longer in NPM,
      providers without an application and applications without a sign-in in 90 days (from the events), with a link
-     to Authentik. Read only; VaultX's provider and Authentik's built-in ones are never in it.
+     to Authentik. Read only; Vault-X's provider and Authentik's built-in ones are never in it.
 202. [x] (#329) **Key rotation of the user key, the server** (backlog 48): one endpoint that replaces everything encrypted with the user key
      in one transaction (items and their attachment keys, folders, Sends, the private key,
      emergency access, notes and the Configs vault). Refuses if anything is missing or extra (every id exactly
@@ -382,7 +382,7 @@ change in a page that is not translated yet follows that page's style until its 
      key* (like Bitwarden). The browser decrypts everything, encrypts it with a new key,
      checks the result and only then sends it. The fingerprint phrase stays (same key pair). Emergency access
      gets the new key for every trusted person. e2e with a Bitwarden client that reads everything afterwards.
-204. [x] (#331) **Key rotation: the rest and the docs**: Invuller and VaultX Sync ask cleanly to sign in again after a rotation
+204. [x] (#331) **Key rotation: the rest and the docs**: Invuller and Vault-X Sync ask cleanly to sign in again after a rotation
      instead of an error; `docs/bitwarden.md` (known limitation removed) and
      `docs/runbook-server-overgenomen.md` (step 8 with rotation instead of a new vault).
 205. [x] (#332) **Links: keep a readable copy** (new plugin `links-archief`, off by default), like Linkwarden: per link
@@ -392,7 +392,7 @@ change in a page that is not translated yet follows that page's style until its 
 206. [x] (#333) **Links: search in saved pages**: the Links search field also finds words from the readable copy
      (PostgreSQL full-text), with the snippet of text around the hit.
 207. [x] (#334) **Web vault: export with attachments** (`.zip`, like Bitwarden): the JSON export plus the attachments, decrypted
-     in the browser; with a password the JSON stays encrypted. Importing into VaultX also reads such a zip.
+     in the browser; with a password the JSON stays encrypted. Importing into Vault-X also reads such a zip.
 208. [x] (#335) **Sync with 5000 items: time limit in the tests**: `/api/sync` and `/api/ciphers` with 5000 items and 200 folders
      within a fixed time and size (backend test), so the Bitwarden apps stay fast with a large vault.
 
@@ -403,7 +403,7 @@ change in a page that is not translated yet follows that page's style until its 
      seconds, search and copy with one click or `Enter`. An item that asks for the master password shows
      its code only after the master password.
 189. [x] (#313) **System status: check LDAP login** (check `ldap` in `doctor` and System status): if LDAP login is
-     on, VaultX checks whether the outpost answers, whether the service account can bind and search, and whether Authentik
+     on, Vault-X checks whether the outpost answers, whether the service account can bind and search, and whether Authentik
      reports the outpost healthy. Never ERROR: ATTENTION with what is wrong, INFO if LDAP login is not used.
 190. [x] (#314) **Web vault: fast with 5000 items**: measure how long opening, searching and another filter take with 5000
      items (e2e with a time limit); if the list then shows too much at once, only what is in view (virtual
@@ -416,7 +416,7 @@ change in a page that is not translated yet follows that page's style until its 
      that count as one site when filling in (e.g. `example.com` and `192.168.1.160`), managed in the
      web vault, via `GET/PUT /api/settings/domains` and the sync to the Bitwarden apps, and also in the Invuller.
 193. [x] (#317) **Links: follow RSS feeds** (plugin `links-rss`, off by default), like Linkwarden: per collection one or
-     more feeds; VaultX fetches them every hour with the same secure fetch as archiving, adds new
+     more feeds; Vault-X fetches them every hour with the same secure fetch as archiving, adds new
      items as links with tag `rss` and archives them like an ordinary link.
 194. [x] (#318) **Login with device, the server** (plugin `inloggen-met-apparaat`, off by default), like Bitwarden and
      Vaultwarden: a new device requests sign-in, a device where you are already signed in approves, and
@@ -454,16 +454,16 @@ change in a page that is not translated yet follows that page's style until its 
      Authentik login not configured or not on the public URL); `docs/bitwarden-gsm.md` and
      `docs/bitwarden.md`: *Single sign-on* in every app (SSO identifier free to choose, e.g. `vaultx`).
 180. [x] (#304) **Review Bitwarden's own security advisories (server and clients, 2025-2026)**, like #274
-     for Vaultwarden: what affects VaultX, with a test where possible. `docs/bitwarden-meldingen-2026.md`; CI
+     for Vaultwarden: what affects Vault-X, with a test where possible. `docs/bitwarden-meldingen-2026.md`; CI
      installs the CLI without scripts and only what has been on npm for 3 days; Invuller 0.9.2 against clickjacking.
 181. [x] **Web vault: clone an item** (#305), like Bitwarden: ⋯ > *Clone* opens a new item with the same content;
      passkeys and attachments do not come along (with a notice), the password history neither.
 182. [x] **Web vault: generator history** (#306), like Bitwarden: the last 100 generated passwords
      and phrases, encrypted with your user key and only in this browser, with copy and *Clear*.
 183. [x] **After an update: "New in this version"** (#307) on System status and a notice on the dashboard for
-     admins: the rows from `CHANGELOG.md` since the previous version this VaultX ran, with *On
+     admins: the rows from `CHANGELOG.md` since the previous version this Vault-X ran, with *On
      update* and *Seen*. That way you see after an update via ClusterForge what is new and what you can test.
-184. [x] **System status: is there a newer VaultX?** (#308) (plugin `updates`): the commit on `main` on GitHub,
+184. [x] **System status: is there a newer Vault-X?** (#308) (plugin `updates`): the commit on `main` on GitHub,
      the PRs it adds (from GitHub's `CHANGELOG.md`), migrations and *To do*, and the commit to set in
      ClusterForge. Only when an admin looks, cached for an hour; GitHub down = nothing wrong.
 185. [x] **Tests: no DeprecationWarnings from our own code** (#309) (pytest turns them into errors for `app.*`), and
@@ -479,11 +479,11 @@ change in a page that is not translated yet follows that page's style until its 
 
 166. [x] **Vaultwarden 1.37.4: unconfirmed and revoked members (CVE-2026-95814).** (#287) Vaultwarden up to and including
      1.37.3 did not look at the member's status for access to collections: whoever was not confirmed yet or
-     revoked could read, change and delete items of the shared vault. In VaultX only a
+     revoked could read, change and delete items of the shared vault. In Vault-X only a
      stored organisation key gives access; a test pins that for sync, items, attachments, sharing,
      collections and export (member without key, deactivated account). The other advisories of 1.37.4 and
      1.37.5 reviewed again in `docs/vaultwarden-meldingen-2026.md`.
-167. [x] **`doctor`: check the nginx in front of VaultX** (#288) (check `proxy`): via the public URL check whether VaultX
+167. [x] **`doctor`: check the nginx in front of Vault-X** (#288) (check `proxy`): via the public URL check whether Vault-X
      sees the scheme `https` (`X-Forwarded-Proto`, #84), whether the CSP passes `report-uri` and `Reporting-Endpoints`
      (#119) and whether there are not two CSP headers (NPM and the nodes). That way the admin sees the open items
      without SSH. Never *ERROR*.
@@ -500,13 +500,13 @@ change in a page that is not translated yet follows that page's style until its 
      them.
 173. [x] (#296) **Notes: show Obsidian Bases (`.base`)** as a table: global and per-view `filters` (`and`/`or`/`not`,
      `file.hasTag`, `file.inFolder`, `file.hasLink`, comparisons on properties), `order`, `groupBy`
-     and `limit`, read only. What VaultX does not know is shown with an explanation instead of an error.
+     and `limit`, read only. What Vault-X does not know is shown with an explanation instead of an error.
 174. [x] (#294) **System status: repair websockets in NPM with one click.** With *npm … websockets ATTENTION* a button
-     that puts the block `location /notifications/hub` as a managed block in *Advanced* of the VaultX host, with
+     that puts the block `location /notifications/hub` as a managed block in *Advanced* of the Vault-X host, with
      NPM management's preview, check and rollback (#44). Only on an admin's click.
 175. [x] (#297) **Docs: the Bitwarden apps on your phone** (Android, iOS): server URL, second step, passkeys, what happens without
      push (pull to sync) and why Authentik does not take part there (local login).
-176. [x] (#298) **Mobile apps: push via Bitwarden's relay** (plugin `push`, off by default). VaultX stores the apps'
+176. [x] (#298) **Mobile apps: push via Bitwarden's relay** (plugin `push`, off by default). Vault-X stores the apps'
      push token (accepted and thrown away before, #278) and reports changes via Bitwarden's relay
      (US or EU), with an installation id and key from bitwarden.com/host that the admin sets in *Integrations*. Without
      id and key nothing goes out.
@@ -519,7 +519,7 @@ change in a page that is not translated yet follows that page's style until its 
      failed scheduled run makes GitHub send a mail). Not on every PR, so a new advisory does not block an
      unrelated PR.
 156. [x] **Shared vault: whoever you remove also loses the key.** (#277) If an admin removes someone
-     from the organisation in VaultX, their stored organisation key disappears too; if they come
+     from the organisation in Vault-X, their stored organisation key disappears too; if they come
      back, an admin has to confirm them again, as with Bitwarden. A group sync from
      Authentik leaves the key (otherwise everyone would have to be confirmed again after every hiccup).
      Follows from the design choice in `docs/vaultwarden-meldingen-2026.md`.
@@ -533,23 +533,23 @@ change in a page that is not translated yet follows that page's style until its 
 159. [x] **Sync without N+1.** (#281) A test counts the SQL statements of `/sync` with 1 and with 40 items
      (personal, from an organisation, with attachments, folders and Sends): the number must not
      grow. What grows anyway is batched.
-160. [x] **`doctor` and System status: check live sync via NPM.** (#280) VaultX's own proxy host
+160. [x] **`doctor` and System status: check live sync via NPM.** (#280) Vault-X's own proxy host
      without *Websockets Support* in NPM gives *ATTENTION* with the solution (the 404s on
      `/notifications/hub` in the log). A probe via the public URL also sees an nginx in between that
      drops the upgrade.
 161. [x] **Configs vault: compare two files.** (#284) In the ⋯ menu *Compare with another file…*,
      with the quick switcher to choose the other file (e.g. the nginx config of two hosts).
-162. [x] **`doctor`: check VaultX's OIDC provider in Authentik** (#286): the redirect URI of
+162. [x] **`doctor`: check Vault-X's OIDC provider in Authentik** (#286): the redirect URI of
      `VAULTX_PUBLIC_URL`, the scopes and an e-mail mapping that passes `email_verified` (#82). Without
      read permission on providers: *INFO*, never *ERROR*.
 163. [x] **Web vault: Ctrl+O opens an item** (#285) by name, username or website, with the recently
      opened items at the top, just like in Notes and the Configs vault (shared quick switcher, only
      ids in localStorage).
-164. [x] **Bitwarden API: what the 2026.11 apps call and VaultX does not know.** (#278) Lay the paths of the
-     official CLI and extension next to VaultX's routes; what an app really needs (e.g.
+164. [x] **Bitwarden API: what the 2026.11 apps call and Vault-X does not know.** (#278) Lay the paths of the
+     official CLI and extension next to Vault-X's routes; what an app really needs (e.g.
      `POST /accounts/verify-password`) is added, the rest is listed with a reason in `docs/bitwarden.md`.
 165. [x] **Archiving from the Bitwarden apps.** (#279) The 2026 apps show *Archive* on every item for whoever has
-     premium (VaultX reports premium, otherwise TOTP and attachments disappear), and `bw archive item` exists.
+     premium (Vault-X reports premium, otherwise TOTP and attachments disappear), and `bw archive item` exists.
      `PUT /api/ciphers/archive` and `/unarchive` returned 404. Store per user like Bitwarden,
      `archivedDate` in the sync, and the web vault and the Invuller leave archived items out of
      the list and filling in (found with 164).
@@ -579,9 +579,9 @@ change in a page that is not translated yet follows that page's style until its 
      you choose *Compare with…* to see what changed between any two versions.
 152. [x] (#273) **Audit log: every action a sentence.** A test finds all audit actions in the backend and requires a
      Dutch sentence in `auditText.ts`; the missing ones are added.
-153. [x] (#274) **Docs: Vaultwarden's 2026 security advisories reviewed** against VaultX (icons and
+153. [x] (#274) **Docs: Vaultwarden's 2026 security advisories reviewed** against Vault-X (icons and
      SSRF, opening Sends concurrently, import into an organisation, anonymous hub, revoked members, sharing that
-     fails halfway), with per advisory why VaultX is (not) affected.
+     fails halfway), with per advisory why Vault-X is (not) affected.
 154. [x] (#275) **Docs: update the README** with what was added since round 12 (Configs vault, SSH vault, one-time
      links, expiry overview, nodes in `doctor`, export notifications).
 
@@ -617,14 +617,14 @@ change in a page that is not translated yet follows that page's style until its 
      next merge (`cancel-in-progress`), so main did not get a single complete run. Only cancel PR runs;
      on main the running run continues and only the newest commit waits.
 124. [x] (#244) **SSO plugins: see changes on the device.** The install script's `status` compares the
-     placed files with the bundle's `SHA256SUMS`. VaultX shows *changed on the device*
+     placed files with the bundle's `SHA256SUMS`. Vault-X shows *changed on the device*
      (which files), the daily check reports it (ntfy problem and *Opgelost*), and the audit
      keeps it. Also `deploy/sso-plugin-install.sh status`.
 125. [x] (#243) **Media: last `media-verify` in *Integrations*** (when, result, error). `media_sync.health`
      already knew it for `doctor`, the card did not show it yet.
-126. [x] (#245) **VaultX Sync and vaultx-notes: show that they are waiting** on a `429` (notice in Obsidian, line
+126. [x] (#245) **Vault-X Sync and vaultx-notes: show that they are waiting** on a `429` (notice in Obsidian, line
      in the CLI), instead of silently waiting up to a minute.
-127. [x] (#254) **Bitwarden: run the newest CLI locally against VaultX right away** (do not wait for Monday's workflow):
+127. [x] (#254) **Bitwarden: run the newest CLI locally against Vault-X right away** (do not wait for Monday's workflow):
      fix breakages, and if it passes, raise the tested version with `.github/scripts/bitwarden_tested.py`.
 128. [x] (#249) **Notes: Dataview `LIST` and `TABLE` also read the draft** of the open note (fields,
      tags, inline fields), like `TASK` since #238.
@@ -650,12 +650,12 @@ as a plugin (on/off, nothing in the core when it is off).
 
 115. [x] **Notes as an Obsidian vault on disk**: Markdown, `[[wikilinks]]`, tags and frontmatter in
      an ordinary folder the real Obsidian app opens directly, without an Obsidian plugin. Already there:
-     Obsidian-style notes and VaultX Sync (#148, needs the Obsidian plugin). Missing: a
+     Obsidian-style notes and Vault-X Sync (#148, needs the Obsidian plugin). Missing: a
      folder sync without plugin (CLI `vaultx-notes sync <folder>` that decrypts on the device; the server
      stays end-to-end encrypted) and a zip export of the vault with basic `.obsidian/` settings.
-     *Done in #225: `vaultx-notes.mjs` (same engine as VaultX Sync, renames by content,
+     *Done in #225: `vaultx-notes.mjs` (same engine as Vault-X Sync, renames by content,
      `--watch`, `.trash/`), zip export with `.obsidian/app.json`.*
-116. [x] **Passkeys (FIDO2) in the vault and filled in by VaultX Invuller**: the server already stores the Bitwarden apps'
+116. [x] **Passkeys (FIDO2) in the vault and filled in by Vault-X Invuller**: the server already stores the Bitwarden apps'
      `fido2Credentials` encrypted. Missing: showing/managing in the web vault and
      WebAuthn sign-in via the Invuller (intercept navigator.credentials, sign with the key from
      the vault), first for sites that have a passkey in the vault. *Done in #226 (plugin `passkeys`):
@@ -682,11 +682,11 @@ as a plugin (on/off, nothing in the core when it is off).
      during the waiting time via the notification centre (item 121). *Done in #222: 1 day in advance and when the
      access is open, via the expiry overview and ntfy.*
 121. [x] **Expiry overview + notification centre**: certificates (NPM, #62), API keys (#70), tokens
-     (Authentik API token, media token, VaultX Sync devices) and expiry dates in vault items (field
-     `vx:verloopt`) on one page, with a notification centre in VaultX (list + ntfy) that warns
+     (Authentik API token, media token, Vault-X Sync devices) and expiry dates in vault items (field
+     `vx:verloopt`) on one page, with a notification centre in Vault-X (list + ntfy) that warns
      30/7/1 days in advance. *Done in #221 (plugin `verloopoverzicht`): also certificates in Authentik and
-     cards; the notification centre is the central ntfy (#219), not a separate list in VaultX. VaultX does not know the media
-     and ntfy tokens, VaultX Sync devices do not expire.*
+     cards; the notification centre is the central ntfy (#219), not a separate list in Vault-X. Vault-X does not know the media
+     and ntfy tokens, Vault-X Sync devices do not expire.*
 
 122. [x] **Files/Configs vault** (7/12): a separate, end-to-end encrypted vault with
      folders and subfolders for configs, txt files, scripts and templates (now scattered everywhere), with
@@ -708,13 +708,13 @@ as a plugin (on/off, nothing in the core when it is off).
      ClusterForge can check per node after an update whether the right commit runs.
 109. [x] (#235) **SSO plugins: sign the bundle**: SHA-256 of the bundle also in the registry's `plugin.json`
      and in the audit on every rollout, so you later see which bundle is on a device.
-110. [x] (#204) **VaultX Sync: the dialog shows the limit** (requests per minute), and `doctor --only plugins` reports
+110. [x] (#204) **Vault-X Sync: the dialog shows the limit** (requests per minute), and `doctor --only plugins` reports
      devices that were throttled in the last 24 hours.
 111. [x] **Notes: tick off Dataview `TASK` in the view** (like ```tasks), with the right line in the right note. *Done in #238: tick with note, line and fingerprint of the line; `TASK` reads the draft of the open note.*
 112. [x] **Bitwarden-latest workflow: let `BITWARDEN_TESTED` move along**: if the newest CLI passes,
      the workflow opens a PR that raises the pinned version in ci.yml and `vault_auth.py` together.
      *Done in #240: pinned version in `.github/bitwarden-cli-version` (GITHUB_TOKEN may not push workflows), job `bump`.*
-113. [x] **E2E: VaultX Sync 429** in the Obsidian e2e (set the limit low, the sync must still complete). *Done in #239: a second VaultX with limit 10, `obsidian-plugin/e2e/limiet.ts`.*
+113. [x] **E2E: Vault-X Sync 429** in the Obsidian e2e (set the limit low, the sync must still complete). *Done in #239: a second Vault-X with limit 10, `obsidian-plugin/e2e/limiet.ts`.*
 114. [x] (#234) **Docs: update runbook with the preflight API** in `docs/clusterforge.md` as a fixed step before every update,
      with what to do on `pip_install: true` and `downgrade: true`.
 
@@ -722,20 +722,20 @@ as a plugin (on/off, nothing in the core when it is off).
 
 94. [x] (#193, upload; no URL to avoid SSRF) **ClusterForge: preflight via the API**: `GET /api/v1/health/preflight?bundle=<url>` or an
     upload of the tarball, so ClusterForge does not need to SSH into the node; same contract as #182.
-95. [x] (#200; VaultX deletes with DELETE, brief updated) **Media: clean up snapshots on media**: VaultX asks media to keep only the last N (configurable)
+95. [x] (#200; Vault-X deletes with DELETE, brief updated) **Media: clean up snapshots on media**: Vault-X asks media to keep only the last N (configurable)
     and one per week/month (protocol extended, brief for the media project).
 96. [x] (#198; without KaTeX/highlight.js) **Media: the viewer also shows Dataview and callouts**: the read-only viewer renders notes with
     the same markdown as the web interface (callouts, tasks, footnotes).
 97. [ ] **SSO plugins: a second plugin**: an SSO button for another app without its own OIDC from the
     homelab list (review open items Rustdesk/Wger), or a TrueNAS helper script; with the same installer conventions.
 98. [x] (#197) **SSO plugins: test rollout from ClusterForge**: e2e that unpacks the bundle (#164) and
-    runs `vaultx-install.sh` as ClusterForge would, without VaultX SSH.
+    runs `vaultx-install.sh` as ClusterForge would, without Vault-X SSH.
 99. [x] (#196; threshold = pinned CLI version in ci.yml) **Bitwarden apps: report an old client**: *My vault* > devices marks a Bitwarden client
     that is older than the last tested version (from the weekly `bitwarden-latest` workflow).
 100. [x] (#191) **doctor: `--only <check>`**: run one check (e.g. `media-sync`) for timers and ClusterForge.
 101. [x] (#192) **Notes: Dataview `TASK` queries**: `TASK FROM #tag WHERE !completed` as a task list (read only).
 102. [x] (#194) **Security: rate limit on `/api/v1/me/notes` with vault tokens**: per device, so a
-    misconfigured VaultX Sync does not flood the server; notice in the Obsidian dialog.
+    misconfigured Vault-X Sync does not flood the server; notice in the Obsidian dialog.
 103. [x] (#199) **E2E: preflight and media-verify in CI**: CLI tests against a real checkout of the previous
     release commit (git worktree) in the CI job.
 104. [x] (#195) **Docs: plugin overview with background tasks and env variables** per plugin, generated from
@@ -749,16 +749,16 @@ as a plugin (on/off, nothing in the core when it is off).
 83. [x] (#180) **Media: `media-verify`**: CLI + systemd timer (like `verify-backup`) that fetches the newest snapshot
     from media, opens it with the passphrase and compares schema and counts with the live database;
     result in `doctor` and the metrics. That way you know the emergency copy really works.
-84. [x] (#181) **Runbook: fully restore VaultX from media**: new cluster with ClusterForge on the
+84. [x] (#181) **Runbook: fully restore Vault-X from media**: new cluster with ClusterForge on the
     commit from the header, restore, the vault's 2FA (different `VAULTX_SECRET_KEY`), sign in the Bitwarden apps and
-    VaultX Sync again. In `docs/`, linked from the Integrations card.
+    Vault-X Sync again. In `docs/`, linked from the Integrations card.
 85. [x] (#182, CLI; version per node is already in /health/ready) **ClusterForge: preflight before an update**: `python -m app.cli preflight --to <commit>` or
     `GET /api/v1/health/preflight` says which migrations come, whether there are new pip dependencies
     (like `asyncssh[bcrypt]`) and whether the nodes run the same version; contract in `docs/contract/`.
-86. [x] (#183; the Invuller does not sign in via /identity and has its own versioning, "old" notice only for VaultX Sync in #174) **Version of all clients per device**: besides VaultX Sync also the Bitwarden apps
+86. [x] (#183; the Invuller does not sign in via /identity and has its own versioning, "old" notice only for Vault-X Sync in #174) **Version of all clients per device**: besides Vault-X Sync also the Bitwarden apps
     (`Bitwarden-Client-Version`) and the Invuller in `vault_devices.client_version`; *My vault* >
     devices shows it, with a notice for an old client.
-87. [x] (#184) **Sign out VaultX Sync devices from the Obsidian dialog**: button *Sign out* per device
+87. [x] (#184) **Sign out Vault-X Sync devices from the Obsidian dialog**: button *Sign out* per device
     (same as for the vault devices), with audit.
 88. [x] (#185) **SSO plugins: daily check as a plugin background task**: every day *Check* on all
     targets (ordinary login present, SSO button works, version outdated); ntfy on a change,
@@ -777,7 +777,7 @@ as a plugin (on/off, nothing in the core when it is off).
 
 69. [x] (#164) **SSO plugin bundle for ClusterForge**: `GET /api/v1/sso-plugins/<key>/bundle` (an admin's API
     key) returns the same tar with `plugin.json`, installer and files, with the SHA-256 in a header,
-    so ClusterForge can do the same rollout later (choice of 6/12: VaultX registry + SSH, ClusterForge may follow).
+    so ClusterForge can do the same rollout later (choice of 6/12: Vault-X registry + SSH, ClusterForge may follow).
 70. [x] (#173) **SSO plugins: SSH key per rollout**: besides the password paste a private key (with
     passphrase), like the password only in memory for that one rollout, never stored.
 71. [x] (#169, notice only: remove via the existing NPM buttons) **SSO migration: recognise a double login**: an app with its own SAML/OIDC in Authentik and still
@@ -786,12 +786,12 @@ as a plugin (on/off, nothing in the core when it is off).
 72. [x] (#166) **Media sync in the Integrations card**: age of the last snapshot with a badge
     (on time / behind / failed) from the new `health`, and the last error in full.
 73. [x] (#175, also found a bug: the confirmation after restoring disappeared immediately) **E2E for restoring from media**: fake media in the e2e script, restore via the
-    web interface into an empty VaultX, then sign in to the vault.
+    web interface into an empty Vault-X, then sign in to the vault.
 74. [x] (#167) **Plugins page links to settings**: for a plugin with a group on *Integrations*
     (media, HIBP, Authentik) a link "Configure", and for a plugin with a page a link "Open".
 75. [x] (#168) **Dataview: inline fields**: `key:: value` in the text counts as a field (like Dataview),
     also in `WHERE`, `SORT` and `TABLE`.
-76. [x] (#174) **VaultX Sync: show the version in VaultX**: the Obsidian plugin sends its version along; *Notes* >
+76. [x] (#174) **Vault-X Sync: show the version in Vault-X**: the Obsidian plugin sends its version along; *Notes* >
     *Obsidian* shows per device which version it has and whether a newer one exists.
 77. [x] (#165) **Update the contract of `doctor --json`**: the checks `plugins` and `media-sync` in
     `docs/contract/` and in the contract test, so ClusterForge can rely on them.
@@ -809,20 +809,20 @@ as a plugin (on/off, nothing in the core when it is off).
 ## Round 7 (6/12, planning: plugins, Obsidian, media, then this list)
 
 56. [x] (#147) **Plugins**: core always on, 14 plugins on/off under *Settings > Plugins*.
-57. [x] (#148) **Obsidian**: plugin VaultX Sync, notes synced end-to-end with an Obsidian vault.
+57. [x] (#148) **Obsidian**: plugin Vault-X Sync, notes synced end-to-end with an Obsidian vault.
 58. [x] (#149) **Sync with media**: encrypted read-only snapshot to the media project, viewer, restore.
-59. [x] (#151) **Download VaultX Sync from VaultX itself**: the plugin is built along with the web interface;
+59. [x] (#151) **Download Vault-X Sync from Vault-X itself**: the plugin is built along with the web interface;
     *Notes* > *Obsidian* gives `main.js` + `manifest.json` (zip) and the steps, no CI artifact needed any more.
 60. [x] (#156) **Watch media sync**: last push on the dashboard, ntfy notification after a failed push,
     `doctor` and `/api/v1/metrics` show the age of the last snapshot.
-61. [x] (#157) **Restore from media in the web interface**: in an empty, new VaultX (admin) choose a
+61. [x] (#157) **Restore from media in the web interface**: in an empty, new Vault-X (admin) choose a
     snapshot, passphrase, confirm; before, that was only possible via API or CLI.
 62. [x] (#162, own plugin) **Dataview-lite in Notes**: a ```` ```dataview ```` block with `LIST`/`TABLE ... FROM #tag
     WHERE ... SORT` is shown in the web interface (read only), so notes from Obsidian also look
-    usable in VaultX.
+    usable in Vault-X.
 63. [x] (#152 block references, #161 inline footnotes, line breaks, [/] and [-], embedding without properties) **Review Obsidian syntax in the web interface**: callouts, `![[embeds]]`, block references
     `^id`, `==highlight==`, `%%comment%%`, frontmatter properties; add what is missing, with tests.
-64. [x] (#73) **Obsidian Tasks syntax**: tasks with `📅`, `⏳`, `🔁`, priorities and `✅ date` in VaultX's task list
+64. [x] (#73) **Obsidian Tasks syntax**: tasks with `📅`, `⏳`, `🔁`, priorities and `✅ date` in Vault-X's task list
     (#73) read and written like the Tasks plugin, so both sides show the same tasks.
 65. [x] (#160, as secure notes instead of a zip: readable in every Bitwarden app that way) **Emergency kit with notes**: the encrypted emergency kit (#77) optionally includes the notes
     (Markdown in a zip, with the same passphrase).
@@ -836,7 +836,7 @@ as a plugin (on/off, nothing in the core when it is off).
 ## Round 6 (1/12, with priority)
 
 52. [x] (#127) **Standalone integrations**: Authentik API token (and URL), ntfy and HIBP configurable in
-    VaultX itself (Integrations), encrypted in the database, env variable as fallback.
+    Vault-X itself (Integrations), encrypted in the database, env variable as fallback.
 53. [x] (#128) **Link an Authentik account instead of an empty account**: akadmin created a
     new, empty account. Now a choice screen (link or deliberately new), linking from your
     account page (cleans up the empty account) and `delete-empty-user`.
@@ -844,12 +844,12 @@ as a plugin (on/off, nothing in the core when it is off).
     the lockout per account, ntfy notification on every external local login, link "Sign in
     without Authentik" under the Authentik button, adjusted text on the login page.
 55. [x] (#130) **NPM in Integrations and timeouts**: show, test and add NPM connections in
-    Integrations, recommend a separate NPM account without 2FA (no 2FA code in VaultX, by
+    Integrations, recommend a separate NPM account without 2FA (no 2FA code in Vault-X, by
     request); every test button gives up after 10 s with a clear error.
 
 ## Round 5 (1/12, before the rest)
 
-50. [x] (#125) **Are all your apps in the vault?** ClusterForge passes its self-hosted apps to VaultX;
+50. [x] (#125) **Are all your apps in the vault?** ClusterForge passes its self-hosted apps to Vault-X;
     the web vault shows which do not have an item yet, creates one (user, password, TOTP)
     and lets you tag apps without a login as "no login".
 51. [x] (#126) **Fill automatically on a matching address, also Enter** (SSO-like): the Invuller also fills
@@ -869,7 +869,7 @@ then the big Bitwarden features.
     contrast, buttons without a name).
 41. [x] (#118) **Index on every foreign key**: a test that finds missing indexes and a migration for what
     is missing (deleting users and organisations stays fast that way).
-42. [x] (#119) **Report CSP violations**: the browser reports them to VaultX (`report-to`), they go
+42. [x] (#119) **Report CSP violations**: the browser reports them to Vault-X (`report-to`), they go
     into the audit in limited form; that way a broken or attacked page stands out.
 43. [x] (#120) **Pin the contract for ClusterForge**: JSON schemas of `doctor --json`,
     `verify-backup --json` and `/api/v1/health/details` in the repo, with a test, so a
@@ -909,7 +909,7 @@ ease of use and the bigger features.
     for username and password in the list.
 34. [x] (#111) **Test the newest Bitwarden CLI weekly**: scheduled CI job with `@bitwarden/cli@latest`
     next to the pinned version, so a breakage stands out before the apps update.
-35. [x] (#112) **Guide for VaultX with ClusterForge**: updating, rolling back, restoring and
+35. [x] (#112) **Guide for Vault-X with ClusterForge**: updating, rolling back, restoring and
     verifying a backup, in one document.
 36. [x] (#113) **Files via Send** (same storage and limits as attachments).
 37. [x] (#114) **Emergency access takeover**: after approval the trusted person can set a new master
@@ -955,7 +955,7 @@ collections, keys per member) and becomes its own series of PRs after the small 
 
 1. [x] **Shared vaults** (#89, #90, #91) with permissions per person or group (later also for customers).
    Bitwarden organisations and collections, so the Bitwarden apps and the extension show them.
-   VaultX teams (and therefore Authentik groups) get access per collection: read,
+   Vault-X teams (and therefore Authentik groups) get access per collection: read,
    edit or manage. Keys stay end-to-end: the organisation key is created in the browser
    and encrypted per member.
    Series (choice of 30/11: Bitwarden organisations, recommended):
@@ -975,7 +975,7 @@ collections, keys per member) and becomes its own series of PRs after the small 
    then test; on an error, roll back.
 4. [x] **Emergency kit** (#77): encrypted export on paper or USB. A PDF/HTML page with the
    recovery data and an encrypted export file (Bitwarden format, with its own
-   password), plus an explanation of how to restore without VaultX.
+   password), plus an explanation of how to restore without Vault-X.
 
 ### Remaining improvement list (reviews 2 and 3)
 
@@ -998,7 +998,7 @@ collections, keys per member) and becomes its own series of PRs after the small 
 12. [x] (#86) **ClusterForge integration**: `python -m app.cli doctor --json` and a
     `GET /api/v1/health/details` with the same checks, so ClusterForge can decide per
     node after an update whether it may continue (without reading SSH output).
-13. [x] (#87) **Runbook "LDAP login no longer works"**: restore the MFA flow without VaultX (in Authentik
+13. [x] (#87) **Runbook "LDAP login no longer works"**: restore the MFA flow without Vault-X (in Authentik
     itself), break-glass per app, and reading the outpost logs.
 14. [x] (#88) **Sign out everywhere via Authentik**: back-channel logout with a required `exp` and
     `jti` against reuse, and a button "sign out everywhere" that also signs out the Bitwarden

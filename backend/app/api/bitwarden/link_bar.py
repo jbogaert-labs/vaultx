@@ -1,4 +1,4 @@
-"""VaultX Invuller: de bladwijzerbalk van de browser als collectie in Links (plugin links-bladwijzerbalk).
+"""Vault-X Invuller: de bladwijzerbalk van de browser als collectie in Links (plugin links-bladwijzerbalk).
 
 Met het kluis-token van de extensie, zoals /api/vaultx/links en /api/vaultx/profile. De extensie haalt
 de balk op, voegt drieweg samen met wat ze de vorige keer afsprak en schrijft het resultaat terug met de
@@ -35,7 +35,7 @@ def _principal(c: VaultCaller) -> Principal:
     return Principal(user=c.user, auth_method="bitwarden", meta=c.meta)
 
 
-@router.get("", response_model=BarOut, summary="VaultX Invuller: the bookmarks bar as it is in Links")
+@router.get("", response_model=BarOut, summary="Vault-X Invuller: the bookmarks bar as it is in Links")
 async def get_bar(c: Caller, db: DbSession) -> BarOut:
     return BarOut(**await LinkBarService(db).state(_principal(c)))
 
@@ -43,7 +43,7 @@ async def get_bar(c: Caller, db: DbSession) -> BarOut:
 @router.put(
     "",
     response_model=None,
-    summary="VaultX Invuller: make the bookmarks bar in Links equal to this tree (409 if it changed)",
+    summary="Vault-X Invuller: make the bookmarks bar in Links equal to this tree (409 if it changed)",
 )
 async def put_bar(body: BarIn, c: Caller, db: DbSession) -> BarOut | JSONResponse:
     try:

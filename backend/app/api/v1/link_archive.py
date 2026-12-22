@@ -39,7 +39,7 @@ async def retry_failed(request: Request, p: CurrentPrincipal, db: DbSession) -> 
 @router.post(
     "/{link_id}",
     response_model=LinkOut,
-    summary="Save (or refresh) a readable copy: VaultX fetches the page now",
+    summary="Save (or refresh) a readable copy: Vault-X fetches the page now",
 )
 async def save_copy(link_id: UUID, request: Request, p: CurrentPrincipal, db: DbSession) -> LinkOut:
     return (await _links_out(db, [await _svc(request, db).save_now(p, link_id)]))[0]

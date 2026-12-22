@@ -52,7 +52,7 @@ def verify(secret: str, code: str, last_step: int | None, when: float | None = N
     return None
 
 
-def otpauth_uri(secret: str, account: str, issuer: str = "VaultX") -> str:
+def otpauth_uri(secret: str, account: str, issuer: str = "Vault-X") -> str:
     label = quote(f"{issuer}:{account}")
     query = urlencode(
         {"secret": secret, "issuer": issuer, "algorithm": "SHA1", "digits": DIGITS, "period": PERIOD}

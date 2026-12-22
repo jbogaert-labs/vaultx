@@ -157,7 +157,7 @@ async def delete_tag(tag_id: UUID, p: CurrentPrincipal, db: DbSession) -> Respon
 @router.post(
     "/import",
     response_model=ImportResult,
-    summary="Import links (Linkwarden or VaultX JSON, bookmarks, CSV from Raindrop.io or Pocket)",
+    summary="Import links (Linkwarden or Vault-X JSON, bookmarks, CSV from Raindrop.io or Pocket)",
 )
 async def import_links(body: LinkImportIn, p: CurrentPrincipal, db: DbSession) -> ImportResult:
     # Een bestand van tientallen MB parsen mag de andere verzoeken niet ophouden.

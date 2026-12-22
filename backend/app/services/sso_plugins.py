@@ -111,7 +111,7 @@ def refuse_extern(plugin: PluginDef, what: str) -> None:
     if is_extern(plugin):
         note = plugin.manifest.get("deploy_note") or _("someone else is rolling out this plugin")
         raise InvalidOperationError(
-            _("{name}: {what} isn't possible from VaultX. {note}", name=plugin.name, what=what, note=note)
+            _("{name}: {what} isn't possible from Vault-X. {note}", name=plugin.name, what=what, note=note)
         )
 
 
@@ -168,8 +168,8 @@ def refuse_damaged(plugin: PluginDef) -> None:
         raise InvalidOperationError(
             _(
                 (
-                    "{name}: the files don't match plugin.json ({value}). VaultX doesn't roll out this "
-                    "bundle; is there modified VaultX code on this node?"
+                    "{name}: the files don't match plugin.json ({value}). Vault-X doesn't roll out this "
+                    "bundle; is there modified Vault-X code on this node?"
                 ),
                 name=plugin.name,
                 value="; ".join(problems),
@@ -728,7 +728,7 @@ async def rollout(
                 if device and device != expected:
                     log.add(
                         _(
-                            "NOTE: the device reports bundle sha256 {device}, VaultX sent {expected}",
+                            "NOTE: the device reports bundle sha256 {device}, Vault-X sent {expected}",
                             device=device,
                             expected=expected,
                         )
@@ -785,7 +785,7 @@ def _apply_extern_check(target: Any, plugin: PluginDef, web: dict[str, Any]) -> 
     else:
         target.status, target.last_error = "geinstalleerd", None
     log = Log()
-    log.add(_("Check of {web_url} (rolled out outside VaultX)", web_url=target.web_url))
+    log.add(_("Check of {web_url} (rolled out outside Vault-X)", web_url=target.web_url))
     if web.get("error"):
         log.add(_("ERROR: {error}", error=web["error"]))
     else:
@@ -906,7 +906,7 @@ async def inspect(
         elif target.device_changes == []:
             log.add(_("Plugin files: unchanged (match the installed bundle)"))
         elif target.installed_version:
-            log.add(_("Files can't be checked: roll out the plugin once more with this VaultX"))
+            log.add(_("Files can't be checked: roll out the plugin once more with this Vault-X"))
         else:
             log.add(_("The plugin isn't on the device"))
         web = await check(target, plugin)

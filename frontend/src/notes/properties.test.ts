@@ -127,9 +127,9 @@ describe("eigenschappen schrijven: enkel de regels van die eigenschap", () => {
   });
 
   it("een nieuwe eigenschap komt onderaan; zonder frontmatter komt er een", () => {
-    const out = setProperty(NOTE, "project", "VaultX");
-    expect(changed(NOTE, out)).toEqual({ removed: [], added: ["project: VaultX"] });
-    expect(out.split("\n").indexOf("project: VaultX")).toBe(NOTE.split("\n").indexOf("---", 1));
+    const out = setProperty(NOTE, "project", "Vault-X");
+    expect(changed(NOTE, out)).toEqual({ removed: [], added: ["project: Vault-X"] });
+    expect(out.split("\n").indexOf("project: Vault-X")).toBe(NOTE.split("\n").indexOf("---", 1));
     expect(setProperty("# Titel\n", "klaar", false)).toBe("---\nklaar: false\n---\n# Titel\n");
     expect(setProperty("---\n---\ntekst", "a", "b")).toBe("---\na: b\n---\ntekst");
   });

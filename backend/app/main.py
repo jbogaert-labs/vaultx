@@ -1,4 +1,4 @@
-"""VaultX: FastAPI-applicatie."""
+"""Vault-X: FastAPI-applicatie."""
 
 import asyncio
 import logging
@@ -115,7 +115,7 @@ DRAIN_SECONDS = 10
 
 async def _drain_background() -> None:
     """Meldingen die nog onderweg zijn (ntfy, pushrelay) krijgen samen 10 s bij het afsluiten.
-    Daarna stopt VaultX toch: een melding houdt nooit een herstart tegen."""
+    Daarna stopt Vault-X toch: een melding houdt nooit een herstart tegen."""
     try:
         async with asyncio.timeout(DRAIN_SECONDS):
             await ntfy.drain()
@@ -128,10 +128,10 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
     app = FastAPI(
-        title="VaultX",
+        title="Vault-X",
         version=__version__,
         description=(
-            "VaultX: identity (Authentik/OIDC), multi-tenancy, audit, NPM connector, application "
+            "Vault-X: identity (Authentik/OIDC), multi-tenancy, audit, NPM connector, application "
             "catalog and a personal vault that works with the official Bitwarden® clients. Not "
             "affiliated with Bitwarden, Inc."
         ),

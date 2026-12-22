@@ -35,32 +35,32 @@ Everything encrypted with your user key, in one go:
 - emergency access: every trusted person gets the new key, encrypted for their public key;
 - notes, with their versions and attachments;
 - the Configs vault, with versions;
-- the browser profile of VaultX Invuller (bookmarks, settings);
+- the browser profile of Vault-X Invuller (bookmarks, settings);
 - the private key of your key pair.
 
 The **key pair stays**: your fingerprint phrase does not change, and shared vaults (the
 organization key is encrypted with your public key) keep working. The content of item attachments
 does not change either: each has its own key, only that key is encrypted again.
 
-VaultX never sees a key in the process: your browser decrypts and encrypts everything, the server
+Vault-X never sees a key in the process: your browser decrypts and encrypts everything, the server
 only replaces blobs.
 
 ## What you notice
 
-- All devices are signed out, as after a new master password: the Bitwarden apps, VaultX Invuller,
-  VaultX Sync in Obsidian and other tabs with the web vault. Sign in again there.
+- All devices are signed out, as after a new master password: the Bitwarden apps, Vault-X Invuller,
+  Vault-X Sync in Obsidian and other tabs with the web vault. Sign in again there.
 - *Unlock with Authentik* in the Invuller is revoked; turn it on again afterwards.
 - Open *Log in with device* requests are refused.
 - A *Notes* or *Configs vault* tab that was still open with the previous key can no longer save:
   it gets the message that the key was replaced. Lock and unlock there again. That way nothing is
   ever added with the old key.
-- **VaultX Invuller** (0.9.4) signs out by itself and says why on the sign-in screen; sign in
+- **Vault-X Invuller** (0.9.4) signs out by itself and says why on the sign-in screen; sign in
   again. Older versions show an error until you sign out and in again.
-- **VaultX Sync** in Obsidian reports "you are signed out"; unlock again. Every note then has a
+- **Vault-X Sync** in Obsidian reports "you are signed out"; unlock again. Every note then has a
   new revision with the same content: from 0.2.3 the plugin rewrites nothing for that and makes no
   conflict copies (older versions rewrite everything once).
-- **Sync with media**: the next snapshot (or right away with *Send to media now*) has the new key.
-  Older snapshots at media stay readable with your previous master password; delete them there if
+- **Sync with HomeCloud-X**: the next snapshot (or right away with *Send to HomeCloud-X now*) has the new key.
+  Older snapshots at HomeCloud-X stay readable with your previous master password; delete them there if
   your old key leaked.
 
 ## Backup and undo
@@ -72,13 +72,13 @@ signed out again.
 
 Rotating because you think your old key leaked? **Then delete the backup right away**: whoever has
 the old key can read that backup as long as it exists. A next rotation also deletes the backup of
-the previous one. After 7 days VaultX cleans it up by itself (checked every hour).
+the previous one. After 7 days Vault-X cleans it up by itself (checked every hour).
 
 ## How it works
 
 1. **Start** with your master password. A rotation that was still running is dropped. If it is not
    possible (e.g. an attachment in the old format without its own key, or the newer v2 keys of a
-   Bitwarden app), VaultX says why.
+   Bitwarden app), Vault-X says why.
 2. Per kind, your browser fetches the rows, decrypts them with the old key, encrypts them with a
    new one, **verifies** that the new version gives the same result, and stages them. With every
    row it sends the version it read (revision or revision date).
@@ -87,7 +87,7 @@ the previous one. After 7 days VaultX cleans it up by itself (checked every hour
    nothing changes and your browser only stages that again. Whatever was deleted in the meantime
    is simply dropped.
 
-Staging may take at most 2 hours. If you cancel or close the tab, VaultX cleans up what was staged.
+Staging may take at most 2 hours. If you cancel or close the tab, Vault-X cleans up what was staged.
 
 ## Storage
 

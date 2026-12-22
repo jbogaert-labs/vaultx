@@ -60,9 +60,19 @@ openssl x509 -in "$CRT" -noout -enddate -fingerprint -sha256
 
 # nginx-vaultx.conf neemt deze snippet op met een glob: zonder certificaat luistert de site
 # gewoon niet op 443, en nginx -t faalt niet.
+# HTTP/2: a browser then needs one connection instead of six, so slow website icons can't hold up
+# the rest of the page. nginx 1.25.1 and newer use "http2 on;", older versions "listen ... http2".
+LISTEN="listen 443 ssl http2;"
+HTTP2=""
+ngx=$(nginx -v 2>&1 | sed -n 's|.*nginx/\([0-9.]*\).*|\1|p')
+if [ -n "$ngx" ] && [ "$(printf '%s\n1.25.1\n' "$ngx" | sort -V | head -n 1)" = "1.25.1" ]; then
+  LISTEN="listen 443 ssl;"
+  HTTP2="http2 on;"
+fi
 cat > "$SNIPPET.new" <<CONF
 # Geschreven door deploy/debian/tls-cert.sh; wordt bij elke update.sh overschreven.
-listen 443 ssl;
+$LISTEN
+$HTTP2
 ssl_certificate $CRT;
 ssl_certificate_key $KEY;
 ssl_protocols TLSv1.2 TLSv1.3;

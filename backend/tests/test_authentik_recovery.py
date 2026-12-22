@@ -95,7 +95,7 @@ async def test_explains_what_is_missing(admin, fake_authentik):
     ak.recovery_flow = None
     d = (await admin.get(URL)).json()
     assert d["authentik"] and d["flow"] is None
-    assert "geen herstelflow voor de brand die VaultX gebruikt (authentik.example.com)" in d["error"]
+    assert "geen herstelflow voor de brand die Vault-X gebruikt (authentik.example.com)" in d["error"]
     assert "Recovery flow" in d["error"]
     r = await _create(admin, an)
     assert r.status_code == 422 and "geen herstelflow" in r.json()["detail"], r.text

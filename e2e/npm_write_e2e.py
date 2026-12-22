@@ -125,11 +125,11 @@ def seed(npm: httpx.Client, app_host: str, app_port: int) -> dict[str, int]:
         if any(d.endswith(SUFFIX) for d in h["domain_names"]):
             npm.delete(f"/nginx/proxy-hosts/{h['id']}").raise_for_status()
     acls = npm.get("/nginx/access-lists").raise_for_status().json()
-    acl = next((a for a in acls if a["name"] == "VaultX write-e2e LAN"), None) or (
+    acl = next((a for a in acls if a["name"] == "Vault-X write-e2e LAN"), None) or (
         npm.post(
             "/nginx/access-lists",
             json={
-                "name": "VaultX write-e2e LAN",
+                "name": "Vault-X write-e2e LAN",
                 "satisfy_any": True,
                 "pass_auth": False,
                 "items": [],
@@ -140,7 +140,7 @@ def seed(npm: httpx.Client, app_host: str, app_port: int) -> dict[str, int]:
         .json()
     )
     tls_domain = f"secure{SUFFIX}"
-    cert = npm.post("/nginx/certificates", json={"provider": "other", "nice_name": "VaultX write-e2e"})
+    cert = npm.post("/nginx/certificates", json={"provider": "other", "nice_name": "Vault-X write-e2e"})
     cert_id = cert.raise_for_status().json()["id"]
     pem, key = self_signed(tls_domain)
     npm.post(

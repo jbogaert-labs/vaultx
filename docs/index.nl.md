@@ -1,4 +1,4 @@
-# VaultX
+# Vault-X
 
 **Een self-hosted wachtwoordkluis die werkt met de officiële Bitwarden-apps, met daarnaast
 versleutelde notities en een SSO-overzicht voor je homelab.**
@@ -29,4 +29,4 @@ irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 [Configuratie](configuration.md){ .md-button }
 
 !!! note "Onafhankelijk project"
-    VaultX is niet verbonden aan Bitwarden Inc. Bitwarden is een merk van Bitwarden Inc.
+    Vault-X is niet verbonden aan Bitwarden Inc. Bitwarden is een merk van Bitwarden Inc.

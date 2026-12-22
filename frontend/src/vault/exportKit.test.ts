@@ -33,7 +33,7 @@ describe("noodkit met notities", () => {
     const kit = await makeKit([], [], "export-wachtwoord", "2026-12-06", [{ title: "A", folder: "", body: "tekst" }]);
     expect(kit.notes).toBe(1);
     const plain = JSON.parse(await decryptExport(kit.file, "export-wachtwoord"));
-    expect(plain.folders).toEqual([expect.objectContaining({ name: "Notities (VaultX)" })]);
+    expect(plain.folders).toEqual([expect.objectContaining({ name: "Notities (Vault-X)" })]);
     expect(plain.items).toEqual([expect.objectContaining({ type: 2, name: "A.md", notes: "tekst", folderId: plain.folders[0].id })]);
   });
 });
@@ -45,8 +45,8 @@ describe("afdrukblad van de noodkit", () => {
   it("in het Nederlands, met getallen en meervoud van de taal", async () => {
     const html = await kitSheet(kit, opts);
     expect(html).toContain('<html lang="nl">');
-    expect(html).toContain("<title>VaultX-noodkit 2026-12-14</title>");
-    expect(html).toContain('1.200 items en 2 notities (map &#34;Notities (VaultX)&#34;) (zonder 3 bijlagen: bewaar die apart)');
+    expect(html).toContain("<title>Vault-X-noodkit 2026-12-14</title>");
+    expect(html).toContain('1.200 items en 2 notities (map &#34;Notities (Vault-X)&#34;) (zonder 3 bijlagen: bewaar die apart)');
     expect(html).toContain("PBKDF2-SHA256 600.000 iteraties");
     expect(html).toContain("a&#60;b@example.com");
     expect(html).toContain("Of met de CLI: <code>bw import bitwardenjson vaultx-noodkit-2026-12-14.json</code>.");
@@ -57,7 +57,7 @@ describe("afdrukblad van de noodkit", () => {
     try {
       const html = await kitSheet({ ...kit, notes: 0, attachments: 1 }, opts);
       expect(html).toContain('<html lang="en">');
-      expect(html).toContain("<h1>VaultX emergency kit</h1>");
+      expect(html).toContain("<h1>Vault-X emergency kit</h1>");
       expect(html).toContain("<td>1,200 items (without 1 attachment: keep those separately)</td>");
       expect(html).toContain("PBKDF2-SHA256 with 600,000 iterations");
       expect(html).toContain("Tools &#62; Import data &#62; &#34;Bitwarden (json)&#34;");

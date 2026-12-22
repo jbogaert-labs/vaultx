@@ -161,7 +161,7 @@ async def update_host(
 @router.get(
     "/{conn_id}/hosts/{host_id}/protection",
     response_model=ProtectionPlanOut,
-    summary="Preview: what VaultX would change in NPM, and whether that's safe",
+    summary="Preview: what Vault-X would change in NPM, and whether that's safe",
     responses={502: {"description": "NPM unreachable or refuses the sign-in"}},
 )
 async def preview_protection(
@@ -256,7 +256,7 @@ async def preview_access(
     response_model=ProtectionAccessOut,
     summary="Change the access of a protected host, with read-back and automatic rollback",
     description=(
-        "Only replaces the group bindings VaultX itself put on its Authentik application; new ones "
+        "Only replaces the group bindings Vault-X itself put on its Authentik application; new ones "
         "first, old ones after. `status`: `applied`, `unchanged`, `rolled_back` (everything back), "
         "`rollback_failed` (manual work in Authentik) or `refused` (nothing changed, see `message`)."
     ),
@@ -299,7 +299,7 @@ async def list_certificates(org_id: UUID, conn_id: UUID, p: CurrentPrincipal, sv
 @router.post(
     "/{conn_id}/publish/preview",
     response_model=PublishPlanOut,
-    summary="Preview: which host VaultX would create in NPM, and what happens in Authentik",
+    summary="Preview: which host Vault-X would create in NPM, and what happens in Authentik",
     responses={502: {"description": "NPM unreachable or refuses the sign-in"}},
 )
 async def preview_publish(
@@ -336,7 +336,7 @@ async def publish(org_id: UUID, conn_id: UUID, data: PublishApply, p: CurrentPri
 @router.get(
     "/{conn_id}/hosts/{host_id}/unpublish",
     response_model=UnpublishPlanOut,
-    summary="Preview: take an app published by VaultX offline again",
+    summary="Preview: take an app published by Vault-X offline again",
     responses={502: {"description": "NPM unreachable or refuses the sign-in"}},
 )
 async def preview_unpublish(org_id: UUID, conn_id: UUID, host_id: UUID, p: CurrentPrincipal, svc: PublishDep):

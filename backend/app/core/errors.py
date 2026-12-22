@@ -1,6 +1,10 @@
 """Domeinfouten. Services gooien deze; de API vertaalt ze naar HTTP-statussen."""
 
-from fastapi import FastAPI, Request
+import json
+
+from fastapi import FastAPI, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError
 
@@ -83,6 +87,18 @@ def install_error_handlers(app: FastAPI) -> None:
         error.status_code = 400
         error.code = "bad_request"
         return await _handle(request, error)
+
+    @app.exception_handler(UnicodeEncodeError)
+    async def _handle_surrogate(request: Request, exc: UnicodeEncodeError) -> JSONResponse:
+        # Half of a surrogate pair (U+D800..U+DFFF) in a JSON text: no storage or hash accepts it.
+        return await _handle(request, InvalidOperationError(_("Text contains an invalid character")))
+
+    @app.exception_handler(RequestValidationError)
+    async def _handle_validation(request: Request, exc: RequestValidationError) -> Response:
+        # The standard answer repeats what was sent; with half a surrogate pair in it that cannot be
+        # written as UTF-8. Escaped as ASCII it can.
+        body = json.dumps({"detail": jsonable_encoder(exc.errors())})
+        return Response(body, status_code=422, media_type="application/json")
 
     @app.exception_handler(VaultXError)
     async def _handle(request: Request, exc: VaultXError) -> JSONResponse:

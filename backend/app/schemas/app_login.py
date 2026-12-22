@@ -45,7 +45,7 @@ class AppLoginOut(ORMModel):
 
 
 class AppLoginStateOut(BaseModel):
-    configured: bool = Field(description="Is the Authentik API set up on the VaultX server?")
+    configured: bool = Field(description="Is the Authentik API set up on the Vault-X server?")
     authentik_url: str = Field(description="Public URL of Authentik in the app config")
     suggested_app_url: str | None
     login: AppLoginOut | None

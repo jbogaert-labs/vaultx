@@ -28,7 +28,7 @@
 //
 // Geen npm-pakketten nodig: de zip schrijven we zelf (zlib), met vaste datums, zodat dezelfde
 // bron altijd dezelfde bestanden (en sha256) geeft.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,10 +42,11 @@ const SKIP = new Set(["test", "build.mjs", "dist", "node_modules", "web-ext-arti
 export function sourceFiles(src = SRC) {
   const out = [];
   const walk = (dir) => {
-    for (const name of readdirSync(dir).sort()) {
-      if (SKIP.has(name)) continue;
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
+    const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const entry of entries) {
+      if (SKIP.has(entry.name)) continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
       else out.push([relative(src, full).split(sep).join("/"), readFileSync(full)]);
     }
   };
@@ -61,7 +62,7 @@ export function sourceFiles(src = SRC) {
 export function packageFiles(src = SRC, license = join(src, "..", "LICENSE")) {
   const files = sourceFiles(src);
   if (existsSync(license)) files.push(["LICENSE", readFileSync(license)]);
-  else console.warn(`VaultX Invuller: ${license} niet gevonden, de pakketten gaan zonder LICENSE`);
+  else console.warn(`Vault-X Invuller: ${license} niet gevonden, de pakketten gaan zonder LICENSE`);
   return files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
@@ -101,6 +102,8 @@ export function manifests(base, { updateUrl = null } = {}) {
   // Offscreen-documenten (klembord vanuit de service worker) kent enkel Chromium; Firefox schrijft
   // het klembord vanuit zijn achtergrondpagina.
   firefox.permissions = base.permissions.filter((p) => p !== "offscreen");
+  // The publisher as Firefox shows it; the stores take it from the developer account.
+  firefox.developer = { name: "jbogaert-labs", url: "https://github.com/jbogaert-labs/vaultx" };
   firefox.browser_specific_settings = {
     gecko: {
       id: base.browser_specific_settings.gecko.id,
@@ -259,5 +262,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error(err.message);
     process.exit(2);
   }
-  console.log(`VaultX Invuller ${info.version}: ${info.files.chromium} (${info.size.chromium} B), ${info.files.firefox} (${info.size.firefox} B)`);
+  console.log(`Vault-X Invuller ${info.version}: ${info.files.chromium} (${info.size.chromium} B), ${info.files.firefox} (${info.size.firefox} B)`);
 }

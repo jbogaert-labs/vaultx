@@ -63,7 +63,9 @@ def parse_opml(text: str) -> list[OpmlFeed]:
     if len(text.encode()) > MAX_OPML_BYTES:
         raise InvalidOperationError(_("The OPML file is bigger than 1 MB"))
     if _ENTITY.search(text):
-        raise InvalidOperationError(_("This OPML file uses its own XML entities; VaultX doesn't accept that"))
+        raise InvalidOperationError(
+            _("This OPML file uses its own XML entities; Vault-X doesn't accept that")
+        )
     try:
         root = ET.fromstring(text.lstrip("\ufeff").encode())  # noqa: S314 - entiteiten hierboven geweigerd
     except ET.ParseError as exc:
@@ -126,7 +128,7 @@ def build_opml(collections: list[LinkCollection], feeds: list[LinkFeed], now: da
 
     root = ET.Element("opml", {"version": "2.0"})
     head = ET.SubElement(root, "head")
-    ET.SubElement(head, "title").text = _("Feeds from VaultX")
+    ET.SubElement(head, "title").text = _("Feeds from Vault-X")
     ET.SubElement(head, "dateCreated").text = format_datetime(now)
     body = ET.SubElement(root, "body")
     groups: dict[str, list[LinkFeed]] = {}

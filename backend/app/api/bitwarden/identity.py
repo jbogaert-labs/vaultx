@@ -100,7 +100,7 @@ async def token(request: Request, db: DbSession, settings: SettingsDep, meta: Me
                     _(
                         (
                             "{IDENTITY_IP_LIMIT} failed sign-ins in {value} minutes from one address "
-                            "(Bitwarden apps, password, API key or Send): VaultX refuses that address for "
+                            "(Bitwarden apps, password, API key or Send): Vault-X refuses that address for "
                             "a while. Details in the audit log."
                         ),
                         IDENTITY_IP_LIMIT=IDENTITY_IP_LIMIT,
@@ -309,7 +309,7 @@ def _device_name(form: Any) -> str:
 async def register(settings: SettingsDep) -> None:
     raise InvalidOperationError(
         _(
-            "You create a vault in VaultX itself, after logging in through Authentik: {public_url}/vault",
+            "You create a vault in Vault-X itself, after logging in through Authentik: {public_url}/vault",
             public_url=settings.public_url,
         )
     )

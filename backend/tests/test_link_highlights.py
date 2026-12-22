@@ -373,7 +373,7 @@ async def test_import_highlights_from_linkwarden_database(make_client, linkwarde
         ("browser", "blauw", "", 20),
     ]
     gone = await _marks_of(c, "https://gone.example/")
-    assert [(h["text"], h["color"]) for h in gone] == [("weg?", "geel")]  # een kleurcode kent VaultX niet
+    assert [(h["text"], h["color"]) for h in gone] == [("weg?", "geel")]  # een kleurcode kent Vault-X niet
     # Opnieuw: niets dubbel.
     assert await import_linkwarden(_args(dsn=linkwarden_db, source_user="jordan", to="jordan")) == 0
     assert "markeringen" not in capsys.readouterr().out

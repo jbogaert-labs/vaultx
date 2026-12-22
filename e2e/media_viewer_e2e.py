@@ -93,7 +93,7 @@ def snapshot() -> bytes:
     }
     # Backlog 96: de viewer rendert zoals Notities (callouts, taken, voetnoten, links, Dataview).
     plan = (
-        "# Stap 1\nVaultX terugzetten\n\n> [!warning] Let op\n> Eerst de back-up.\n\n"
+        "# Stap 1\nVault-X terugzetten\n\n> [!warning] Let op\n> Eerst de back-up.\n\n"
         "- [ ] DNS nakijken\n- [x] Cluster bouwen\n\nZie [[Contacten]].[^1]\n\n[^1]: Bel eerst.\n\n"
         '```dataview\nLIST FROM "Runbooks"\n```\n'
     )
@@ -218,7 +218,7 @@ def main() -> None:
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url)
-        page.get_by_role("button", name="Laatste snapshot van media laden").click()
+        page.get_by_role("button", name="Laatste snapshot van HomeCloud-X laden").click()
         expect(page.locator("#snap-info")).to_contain_text("1 kluis(sen), 1 items, 3 notities")
         page.get_by_label("Wachtzin van de snapshot").fill("verkeerd-wachtwoord-123")
         page.get_by_role("button", name="Openen").click()
@@ -242,7 +242,7 @@ def main() -> None:
             page.screenshot(path=str(shots / "01-item.png"))
         page.get_by_role("tab", name="Notities").click()
         page.get_by_role("button", name="Herstelplan").click()
-        expect(detail).to_contain_text("VaultX terugzetten")
+        expect(detail).to_contain_text("Vault-X terugzetten")
         md = detail.locator(".md")
         expect(md.locator("h1")).to_have_text("Stap 1")
         expect(md.locator(".callout")).to_contain_text("Eerst de back-up.")

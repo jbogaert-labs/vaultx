@@ -6,8 +6,7 @@
 #   ghcr.io/<organisation>/vaultx-backend and vaultx-web (amd64 and arm64) with the tags vX.Y.Z,
 #   X.Y.Z and X.Y, and latest except for a pre-release, each with a provenance attestation. The
 #   installers (docs/install.sh, docs/install.ps1) take latest, or the tag in VAULTX_VERSION;
-# - docs: the documentation site (docs/ and mkdocs.yml) to GitHub Pages, with the organisation's
-#   shared workflow.
+# - docs and docs-publish: the documentation site (docs/ and mkdocs.yml) to GitHub Pages.
 name: Release
 
 on:
@@ -123,14 +122,52 @@ jobs:
           push-to-registry: true
 
   docs:
-    # The shared workflow asks these permissions for all its jobs; here it only builds the docs.
+    # Builds the site. Every attempt uploads its own artifact: a re-run keeps the artifacts of the
+    # attempts before it, and deploy-pages refuses two with the same name.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact: ${{ steps.name.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r docs/requirements.txt
+      - run: mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+      - id: name
+        run: echo "artifact=github-pages-${GITHUB_RUN_ATTEMPT}" >>"$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: site
+
+  docs-publish:
+    # A job of its own, so "Re-run failed jobs" publishes the site that was already built. GitHub can
+    # list a new artifact a moment late; then the first try finds nothing and the second one does.
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: write
-      packages: write
       pages: write
       id-token: write
-      attestations: write
-    uses: jbogaert-labs/.github/.github/workflows/public-release.yml@2a4a56ced5306c94be836540ed961555bdbbc243 # main, 2026-12-18
-    with:
-      image: false
-      docs: true
+    environment:
+      name: github-pages
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
+    steps:
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.docs.outputs.artifact }}
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: second
+        if: steps.first.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.docs.outputs.artifact }}

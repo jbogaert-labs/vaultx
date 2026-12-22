@@ -64,7 +64,7 @@ you untick it yourself.
 - Colors in the editor up to 40,000 characters, in the view up to 200,000 characters; larger files
   show plain text.
 
-If you leave with unsaved changes, VaultX first asks whether they may go. If the vault locks in the
+If you leave with unsaved changes, Vault-X first asks whether they may go. If the vault locks in the
 meantime (or you reload the page), they stay **encrypted in this tab**: after unlocking the top
 shows *Unsaved changes to …* with **Continue editing** and **Discard**. If you close the tab, they
 are gone.
@@ -108,7 +108,7 @@ browser, the server does not see it.
 ## On two devices at once
 
 Every save tells the server which version it is based on. If another tab or device saved the file
-in the meantime, VaultX saves nothing and you see *This file was saved elsewhere in the meantime*,
+in the meantime, Vault-X saves nothing and you see *This file was saved elsewhere in the meantime*,
 with:
 
 - **View difference**: the version on the server (red) against your changes (green);
@@ -172,7 +172,7 @@ number and timestamps.
   Configs vault. An export happens entirely in the browser; the browser reports it afterwards, as
   Bitwarden reports a vault export. If reporting fails, the export simply goes ahead. See also
   [Audit log](audit.md#exports-and-imports-of-your-data) (emergency kit and notes do the same).
-- **Sync with media** includes the configs in the encrypted snapshot (the viewer on media shows
+- **Sync with HomeCloud-X** includes the configs in the encrypted snapshot (the viewer on HomeCloud-X shows
   them under *Configs*, to copy or download), `verify-backup` counts them.
 - **Empty vault** (*My vault* > *Apps, devices and security*) also wipes all configs.
 

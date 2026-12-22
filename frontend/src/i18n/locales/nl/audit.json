@@ -207,10 +207,10 @@
     "browser_extension.delete": "Browserextensie verwijderen",
     "security.csp_violation": "CSP-melding van een browser",
     "inventory.clusterforge.sync": "Inventaris uit ClusterForge ophalen",
-    "media_sync.start": "Sync met media starten",
-    "media_sync.push": "Momentopname naar media sturen",
-    "media_sync.verify": "Momentopname bij media controleren",
-    "media_sync.restore": "Momentopname van media terugzetten",
+    "media_sync.start": "Sync met HomeCloud-X starten",
+    "media_sync.push": "Momentopname naar HomeCloud-X sturen",
+    "media_sync.verify": "Momentopname bij HomeCloud-X controleren",
+    "media_sync.restore": "Momentopname van HomeCloud-X terugzetten",
     "npm.sync": "NPM-hosts synchroniseren",
     "npm.quick_setup": "NPM snel instellen",
     "npm.network_change": "Netwerkwijziging doorvoeren in NPM",
@@ -281,7 +281,7 @@
     "sso_migration.breakglass": "Break-glass-item maken",
     "sso_migration.breakglass_tested": "Break-glass-login testen",
     "sso_beheer.authentik": "Authentik instellen vanuit SSO-beheer",
-    "sso_beheer.authentik_icons": "Pictogrammen van VaultX in Authentik zetten",
+    "sso_beheer.authentik_icons": "Pictogrammen van Vault-X in Authentik zetten",
     "sso_beheer.app": "App koppelen in SSO-beheer",
     "sso_beheer.autofill": "Kluisitem koppelen in SSO-beheer",
     "sso_plugin.install": "SSO-plugin uitrollen",
@@ -497,12 +497,12 @@
     "fromTo": "van {from} naar {to}",
     "wsToggle": "Websockets Support aangezet",
     "wsBlock": "blok in Advanced",
-    "vaultxUser": "VaultX-gebruiker {name}",
+    "vaultxUser": "Vault-X-gebruiker {name}",
     "incomplete": "niet afgemaakt",
     "viaClient": "via {client}"
   },
   "via": {
-    "invuller": "via VaultX Invuller",
+    "invuller": "via Vault-X Invuller",
     "linkwarden": "via de Linkwarden-extensie"
   },
   "access": {
@@ -591,7 +591,7 @@
   },
   "linkSources": {
     "linkwarden": "uit Linkwarden",
-    "vaultx": "uit een VaultX-export",
+    "vaultx": "uit een Vault-X-export",
     "bookmarks": "uit bladwijzers",
     "raindrop": "uit Raindrop.io",
     "pocket": "uit Pocket"

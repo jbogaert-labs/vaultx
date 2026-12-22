@@ -1,18 +1,18 @@
-# VaultX profile: syncing bookmarks and settings (plugin `vaultx-profiel`)
+# Vault-X profile: syncing bookmarks and settings (plugin `vaultx-profiel`)
 
-With the VaultX profile, VaultX Invuller (from 0.5.0) keeps your **bookmarks** and the **extension's
+With the Vault-X profile, Vault-X Invuller (from 0.5.0) keeps your **bookmarks** and the **extension's
 settings** equal across all your browsers: Chrome, Edge, Chromium and Firefox (also LibreWolf and
-Zen). VaultX is the source; your passwords were already in it.
+Zen). Vault-X is the source; your passwords were already in it.
 
 No custom Chromium build needed: it is just the extension.
 
 ## Turn it on
 
-1. In VaultX: **Settings > Plugins > VaultX profile** is on by default.
-2. Per browser: click the VaultX icon → **VaultX profile** → tick **Sync bookmarks and settings with
-   VaultX**.
+1. In Vault-X: **Settings > Plugins > Vault-X profile** is on by default.
+2. Per browser: click the Vault-X icon → **Vault-X profile** → tick **Sync bookmarks and settings with
+   Vault-X**.
 
-The first time the extension merges what is already in VaultX and what is in this browser (nothing
+The first time the extension merges what is already in Vault-X and what is in this browser (nothing
 gets lost, duplicate bookmarks go in only once). After that it syncs every five minutes and half a
 minute after every change to your bookmarks.
 
@@ -22,7 +22,7 @@ minute after every change to your bookmarks.
 |-----|-----|
 | Bookmarks bar, other bookmarks, mobile bookmarks, with all folders and the order | Three-way merged (see below) |
 | Firefox's bookmarks menu | Goes along between Firefox browsers; Chrome has no menu and leaves it alone |
-| Firefox's separators and smart folders (`place:`) | Chrome cannot show them; they stay in VaultX for your Firefox browsers |
+| Firefox's separators and smart folders (`place:`) | Chrome cannot show them; they stay in Vault-X for your Firefox browsers |
 | Extension settings (auto-fill, Enter, notices) | Per setting the last change wins |
 | Your choice per site (which item the extension fills when several fit) | Same |
 
@@ -42,34 +42,34 @@ then no longer syncs the bar; the rest stays encrypted in the profile.
 ## Encryption
 
 The extension turns your bookmarks into JSON, compresses it (gzip) and encrypts it with your **vault's
-user key**, just like a vault item (AES-256-CBC + HMAC-SHA256, EncString type 2). VaultX only keeps
+user key**, just like a vault item (AES-256-CBC + HMAC-SHA256, EncString type 2). Vault-X only keeps
 that blob, the version number, the size and which device wrote it. Whoever has the database or a
 backup does not see your bookmarks.
 
 ## Merging
 
-Every browser remembers what it agreed with VaultX last time (the base). Per folder:
+Every browser remembers what it agreed with Vault-X last time (the base). Per folder:
 
 - a bookmark or folder stays if both sides have it, or if one side added it;
 - what one side removed and the other did not touch disappears everywhere;
-- the order comes from VaultX, except when VaultX changed nothing in that folder: then this browser's
+- the order comes from Vault-X, except when Vault-X changed nothing in that folder: then this browser's
   order wins. A new bookmark goes after its neighbour.
 
 A renamed bookmark or a bookmark moved to another folder is "gone + new". If two browsers write at the
-same time, VaultX refuses the second (409) and it merges again with the newest version: no change is
+same time, Vault-X refuses the second (409) and it merges again with the newest version: no change is
 lost.
 
 **Large deletions** wait for you: if this browser would remove at least 20 bookmarks and more than half
-in VaultX (e.g. an empty or new profile), the popup first asks **Apply anyway** or **Restore from
-VaultX**.
+in Vault-X (e.g. an empty or new profile), the popup first asks **Apply anyway** or **Restore from
+Vault-X**.
 
 ## Previous versions
 
-VaultX keeps the last 20 versions (`VAULTX_PROFILE_KEEP`). In the popup → **Previous versions** →
+Vault-X keeps the last 20 versions (`VAULTX_PROFILE_KEEP`). In the popup → **Previous versions** →
 **Restore** makes an old version the newest, in this browser at once and in your other browsers at
 their next round.
 
-## Settings in VaultX
+## Settings in Vault-X
 
 | Env | Default | What |
 |-----|-----------|-----|

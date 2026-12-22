@@ -99,7 +99,7 @@ class NoteFilesOut(BaseModel):
 
 
 class SyncDeviceOut(ORMModel):
-    """Een toestel met VaultX Sync: naam, versie van de plugin en laatst gezien."""
+    """Een toestel met Vault-X Sync: naam, versie van de plugin en laatst gezien."""
 
     id: UUID
     name: str

@@ -64,7 +64,7 @@ async def test_api_key_lifecycle_and_scope(make_client, admin):
     # De sleutel werkt enkel op /api/v1/stats, niet op de rest van de API.
     for path in ("/api/v1/me", "/api/v1/links", "/api/v1/catalog", "/api/v1/me/api-keys", "/api/sync"):
         r = await anon.get(path, headers=hdr)
-        assert r.status_code == 401, (path, r.status_code)
+        assert r.status_code == (401 if path == "/api/sync" else 403), (path, r.status_code)
     r = await anon.post("/api/v1/me/api-keys", json={"name": "x"}, headers=hdr)
     assert r.status_code in (401, 403)
 
@@ -151,3 +151,13 @@ async def test_cors_only_for_stats_and_configured_origin(monkeypatch):
         await application.state.oidc.aclose()
     finally:
         get_settings.cache_clear()
+
+
+async def test_key_on_another_address_says_what_it_can_read(admin, make_client):
+    """Not a 401 about the identity provider: the key is fine, the address is not for it."""
+    hdr = {"Authorization": f"Bearer {(await _key(admin))['token']}"}
+    anon = await make_client()
+    assert (await anon.get("/api/v1/stats", headers=hdr)).status_code == 200
+    r = await anon.get("/api/v1/me", headers=hdr)
+    assert r.status_code == 403
+    assert r.json()["detail"] == "Deze sleutel mag alleen /stats lezen (/api/v1/stats)"

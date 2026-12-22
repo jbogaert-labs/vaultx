@@ -5,12 +5,12 @@
   },
   "mediaFirstPush": {
     "viewStatus": "View status",
-    "sendingASnapshotTo": "Sending a snapshot to media right away…",
+    "sendingASnapshotTo": "Sending a snapshot to HomeCloud-X right away…",
     "done": "done",
     "snapshot": "Snapshot",
-    "isOnMedia": "({sizeText}) is on media.",
+    "isOnMedia": "({sizeText}) is on HomeCloud-X.",
     "failed": "failed",
-    "theSnapshotToMedia": "The snapshot to media failed. Check the URL, token and passphrase, and on the media side the permissions on the folder."
+    "theSnapshotToMedia": "The snapshot to HomeCloud-X failed. Check the URL, token and passphrase, and on the HomeCloud-X side the permissions on the folder."
   },
   "groupCard": {
     "backTo": "Back to {env_name}",
@@ -32,7 +32,7 @@
     "readAgainNow": "Read again now"
   },
   "npmCard": {
-    "vaultxReadsTheProxy": "VaultX reads the proxy hosts from NPM for the catalog and the SSO migration, and adds Authentik protection to them when you ask. The password is stored encrypted in the database; you change the settings of a connection on that connection's page.",
+    "vaultxReadsTheProxy": "Vault-X reads the proxy hosts from NPM for the catalog and the SSO migration, and adds Authentik protection to them when you ask. The password is stored encrypted in the database; you change the settings of a connection on that connection's page.",
     "noNpmConnectionYet": "No NPM connection yet.",
     "connection": "Connection",
     "adminUrl": "Admin URL",
@@ -49,11 +49,11 @@
     "checkTooOld": "check too old",
     "snapshotWorks": "snapshot works",
     "check": "Check:",
-    "vaultxHasntFetchedAnd": "VaultX hasn't fetched and opened a snapshot from media yet.",
+    "vaultxHasntFetchedAnd": "Vault-X hasn't fetched and opened a snapshot from HomeCloud-X yet.",
     "lastCheck": "last check {date}.",
     "isTheTimer": "Is the timer",
     "stillRunning": "still running?",
-    "aCheckFetchesThe": "A check fetches the newest snapshot from media, opens it with the passphrase and compares the counts with this VaultX. Nothing changes.",
+    "aCheckFetchesThe": "A check fetches the newest snapshot from HomeCloud-X, opens it with the passphrase and compares the counts with this Vault-X. Nothing changes.",
     "outcomeOfTheCheck": "Outcome of the check",
     "attention": "attention",
     "checking": "Checking…",
@@ -70,16 +70,16 @@
     "lastError": "Last error: {last_error}"
   },
   "pruneText": {
-    "nothingPrunedAtThe": "Nothing pruned at the last push: media doesn't know DELETE /snapshots/{id} yet.",
+    "nothingPrunedAtThe": "Nothing pruned at the last push: HomeCloud-X doesn't know DELETE /snapshots/{id} yet.",
     "pruningAtTheLast": "Pruning at the last push failed: {prune_error}",
     "nothingNeededPruningAt": "Nothing needed pruning at the last push.",
     "fromTo": " (from {snapshotWhen} to {snapshotWhen2})",
     "prunedAtTheLast": "Pruned at the last push: {pruned} older snapshot(s){span}."
   },
   "mediaSnapshots": {
-    "snapshotSOnMedia": "{total} snapshot(s) on media, newest {value}",
-    "pruningIsOffVaultx": "Pruning is off (VAULTX_MEDIA_SYNC_KEEP_LAST=0): everything stays on media.",
-    "vaultxKeepsTheLast": "VaultX keeps the last {keep_last}, the newest of every week ({weekly} weeks) and of every month ({monthly} months). The rest goes at the next push.",
+    "snapshotSOnMedia": "{total} snapshot(s) on HomeCloud-X, newest {value}",
+    "pruningIsOffVaultx": "Pruning is off (VAULTX_MEDIA_SYNC_KEEP_LAST=0): everything stays on HomeCloud-X.",
+    "vaultxKeepsTheLast": "Vault-X keeps the last {keep_last}, the newest of every week ({weekly} weeks) and of every month ({monthly} months). The rest goes at the next push.",
     "snapshot": "Snapshot",
     "size": "Size",
     "keptAs": "Kept as",
@@ -91,23 +91,23 @@
     "vaultSItemS": "{vault_accounts} vault(s), {vault_ciphers} item(s), {vault_notes} note(s). Log in to your vault again with your master password."
   },
   "mediaRestore": {
-    "restoreIntoThisVaultx": "Restore into this VaultX…",
-    "thisVaultxDoesntHave": "This VaultX doesn't have a single vault yet, so you can restore a snapshot from media here. Afterwards you open everything with the same master password as before.",
+    "restoreIntoThisVaultx": "Restore into this Vault-X…",
+    "thisVaultxDoesntHave": "This Vault-X doesn't have a single vault yet, so you can restore a snapshot from HomeCloud-X here. Afterwards you open everything with the same master password as before.",
     "snapshot": "Snapshot",
     "kb": "{id} ({round} kB)",
     "fetchingTheSnapshotHeader": "Fetching the snapshot header…",
     "madeOn": "Made {date} on",
-    "vaultxSchema": "(VaultX {vaultx_version}, schema",
+    "vaultxSchema": "(Vault-X {vaultx_version}, schema",
     "vaultSItemS": "): {users} vault(s), {items} item(s), {notes} note(s).",
     "thisSnapshotHasDatabase": "This snapshot has database schema",
-    "thisVaultx": ", this VaultX",
-    "firstDeployVaultxVersion": ". First deploy VaultX version {vaultx_version} with ClusterForge, then restore.",
+    "thisVaultx": ", this Vault-X",
+    "firstDeployVaultxVersion": ". First deploy Vault-X version {vaultx_version} with ClusterForge, then restore.",
     "typeTerugzettenToConfirm": "Type TERUGZETTEN to confirm",
     "restore": "Restore"
   },
   "mediaSyncCard": {
-    "snapshotsOnMedia": "Snapshots on media",
-    "fillInTheUrl": "Fill in the URL, the token and the passphrase above to send snapshots to media.",
+    "snapshotsOnMedia": "Snapshots on HomeCloud-X",
+    "fillInTheUrl": "Fill in the URL, the token and the passphrase above to send snapshots to HomeCloud-X.",
     "lastTime": "Last time: {date}",
     "done": "done",
     "failed": "failed",
@@ -115,19 +115,19 @@
     "automaticallyEveryHours": "Automatically every {interval_hours} hours.",
     "onlyWithTheButton": "Only with the button.",
     "snapshot": "Snapshot",
-    "isOnMedia": "({sizeText}) is on media.",
-    "sendToMediaNow": "Send to media now",
+    "isOnMedia": "({sizeText}) is on HomeCloud-X.",
+    "sendToMediaNow": "Send to HomeCloud-X now",
     "downloadTheViewer": "Download the viewer",
-    "lostVaultxCompletelySteps": "Lost VaultX completely? Steps to restore everything:"
+    "lostVaultxCompletelySteps": "Lost Vault-X completely? Steps to restore everything:"
   },
   "integrationsPage": {
     "integrations": "Integrations",
-    "connectionsBetweenVaultxAnd": "Connections between VaultX and other services. What you set here is stored encrypted in the database and applies to all nodes right away; without a value here, the environment variable applies.",
+    "connectionsBetweenVaultxAnd": "Connections between Vault-X and other services. What you set here is stored encrypted in the database and applies to all nodes right away; without a value here, the environment variable applies.",
     "otherConnections": "Other connections",
     "clusterforgeAndDashboardsUse": "ClusterForge and dashboards use an API key that you create on your own account page (click your name at the bottom left)."
   },
   "source": {
-    "vaultx": "set in VaultX",
+    "vaultx": "set in Vault-X",
     "env": "from environment variable",
     "leeg": "not set",
     "onleesbaar": "unreadable, fill in again"
@@ -137,9 +137,9 @@
     "sendTest": "Send test notification"
   },
   "intro": {
-    "authentik": "VaultX talks to the Authentik API for the SSO migration, Protect with Authentik, the LDAP outpost and the groups. Logging in with Authentik (OIDC) does not depend on this.",
-    "login": "Authentik is an addition: you always link an Authentik account yourself to an existing VaultX account (user menu > Authentik accounts). Only the very first user of an empty VaultX is created automatically.",
-    "ntfy": "VaultX sends notifications to your phone: logins from outside, new devices, locked accounts, emergency access, backups and everything shown as a warning on the dashboard, with Resolved once it is gone. The same notification at most once an hour, never secrets or names. Without a token, notifications are off; ClusterForge sets NTFY_URL, NTFY_TOKEN and NTFY_TOPIC.",
+    "authentik": "Vault-X talks to the Authentik API for the SSO migration, Protect with Authentik, the LDAP outpost and the groups. Logging in with Authentik (OIDC) does not depend on this.",
+    "login": "Authentik is an addition: you always link an Authentik account yourself to an existing Vault-X account (user menu > Authentik accounts). Only the very first user of an empty Vault-X is created automatically.",
+    "ntfy": "Vault-X sends notifications to your phone: logins from outside, new devices, locked accounts, emergency access, backups and everything shown as a warning on the dashboard, with Resolved once it is gone. The same notification at most once an hour, never secrets or names. Without a token, notifications are off; ClusterForge sets NTFY_URL, NTFY_TOKEN and NTFY_TOPIC.",
     "push": "The Bitwarden app on iPhone and Android only hears about a change through a push notification from Apple or Google, over Bitwarden's relay. Request a free installation id and key on bitwarden.com/host and choose the same region (Data Region) here. Test and save them, then log out and back in to the Bitwarden app on your phone. Only random ids, the app's push token and the kind of change go to Bitwarden, never content, names or e-mail addresses."
   },
   "kept": {
@@ -155,7 +155,7 @@
     "ntfy": "Notifications (ntfy)",
     "hibp": "Have I Been Pwned",
     "push": "Push notifications on phones (Bitwarden relay)",
-    "media": "Sync with media",
+    "media": "Sync with HomeCloud-X",
     "over": "About & updates",
     "taal": "Language"
   },
@@ -177,7 +177,7 @@
     },
     "oidc_new_accounts": {
       "label": "Allow new accounts through Authentik",
-      "help": "Off (recommended): an unknown Authentik account can only link to an existing account; an administrator creates new accounts. On: the choice screen also offers 'New VaultX account'."
+      "help": "Off (recommended): an unknown Authentik account can only link to an existing account; an administrator creates new accounts. On: the choice screen also offers 'New Vault-X account'."
     },
     "ntfy_url": {
       "label": "Server",
@@ -208,7 +208,7 @@
     },
     "ntfy_infra": {
       "label": "Also report infrastructure (without ClusterForge)",
-      "help": "Off (recommended): ClusterForge reports service down, backups, host certificates and the LDAP outpost. Only switch this on when VaultX runs without ClusterForge."
+      "help": "Off (recommended): ClusterForge reports service down, backups, host certificates and the LDAP outpost. Only switch this on when Vault-X runs without ClusterForge."
     },
     "hibp_enabled": {
       "label": "Look up leaked passwords",
@@ -231,16 +231,16 @@
       "help": "Belongs to that installation id. Without id and key nothing goes to Bitwarden."
     },
     "media_sync_url": {
-      "label": "Media URL",
-      "help": "E.g. https://media.example.com. Now and then VaultX puts an encrypted, read-only snapshot of your vaults and notes there (docs/media-sync.md)."
+      "label": "HomeCloud-X URL",
+      "help": "E.g. https://media.example.com. Now and then Vault-X puts an encrypted, read-only snapshot of your vaults and notes there (docs/media-sync.md)."
     },
     "media_sync_token": {
-      "label": "Media token",
-      "help": "Created in media for VaultX."
+      "label": "HomeCloud-X token",
+      "help": "Created in HomeCloud-X for Vault-X."
     },
     "media_sync_passphrase": {
       "label": "Snapshot passphrase",
-      "help": "Encrypts the whole snapshot (on top of the vault encryption). Keep it outside VaultX as well (for example in your emergency kit): without it nobody can open the snapshot, not even you."
+      "help": "Encrypts the whole snapshot (on top of the vault encryption). Keep it outside Vault-X as well (for example in your emergency kit): without it nobody can open the snapshot, not even you."
     },
     "default_locale": {
       "label": "Default language",
@@ -248,7 +248,7 @@
     },
     "releases_url": {
       "label": "Releases on GitHub",
-      "help": "The repository with the VaultX releases, e.g. https://github.com/<organization>/vaultx. About & updates only asks it when an administrator clicks Check. Empty = VAULTX_UPDATES_REPO."
+      "help": "The repository with the Vault-X releases, e.g. https://github.com/<organization>/vaultx. About & updates only asks it when an administrator clicks Check. Empty = VAULTX_UPDATES_REPO."
     },
     "docs_url": {
       "label": "Documentation",

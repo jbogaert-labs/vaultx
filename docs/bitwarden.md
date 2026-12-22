@@ -1,7 +1,7 @@
 # Vault for Bitwarden® clients
 
-VaultX has a personal password vault that works with the official
-Bitwarden apps, browser extensions and CLI. VaultX is not affiliated with
+Vault-X has a personal password vault that works with the official
+Bitwarden apps, browser extensions and CLI. Vault-X is not affiliated with
 Bitwarden, Inc.; it only speaks the same protocol.
 
 What works: signing in, syncing, items and folders, importing, attachments,
@@ -11,18 +11,18 @@ and emergency access come later (see the bottom).
 
 ## How it works
 
-1. You sign in to VaultX via Authentik and open **My vault**.
+1. You sign in to Vault-X via Authentik and open **My vault**.
 2. There you choose a master password. Your **browser** derives the keys from it
    (PBKDF2-SHA256, 600,000 iterations, salt = your e-mail address) and only sends
-   encrypted keys and a derived hash to VaultX. The master password itself never
+   encrypted keys and a derived hash to Vault-X. The master password itself never
    leaves your browser.
-3. In a Bitwarden app you choose *Self-hosted*, enter the VaultX URL and sign in
+3. In a Bitwarden app you choose *Self-hosted*, enter the Vault-X URL and sign in
    with your e-mail address and master password, or via Authentik (see
    [Signing in via Authentik](#signing-in-via-authentik-plugin-bitwarden-sso)).
 
-A vault always belongs to a VaultX user, and therefore to an Authentik
+A vault always belongs to a Vault-X user, and therefore to an Authentik
 identity. Creating a vault from the Bitwarden apps ("Create account") is not
-possible; the server then points to VaultX.
+possible; the server then points to Vault-X.
 
 The vault is tied to your e-mail address. That is why Authentik must report that
 address as verified (`email_verified` in the ID token), or your account must have
@@ -33,12 +33,12 @@ someone else's address. Existing vaults do not notice this. To turn it off:
 
 ### Authentik stays in charge
 
-On every access token and every refresh VaultX checks whether the user is still
-active. If someone is deactivated in VaultX, their apps stop working immediately:
+On every access token and every refresh Vault-X checks whether the user is still
+active. If someone is deactivated in Vault-X, their apps stop working immediately:
 sync fails, refresh fails and signing in again is refused. That is also in the
 audit log (`vault.login` with outcome `denied`).
 
-## Web vault in VaultX
+## Web vault in Vault-X
 
 On **My vault → Items** you view and edit your vault in the browser, as in
 Vaultwarden's web vault: search, favourites, types and folders, creating items
@@ -64,15 +64,15 @@ them. In the editor ⚙ > *History…* > *Use* puts a previous password back in 
 already set it on the site but the item was not saved. After a change to the generator settings
 only the password that stayed for a second counts.
 **Generate username** (plugin `gebruikersnamen`, on by default): next to *Username* in the editor
-*Generate* creates a username like the username generator of Bitwarden and VaultX Invuller. With ⚙ you choose the
+*Generate* creates a username like the username generator of Bitwarden and Vault-X Invuller. With ⚙ you choose the
 type: a *random word* from the EFF list (with *Add numbers* four digits after it), a *plus-addressed
 e-mail* (`you+k3x9q2ma@example.com`: the mail simply arrives in your inbox, if your mail service knows plus addresses) or
 a *catch-all e-mail* (`k3x9q2ma@yourdomain.example`, for your own domain that sends all mail to you). An
 address gets 8 random characters or the item's website (`you+github.com@example.com`), so you later see
-which site passed on your address. An empty e-mail address means your vault's. Everything happens in the browser: VaultX sends
+which site passed on your address. An empty e-mail address means your vault's. Everything happens in the browser: Vault-X sends
 nothing out, and only your choice is kept in this browser, never a generated name.
 The device list shows per app the version it reports (`Bitwarden-Client-Version`). An app that is
-older than the Bitwarden version VaultX tests on every change (the pinned `@bitwarden/cli` in
+older than the Bitwarden version Vault-X tests on every change (the pinned `@bitwarden/cli` in
 CI, now 2026.11.1) gets the notice **older than tested**: update it if something does not work.
 
 The web vault signs in like a Bitwarden client (`/identity/connect/token`, client
@@ -83,7 +83,7 @@ saving). That is why the following also apply here:
 
 - the limit on wrong master passwords and the vault's two-step verification
   (with "Remember this browser for 30 days");
-- the device list: the browser is listed as *VaultX web vault (Chrome)* and you can
+- the device list: the browser is listed as *Vault-X web vault (Chrome)* and you can
   sign it out there;
 - live sync to the apps, and the audit log.
 
@@ -107,7 +107,7 @@ delete it there too in your security settings). When saving, sharing with a shar
 in the emergency kit, passkeys come along: the web vault re-encrypts them with the item's key,
 as the Bitwarden apps do (previously they kept the old key when shared and no longer opened in the
 shared vault). Signing in with a passkey from the vault works with the Bitwarden apps and
-with VaultX Invuller (see [invuller.md](invuller.md#signing-in-with-a-passkey-from-the-vault-080-plugin-passkeys)).
+with Vault-X Invuller (see [invuller.md](invuller.md#signing-in-with-a-passkey-from-the-vault-080-plugin-passkeys)).
 With the plugin off the web vault does not show them, but they simply stay when saving.
 
 ### Shortcuts and copying from the list
@@ -181,17 +181,17 @@ With the group `example.com, 192.168.1.10` the Bitwarden apps also suggest a log
 - The **Bitwarden apps** compare the base domain (`example.com`, not `vault.example.com`) or the
   IP address, and only for items with the default type *Domain*. The port does not count there. A
   full host name in a group therefore does nothing in the apps.
-- **VaultX Invuller** (0.9.3) stays stricter: the same port, never an https login on an
+- **Vault-X Invuller** (0.9.3) stays stricter: the same port, never an https login on an
   http page, and two hosts under the same domain of a group remain different sites. There
   a group may also contain a full host name (`vault.example.com`) for a narrower link.
   See the [Invuller's security rules](invuller.md#security-rules).
 - The groups come along with the sync (`domains` in `/api/sync`, not with `excludeDomains=true`). A
   change sends *SyncSettings* to your devices; the apps fetch them on their next sync. An
   app that can change domain rules itself does so via `PUT /api/settings/domains`.
-- Bitwarden also has a fixed list of big sites (google.com = youtube.com, ...). VaultX does not
+- Bitwarden also has a fixed list of big sites (google.com = youtube.com, ...). Vault-X does not
   ship it: `globalEquivalentDomains` is always empty, and whatever an app sends back about it is
   ignored.
-- At least two domains per group, at most 50 per group and 100 groups. VaultX cleans up: lower
+- At least two domains per group, at most 50 per group and 100 groups. Vault-X cleans up: lower
   case, without `https://`, path or port, international names as punycode. An incomplete
   IP address (`192.168.1`) is refused with a clear error.
 - If the plugin is off, your groups are kept, but the sync sends an empty list and changing
@@ -199,7 +199,7 @@ With the group `example.com, 192.168.1.10` the Bitwarden apps also suggest a log
 
 ## Security notices
 
-At the top of *My vault* VaultX shows what you need to know, instead of an e-mail as Bitwarden does:
+At the top of *My vault* Vault-X shows what you need to know, instead of an e-mail as Bitwarden does:
 
 - **New device signed in**: an app, extension, CLI or browser signing in for the first time (with
   type, name and IP). The very first device of your vault does not count.
@@ -219,13 +219,13 @@ except the moment of *Seen*. API: `GET /api/v1/me/vault/notices`,
 In the web vault, on the left under **Health**:
 
 - **Weak passwords**: short, predictable (`qwerty`, `1234`, a year) or a known
-  word. A rough estimate in the browser; VaultX never refuses a password when saving.
+  word. A rough estimate in the browser; Vault-X never refuses a password when saving.
 - **Reused passwords**: the same password on more than one item.
 - **Exposed passwords**: the browser computes the SHA-1 of every password and only sends the
-  first 5 characters to VaultX (`GET /api/v1/password-health/pwned/<5 characters>`). VaultX fetches
+  first 5 characters to Vault-X (`GET /api/v1/password-health/pwned/<5 characters>`). Vault-X fetches
   all hashes with that prefix from Have I Been Pwned (with padding) and the browser checks itself whether the
-  rest is among them (k-anonymity). So VaultX and HIBP never see the password or the full
-  hash. VaultX remembers answers for an hour.
+  rest is among them (k-anonymity). So Vault-X and HIBP never see the password or the full
+  hash. Vault-X remembers answers for an hour.
 - **Unsecured websites** (backlog 238), like Bitwarden's *Unsecured websites*: logins with an
   `http://` address, where the password travels readable over the network. The list shows the address
   (with *(LAN)* for your own network: private IPs, `localhost`, names without a dot or on `.lan`,
@@ -260,7 +260,7 @@ browser: the server only sees ordinary changes.
 - An item whose password you change after the check, or that is in the trash, stops counting
   immediately; the next check also cleans it up on the server.
 - **Notification**: if a check finds an item that was not exposed the previous time,
-  VaultX sends *Gelekt wachtwoord in je kluis* (exposed password in your vault) via ntfy (priority 3, only the count, no names),
+  Vault-X sends *Gelekt wachtwoord in je kluis* (exposed password in your vault) via ntfy (priority 3, only the count, no names),
   and *Opgelost* (resolved) when there are no exposed passwords left. Only for the vault of an
   instance admin, like the other notifications about your own vault
   ([ntfy.md](ntfy.md)).
@@ -274,7 +274,7 @@ a notice and the web vault no longer checks by itself). The server must be able 
 `api.pwnedpasswords.com` over https. If that fails (node without internet,
 firewall), *Exposed passwords* shows **Leak check unreachable** with the reason (e.g.
 `ConnectError`) instead of an error; the API then returns 503 with `error: leakcheck_unreachable`.
-VaultX remembers that for two minutes: during that time every request fails immediately and the web vault does not check
+Vault-X remembers that for two minutes: during that time every request fails immediately and the web vault does not check
 by itself; after that it tries again. What was exposed stays marked. The e2e tests turn it
 off (`e2e/run.sh`) or talk to a fake HIBP in the browser.
 
@@ -285,16 +285,16 @@ Like Bitwarden's *Inactive two-step login* report. Off by default: turn it on in
 TOTP key with an address that belongs to a site offering two-step verification with an authenticator app
 (also a subdomain: `login.example.com` belongs to `example.com`). The item then shows
 *Two-step verification* with a link to that site's guide. Turn it on at the site and store
-the key in the item (*Edit > TOTP key*): then VaultX also fills in the code.
+the key in the item (*Edit > TOTP key*): then Vault-X also fills in the code.
 
 - The list comes from [2FA Directory](https://2fa.directory) (MIT licence), only the sites with TOTP
-  (`https://api.2fa.directory/v4/totp.json`). VaultX fetches it **at most once a week**, and only when
+  (`https://api.2fa.directory/v4/totp.json`). Vault-X fetches it **at most once a week**, and only when
   someone opens *Two-step possible*; an admin can also click *Fetch list now*. The list is stored in the
   database (`twofa_directory`): all nodes show the same one, and if fetching fails, the previous one
   stays and the web vault says why. A failed attempt is remembered for an hour.
-- **Your browser compares**: the web vault fetches the whole list from VaultX
+- **Your browser compares**: the web vault fetches the whole list from Vault-X
   (`GET /api/v1/tweestap/sites`, with ETag) and compares it with the addresses in your unlocked vault.
-  So VaultX does not see which sites are in your vault; 2FA Directory only sees VaultX's IP address.
+  So Vault-X does not see which sites are in your vault; 2FA Directory only sees Vault-X's IP address.
 - Addresses on your home network (IP addresses, names without a dot) are never in the list. Only
   guides with `https://` become a link.
 - Fetch list now (admins): `POST /api/v1/tweestap/vernieuwen`, with a line in the audit log.
@@ -309,16 +309,16 @@ the key in the item (*Edit > TOTP key*): then VaultX also fills in the code.
   (AES-256, PBKDF2-SHA256 600,000 iterations). The browser opens the file once more right away
   as a check. Put it on a USB stick.
   With *Also my notes* (on by default if the plugin *Notes* is on) your
-  notes come along too: every note as a secure note `folder/title.md` in the folder *Notities (VaultX)*,
+  notes come along too: every note as a secure note `folder/title.md` in the folder *Notities (Vault-X)*,
   long notes in parts of at most 5,000 characters (`… (deel 1/3)`), so that Bitwarden
-  accepts them. That way you can read them without VaultX too.
+  accepts them. That way you can read them without Vault-X too.
 - `vaultx-noodkit-blad-<date>.html`: a sheet to print with the steps to
   restore, the SHA-256 of the file and empty lines for the export password (by hand).
   It contains no secrets.
 
-Restoring works in VaultX (Bitwarden extension or desktop app: *Import*, or
-`bw import bitwardenjson <file> --passwordenv VAR`) and also without VaultX in Bitwarden or
-Vaultwarden. The e2e test imports such a file with the real Bitwarden CLI. VaultX itself does not see
+Restoring works in Vault-X (Bitwarden extension or desktop app: *Import*, or
+`bw import bitwardenjson <file> --passwordenv VAR`) and also without Vault-X in Bitwarden or
+Vaultwarden. The e2e test imports such a file with the real Bitwarden CLI. Vault-X itself does not see
 the export: everything happens in the browser. There is a line `vault.export` in the audit log
 with only the number of items and notes (see [Audit log](audit.md#exports-and-imports-of-your-data)).
 
@@ -338,21 +338,21 @@ Plugin `kluis-export` (on by default). At the bottom left of the web vault:
   (PBKDF2-SHA256, 600,000 iterations) and every attachment is encrypted with its own key that is only
   in that encrypted `data.json`, under a neutral name (`attachments/1/1.bin`): whoever opens the
   zip without the password sees no item or file names. Bitwarden and Vaultwarden
-  import `data.json` with the same password; only VaultX opens the attachments. **Without a
+  import `data.json` with the same password; only Vault-X opens the attachments. **Without a
   password** everything is readable in the file, and the web vault warns about that. An attachment
   that fails does not stop the export: it is listed in the summary afterwards.
-- **Import…** reads an export from VaultX or Bitwarden: `.json` (with or without a password, also
+- **Import…** reads an export from Vault-X or Bitwarden: `.json` (with or without a password, also
   with Argon2id) or `.zip` with attachments. The items are added to your personal vault; existing
   items stay (importing the same export twice gives everything twice). A folder that already
   exists is reused (the same folder from the same vault, otherwise the same name). Items without
   attachments go to the server in large batches, as with `bw import`; items with attachments one by
   one, with every attachment re-encrypted with its own key. With a Bitwarden zip
-  VaultX finds the attachments by the item's name, because Bitwarden puts nothing about it in `data.json`;
+  Vault-X finds the attachments by the item's name, because Bitwarden puts nothing about it in `data.json`;
   if two items have the same name, the web vault says which ones to check. Attachments that belong to
   no item are collected in the note *Bijlagen zonder item (import `<date>`)* (attachments without an item). An export
   that only opens with your own account (*account restricted* in Bitwarden) is imported with a
   Bitwarden app.
-- **Import…** also reads a **CSV** with passwords (backlog 256), like Bitwarden. VaultX recognises
+- **Import…** also reads a **CSV** with passwords (backlog 256), like Bitwarden. Vault-X recognises
   the program by its columns:
 
   | From | Where you create the CSV | What comes along |
@@ -371,7 +371,7 @@ Plugin `kluis-export` (on by default). At the bottom left of the web vault:
   appears twice in the file is skipped by default; the window says how many. A CSV in UTF-8
   (as the browsers create it) or from Excel (Windows-1252, semicolon) both work. **Delete the
   CSV after the import**: all passwords are readable in it. Then also remove them from your browser and
-  turn off password saving there, so that [VaultX Invuller](invuller.md) or the
+  turn off password saving there, so that [Vault-X Invuller](invuller.md) or the
   Bitwarden extension fills in.
 
 Everything happens in the browser; the server sees nothing unencrypted. The audit log has
@@ -381,13 +381,13 @@ with *ONVERSLEUTELD* (unencrypted) added if it had no password (see [ntfy.md](nt
 
 ## Rotating passwords (NPM, Proxmox, OPNsense)
 
-A login item has *Rotate…* (admins only). VaultX:
+A login item has *Rotate…* (admins only). Vault-X:
 
 1. signs in to the app with the current password (if that fails, it stops here);
 2. creates a new 24-character password in the browser and stores it in the item; the old one
    goes to the password history;
 3. sets the new password in the app via the API and signs in with it as a check;
-4. if the app refuses, the vault item goes back to the old password. With NPM VaultX also restores
+4. if the app refuses, the vault item goes back to the old password. With NPM Vault-X also restores
    the app if signing in with the new one fails.
 
 | App | How | Requirements |
@@ -396,19 +396,19 @@ A login item has *Rotate…* (admins only). VaultX:
 | Proxmox VE/PBS | ticket, `PUT /access/password` | realm `pve` or `pbs`; never `root@pam` (break-glass) |
 | OPNsense | `GET /api/auth/user/search`, `POST /api/auth/user/set/<uuid>` | fields `vx:opnsense-key` and `vx:opnsense-secret` (an admin's API key); never `root`; test signing in yourself |
 
-If a VaultX NPM connection uses the same NPM account (same address and user), it gets
+If a Vault-X NPM connection uses the same NPM account (same address and user), it gets
 the new password too.
 
-Fields in the item: `vx:rotate` (npm, proxmox or opnsense; VaultX sets it after the first time),
+Fields in the item: `vx:rotate` (npm, proxmox or opnsense; Vault-X sets it after the first time),
 `vx:tls = skip` for a self-signed certificate. The address comes from the item's websites.
 
 The browser may not talk to the apps directly (CSP, and they are on the LAN), so the old
-and new password pass once through the VaultX server's memory. They are not stored
+and new password pass once through the Vault-X server's memory. They are not stored
 and not logged; the audit (`vault.rotate`) only contains app, user and result.
 
 ## Shared vaults (organisations and collections)
 
-A shared vault belongs to an organisation in VaultX and is an ordinary Bitwarden organisation
+A shared vault belongs to an organisation in Vault-X and is an ordinary Bitwarden organisation
 for the Bitwarden apps: the extension, the desktop app, the CLI and the mobile apps show the shared
 items next to your personal vault.
 
@@ -419,14 +419,14 @@ organisation key stays: if they come back into the group, they have access again
 so a hiccup at login does not force anyone to be confirmed again.
 
 **Removing someone from the organisation.** If an admin removes a (manually added) member from the
-organisation in VaultX itself, their stored organisation key and the access to
+organisation in Vault-X itself, their stored organisation key and the access to
 collections they got personally disappear too, and their apps sync immediately. If they come back later,
 an admin has to confirm them again, as with Bitwarden (backlog 156). The shared vault's activity
 shows who revoked the key.
 
 **Turning it on (admin, once).** My vault > Items > unlock the web vault > in the sidebar
 next to *Shared vaults* click **manage** > *Turn on shared vault*. Your browser creates the
-organisation key; VaultX only gets it encrypted with each member's public key.
+organisation key; Vault-X only gets it encrypted with each member's public key.
 
 **Confirming members.** A new member sees nothing until an admin confirms them (button
 *Confirm…* in the same window). That is only possible once the member has activated their vault. When
@@ -438,7 +438,7 @@ web vault says so at the top after unlocking, with one button to confirm them al
 The member sees the same words in their own Bitwarden app (*Account security* > *Fingerprint phrase*)
 or in the web vault under *Shared vaults* while waiting for confirmation. Compare them together,
 for example on the phone, and only confirm if they match. That way you know the public
-key VaultX gave really belongs to that member: whoever controls the server could otherwise slip in their own
+key Vault-X gave really belongs to that member: whoever controls the server could otherwise slip in their own
 key and read along (backlog 187). Your browser computes the phrase itself, from the
 key it is about to encrypt for; your own phrase comes from your own private key.
 
@@ -461,7 +461,7 @@ as with Bitwarden. The export appears in the activity.
 
 **Activity.** Admins see at the bottom of *manage* who did what in the shared vault: creating,
 changing, sharing, trashing or deleting items, attachments, collections and
-confirmed members. VaultX's audit log only stores ids; your browser adds the decrypted
+confirmed members. Vault-X's audit log only stores ids; your browser adds the decrypted
 names. The same lines are also on the *Audit* page (the organisation's chain).
 
 ## Connecting an app
@@ -492,20 +492,20 @@ working alongside it.
 
 **Beforehand**
 
-- Your VaultX account is linked to your Authentik account: whoever signs in to VaultX via Authentik
+- Your Vault-X account is linked to your Authentik account: whoever signs in to Vault-X via Authentik
   already is. Otherwise link it via the user menu > *Authentik accounts*. An unknown
   Authentik account never gets a new account or a vault.
 - You have a vault on *My vault*.
-- The app uses VaultX's address with the domain name as server URL (`VAULTX_PUBLIC_URL`, or an
+- The app uses Vault-X's address with the domain name as server URL (`VAULTX_PUBLIC_URL`, or an
   address from `VAULTX_EXTRA_ORIGINS`), not the IP address: Authentik only works there.
-- Nothing changes in Authentik: VaultX uses the same callback as the web interface
+- Nothing changes in Authentik: Vault-X uses the same callback as the web interface
   (`<address>/auth/callback`).
 
 **How to sign in**
 
 | App | Steps |
 |---|---|
-| Browser extension, desktop app | Enter your e-mail address, *Use single sign-on*. Your browser opens VaultX and then Authentik (if you are already signed in there, you see nothing). Then the sign-in goes back to the app; the extension closes the tab itself. |
+| Browser extension, desktop app | Enter your e-mail address, *Use single sign-on*. Your browser opens Vault-X and then Authentik (if you are already signed in there, you see nothing). Then the sign-in goes back to the app; the extension closes the tab itself. |
 | Phone (Android, iPhone) | *Enterprise single sign-on*. The app fills in the SSO identifier itself (`vaultx`); if it asks, type `vaultx`. See also [bitwarden-gsm.md](bitwarden-gsm.md#signing-in-through-authentik-plugin-bitwarden-sso). |
 | CLI | `bw login --sso`: the CLI opens your browser and waits on `http://localhost:8065` (up to 8070). On a server without a browser: `bw login` or `bw login --apikey`. |
 
@@ -515,21 +515,21 @@ app asks for that too, as with a normal sign-in. *My vault* > *Devices* shows **
 Authentik** for such an app, and the audit log `vault.login` with `via: authentik`.
 
 **Does it fail?** The app shows why: the plugin is off, your Authentik account is linked to no
-VaultX account, you have no vault yet, your account is deactivated, or Authentik refused (e.g. no
+Vault-X account, you have no vault yet, your account is deactivated, or Authentik refused (e.g. no
 access to the application). `python -m app.cli doctor --only bitwarden-sso` counts the accounts that
 can (see [bewaking.md](bewaking.md)).
 
 **Security**
 
 - Each kind of app only returns to its fixed address: the extension to `/sso-connector.html` on
-  VaultX itself, the desktop app to `bitwarden://sso-callback` or `http://localhost:8065-8070`, the phone
+  Vault-X itself, the desktop app to `bitwarden://sso-callback` or `http://localhost:8065-8070`, the phone
   to `bitwarden://sso-callback`, the CLI to `http://localhost:8065-8070`.
 - The code the app gets back works once, for 10 minutes, and only with the PKCE key of
-  the app that started the sign-in. VaultX only stores the hash.
+  the app that started the sign-in. Vault-X only stores the hash.
 - An app that starts a sign-in itself only gets encrypted data after your Authentik login:
   without your master password it opens nothing, your vault's second step still applies, and *My
   vault* shows **New device signed in** (and ntfy reports it, if that is on).
-- What VaultX deliberately does not do: no *Key Connector* and no *trusted devices* (then the server
+- What Vault-X deliberately does not do: no *Key Connector* and no *trusted devices* (then the server
   would know or store your key), and no new accounts this way.
 
 ## Login with device (plugin `inloggen-met-apparaat`)
@@ -544,22 +544,22 @@ approves. As with Bitwarden and Vaultwarden.
    the phone app) you enter your e-mail address and choose **Log in with device**. The app shows a
    **fingerprint phrase** of five words.
 2. Your other devices get the request: the desktop app and the extension immediately (live sync), the phone with
-   a push notification (plugin *Push notifications on phone*) or when opening, VaultX's web vault at the top of
+   a push notification (plugin *Push notifications on phone*) or when opening, Vault-X's web vault at the top of
    *My vault* > *Items* (within 10 seconds). They show the kind of device, the IP address, the time
    and the same fingerprint phrase.
 3. If the phrase matches the one on the new device, you approve. The approving device encrypts
-   your user key with the new device's public key; VaultX never sees it. Denying is possible too.
+   your user key with the new device's public key; Vault-X never sees it. Denying is possible too.
 4. The new device opens your vault right away, without a master password. If you set up a second
    step on *My vault*, it still asks for that (like Vaultwarden). *My vault* > *Devices* shows
    **via other device** for that app, the audit log `vault.login` with `via: ander toestel`.
 
-**Approving in VaultX's web vault.** If your vault is open in VaultX, a request appears as a yellow
+**Approving in Vault-X's web vault.** If your vault is open in Vault-X, a request appears as a yellow
 bar at the top of *Items*: which device, from which IP address, when, how long it is still valid and the
 fingerprint phrase. **Deny** works immediately. **Confirm** opens a window that shows the phrase once more
 and asks for your master password: the web vault only keeps your user key in a form it cannot
 read out, and therefore derives it again (as with emergency access). Your password does not leave the browser;
-only the user key, encrypted for the new device, goes to VaultX. The IP address is the
-address VaultX saw for the request, the same as in the audit log.
+only the user key, encrypted for the new device, goes to Vault-X. The IP address is the
+address Vault-X saw for the request, the same as in the audit log.
 
 **Rules**
 
@@ -571,7 +571,7 @@ address VaultX saw for the request, the same as in the audit log.
   quarter hour per IP address.
 - An error on this path does not reveal whether an account exists. A wrong access code counts towards the limit
   on failed sign-ins per IP address and towards the vault's temporary lockout.
-- VaultX refuses approving the old way (with the master key, apps from before 2024): update the app.
+- Vault-X refuses approving the old way (with the master key, apps from before 2024): update the app.
 - **Always compare the fingerprint phrase.** Deny a request you did not make yourself: whoever made it
   has your e-mail address and one of your device ids, but nothing without your approval.
 - No approval by an admin (*Trusted Device Encryption*): `/api/auth-requests/admin-request`
@@ -594,8 +594,8 @@ side by side: [passkeys.md](passkeys.md).
 **Which passkey.** A passkey with the WebAuthn extension **PRF**: a YubiKey 5 (firmware 5.2 or
 newer), Google Password Manager on Android, the iCloud Keychain (iOS and macOS 18 or newer),
 Windows Hello on Windows 11, or a password manager that passes PRF through. If the passkey cannot do it,
-VaultX says so when linking and stores nothing. As with the second step, a passkey only works
-on VaultX's domain name, not via an IP address.
+Vault-X says so when linking and stores nothing. As with the second step, a passkey only works
+on Vault-X's domain name, not via an IP address.
 
 **Linking.** *My vault* > *Apps, devices and security* > card **Unlock with a passkey** >
 **Link passkey**: a name, your master password and, if two-step verification is on, a code from the
@@ -604,21 +604,21 @@ browser asks for the passkey, sometimes twice: once to create it and once to rea
 
 **Unlocking.** On *Items*, *Notes* or the *Configs vault* there is a button
 **Unlock with a passkey** next to **Unlock**. The passkey asks for its PIN, fingerprint or face; the vault's second step
-does not come on top (the passkey and your VaultX session are already two, as with Bitwarden).
+does not come on top (the passkey and your Vault-X session are already two, as with Bitwarden).
 *Devices* shows **via passkey** for that web vault; the audit log writes `vault.login` or `vault.unlock`
 with `via: passkey` and the passkey's name.
 
 **How it works.** A passkey with PRF always gives the same 32 secret bytes for the same input. Your
 browser stretches them (HKDF-Expand, like a master key) and wraps your user key with them (EncString type
-2). VaultX only stores that wrapped result with the passkey and never sees the 32 bytes: the browser
+2). Vault-X only stores that wrapped result with the passkey and never sees the 32 bytes: the browser
 sends no extension results along, and the server throws them away if a client does anyway.
 
 | Who has | Can |
 |---|---|
 | a database dump | nothing: the wrapped key needs the passkey |
-| your VaultX session | nothing: the passkey with PIN or biometrics is missing |
-| your VaultX session and your master password | not link a passkey without also your second step |
-| your passkey, without a VaultX session | nothing: only a session gets a challenge |
+| your Vault-X session | nothing: the passkey with PIN or biometrics is missing |
+| your Vault-X session and your master password | not link a passkey without also your second step |
+| your passkey, without a Vault-X session | nothing: only a session gets a challenge |
 
 **Rules**
 
@@ -633,7 +633,7 @@ sends no extension results along, and the server throws them away if a client do
 - Every new passkey appears in the **Security notices** at the top of *My vault* (with name and IP)
   and, if ntfy is on, as the notification **Passkey om een kluis te ontgrendelen gekoppeld** (passkey for unlocking a vault linked; priority 3,
   without the name of the passkey or of whom). Was it not you: remove it and change your master password.
-- Only for VaultX's web interface. The Bitwarden apps do not know this (VaultX refuses `grant_type=webauthn` with
+- Only for Vault-X's web interface. The Bitwarden apps do not know this (Vault-X refuses `grant_type=webauthn` with
   a `client_id` other than `web`).
 
 ## API key for the CLI (`bw login --apikey`)
@@ -652,14 +652,14 @@ export BW_SESSION=$(bw unlock --passwordenv BW_PASSWORD --raw)
 
 As with Bitwarden, signing in with the key asks for no second step; the vault stays encrypted
 until `bw unlock` with the master password. Wrong attempts count towards the temporary lockout,
-and every login is in the audit log (`vault.login`, method `api_key`). VaultX stores the key
+and every login is in the audit log (`vault.login`, method `api_key`). Vault-X stores the key
 encrypted with the server key.
 
 ## Send: share text or a file via a link
 
-Passing a password or wifi code to someone without a VaultX account: create a **Send** in the
+Passing a password or wifi code to someone without a Vault-X account: create a **Send** in the
 Bitwarden extension, the desktop or mobile app, or with the CLI. The recipient opens the link in the
-browser (a public VaultX page, without signing in) or with `bw send receive`.
+browser (a public Vault-X page, without signing in) or with `bw send receive`.
 
 Also without an app: in the web vault (**My vault > Items**, button **Sends…** at the bottom left) you create a
 text or file Send, copy the link and delete Sends. The file is encrypted in your browser
@@ -668,7 +668,7 @@ before it leaves.
 ### One-time link and sharing a vault item
 
 - **One-time** (tick box on a new Send): the link works once. As soon as the text has been fetched,
-  VaultX wipes the encrypted content from the server; a file after the download (or a few minutes
+  Vault-X wipes the encrypted content from the server; a file after the download (or a few minutes
   after the request, if the download never came). After that the link refuses, even with the right key.
   Via ntfy (plugin *Notifications (ntfy)*) you get *Eenmalige link geopend* (one-time link opened), without name or content.
 - **Sharing a vault item**: on an item **Share via link…**. You choose which fields come along
@@ -696,7 +696,7 @@ bw send receive '<link>' --output ./quote.pdf
 ```
 
 - **Encrypted**: the text is encrypted with a key that is only in the #-part of the link.
-  Browsers never send that part, so VaultX (and NPM) never sees the key.
+  Browsers never send that part, so Vault-X (and NPM) never sees the key.
 - **Limits**: deletion date required (at most 31 days, then gone), optionally an
   expiry date, a maximum number of opens, *hide* (text only after *Show*) and
   *hide e-mail address*.
@@ -709,20 +709,20 @@ bw send receive '<link>' --output ./quote.pdf
 - **Files**: same storage and limits as attachments (`VAULTX_VAULT_ATTACHMENT_MAX_MB` per
   file; together with your attachments within `VAULTX_VAULT_ATTACHMENT_STORAGE_MB`). The server only stores
   encrypted bytes and an encrypted file name. A Send whose upload is not completed
-  within the hour is cleaned up by VaultX. Every download counts as one open
+  within the hour is cleaned up by Vault-X. Every download counts as one open
   (`vault.send.access`); the download link itself is valid for a few minutes.
 - **Upload size in nginx**: the bundled nginx config allows the same 110 MB for
-  `/api/sends/<id>/file/` as for attachments. If VaultX runs via ClusterForge with its own
+  `/api/sends/<id>/file/` as for attachments. If Vault-X runs via ClusterForge with its own
   nginx template, set the same line there (see [clusterforge.md](clusterforge.md)), otherwise you get
   *413* for large files.
-- **Not (yet)**: e-mail verification of the recipient (VaultX sends no mail).
-- If you want Sends to open from outside while VaultX is behind Authentik forward auth, let
+- **Not (yet)**: e-mail verification of the recipient (Vault-X sends no mail).
+- If you want Sends to open from outside while Vault-X is behind Authentik forward auth, let
   `/send`, `/assets/`, `/identity/connect/token`, `/api/sends/access` and
   `/api/sends/<id>/<file>/download` through without forward auth.
 
 ## Emergency access
 
-For when something happens to you: a trusted person (someone with their own VaultX vault) can after a
+For when something happens to you: a trusted person (someone with their own Vault-X vault) can after a
 waiting period **view** your vault, or if you allow it **take it over**. Everything in the web vault,
 *My vault > Items > Emergency access…*:
 
@@ -738,11 +738,11 @@ waiting period **view** your vault, or if you allow it **take it over**. Everyth
    decrypted in their own browser. Changing is not possible.
 4. **Take over** (only if you chose it): the trusted person chooses *Take over vault…* and a
    new master password. That browser re-wraps your user key with that password (same
-   key derivation and e-mail address as you); VaultX does not see the password. After that your old
+   key derivation and e-mail address as you); Vault-X does not see the password. After that your old
    master password no longer works, all your devices are signed out (also *unlock via Authentik*)
    and your vault's two-step verification is turned off, as with Bitwarden. The trusted person
    then signs in to a Bitwarden app with your vault e-mail address and the new password. Your
-   VaultX login via Authentik stays as it is: the person does not get in with that.
+   Vault-X login via Authentik stays as it is: the person does not get in with that.
 
 You switch from *view* to *take over* (or back) with *Change*; a pending request then lapses
 and must be made again.
@@ -782,8 +782,8 @@ is done on that user's page.
 |---|---|
 | Master password | Never received |
 | The client's login hash | Hashed again: PBKDF2-SHA256, 600,000 iterations, own salt |
-| User key, private key | Encrypted by the client (EncString type 2), unreadable for VaultX |
-| Items and folders | Encrypted by the client; VaultX stores them unchanged |
+| User key, private key | Encrypted by the client (EncString type 2), unreadable for Vault-X |
+| Items and folders | Encrypted by the client; Vault-X stores them unchanged |
 | Item type, folder, favourite, trash, dates | Readable (needed to sync) |
 
 Furthermore:
@@ -816,7 +816,7 @@ Settings (environment variables):
 | `VAULTX_VAULT_LOCKOUT_MINUTES` | `15` | Lockout duration |
 
 In addition the token endpoint throttles per IP address: after 30 failed attempts (wrong password, wrong
-API secret, unknown or wrongly protected Send) within a quarter of an hour VaultX refuses that address
+API secret, unknown or wrongly protected Send) within a quarter of an hour Vault-X refuses that address
 for a quarter of an hour, with `Retry-After`. Asking for a second step or an expired refresh token does not
 count. The counter lives in the node's memory; behind the ClusterForge VIP that is the active
 node. The IP comes from NPM via `set_real_ip_from` (see #84).
@@ -837,45 +837,45 @@ bw import bitwardenjson export.json      # e.g. an export from Vaultwarden
 bw import lastpasscsv lastpass.csv       # any format the Bitwarden apps know
 ```
 
-The app encrypts everything before sending; VaultX stores the items and folders in
+The app encrypts everything before sending; Vault-X stores the items and folders in
 one go (all or nothing). An import of a few thousand items goes in one request;
 nginx lets up to 110 MB through on `/api/ciphers/import` for that.
 
 ## Website icons
 
-The apps show the website's icon next to each item. VaultX fetches it itself
+The apps show the website's icon next to each item. Vault-X fetches it itself
 (`/icons/<domain>/icon.png`), so no external service sees which sites are in your
 vault. To protect your network:
 
-- private addresses (192.168.x.x, 10.x, ...) only for domains VaultX knows from
+- private addresses (192.168.x.x, 10.x, ...) only for domains Vault-X knows from
   your NPM connections or the catalogue, so your own apps still get an icon;
 - the address is checked right before connecting, also after a redirect;
 - no SVG, at most 256 kB, 5 seconds; results are kept for a week (a missing
   icon for an hour).
 
 **Your own apps behind Authentik.** If an app has forward auth, its domain name redirects
-to Authentik's login page. That is why for apps from NPM VaultX first tries the
+to Authentik's login page. That is why for apps from NPM Vault-X first tries the
 internal address NPM forwards to (forward host and port), and for catalogue apps with their
-own port (e.g. Proxmox on `:8006`) that URL. On those internal addresses VaultX does not check the
+own port (e.g. Proxmox on `:8006`) that URL. On those internal addresses Vault-X does not check the
 certificate (often self-signed); it only fetches images there. Your own app that
 redirects to another host never gets that other host's icon.
 
-**No icon** (or an IP address): VaultX returns a neutral grey dot instead of a
+**No icon** (or an IP address): Vault-X returns a neutral grey dot instead of a
 404.
 
 The error `insertBefore ... NotFoundError` in `bootstrap-autofill-overlay.js` comes from the
 Bitwarden extension's own autofill menu (a page that replaces its DOM while the menu
-appears); VaultX can do nothing about it and filling in simply keeps working.
+appears); Vault-X can do nothing about it and filling in simply keeps working.
 
 `VAULTX_VAULT_ICONS=false` turns this off (the apps then show a default icon and
-VaultX makes no outgoing connections). The backend does need outgoing access
+Vault-X makes no outgoing connections). The backend does need outgoing access
 on port 80/443.
 
 ## Attachments
 
 Adding, opening and deleting attachments works in all apps and in the CLI
 (`bw create attachment --file ... --itemid ...`). The app encrypts the file
-and the name; VaultX stores the encrypted blob in PostgreSQL (so it is included in the
+and the name; Vault-X stores the encrypted blob in PostgreSQL (so it is included in the
 nightly backup). Downloading happens via a link with a short-lived,
 signed token, because the apps send no login there.
 
@@ -917,8 +917,8 @@ every device asks for a code again. The audit line counts how many devices forgo
   The master password is always still needed.
 
 This applies to the Bitwarden apps, extensions, CLI and the web vault on My vault. For
-the VaultX web interface itself Authentik protects your login (and for ordinary accounts
-the VaultX password, optionally with a security key: see docs/accounts.md).
+the Vault-X web interface itself Authentik protects your login (and for ordinary accounts
+the Vault-X password, optionally with a security key: see docs/accounts.md).
 
 ### YubiKey, other FIDO2 keys and passkeys (WebAuthn)
 
@@ -928,10 +928,10 @@ key. That can be a YubiKey (USB or NFC), another FIDO2 key, or a passkey
 (Windows Hello, your phone, a passkey manager). You can link several; preferably link
 a second key as a spare. The first second step (key or app) gives the
 recovery code; no new one comes when you add something later. How this differs from the other
-passkeys in VaultX: [passkeys.md](passkeys.md).
+passkeys in Vault-X: [passkeys.md](passkeys.md).
 
 - **Bitwarden extension** (Edge, Chrome, Firefox): after the master password the extension
-  chooses "Security key" itself and opens a tab on VaultX
+  chooses "Security key" itself and opens a tab on Vault-X
   (`/webauthn-fallback-connector.html`). Click *Use security key* there, touch
   your YubiKey, and the extension continues. *Remember this device for 30 days* works as
   with the code. Via *Use another method* you can also give the code from the app or the
@@ -946,7 +946,7 @@ passkeys in VaultX: [passkeys.md](passkeys.md).
 **Only on the domain name.** A key belongs to a domain: by default the host of
 `VAULTX_PUBLIC_URL` (e.g. `vaultx.example.com`), or `VAULTX_WEBAUTHN_RP_ID` if you set it
 (e.g. `example.com` for all subdomains; do that before you link keys, otherwise they
-stop working). If you open VaultX via the CT's IP address, the browser cannot use the key;
+stop working). If you open Vault-X via the CT's IP address, the browser cannot use the key;
 use the code from the app or the recovery code there. Therefore set the Bitwarden apps
 to `https://vaultx.example.com` as server URL.
 
@@ -956,7 +956,7 @@ last one, two-step verification is off. Using the recovery code, the admin
 (`DELETE /api/v1/users/{id}/vault-2fa`) or `app.cli reset-vault-2fa` also remove all
 keys. Wrong answers from a key count towards the lockout.
 
-VaultX only stores the public key and the counter per key. Every challenge is
+Vault-X only stores the public key and the counter per key. Every challenge is
 signed with `VAULTX_SECRET_KEY`, is valid for 5 minutes and works only once.
 
 ## Changing the master password
@@ -986,14 +986,14 @@ password your devices are signed out and unlock passkeys are removed. The same l
 
 If you change an item in one app, it shows up in the other right away. The
 desktop app, the browser extension and the web vault keep a WebSocket open
-to `/notifications/hub` for that (SignalR, as with Bitwarden). VaultX only sends
+to `/notifications/hub` for that (SignalR, as with Bitwarden). Vault-X only sends
 *what* changed (which item or which folder), never content; the app then fetches the
 item itself. Signing out a device on My vault, changing the master password,
 wiping the vault or deactivating the user signs the apps out immediately.
 
 What you need to do:
 
-- **NPM**: turn on **Websockets Support** on VaultX's proxy host. If *Advanced* has its own
+- **NPM**: turn on **Websockets Support** on Vault-X's proxy host. If *Advanced* has its own
   `location /` that sets `proxy_set_header` itself (e.g. for a CSS theme with
   `sub_filter`, or with `include conf.d/include/proxy.conf`), it does not inherit NPM's websocket rules:
   nginx only takes over `proxy_set_header` from a higher level if a location has
@@ -1011,12 +1011,12 @@ What you need to do:
   `/notifications/` from `deploy/debian/nginx-vaultx.conf` (`update.sh` does that itself).
 
 **With one click**: if the notice **npm … websockets** on *System status* has the button
-**Repair…**, VaultX does it for you via NPM management (preview, check and rollback; see
+**Repair…**, Vault-X does it for you via NPM management (preview, check and rollback; see
 [bewaking.md](bewaking.md)).
 
 **Checking**: `python -m app.cli doctor` and *System status* do a WebSocket handshake via
-`VAULTX_PUBLIC_URL` (check `live-sync`, see [bewaking.md](bewaking.md)) and read VaultX's proxy host
-in NPM (`npm … websockets`). If VaultX's log shows `GET /notifications/hub` with
+`VAULTX_PUBLIC_URL` (check `live-sync`, see [bewaking.md](bewaking.md)) and read Vault-X's proxy host
+in NPM (`npm … websockets`). If Vault-X's log shows `GET /notifications/hub` with
 404, a proxy dropped the upgrade; the check says which one. Without a valid token the
 hub refuses with 401 and the header `X-VaultX-Hub`, just as Bitwarden does with 401.
 
@@ -1024,9 +1024,9 @@ Without a WebSocket everything keeps working as before: the apps sync when
 opening, after unlocking and periodically.
 
 - The notifications go via PostgreSQL (`NOTIFY` in the same transaction): only after a
-  successful change, and also with several VaultX instances.
+  successful change, and also with several Vault-X instances.
 - The apps put their access token in the URL; nginx does not log that location and
-  VaultX replaces the token with `***` in its own logs.
+  Vault-X replaces the token with `***` in its own logs.
 - **iPhone and Android** hear it via push notifications from Apple and Google over Bitwarden's
   relay: only with the plugin *Push notifications on phone* (off by default) and a free
   installation id and key from bitwarden.com/host (see
@@ -1040,15 +1040,15 @@ Nobody can recover it, not even an admin. So create a **recovery key** in time:
 *My vault > Apps, devices and security > Recovery key*. With your master password the
 browser creates a key of 52 characters (32 random bytes in base32) that you see once and
 print. From that key the browser derives two things (HKDF-SHA256): a key that wraps your user key,
-and a proof. VaultX only stores the wrapped user key and a SHA-256 of the proof
-(table `vault_recovery_keys`, migration 0083); without the sheet VaultX can do nothing.
+and a proof. Vault-X only stores the wrapped user key and a SHA-256 of the proof
+(table `vault_recovery_keys`, migration 0083); without the sheet Vault-X can do nothing.
 
-Forgotten? Sign in to VaultX, go to the same card (or click *Forgot master password?* on
+Forgotten? Sign in to Vault-X, go to the same card (or click *Forgot master password?* on
 the unlock screen) and type the recovery key and a new master password. That only works within
 10 minutes after signing in; after 5 wrong keys wait a quarter of an hour. After that all devices are
-signed out, VaultX sends an ntfy warning, and the recovery key stays valid. After a
+signed out, Vault-X sends an ntfy warning, and the recovery key stays valid. After a
 key rotation an old recovery key no longer works: create a new one then. Whoever has your recovery key
-and can get into your VaultX account can replace your master password: so keep it apart from your
+and can get into your Vault-X account can replace your master password: so keep it apart from your
 computer.
 
 Without a recovery key you can delete the vault on **My vault** and activate it again; all
@@ -1065,14 +1065,14 @@ Deliberately not built yet, proposed in this order:
 2. Bitwarden **v2 accounts** (XAES-256-GCM, COSE, signing keys, security state). Since
    Bitwarden 2026.11 *new* accounts on bitwarden.com get that encryption; existing
    accounts are converted automatically later, with a protocol Bitwarden has not released yet.
-   VaultX creates vaults itself (v1) and turns on no feature flags (`featureStates` is empty), so the
+   Vault-X creates vaults itself (v1) and turns on no feature flags (`featureStates` is empty), so the
    apps do not register or upgrade to v2 here. If v2 keys are in
-   `vault_accounts.account_keys_v2` anyway, VaultX passes them on in full in `accountKeys`
+   `vault_accounts.account_keys_v2` anyway, Vault-X passes them on in full in `accountKeys`
    (`signatureKeyPair`, `signedPublicKey`, `securityState`), as Bitwarden does. A real upgrade
-   also needs XAES-256-GCM in VaultX's web vault and Invuller; that follows as soon as Bitwarden releases the
+   also needs XAES-256-GCM in Vault-X's web vault and Invuller; that follows as soon as Bitwarden releases the
    upgrade protocol.
 
-**Replacing your vault's key** (key rotation) is possible since #329/#330 in VaultX's
+**Replacing your vault's key** (key rotation) is possible since #329/#330 in Vault-X's
 web vault, not from a Bitwarden app: see [sleutelrotatie.md](sleutelrotatie.md). After that all
 apps are signed out; sign in again.
 
@@ -1081,7 +1081,7 @@ Signing in to the Bitwarden apps via Authentik is possible since #300-#302 (see
 
 ## Keeping up with compatibility
 
-The Bitwarden clients change monthly. VaultX reports server version `2026.6.0` in `/api/config`;
+The Bitwarden clients change monthly. Vault-X reports server version `2026.6.0` in `/api/config`;
 the clients turn features on based on that.
 The pinned version CI tests every PR with is in `.github/bitwarden-cli-version`. It equals
 `BITWARDEN_TESTED` in `backend/app/services/vault_auth.py`; with it *My vault* >
@@ -1114,18 +1114,18 @@ the run summary gives a link to open the PR yourself.
 `/identity/accounts/prelogin/password` (and the old `/prelogin`),
 `/identity/connect/token` (`password`, also with `authRequest` for *Login with device*, `refresh_token`,
 `client_credentials`, `send_access`, with the plugin *Bitwarden apps via Authentik*
-`authorization_code` and, for VaultX's web vault with the plugin *Unlock vault with a passkey*,
+`authorization_code` and, for Vault-X's web vault with the plugin *Unlock vault with a passkey*,
 `webauthn`), `/identity/sso/prevalidate`,
 `/identity/connect/authorize` and `/api/organizations/domain/sso/verified` (same plugin),
 `/api/config`, `/api/sync`, `/api/settings/domains` (equivalent domains), `/api/accounts/profile`, `/api/accounts/revision-date`,
 `/api/accounts/key-management/user-key-id`, `/api/accounts/verify-password` (older apps, e.g. when
-exporting), `/api/accounts/password-hint` (answers that VaultX stores no hint, the same for every
+exporting), `/api/accounts/password-hint` (answers that Vault-X stores no hint, the same for every
 address), `/api/devices`, `/api/devices/knowndevice` (without the plugin *Login with device* always "no"),
 `/api/auth-requests` (`POST` without a token, `GET`, `GET .../pending`, `GET` and `PUT .../{id}`,
 `GET .../{id}/response?code=` without a token; plugin *Login with device*),
 `/api/devices/identifier/{id}/token` and `.../clear-token` (push token of the mobile apps: stored and
 registered with Bitwarden's relay with the plugin *Push notifications on phone*, otherwise accepted and not
-stored), `/api/notifications` (the apps' notification centre: always empty, VaultX notifies via
+stored), `/api/notifications` (the apps' notification centre: always empty, Vault-X notifies via
 its own notices and ntfy), `/api/organizations/{id}/export` (whole shared vault, owners and
 admins),
 `/api/ciphers` (create, read, update, partial update, trash,
@@ -1139,30 +1139,30 @@ restore, delete, move, archive and unarchive, also in bulk),
 (SignalR, MessagePack or JSON; `POST /notifications/hub/negotiate`), with the plugin *Login with
 device* also `/notifications/anonymous-hub`.
 
-### What the apps request and VaultX deliberately does not know
+### What the apps request and Vault-X deliberately does not know
 
-The official CLI and the 2026 apps know many more paths (backlog 164: laid next to VaultX's
+The official CLI and the 2026 apps know many more paths (backlog 164: laid next to Vault-X's
 routes, with the CLI test on 2026.11.1 without a single 404). What an app needs for a personal
 or shared vault is listed above. The rest deliberately does not exist:
 
 | Path | Why not |
 |---|---|
 | `/api/auth-requests/admin-request` | Approval by an admin belongs to *Trusted Device Encryption*: then the server would store your key. *Login with device* between your own devices does exist (plugin, see above). |
-| `/api/two-factor/...` | You set up the second step on *My vault* in VaultX. E-mail, Duo and Yubico OTP do not exist (see *Known limitations*). |
-| `/api/emergency-access/...` | Emergency access is in VaultX itself (see *Emergency access*). |
-| `/api/organizations/...` (members, inviting, policies, *leave*) | Who is a member comes from Authentik or from VaultX's organisation page. Only `.../export` exists, and `domain/sso/verified` for the SSO identifier (plugin *Bitwarden apps via Authentik*). |
+| `/api/two-factor/...` | You set up the second step on *My vault* in Vault-X. E-mail, Duo and Yubico OTP do not exist (see *Known limitations*). |
+| `/api/emergency-access/...` | Emergency access is in Vault-X itself (see *Emergency access*). |
+| `/api/organizations/...` (members, inviting, policies, *leave*) | Who is a member comes from Authentik or from Vault-X's organisation page. Only `.../export` exists, and `domain/sso/verified` for the SSO identifier (plugin *Bitwarden apps via Authentik*). |
 | `/api/ciphers/import-organization` | Importing directly into a shared vault is not possible: import into your own vault and share afterwards (*Share…* or `bw move`). |
-| `/api/accounts/password`, `.../kdf`, `.../set-password`, `.../key-management/rotate-user-account-keys` | Master password, key derivation and your vault's key (key rotation, [sleutelrotatie.md](sleutelrotatie.md)) are changed on *My vault* in VaultX. |
+| `/api/accounts/password`, `.../kdf`, `.../set-password`, `.../key-management/rotate-user-account-keys` | Master password, key derivation and your vault's key (key rotation, [sleutelrotatie.md](sleutelrotatie.md)) are changed on *My vault* in Vault-X. |
 | `/api/accounts/avatar`, `PUT .../profile`, `.../security-stamp`, `.../verify-email`, `.../delete-recover`, premium and invoices | Belong to Bitwarden's web vault or bitwarden.com. Your name comes from Authentik; signing out all devices is possible on *My vault*. |
-| `/api/hibp/breach` | Report of the Bitwarden web vault. VaultX has *Password health*. |
-| `/api/tasks`, `/events/collect`, web push | The apps only request them if the server turns them on (*Access Intelligence* of an organisation, `useEvents`, `pushTechnology`). VaultX does not turn them on. |
+| `/api/hibp/breach` | Report of the Bitwarden web vault. Vault-X has *Password health*. |
+| `/api/tasks`, `/events/collect`, web push | The apps only request them if the server turns them on (*Access Intelligence* of an organisation, `useEvents`, `pushTechnology`). Vault-X does not turn them on. |
 
-VaultX's own API for the web interface: `GET/POST /api/v1/me/vault`,
+Vault-X's own API for the web interface: `GET/POST /api/v1/me/vault`,
 `POST /api/v1/me/vault/reset` (delete vault: master password, or without it if you
 signed in again within 10 minutes), `POST /api/v1/me/vault/unlock`, `POST /api/v1/me/vault/password`,
 `POST /api/v1/me/vault/2fa/{setup,enable,disable}`, `GET/PUT /api/v1/me/vault/domains` (equivalent domains),
 `GET/POST /api/v1/me/vault/unlock-passkeys`, `POST .../options`, `POST .../challenge`, `POST .../unlock` and
-`DELETE .../{id}` (plugin *Unlock vault with a passkey*, only with a VaultX session),
+`DELETE .../{id}` (plugin *Unlock vault with a passkey*, only with a Vault-X session),
 `POST /api/v1/me/vault/devices/{id}/revoke` and (admin)
 `DELETE /api/v1/users/{id}/vault-2fa`.
 
@@ -1192,7 +1192,7 @@ Bitwarden's behaviour (gone after 30 days), set in the env file:
 
     VAULTX_VAULT_TRASH_DAYS=30
 
-Every six hours VaultX then deletes personal and shared items that have been in the trash longer,
+Every six hours Vault-X then deletes personal and shared items that have been in the trash longer,
 with their attachments. As with deleting yourself, an encrypted version is kept
 (see below, `item-history` shows them with reason `trash_purge`), every deletion is in the
 audit (`vault.item.purge`) and the apps get a notification right away. First see what would go:
@@ -1203,7 +1203,7 @@ Without `--dry-run` the same command cleans up right away, even if the setting i
 
 ## Previous versions of items (nothing is silently lost)
 
-Since migration `0016_itemversies` VaultX stores, before every change and before every
+Since migration `0016_itemversies` Vault-X stores, before every change and before every
 permanent deletion, the previous state of an item in `vault_cipher_versions`
 (encrypted, like the item itself; the server cannot read them). Per item the
 50 newest versions are kept. Deleting a vault also wipes the versions.

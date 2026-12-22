@@ -284,7 +284,7 @@ async def test_doctor_names_old_bitwarden_apps(make_client, monkeypatch):
     apps = (
         ("Edge thuis", "2024.6.0", "browser", "2"),
         ("Laptop", "2099.1.0", "desktop", "7"),
-        ("Obsidian", None, None, "8"),  # VaultX Sync meldt zijn eigen versie bij de notitie-API
+        ("Obsidian", None, None, "8"),  # Vault-X Sync meldt zijn eigen versie bij de notitie-API
         ("Oude gsm", "2023.1.0", "mobile", "0"),
     )
     for name, version, client, dtype in apps:

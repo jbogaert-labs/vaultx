@@ -41,7 +41,7 @@ SIGNATURES = ("META-INF/mozilla.rsa", "META-INF/cose.sig")
 def inspect_xpi(data: bytes) -> dict[str, Any]:
     """Versie en id uit een XPI; gooit als het geen ondertekende VaultX Invuller is."""
     if len(data) > MAX_BYTES:
-        raise InvalidOperationError(_("The file is too big for a VaultX Invuller XPI"))
+        raise InvalidOperationError(_("The file is too big for a Vault-X Invuller XPI"))
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))
         info = zf.getinfo("manifest.json")
@@ -57,7 +57,7 @@ def inspect_xpi(data: bytes) -> dict[str, Any]:
     if gecko.get("id") != FIREFOX_ID:
         raise InvalidOperationError(
             _(
-                "This is not VaultX Invuller (id {value}, expected {FIREFOX_ID})",
+                "This is not Vault-X Invuller (id {value}, expected {FIREFOX_ID})",
                 value=f"{gecko.get('id')!r}",
                 FIREFOX_ID=FIREFOX_ID,
             )

@@ -72,9 +72,9 @@ KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("truenas", ("truenas", "freenas", "nas")),
     ("nginx-proxy-manager", ("nginx-proxy-manager", "nginxproxymanager", "npm")),
     ("uptime-kuma", ("uptime-kuma", "uptimekuma", "uptime", "kuma")),
-    ("pentest-dashboard", ("pentest",)),
-    ("cssthema", ("cssthema", "css")),
-    ("homepage", ("homepage",)),
+    ("pentest-dashboard", ("labstrike", "pentest")),
+    ("cssthema", ("lookforge", "cssthema", "css")),
+    ("homepage", ("labbeacon", "homepage")),
     ("authentik", ("authentik",)),
     ("vaultx", ("vaultx",)),
     ("wger", ("wger",)),
@@ -269,7 +269,7 @@ RECIPES: dict[str, Recipe] = {
             )
         ),
         app_steps=(
-            N_("Nothing in NPM itself: VaultX puts Authentik in front of the proxy host of the admin page."),
+            N_("Nothing in NPM itself: Vault-X puts Authentik in front of the proxy host of the admin page."),
             N_("After that NPM still asks for its own login; that's normal."),
         ),
         disable_local=(
@@ -280,8 +280,8 @@ RECIPES: dict[str, Recipe] = {
         ),
         warnings=(
             N_(
-                "VaultX talks to the NPM API itself. If the NPM connection uses this domain, forward "
-                "auth locks VaultX out: first set the connection to the LAN address (port 81)."
+                "Vault-X talks to the NPM API itself. If the NPM connection uses this domain, forward "
+                "auth locks Vault-X out: first set the connection to the LAN address (port 81)."
             ),
         ),
     ),
@@ -292,7 +292,7 @@ RECIPES: dict[str, Recipe] = {
             "Settings > Security: your existing Kuma administrator is the break-glass account."
         ),
         app_steps=(
-            N_("Nothing in Uptime Kuma itself: VaultX puts Authentik in front of the proxy host."),
+            N_("Nothing in Uptime Kuma itself: Vault-X puts Authentik in front of the proxy host."),
             N_("Status pages that must stay public can be exempted later (/status/*)."),
         ),
         disable_local=(
@@ -306,13 +306,13 @@ RECIPES: dict[str, Recipe] = {
     "pentest-dashboard": Recipe(
         method=SsoMethod.forward_auth.value,
         reason=N_("Own dashboard without SSO; forward auth through NPM puts Authentik in front."),
-        app_steps=(N_("Nothing in the app itself: VaultX puts Authentik in front of the proxy host."),),
+        app_steps=(N_("Nothing in the app itself: Vault-X puts Authentik in front of the proxy host."),),
     ),
     "homepage": Recipe(
         method=SsoMethod.oidc.value,
         reason=N_("Agreed target method: OpenID Connect (native, even if forward auth is already there)."),
         app_steps=(
-            N_("Homepage: Security > authentik. Fill in issuer, client ID and secret from 'Show settings'."),
+            N_("LabBeacon: Security > authentik. Fill in issuer, client ID and secret from 'Show settings'."),
             N_("Sign in through Authentik in a private window to test, and then mark 'SSO active'."),
         ),
         redirect_templates=("{url}/api/auth/oidc/callback",),
@@ -334,7 +334,7 @@ RECIPES: dict[str, Recipe] = {
         ),
         breakglass_hint=N_("Your existing wger administrator (Django superuser) is the break-glass account."),
         app_steps=(
-            N_("Nothing in NPM by hand: VaultX puts Authentik in front of the proxy host."),
+            N_("Nothing in NPM by hand: Vault-X puts Authentik in front of the proxy host."),
             N_(
                 "In wger (env): AUTH_PROXY_HEADER=HTTP_X_AUTHENTIK_USERNAME, "
                 "AUTH_PROXY_TRUSTED_IPS=<IP of NPM>, AUTH_PROXY_CREATE_UNKNOWN_USER=False (only "
@@ -372,7 +372,7 @@ RECIPES: dict[str, Recipe] = {
         reason=(
             N_(
                 "Home Assistant has no OIDC itself; the custom integration sso_login (SSO plugin in "
-                "VaultX, rolled out through ClusterForge) puts a Log in with Authentik button on the "
+                "Vault-X, rolled out through ClusterForge) puts a Log in with Authentik button on the "
                 "login page. Forward auth would block the HA app and API clients; the local login and "
                 "tokens keep working as usual."
             )
@@ -422,7 +422,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "vaultx": Recipe(
         method=SsoMethod.keep_local.value,
-        reason=N_("VaultX already uses Authentik; shielding it from outside comes in a separate step."),
+        reason=N_("Vault-X already uses Authentik; shielding it from outside comes in a separate step."),
         app_steps=(),
     ),
 }
@@ -444,7 +444,7 @@ REDIRECTS_BY_TYPE = {
 }
 
 
-FORWARD_STEPS = (N_("Nothing in the app itself: VaultX puts Authentik in front of the proxy host."),)
+FORWARD_STEPS = (N_("Nothing in the app itself: Vault-X puts Authentik in front of the proxy host."),)
 LDAP_GENERIC = (
     N_(
         "Fill in host, port, base DN and bind details from 'Show LDAP settings' at the top of the SSO "
@@ -494,14 +494,14 @@ def recipe_for(app: Application) -> tuple[str | None, Recipe]:
         reason = _("The app has no login of its own: forward auth through NPM puts Authentik in front.")
     elif SAML in methods:
         reason = _(
-            "The app has SAML, but no OIDC or LDAP. VaultX doesn't create a SAML provider; forward "
+            "The app has SAML, but no OIDC or LDAP. Vault-X doesn't create a SAML provider; forward "
             "auth through NPM works right away."
         )
     elif info is not None:
         reason = _("No SSO in the app itself; forward auth through NPM puts Authentik in front.")
     else:
         reason = _(
-            "VaultX doesn't recognize this app, so no OIDC or LDAP either; forward auth through "
+            "Vault-X doesn't recognize this app, so no OIDC or LDAP either; forward auth through "
             "NPM works for every app behind NPM. If the app does have OIDC or LDAP (e.g. TrueNAS), "
             "set the type in the catalog (e.g. truenas) or choose the target method yourself below."
         )
@@ -548,25 +548,25 @@ def live_hosts(app: Application) -> list[DiscoveredHost]:
 def current_method(app: Application, login: AppLogin | None, applied: str | None) -> tuple[str, str]:
     """Hoe de app nu aanmeldt: (methode, uitleg). Methode: local, oidc, ldap of forward_auth."""
     if applied == SsoMethod.ldap.value:
-        return SsoMethod.ldap.value, _("Converted to LDAP through VaultX.")
+        return SsoMethod.ldap.value, _("Converted to LDAP through Vault-X.")
     if login is not None:
         return SsoMethod.oidc.value, _(
-            "OIDC provider '{name}' in Authentik (through VaultX).", name=login.provider_name
+            "OIDC provider '{name}' in Authentik (through Vault-X).", name=login.provider_name
         )
     hosts = live_hosts(app)
     if any(h.forward_auth for h in hosts):
         managed = any(h.forward_auth and h.vaultx_managed for h in hosts)
         return SsoMethod.forward_auth.value, (
-            _("Authentik is in front of the proxy host (by VaultX).")
+            _("Authentik is in front of the proxy host (by Vault-X).")
             if managed
             else _("Authentik is in front of the proxy host (set by hand in NPM).")
         )
     if app.auth_method in (AuthMethod.oidc.value, AuthMethod.saml.value):
         return SsoMethod.oidc.value, _(
-            "The catalog says {value} (set up outside VaultX).", value=app.auth_method.upper()
+            "The catalog says {value} (set up outside Vault-X).", value=app.auth_method.upper()
         )
     if app.auth_method in (AuthMethod.forward_auth.value, AuthMethod.header.value):
-        return SsoMethod.forward_auth.value, _("The catalog says forward auth (set up outside VaultX).")
+        return SsoMethod.forward_auth.value, _("The catalog says forward auth (set up outside Vault-X).")
     if app.auth_method == AuthMethod.access_list.value:
         return "local", _("Local, with an NPM access list in front.")
     if app.auth_method == AuthMethod.none.value:

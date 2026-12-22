@@ -219,7 +219,7 @@ class LdapLoginService:
         if res.status == "down":
             await self._deny(login, meta, res.message)
             raise UpstreamError(
-                _("The Authentik LDAP outpost is not reachable. Log in with your VaultX password.")
+                _("The Authentik LDAP outpost is not reachable. Log in with your Vault-X password.")
             )
         if res.status != "ok":
             ATTEMPTS.fail(keys)
@@ -237,8 +237,8 @@ class LdapLoginService:
             await self._deny(login, meta, _("unknown identity"))
             raise AuthenticationError(
                 _(
-                    "This Authentik account doesn't belong to any VaultX account yet. Log in with your "
-                    "VaultX account and link it through Authentik accounts in your user menu."
+                    "This Authentik account doesn't belong to any Vault-X account yet. Log in with your "
+                    "Vault-X account and link it through Authentik accounts in your user menu."
                 )
             ) from None
         return result.user

@@ -1,6 +1,6 @@
 # Config backup of NPM and Authentik
 
-Every night VaultX writes the config of NPM and Authentik away as JSON. If NPM breaks, or your
+Every night Vault-X writes the config of NPM and Authentik away as JSON. If NPM breaks, or your
 network changes (like the VLAN change of 19 October), you see how every proxy host, provider and
 application was set up.
 
@@ -12,7 +12,7 @@ application was set up.
 | Authentik (if `VAULTX_AUTHENTIK_API_TOKEN` is set) | applications, OAuth2, proxy and LDAP providers, outposts, groups (without member list), bindings |
 
 **Never in it:** private keys of certificates, client secrets, passwords (also those of access lists),
-tokens and DNS credentials. VaultX leaves out every field with such a name, at any depth. Whoever
+tokens and DNS credentials. Vault-X leaves out every field with such a name, at any depth. Whoever
 restores something fills those in again.
 
 ## Where and when
@@ -20,7 +20,7 @@ restores something fills those in again.
 - Every day from `VAULTX_CONFIG_EXPORT_HOUR` (3 o'clock by default, server time), so before the
   nightly database dump. With several nodes only one node makes the export.
 - The export is in the database (table `config_exports`), so the database dump takes it along.
-  VaultX keeps the last `VAULTX_CONFIG_EXPORT_KEEP` (30 by default).
+  Vault-X keeps the last `VAULTX_CONFIG_EXPORT_KEEP` (30 by default).
 - If a nightly export fails (completely or partly), the dashboard shows a warning.
 - Turn it off: `VAULTX_CONFIG_EXPORT_ENABLED=false`.
 
@@ -42,10 +42,10 @@ The file gets permissions 600.
 
 ## Restore
 
-VaultX does not restore an export itself. Use it as a reference:
+Vault-X does not restore an export itself. Use it as a reference:
 
 - Recreate a proxy host: copy `domain_names`, `forward_host`, `forward_port`, `forward_scheme`, the
-  check boxes and `advanced_config` into NPM (or through *Manage NPM* in VaultX).
+  check boxes and `advanced_config` into NPM (or through *Manage NPM* in Vault-X).
 - An Authentik provider: copy the redirect URIs, flows and the application with its bindings. Fill in
   the client secret and certificates again.
 - After a network change: search the JSON for the old subnet (e.g. `192.168.0.`) to see which hosts

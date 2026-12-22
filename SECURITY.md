@@ -1,13 +1,13 @@
 # Security policy
 
-VaultX stores passwords and secrets, so security reports get priority.
+Vault-X stores passwords and secrets, so security reports get priority.
 
 ## Reporting a vulnerability
 
 **Please do not open a public issue for a vulnerability.**
 
 Use GitHub's private vulnerability reporting: on the repository page, open the **Security** tab and
-click **Report a vulnerability**. Only the maintainers see the report. Every VaultX installation
+click **Report a vulnerability**. Only the maintainers see the report. Every Vault-X installation
 points here from `/.well-known/security.txt` (RFC 9116).
 
 Please include:
@@ -27,12 +27,12 @@ Admin > About & updates.
 
 ## Scope
 
-In scope: the VaultX server, the web interface, the VaultX browser extension (*Invuller*) and the
-Obsidian plugin *VaultX Sync* in this repository.
+In scope: the Vault-X server, the web interface, the Vault-X browser extension (*Invuller*) and the
+Obsidian plugin *Vault-X Sync* in this repository.
 
 Out of scope: the official Bitwarden apps, Authentik, Nginx Proxy Manager and other third-party
 software (report those upstream), and findings that need an already compromised server or admin
-account (see `docs/runbook-server-overgenomen.md` for what VaultX does protect then).
+account (see `docs/runbook-server-overgenomen.md` for what Vault-X does protect then).
 
 ## Audit status
 

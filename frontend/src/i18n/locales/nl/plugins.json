@@ -4,7 +4,7 @@
   "on": "aan",
   "off": "uit",
   "source": {
-    "vaultx": "ingesteld in VaultX",
+    "vaultx": "ingesteld in Vault-X",
     "env": "uit VAULTX_PLUGINS_DISABLED",
     "standaard": "standaard"
   },
@@ -30,12 +30,12 @@
     },
     "authentik": {
       "name": "Authentik-automatisering",
-      "description": "Apps beschermen met Authentik, automatisch inloggen (OIDC per app), teams als Authentik-groepen, toegangsaanvragen, Toegang-matrix, wie geen tweede factor heeft, Mijn apps en Authentik-gebeurtenissen. Inloggen in VaultX via Authentik staat hier los van.",
+      "description": "Apps beschermen met Authentik, automatisch inloggen (OIDC per app), teams als Authentik-groepen, toegangsaanvragen, Toegang-matrix, wie geen tweede factor heeft, Mijn apps en Authentik-gebeurtenissen. Inloggen in Vault-X via Authentik staat hier los van.",
       "background": "tijdelijke toegang laten verlopen"
     },
     "uitnodigen": {
       "name": "Uitnodigen via Authentik",
-      "description": "Iemand uitnodigen in een team of een organisatie: VaultX maakt in Authentik een uitnodiging (één keer te gebruiken, met een vervaldatum). Wie de link opent, maakt zelf een Authentik-account en zit meteen in de groep van het team. Nodig: de inschrijvingsflow van VaultX in Authentik (een blueprint die je één keer importeert) en de rol VaultX uitnodigen voor het token. VaultX toont de link één keer en bewaart, logt of meldt hem nooit."
+      "description": "Iemand uitnodigen in een team of een organisatie: Vault-X maakt in Authentik een uitnodiging (één keer te gebruiken, met een vervaldatum). Wie de link opent, maakt zelf een Authentik-account en zit meteen in de groep van het team. Nodig: de inschrijvingsflow van Vault-X in Authentik (een blueprint die je één keer importeert) en de rol VaultX uitnodigen voor het token. Vault-X toont de link één keer en bewaart, logt of meldt hem nooit."
     },
     "ldap": {
       "name": "LDAP-outpost",
@@ -48,7 +48,7 @@
     },
     "sso-beheer": {
       "name": "SSO-overzicht",
-      "description": "Menu SSO > Overzicht: alle apps met de echte stand uit Authentik (methode, provider, groepen, werkt het), het account dat VaultX Invuller invult (ook voor apps zonder SSO, zoals NPM) en de noodlogin; instellingen in Authentik aanpassen met een voorbeeld vooraf. Authentik doet de SSO zelf; aan de apps verandert niets."
+      "description": "Menu SSO > Overzicht: alle apps met de echte stand uit Authentik (methode, provider, groepen, werkt het), het account dat Vault-X Invuller invult (ook voor apps zonder SSO, zoals NPM) en de noodlogin; instellingen in Authentik aanpassen met een voorbeeld vooraf. Authentik doet de SSO zelf; aan de apps verandert niets."
     },
     "sso-plugins": {
       "name": "SSO-plugins",
@@ -57,7 +57,7 @@
     },
     "ntfy": {
       "name": "Meldingen (ntfy)",
-      "description": "Meldingen naar je gsm via ntfy (je eigen server, in te stellen in Integraties; standaard topic vaultx): enkel eigen functionele meldingen (logins van buitenaf, nieuwe toestellen, vergrendelde accounts, noodtoegang, gelekte wachtwoorden, sync met media, SSO-plugins, apps niet meer achter Authentik, volledige exports), elk met een vaste probleem-ID en Opgelost met dezelfde ID; infra (dienst plat, back-ups, certificaten) meldt ClusterForge. Vaste prioriteitentabel 1-5. Hoogstens één keer per uur dezelfde melding, nooit geheimen of persoonsgegevens; ntfy plat vertraagt niets.",
+      "description": "Meldingen naar je gsm via ntfy (je eigen server, in te stellen in Integraties; standaard topic vaultx): enkel eigen functionele meldingen (logins van buitenaf, nieuwe toestellen, vergrendelde accounts, noodtoegang, gelekte wachtwoorden, sync met HomeCloud-X, SSO-plugins, apps niet meer achter Authentik, volledige exports), elk met een vaste probleem-ID en Opgelost met dezelfde ID; infra (dienst plat, back-ups, certificaten) meldt ClusterForge. Vaste prioriteitentabel 1-5. Hoogstens één keer per uur dezelfde melding, nooit geheimen of persoonsgegevens; ntfy plat vertraagt niets.",
       "background": "meldingen opnieuw proberen en het dashboard bewaken"
     },
     "app-inventaris": {
@@ -65,20 +65,20 @@
       "description": "Welke selfhosted apps (bv. doorgegeven door ClusterForge) nog geen kluisitem hebben."
     },
     "invuller": {
-      "name": "VaultX Invuller",
+      "name": "Vault-X Invuller",
       "description": "Ontgrendelen met Authentik op een gekoppeld apparaat, inzicht in het automatisch invullen en het menu Browserextensies (downloads voor Chrome/Edge en Firefox, versie per browser)."
     },
     "app-installeren": {
       "name": "Installeren als app",
-      "description": "De browser kan VaultX installeren als app (een eigen venster en een pictogram op je startscherm of bureaublad), na het inloggen via het menu van de browser. Op Android staat VaultX daarna bij Delen (met Links aan): een gedeelde pagina opent Link toevoegen in Links met adres en titel al ingevuld (bewaren doe je zelf). Geen service worker: niets offline bewaard. Uit = niet meer te installeren; een geïnstalleerde app blijft gewoon de webinterface."
+      "description": "De browser kan Vault-X installeren als app (een eigen venster en een pictogram op je startscherm of bureaublad), na het inloggen via het menu van de browser. Op Android staat Vault-X daarna bij Delen (met Links aan): een gedeelde pagina opent Link toevoegen in Links met adres en titel al ingevuld (bewaren doe je zelf). Geen service worker: niets offline bewaard. Uit = niet meer te installeren; een geïnstalleerde app blijft gewoon de webinterface."
     },
     "vaultx-profiel": {
-      "name": "VaultX-profiel",
-      "description": "VaultX Invuller synct je bladwijzers (balk en mappen) en de instellingen van de extensie tussen je browsers, met VaultX als bron. End-to-end versleuteld met je kluissleutel; de server ziet enkel een versleutelde blob. De laatste versies blijven bewaard om terug te zetten. Per browser aan te zetten in het venster van de extensie."
+      "name": "Vault-X-profiel",
+      "description": "Vault-X Invuller synct je bladwijzers (balk en mappen) en de instellingen van de extensie tussen je browsers, met Vault-X als bron. End-to-end versleuteld met je kluissleutel; de server ziet enkel een versleutelde blob. De laatste versies blijven bewaard om terug te zetten. Per browser aan te zetten in het venster van de extensie."
     },
     "passkeys": {
       "name": "Passkeys",
-      "description": "Passkeys (FIDO2) die de Bitwarden-apps in je kluis bewaren: tonen en verwijderen in de webkluis, mee in de noodkit, en aanmelden met een passkey uit de kluis via VaultX Invuller. De sleutel blijft end-to-end versleuteld; enkel de browser ondertekent."
+      "description": "Passkeys (FIDO2) die de Bitwarden-apps in je kluis bewaren: tonen en verwijderen in de webkluis, mee in de noodkit, en aanmelden met een passkey uit de kluis via Vault-X Invuller. De sleutel blijft end-to-end versleuteld; enkel de browser ondertekent."
     },
     "verificatiecodes": {
       "name": "Verificatiecodes",
@@ -86,11 +86,11 @@
     },
     "gebruikersnamen": {
       "name": "Gebruikersnamen genereren",
-      "description": "In de editor van de webkluis staat naast Gebruikersnaam een knop Genereren, zoals de gebruikersnaamgenerator van Bitwarden: een willekeurig woord (met cijfers), een e-mail met plus-adres (jij+k3x9q2ma@domein) of een catch-all-adres (k3x9q2ma@jouwdomein), met 8 willekeurige tekens of de website van het item erin. Alles gebeurt in de browser; VaultX stuurt niets naar buiten en enkel je keuze blijft in deze browser bewaard. Uit = een gewoon veld Gebruikersnaam."
+      "description": "In de editor van de webkluis staat naast Gebruikersnaam een knop Genereren, zoals de gebruikersnaamgenerator van Bitwarden: een willekeurig woord (met cijfers), een e-mail met plus-adres (jij+k3x9q2ma@domein) of een catch-all-adres (k3x9q2ma@jouwdomein), met 8 willekeurige tekens of de website van het item erin. Alles gebeurt in de browser; Vault-X stuurt niets naar buiten en enkel je keuze blijft in deze browser bewaard. Uit = een gewoon veld Gebruikersnaam."
     },
     "domeinen": {
       "name": "Equivalente domeinen",
-      "description": "Eigen groepen domeinen of IP-adressen die bij het invullen als één site gelden, zoals de domeinregels van Bitwarden (bv. example.com en 192.168.1.10): te beheren in Mijn kluis, mee naar de Bitwarden-apps bij hun sync en gebruikt door VaultX Invuller. Uit = geen groepen (ze blijven bewaard)."
+      "description": "Eigen groepen domeinen of IP-adressen die bij het invullen als één site gelden, zoals de domeinregels van Bitwarden (bv. example.com en 192.168.1.10): te beheren in Mijn kluis, mee naar de Bitwarden-apps bij hun sync en gebruikt door Vault-X Invuller. Uit = geen groepen (ze blijven bewaard)."
     },
     "ssh-kluis": {
       "name": "SSH-kluis",
@@ -102,15 +102,15 @@
     },
     "bitwarden-sso": {
       "name": "Bitwarden-apps via Authentik",
-      "description": "Eenmalige aanmelding (SSO) in de Bitwarden-apps: de extensie, de desktop-app, de CLI en de gsm-apps melden aan via Authentik in plaats van met het master password, daarna ontgrendel je de kluis met je master password. Enkel voor een Authentik-account dat aan een VaultX-account met kluis hangt (nooit een nieuw account); de tweede stap van de kluis blijft gelden. In Authentik verandert niets. Standaard uit. Uit = enkel e-mail en master password, zoals voorheen (dat blijft ook met de plugin aan altijd werken)."
+      "description": "Eenmalige aanmelding (SSO) in de Bitwarden-apps: de extensie, de desktop-app, de CLI en de gsm-apps melden aan via Authentik in plaats van met het master password, daarna ontgrendel je de kluis met je master password. Enkel voor een Authentik-account dat aan een Vault-X-account met kluis hangt (nooit een nieuw account); de tweede stap van de kluis blijft gelden. In Authentik verandert niets. Standaard uit. Uit = enkel e-mail en master password, zoals voorheen (dat blijft ook met de plugin aan altijd werken)."
     },
     "inloggen-met-apparaat": {
       "name": "Inloggen met apparaat",
-      "description": "Zoals Bitwarden: op een toestel waar je al eens aanmeldde, meld je aan zonder master password. Een toestel waar je al aangemeld bent (de webkluis, de extensie, de desktop-app of je gsm) toont de aanvraag met toestel, IP-adres, tijd en vingerafdrukzin, en keurt goed of weigert. De user key gaat versleuteld voor het nieuwe toestel, VaultX ziet hem nooit. 15 minuten geldig, één keer bruikbaar, de tweede stap van de kluis blijft gelden. Standaard uit. Uit = de apps tonen de knop niet."
+      "description": "Zoals Bitwarden: op een toestel waar je al eens aanmeldde, meld je aan zonder master password. Een toestel waar je al aangemeld bent (de webkluis, de extensie, de desktop-app of je gsm) toont de aanvraag met toestel, IP-adres, tijd en vingerafdrukzin, en keurt goed of weigert. De user key gaat versleuteld voor het nieuwe toestel, Vault-X ziet hem nooit. 15 minuten geldig, één keer bruikbaar, de tweede stap van de kluis blijft gelden. Standaard uit. Uit = de apps tonen de knop niet."
     },
     "kluis-passkey": {
       "name": "Kluis ontgrendelen met een passkey",
-      "description": "Zoals Log in with passkey in Bitwarden: een passkey met PRF (een YubiKey 5, Google Wachtwoordmanager op Android, de iCloud-sleutelhanger, Windows Hello op Windows 11) ontgrendelt de webkluis, Notities en de Configs-kluis zonder master password. Koppelen vraagt je master password en, als die aan staat, de tweede stap van de kluis; ontgrendelen vraagt je VaultX-sessie en de passkey met pincode of biometrie. De browser pakt de sleutel van de kluis in met een geheim dat enkel de passkey kent; VaultX kan hem niet openen. Werkt enkel op de domeinnaam van VaultX. Master password wijzigen haalt de passkeys weg. Standaard uit. Uit = enkel het master password, zoals voorheen (dat blijft altijd werken)."
+      "description": "Zoals Log in with passkey in Bitwarden: een passkey met PRF (een YubiKey 5, Google Wachtwoordmanager op Android, de iCloud-sleutelhanger, Windows Hello op Windows 11) ontgrendelt de webkluis, Notities en de Configs-kluis zonder master password. Koppelen vraagt je master password en, als die aan staat, de tweede stap van de kluis; ontgrendelen vraagt je Vault-X-sessie en de passkey met pincode of biometrie. De browser pakt de sleutel van de kluis in met een geheim dat enkel de passkey kent; Vault-X kan hem niet openen. Werkt enkel op de domeinnaam van Vault-X. Master password wijzigen haalt de passkeys weg. Standaard uit. Uit = enkel het master password, zoals voorheen (dat blijft altijd werken)."
     },
     "gedeelde-kluizen": {
       "name": "Gedeelde kluizen",
@@ -130,7 +130,7 @@
     },
     "sleutelrotatie": {
       "name": "Sleutel van je kluis vervangen",
-      "description": "Bij Master password wijzigen ook de encryptiesleutel van je kluis vervangen, zoals Bitwarden: de browser versleutelt alles opnieuw (items, notities, Configs-kluis, Sends, noodtoegang, ...) en VaultX vervangt het in één keer, met 7 dagen een back-up om ongedaan te maken. Uit = enkel het master password wijzigen."
+      "description": "Bij Master password wijzigen ook de encryptiesleutel van je kluis vervangen, zoals Bitwarden: de browser versleutelt alles opnieuw (items, notities, Configs-kluis, Sends, noodtoegang, ...) en Vault-X vervangt het in één keer, met 7 dagen een back-up om ongedaan te maken. Uit = enkel het master password wijzigen."
     },
     "wachtwoordgezondheid": {
       "name": "Wachtwoordgezondheid",
@@ -138,7 +138,7 @@
     },
     "tweestap-mogelijk": {
       "name": "Waar kan tweestapsverificatie aan?",
-      "description": "In de webkluis onder Gezondheid: logins zonder TOTP-sleutel bij een site die tweestapsverificatie met een authenticator-app aanbiedt, met een link naar de handleiding van die site (zoals Inactive two-step login van Bitwarden). De lijst komt van 2FA Directory: VaultX haalt ze hoogstens eens per week op, enkel als iemand kijkt. Je browser vergelijkt ze met je kluis; VaultX ziet niet welke sites erin staan. Standaard uit: aan = VaultX vraagt de lijst zelf aan 2FA Directory."
+      "description": "In de webkluis onder Gezondheid: logins zonder TOTP-sleutel bij een site die tweestapsverificatie met een authenticator-app aanbiedt, met een link naar de handleiding van die site (zoals Inactive two-step login van Bitwarden). De lijst komt van 2FA Directory: Vault-X haalt ze hoogstens eens per week op, enkel als iemand kijkt. Je browser vergelijkt ze met je kluis; Vault-X ziet niet welke sites erin staan. Standaard uit: aan = Vault-X vraagt de lijst zelf aan 2FA Directory."
     },
     "rotatie": {
       "name": "Wachtwoorden roteren",
@@ -153,8 +153,8 @@
       "description": "Een aparte, end-to-end versleutelde kluis voor configs, scripts, txt-bestanden en templates: mappen en submappen, zoeken in alle bestanden, syntax-kleuren, versies met vergelijken, een hele map importeren en alles als zip exporteren."
     },
     "obsidian-sync": {
-      "name": "Obsidian (VaultX Sync)",
-      "description": "De Obsidian-plugin VaultX Sync (of het commando vaultx-notes voor een gewone map) downloaden en je notities end-to-end versleuteld synchroniseren met een Obsidian-kluis. Uit = de notitie-API aanvaardt geen tokens van VaultX Sync of vaultx-notes meer."
+      "name": "Obsidian (Vault-X Sync)",
+      "description": "De Obsidian-plugin Vault-X Sync (of het commando vaultx-notes voor een gewone map) downloaden en je notities end-to-end versleuteld synchroniseren met een Obsidian-kluis. Uit = de notitie-API aanvaardt geen tokens van Vault-X Sync of vaultx-notes meer."
     },
     "dataview": {
       "name": "Dataview-lite",
@@ -162,7 +162,7 @@
     },
     "bases": {
       "name": "Obsidian Bases",
-      "description": "Bases uit Obsidian (```base-blokken en ingesloten .base-bestanden) tonen in Notities als tabel, alleen lezen: filters, formules, sorteren, groeperen en samenvattingen. Wat VaultX niet kent (bv. kaarten), staat er met een uitleg bij. Uit = je ziet de broncode of de bijlage."
+      "description": "Bases uit Obsidian (```base-blokken en ingesloten .base-bestanden) tonen in Notities als tabel, alleen lezen: filters, formules, sorteren, groeperen en samenvattingen. Wat Vault-X niet kent (bv. kaarten), staat er met een uitleg bij. Uit = je ziet de broncode of de bijlage."
     },
     "eigenschappen": {
       "name": "Eigenschappen bewerken",
@@ -170,15 +170,15 @@
     },
     "notities-publiceren": {
       "name": "Notities publiceren",
-      "description": "Een notitie als alleen-lezen pagina via een geheime link, zoals Obsidian Publish: je browser zet de leesbare versie (titel, tekst en afbeeldingen) op de server, de notitie zelf blijft versleuteld. Links naar andere notities, bijlagen, eigenschappen en ||geheime|| stukken komen niet op de pagina. Bijwerken houdt dezelfde link; elke link verloopt (na een dag tot een jaar), kan je intrekken en komt in de auditlog; VaultX bewaart enkel een hash, dus je ziet de link één keer. Zoekmachines indexeren de pagina niet. Standaard uit: aan = iedereen met zo'n link leest die notitie."
+      "description": "Een notitie als alleen-lezen pagina via een geheime link, zoals Obsidian Publish: je browser zet de leesbare versie (titel, tekst en afbeeldingen) op de server, de notitie zelf blijft versleuteld. Links naar andere notities, bijlagen, eigenschappen en ||geheime|| stukken komen niet op de pagina. Bijwerken houdt dezelfde link; elke link verloopt (na een dag tot een jaar), kan je intrekken en komt in de auditlog; Vault-X bewaart enkel een hash, dus je ziet de link één keer. Zoekmachines indexeren de pagina niet. Standaard uit: aan = iedereen met zo'n link leest die notitie."
     },
     "dagnotitie": {
       "name": "Dagnotitie",
-      "description": "Zoals Daily notes in Obsidian: Vandaag in Notities opent de notitie van vandaag of maakt ze met een sjabloon, in een map en met een naam (formaat) naar keuze. VaultX gebruikt hetzelfde instellingenbestand als Obsidian (.obsidian/daily-notes.json, versleuteld), zodat VaultX, VaultX Sync en Obsidian dezelfde notitie maken. Kalender toont een maand met een stip bij elke dag met een dagnotitie, zoals de plugin Calendar. Uit = geen knop Vandaag en geen kalender."
+      "description": "Zoals Daily notes in Obsidian: Vandaag in Notities opent de notitie van vandaag of maakt ze met een sjabloon, in een map en met een naam (formaat) naar keuze. Vault-X gebruikt hetzelfde instellingenbestand als Obsidian (.obsidian/daily-notes.json, versleuteld), zodat Vault-X, Vault-X Sync en Obsidian dezelfde notitie maken. Kalender toont een maand met een stip bij elke dag met een dagnotitie, zoals de plugin Calendar. Uit = geen knop Vandaag en geen kalender."
     },
     "kanban": {
       "name": "Obsidian Kanban",
-      "description": "Kanban-borden uit Obsidian (een notitie met kanban-plugin in de eigenschappen) tonen in Notities als bord: kaarten verslepen, afvinken, toevoegen, bewerken en archiveren. VaultX schrijft dezelfde Markdown terug als de Kanban-plugin, zodat Obsidian het bord ongewijzigd opent. Uit = je ziet de Markdown, zoals in Obsidian zonder de plugin."
+      "description": "Kanban-borden uit Obsidian (een notitie met kanban-plugin in de eigenschappen) tonen in Notities als bord: kaarten verslepen, afvinken, toevoegen, bewerken en archiveren. Vault-X schrijft dezelfde Markdown terug als de Kanban-plugin, zodat Obsidian het bord ongewijzigd opent. Uit = je ziet de Markdown, zoals in Obsidian zonder de plugin."
     },
     "excalidraw": {
       "name": "Obsidian Excalidraw",
@@ -186,46 +186,46 @@
     },
     "links": {
       "name": "Links",
-      "description": "Bladwijzers en archief zoals Linkwarden (collecties, tags, leesbare versie, import), en pagina's bewaren vanuit VaultX Invuller (contextmenu of popupvenster)."
+      "description": "Bladwijzers en archief zoals Linkwarden (collecties, tags, leesbare versie, import), en pagina's bewaren vanuit Vault-X Invuller (contextmenu of popupvenster)."
     },
     "links-rss": {
       "name": "RSS-feeds in Links",
-      "description": "RSS- en Atom-feeds volgen zoals in Linkwarden: per collectie een of meer feeds. VaultX haalt ze elk uur op en zet nieuwe items als link met tag rss in die collectie, met de tekst uit de feed om in te zoeken (bij het volgen meteen de 5 nieuwste). Feeds als OPML importeren (mappen als subcollecties) en exporteren. Enkel publieke adressen of je eigen apps uit NPM; een beheerder mag ook een feed op het LAN volgen. Standaard uit: aan = VaultX haalt die feeds zelf op.",
+      "description": "RSS- en Atom-feeds volgen zoals in Linkwarden: per collectie een of meer feeds. Vault-X haalt ze elk uur op en zet nieuwe items als link met tag rss in die collectie, met de tekst uit de feed om in te zoeken (bij het volgen meteen de 5 nieuwste). Feeds als OPML importeren (mappen als subcollecties) en exporteren. Enkel publieke adressen of je eigen apps uit NPM; een beheerder mag ook een feed op het LAN volgen. Standaard uit: aan = Vault-X haalt die feeds zelf op.",
       "background": "RSS-feeds ophalen (elk uur)"
     },
     "links-archief": {
       "name": "Leesbare kopie in Links",
-      "description": "Per link een leesbare kopie bewaren, zoals Linkwarden: Bewaren haalt de pagina op en houdt enkel de tekst van het artikel over (koppen, alinea's, lijsten, citaten, code, tabellen en links; geen scripts, stijlen, formulieren of afbeeldingen van buitenaf). Zo kan je ze lezen als de site weg is, en het zoekveld van Links vindt ook woorden uit die tekst. Hoogstens 2 MB per pagina. Nieuwe links automatisch bewaren kies je zelf (ook voor links uit RSS-feeds). Enkel publieke adressen of je eigen apps uit NPM; een beheerder mag ook een pagina op het LAN bewaren. Standaard uit: aan = VaultX haalt die pagina's zelf op.",
+      "description": "Per link een leesbare kopie bewaren, zoals Linkwarden: Bewaren haalt de pagina op en houdt enkel de tekst van het artikel over (koppen, alinea's, lijsten, citaten, code, tabellen en links; geen scripts, stijlen, formulieren of afbeeldingen van buitenaf). Zo kan je ze lezen als de site weg is, en het zoekveld van Links vindt ook woorden uit die tekst. Hoogstens 2 MB per pagina. Nieuwe links automatisch bewaren kies je zelf (ook voor links uit RSS-feeds). Enkel publieke adressen of je eigen apps uit NPM; een beheerder mag ook een pagina op het LAN bewaren. Standaard uit: aan = Vault-X haalt die pagina's zelf op.",
       "background": "nieuwe links bewaren als je dat koos (elke minuut, hoogstens 20)"
     },
     "links-controle": {
       "name": "Kapotte links vinden",
-      "description": "Eens per week kijkt VaultX na of elke link nog antwoordt, met dezelfde beveiligde fetch als de leesbare kopie, en toont in Links het filter Kapot: HTTP 404 of 410, een host die niet bestaat, of drie keer na elkaar onbereikbaar (na een mislukte poging de volgende dag opnieuw). Niets wordt vanzelf verwijderd; Opnieuw nakijken kan per link. Enkel publieke adressen of je eigen apps uit NPM; een link van een beheerder mag ook naar het LAN. Standaard uit: aan = VaultX bezoekt elke link zelf, en die sites zien het IP-adres van VaultX.",
+      "description": "Eens per week kijkt Vault-X na of elke link nog antwoordt, met dezelfde beveiligde fetch als de leesbare kopie, en toont in Links het filter Kapot: HTTP 404 of 410, een host die niet bestaat, of drie keer na elkaar onbereikbaar (na een mislukte poging de volgende dag opnieuw). Niets wordt vanzelf verwijderd; Opnieuw nakijken kan per link. Enkel publieke adressen of je eigen apps uit NPM; een link van een beheerder mag ook naar het LAN. Standaard uit: aan = Vault-X bezoekt elke link zelf, en die sites zien het IP-adres van Vault-X.",
       "background": "links nakijken (elke minuut hoogstens 20, elke link eens per week)"
     },
     "links-markeringen": {
       "name": "Markeringen in Links",
-      "description": "Tekst markeren in de leesbare kopie van een link, zoals de highlights van Linkwarden: selecteer een stuk, kies een kleur en schrijf er een notitie bij. Per link een lijst, en Markeringen in de zijbalk van Links zoekt in alle markeringen. Werkt met de leesbare kopieën uit een Linkwarden-import of van de plugin links-archief. Alles blijft in VaultX. Uit = geen markeringen tonen of maken (wat je markeerde, blijft bewaard)."
+      "description": "Tekst markeren in de leesbare kopie van een link, zoals de highlights van Linkwarden: selecteer een stuk, kies een kleur en schrijf er een notitie bij. Per link een lijst, en Markeringen in de zijbalk van Links zoekt in alle markeringen. Werkt met de leesbare kopieën uit een Linkwarden-import of van de plugin links-archief. Alles blijft in Vault-X. Uit = geen markeringen tonen of maken (wat je markeerde, blijft bewaard)."
     },
     "links-dubbels": {
       "name": "Dubbele links opruimen",
-      "description": "Dubbels in de zijbalk van Links toont de links die op hetzelfde adres uitkomen: zonder volgcodes (utm_, fbclid, ...), www., een / op het einde of het #-deel, en http en https gelijk. Per groep kies je welke link je houdt; Samenvoegen zet de tags, markeringen en leesbare kopieën van de andere erbij en verwijdert die. Handig na een paar imports. Alles blijft in VaultX."
+      "description": "Dubbels in de zijbalk van Links toont de links die op hetzelfde adres uitkomen: zonder volgcodes (utm_, fbclid, ...), www., een / op het einde of het #-deel, en http en https gelijk. Per groep kies je welke link je houdt; Samenvoegen zet de tags, markeringen en leesbare kopieën van de andere erbij en verwijdert die. Handig na een paar imports. Alles blijft in Vault-X."
     },
     "links-kaarten": {
       "name": "Kaartweergave in Links",
-      "description": "Links als kaarten in plaats van een lijst, zoals in Linkwarden: per link de voorbeeldafbeelding uit een Linkwarden-import, of de afbeelding van de pagina (og:image) die VaultX bij een nieuwe leesbare kopie mee bewaart als ook de plugin links-archief aan staat: hoogstens 512 KB, enkel PNG, JPEG of WebP, met dezelfde beveiligde fetch als de pictogrammen. Lijst of Kaarten onthoudt je browser. Uit = enkel de lijst, en VaultX haalt geen afbeeldingen van pagina's op."
+      "description": "Links als kaarten in plaats van een lijst, zoals in Linkwarden: per link de voorbeeldafbeelding uit een Linkwarden-import, of de afbeelding van de pagina (og:image) die Vault-X bij een nieuwe leesbare kopie mee bewaart als ook de plugin links-archief aan staat: hoogstens 512 KB, enkel PNG, JPEG of WebP, met dezelfde beveiligde fetch als de pictogrammen. Lijst of Kaarten onthoudt je browser. Uit = enkel de lijst, en Vault-X haalt geen afbeeldingen van pagina's op."
     },
     "links-bestanden": {
       "name": "Bestanden bewaren in Links",
-      "description": "Een pdf of afbeelding (PNG, JPEG, WebP, GIF, tot 100 MB) opladen en bewaren als link zonder adres, zoals de opgeladen bestanden in Linkwarden: Link toevoegen > Bestand, of sleep het bestand op Links. De titel opent het bestand in de browser. De browser stuurt het in stukjes van 768 KB, dus de standaardlimiet van nginx volstaat. De import uit de Linkwarden-database neemt opgeladen bestanden dan ook mee. Alles blijft in VaultX. Uit = geen nieuwe bestanden; bewaarde bestanden blijven staan."
+      "description": "Een pdf of afbeelding (PNG, JPEG, WebP, GIF, tot 100 MB) opladen en bewaren als link zonder adres, zoals de opgeladen bestanden in Linkwarden: Link toevoegen > Bestand, of sleep het bestand op Links. De titel opent het bestand in de browser. De browser stuurt het in stukjes van 768 KB, dus de standaardlimiet van nginx volstaat. De import uit de Linkwarden-database neemt opgeladen bestanden dan ook mee. Alles blijft in Vault-X. Uit = geen nieuwe bestanden; bewaarde bestanden blijven staan."
     },
     "links-leeslijst": {
       "name": "Leeslijst in Links",
-      "description": "Links op Later lezen zetten, zoals Pocket en Wallabag: Leeslijst in de zijbalk van Links toont wat je nog niet las (wat je het laatst erop zette eerst), en Gelezen wat je al las. Een link is ook vanzelf gelezen als je zijn leesbare kopie tot het einde leest. Ook in Selecteren, bij Link toevoegen en in Exporteren. Alles blijft in VaultX. Uit = geen leeslijst (wat erop staat, blijft bewaard)."
+      "description": "Links op Later lezen zetten, zoals Pocket en Wallabag: Leeslijst in de zijbalk van Links toont wat je nog niet las (wat je het laatst erop zette eerst), en Gelezen wat je al las. Een link is ook vanzelf gelezen als je zijn leesbare kopie tot het einde leest. Ook in Selecteren, bij Link toevoegen en in Exporteren. Alles blijft in Vault-X. Uit = geen leeslijst (wat erop staat, blijft bewaard)."
     },
     "links-bladwijzerbalk": {
       "name": "Bladwijzerbalk in Links",
-      "description": "VaultX Invuller houdt de bladwijzerbalk van je browser gelijk met een collectie in Links, in beide richtingen: een map op de balk is een subcollectie, een bladwijzer een link, in dezelfde volgorde. Wat je op de balk toevoegt, hernoemt, verplaatst of verwijdert, staat binnen een minuut in Links, en wat je in Links aanpast, staat bij de volgende ronde op de balk van elke browser. Tags, leesbare kopieën en markeringen blijven bij een link. Per browser aan te zetten in het venster van de extensie. Anders dan het VaultX-profiel is de balk niet end-to-end versleuteld: zoals de rest van Links kan de server de adressen lezen."
+      "description": "Vault-X Invuller houdt de bladwijzerbalk van je browser gelijk met een collectie in Links, in beide richtingen: een map op de balk is een subcollectie, een bladwijzer een link, in dezelfde volgorde. Wat je op de balk toevoegt, hernoemt, verplaatst of verwijdert, staat binnen een minuut in Links, en wat je in Links aanpast, staat bij de volgende ronde op de balk van elke browser. Tags, leesbare kopieën en markeringen blijven bij een link. Per browser aan te zetten in het venster van de extensie. Anders dan het Vault-X-profiel is de balk niet end-to-end versleuteld: zoals de rest van Links kan de server de adressen lezen."
     },
     "links-samenwerken": {
       "name": "Collecties delen met mensen in Links",
@@ -233,11 +233,11 @@
     },
     "links-linkwarden": {
       "name": "Linkwarden-extensie",
-      "description": "Bewaren in Links met de officiële browserextensie van Linkwarden (Chrome, Edge, Firefox, Safari): kies in de extensie de methode API Key, met als adres je VaultX gevolgd door /api/linkwarden en een sleutel die je maakt in Links > Linkwarden-extensie. VaultX spreekt het deel van de Linkwarden-API dat de extensie gebruikt: collecties en tags kiezen, een pagina bewaren (ook alle tabbladen of via het rechtermuismenu), zien of een pagina al bewaard is en een screenshot opladen. Een sleutel werkt enkel daarvoor, verloopt en is in te trekken. De gsm-app van Linkwarden is experimenteel: ze werkt nog niet met VaultX. Standaard uit: aan = een nieuwe manier om met een sleutel in Links te schrijven."
+      "description": "Bewaren in Links met de officiële browserextensie van Linkwarden (Chrome, Edge, Firefox, Safari): kies in de extensie de methode API Key, met als adres je Vault-X gevolgd door /api/linkwarden en een sleutel die je maakt in Links > Linkwarden-extensie. Vault-X spreekt het deel van de Linkwarden-API dat de extensie gebruikt: collecties en tags kiezen, een pagina bewaren (ook alle tabbladen of via het rechtermuismenu), zien of een pagina al bewaard is en een screenshot opladen. Een sleutel werkt enkel daarvoor, verloopt en is in te trekken. De gsm-app van Linkwarden is experimenteel: ze werkt nog niet met Vault-X. Standaard uit: aan = een nieuwe manier om met een sleutel in Links te schrijven."
     },
     "links-delen": {
       "name": "Collecties delen in Links",
-      "description": "Een collectie delen via een geheime link, zoals de publieke collecties van Linkwarden: wie de link heeft, ziet zonder in te loggen de titels, adressen, beschrijvingen en tags van de links erin (en als je dat kiest ook van de subcollecties). Geen leesbare kopieën, geen tekst van de pagina's en niet wie deelde. Elke link verloopt (na een dag tot een jaar), kan je intrekken en komt in de auditlog; VaultX bewaart enkel een hash, dus je ziet de link één keer. Zoekmachines indexeren de pagina niet. Standaard uit: aan = iedereen met zo'n link leest die collectie."
+      "description": "Een collectie delen via een geheime link, zoals de publieke collecties van Linkwarden: wie de link heeft, ziet zonder in te loggen de titels, adressen, beschrijvingen en tags van de links erin (en als je dat kiest ook van de subcollecties). Geen leesbare kopieën, geen tekst van de pagina's en niet wie deelde. Elke link verloopt (na een dag tot een jaar), kan je intrekken en komt in de auditlog; Vault-X bewaart enkel een hash, dus je ziet de link één keer. Zoekmachines indexeren de pagina niet. Standaard uit: aan = iedereen met zo'n link leest die collectie."
     },
     "config-backup": {
       "name": "Config-back-up",
@@ -245,13 +245,13 @@
       "background": "nachtelijke config-export"
     },
     "media-sync": {
-      "name": "Sync met media",
-      "description": "Af en toe een versleutelde, alleen-lezen snapshot van kluizen en notities naar media; met viewer en terugzetten als VaultX kapot is.",
-      "background": "snapshot naar media"
+      "name": "Sync met HomeCloud-X",
+      "description": "Af en toe een versleutelde, alleen-lezen snapshot van kluizen en notities naar HomeCloud-X; met viewer en terugzetten als Vault-X kapot is.",
+      "background": "snapshot naar HomeCloud-X"
     },
     "verloopoverzicht": {
       "name": "Verloopoverzicht",
-      "description": "Alles wat verloopt op één pagina: certificaten (NPM en Authentik), het Authentik-token van VaultX, API-sleutels en kluisitems met een vervaldatum (veld vx:verloopt of vx:expires, of een kaart). Herinneringen 30, 7 en 1 dag vooraf via ntfy, en Opgelost als het vernieuwd is (certificaten meldt ClusterForge). Van kluisitems kent de server enkel id en datum.",
+      "description": "Alles wat verloopt op één pagina: certificaten (NPM en Authentik), het Authentik-token van Vault-X, API-sleutels en kluisitems met een vervaldatum (veld vx:verloopt of vx:expires, of een kaart). Herinneringen 30, 7 en 1 dag vooraf via ntfy, en Opgelost als het vernieuwd is (certificaten meldt ClusterForge). Van kluisitems kent de server enkel id en datum.",
       "background": "herinneringen over wat verloopt (elk uur)"
     },
     "systeemstatus": {
@@ -260,7 +260,7 @@
     },
     "updates": {
       "name": "Nieuwere versie",
-      "description": "Op Systeemstatus: staat er op GitHub een nieuwere VaultX dan wat hier draait? Met de PR's die er bij komen (uit de CHANGELOG.md van GitHub), hun migraties en wat je bij de update moet doen, en de commit om in ClusterForge te zetten. Ook welke versie van Authentik en Nginx Proxy Manager draait en of er een nieuwere is (Authentik zegt het zelf, anders de laatste release op GitHub). Enkel als een beheerder kijkt, een uur onthouden; GitHub plat = niets mis. Standaard uit: aan = VaultX vraagt dan GitHub, zonder iets mee te sturen."
+      "description": "Op Systeemstatus: staat er op GitHub een nieuwere Vault-X dan wat hier draait? Met de PR's die er bij komen (uit de CHANGELOG.md van GitHub), hun migraties en wat je bij de update moet doen, en de commit om in ClusterForge te zetten. Ook welke versie van Authentik en Nginx Proxy Manager draait en of er een nieuwere is (Authentik zegt het zelf, anders de laatste release op GitHub). Enkel als een beheerder kijkt, een uur onthouden; GitHub plat = niets mis. Standaard uit: aan = Vault-X vraagt dan GitHub, zonder iets mee te sturen."
     },
     "over-updates": {
       "name": "Over & updates",
@@ -268,7 +268,7 @@
     },
     "crashrapporten": {
       "name": "Crashrapporten",
-      "description": "Fouten die VaultX niet opving, in de server (een 500 in de API) en in de browser, op Over & updates: hoe vaak, waar en de stack, om te exporteren of als bug op GitHub te melden. Geen request-bodies, cookies, headers of querystrings; tekst die op een e-mailadres, token of sleutel lijkt, gaat weg voor hij bewaard wordt. Hoogstens 500 rapporten. Uit: niets wordt bijgehouden."
+      "description": "Fouten die Vault-X niet opving, in de server (een 500 in de API) en in de browser, op Over & updates: hoe vaak, waar en de stack, om te exporteren of als bug op GitHub te melden. Geen request-bodies, cookies, headers of querystrings; tekst die op een e-mailadres, token of sleutel lijkt, gaat weg voor hij bewaard wordt. Hoogstens 500 rapporten. Uit: niets wordt bijgehouden."
     },
     "dashboard-api": {
       "name": "Dashboard-API",

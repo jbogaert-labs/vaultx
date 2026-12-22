@@ -1,7 +1,7 @@
 # Vulnerable dependencies: the weekly audit
 
-VaultX depends on Python packages (the backend on the nodes) and npm packages (the web interface, the
-VaultX Sync plugin for Obsidian and the tests). Every Monday at 04:41 UTC the workflow **Dependency
+Vault-X depends on Python packages (the backend on the nodes) and npm packages (the web interface, the
+Vault-X Sync plugin for Obsidian and the tests). Every Monday at 04:41 UTC the workflow **Dependency
 audit** (`.github/workflows/afhankelijkheden-audit.yml`, backlog 155) checks whether one of them has a
 known vulnerability:
 

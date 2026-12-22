@@ -194,7 +194,7 @@ export default class VaultXSync extends Plugin {
 
   private setStatus(text?: string) {
     const locked = !this.session;
-    this.status.setText(text ?? (locked ? pt("main.vaultxLocked") : `VaultX: ${this.settings.lastSync ? pt("main.synced") : pt("main.ready")}`));
+    this.status.setText(text ?? (locked ? pt("main.vaultxLocked") : `Vault-X: ${this.settings.lastSync ? pt("main.synced") : pt("main.ready")}`));
   }
 
   private schedule(ms: number) {
@@ -282,7 +282,7 @@ export default class VaultXSync extends Plugin {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.setStatus(pt("main.vaultxError"));
-      new Notice(`VaultX: ${msg}`);
+      new Notice(`Vault-X: ${msg}`);
       if ((err as { status?: number }).status === 401) this.lock();
     } finally {
       this.running = false;
@@ -349,7 +349,7 @@ class UnlockModal extends Modal {
         this.render();
         return;
       }
-      new Notice(`VaultX: ${err instanceof Error ? err.message : String(err)}`);
+      new Notice(`Vault-X: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -372,7 +372,7 @@ class VaultXSettingTab extends PluginSettingTab {
     const s = this.plugin.settings;
     containerEl.empty();
     new Setting(containerEl)
-      .setName("VaultX-server")
+      .setName("Vault-X-server")
       .setDesc(pt("main.eGHttpsVaultxExample"))
       .addText((t) =>
         t.setValue(s.server).onChange(async (v) => {

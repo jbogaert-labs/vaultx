@@ -1,6 +1,6 @@
-# VaultX on a Debian container without Docker
+# Vault-X on a Debian container without Docker
 
-For running VaultX directly on a Debian 13 (Trixie) LXC/CT, with Nginx Proxy Manager in front. For
+For running Vault-X directly on a Debian 13 (Trixie) LXC/CT, with Nginx Proxy Manager in front. For
 Docker: see the README.
 
 **Proxmox LXC:** turn on *Options → Features → Nesting* for the container. Without nesting the
@@ -94,8 +94,8 @@ nginx -t && systemctl reload-or-restart nginx
 ### Directly via https on the container
 
 The web vault encrypts in the browser with WebCrypto, and a browser only offers that over https
-(except on `localhost`). If you open VaultX without NPM on the container's IP, it must therefore be
-`https://<IP>`; over `http://<IP>` VaultX shows "WebCrypto is not available". That is why the local
+(except on `localhost`). If you open Vault-X without NPM on the container's IP, it must therefore be
+`https://<IP>`; over `http://<IP>` Vault-X shows "WebCrypto is not available". That is why the local
 nginx also listens on port 443 with a self-signed certificate:
 
 - `deploy/debian/tls-cert.sh` creates it once in `/etc/vaultx/tls/` (`vaultx.crt`, `vaultx.key`),
@@ -124,32 +124,33 @@ nginx also listens on port 443 with a self-signed certificate:
 ### Headers and security.txt
 
 The nginx on the container gives the web app a Content-Security-Policy, a `Permissions-Policy`
-(camera, microphone, location, payment, USB and other features VaultX never uses are off; passkeys
+(camera, microphone, location, payment, USB and other features Vault-X never uses are off; passkeys
 and the clipboard keep working), `X-Frame-Options` and `Referrer-Policy`. `/.well-known/security.txt`
 (RFC 9116) says where to report a vulnerability: privately via GitHub, as in `SECURITY.md`. The
 build recreates the file on every update, with `Expires` just under a year later. Your own
 security.txt for your installation: put it in NPM on that path.
 
 Compression (BREACH): the nginx on the container only compresses the static files
-in `/assets/`, never the web app page or the API. VaultX itself only compresses the end-to-end
+in `/assets/`, never the web app page or the API. Vault-X itself only compresses the end-to-end
 encrypted lists (sync, items, notes); every other response gets `Cache-Control: no-store,
 no-transform`, so a proxy in front (e.g. Cloudflare) does not compress it either. To compress
-nothing for VaultX in NPM as well, put `gzip off;` in the host's *Advanced*.
+nothing for Vault-X in NPM as well, put `gzip off;` in the host's *Advanced*.
 
 The service runs the migrations on every start (`ExecStartPre`), listens only on 127.0.0.1 and is
 locked down with systemd hardening.
 
 ## 6. A reverse proxy in front (optional)
 
-You can use VaultX directly on `https://<IP>` (above), or put a reverse proxy with a real certificate
+You can use Vault-X directly on `https://<IP>` (above), or put a reverse proxy with a real certificate
 in front. With Nginx Proxy Manager, a new Proxy Host:
 
 - Domain: `vaultx.example.com`
 - Scheme `http`, Forward Hostname = IP of the container, port `80`
 - SSL: Let's Encrypt certificate, Force SSL and HSTS on
 - **Websockets Support** on: live sync for the Bitwarden apps
+- **HTTP/2 Support** on: website icons never hold up the rest of the page
 
-Do **not** put Authentik forward auth (outpost) in front of VaultX itself: VaultX does the OIDC
+Do **not** put Authentik forward auth (outpost) in front of Vault-X itself: Vault-X does the OIDC
 sign-in itself, and forward auth would also block Authentik's back-channel logout to
 `/auth/backchannel-logout`.
 
@@ -181,12 +182,12 @@ After running `update.sh` once, it also works with one click: Admin > **About & 
 The script first backs up the database and `/etc/vaultx/vaultx.env` in `/var/backups/vaultx`,
 fetches the code, installs the Python packages, builds the frontend, refreshes the systemd unit and
 the nginx site (the previous version stays next to the file as `.bak-<time>`; if `nginx -t` refuses
-the new one, it restores the old one), restarts VaultX (which migrates the database) and waits until
+the new one, it restores the old one), restarts Vault-X (which migrates the database) and waits until
 `/health/ready` answers. If that fails, it shows the log and how to roll back (see
 [backup.md](backup.md)).
 
 If the Python install, the frontend build or `nginx -t` fails, the script restores the previous code
-and packages itself; VaultX and the previous UI keep running. The frontend is built in a separate
+and packages itself; Vault-X and the previous UI keep running. The frontend is built in a separate
 folder and only swapped in afterwards. The script also refreshes the nightly backup timer and
 enables it.
 

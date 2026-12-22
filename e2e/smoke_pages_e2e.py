@@ -211,6 +211,35 @@ def main() -> None:
                 if shots:
                     name = route.strip("/").replace("/", "_")[:60] or "dashboard"
                     page.screenshot(path=str(shots / f"{name}.png"))
+                # On a phone nothing may be wider than the screen (tables scroll inside .table-wrap).
+                desktop = page.viewport_size
+                page.set_viewport_size({"width": 390, "height": 844})
+                width = page.evaluate("document.documentElement.scrollWidth")
+                assert width <= 390, f"{route}: {width}px wide on a 390px screen"
+                page.set_viewport_size(desktop)
+
+            step("Menu: behind one button on a phone; Log out and the language in view on a small laptop")
+            where["url"] = "/audit (menu)"
+            page.goto(f"{ui}/audit")
+            menu = page.get_by_role("button", name="Menu", exact=True)
+            page.set_viewport_size({"width": 1366, "height": 768})
+            expect(menu).to_be_hidden()
+            expect(page.locator(".whoami select")).to_be_in_viewport(ratio=1)
+            page.set_viewport_size({"width": 390, "height": 844})
+            links = page.get_by_role("navigation").get_by_role("link", name="Mijn kluis")
+            expect(links).to_be_hidden()
+            menu.click()
+            links.click()
+            expect(page.get_by_role("heading", name="Mijn kluis")).to_be_visible(timeout=30_000)
+            expect(links).to_be_hidden()
+            page.set_viewport_size(desktop)
+
+            step("Unknown address: own page, with the menu")
+            where["url"] = "/nope"
+            page.goto(f"{ui}/nope")
+            expect(page.get_by_role("heading", name="Pagina niet gevonden")).to_be_visible(timeout=30_000)
+            expect(page.get_by_role("navigation").get_by_role("link", name="Dashboard")).to_be_visible()
+            a11y += a11y_problems(page, "/nope")
 
             step("Browserextensies: sha256 bij de download (client-apps 14/12, punt 3)")
             where["url"] = "/browserextensies (sha256)"
@@ -262,7 +291,7 @@ def main() -> None:
                     ("e" * 40, Jsonb(prs[:2]), Jsonb(sorted(set(prs)))),
                 )
             page.goto(f"{ui}/")
-            notice = page.get_by_role("status").filter(has_text="VaultX is bijgewerkt")
+            notice = page.get_by_role("status").filter(has_text="Vault-X is bijgewerkt")
             expect(notice).to_contain_text("2 PR's nieuw", timeout=30_000)
             notice.get_by_role("link", name="Wat is er nieuw?").click()
             card = page.locator(".card", has=page.get_by_role("heading", name="Nieuw in deze versie"))
@@ -277,7 +306,7 @@ def main() -> None:
             expect(card).to_contain_text("De laatste update, al gezien")
             page.goto(f"{ui}/")
             expect(page.get_by_role("heading", name="Dashboard")).to_be_visible(timeout=30_000)
-            expect(page.get_by_text("VaultX is bijgewerkt")).to_have_count(0)
+            expect(page.get_by_text("Vault-X is bijgewerkt")).to_have_count(0)
 
             step("Nieuwere versie op GitHub (plugin updates, backlog 184; GitHub nagebootst in de browser)")
             where["url"] = "/systeem (nieuwere versie)"
@@ -317,7 +346,7 @@ def main() -> None:
             # Backlog 270: Authentik en NPM, met hun versie en de nieuwste.
             parts = {
                 "checked_at": "2026-12-08T18:00:00Z",
-                "how": "VaultX werkt dit niet bij: dat doe je waar het draait, na de release-notes.",
+                "how": "Vault-X werkt dit niet bij: dat doe je waar het draait, na de release-notes.",
                 "cached": False,
                 "components": [
                     {
@@ -350,7 +379,7 @@ def main() -> None:
             )
             page.goto(f"{ui}/systeem")
             card = page.locator(".card", has=page.get_by_role("heading", name="Nieuwere versie"))
-            expect(card).to_contain_text("Op GitHub staat een nieuwere VaultX", timeout=30_000)
+            expect(card).to_contain_text("Op GitHub staat een nieuwere Vault-X", timeout=30_000)
             expect(card.locator("code", has_text=main_sha)).to_be_visible()
             expect(card.get_by_role("link", name="#999", exact=True)).to_be_visible()
             expect(card).to_contain_text("Erbij: 1 PR nieuw, waarvan 1 iets vraagt bij de update")
@@ -457,7 +486,7 @@ def main() -> None:
             row = page.locator("tr", has_text="npm NPM websockets")
             row.get_by_role("button", name="Herstellen…").click()
             dialog = page.get_by_role("dialog")
-            expect(dialog.get_by_text("Wat VaultX in NPM doet")).to_be_visible(timeout=30_000)
+            expect(dialog.get_by_text("Wat Vault-X in NPM doet")).to_be_visible(timeout=30_000)
             expect(dialog.get_by_role("region", name="Advanced van de host: nu en na het herstel")).to_contain_text(
                 "location ^~ /notifications/hub"
             )
@@ -772,7 +801,7 @@ def main() -> None:
             for d in ("grafana.example.com", "nas.example.com", "wiki.example.com"):
                 page.get_by_role("checkbox", name=f"{d} aanvinken").check()
             expect(bar.get_by_role("status")).to_have_text("3 hosts aangevinkt")
-            pick_all = page.get_by_role("checkbox", name="Alle hosts aanvinken die VaultX kan beschermen")
+            pick_all = page.get_by_role("checkbox", name="Alle hosts aanvinken die Vault-X kan beschermen")
             expect(pick_all).to_have_js_property("indeterminate", True)
             protect_picked.click()
             dialog = page.get_by_role("dialog", name="Beschermen met Authentik: 3 hosts")
@@ -1076,7 +1105,7 @@ def main() -> None:
                 **ak_sessions,
                 "users": [],
                 "total": 0,
-                "hint": "Authentik toont enkel sessies van het token van VaultX zelf, of geen. "
+                "hint": "Authentik toont enkel sessies van het token van Vault-X zelf, of geen. "
                 "Zonder het recht authentik_core.view_authenticatedsession toont Authentik enkel de eigen "
                 "sessies van het token, zonder foutmelding.",
             }
@@ -1124,7 +1153,7 @@ def main() -> None:
                     },
                     {
                         "identifier": "vaultx-api",
-                        "description": "VaultX",
+                        "description": "Vault-X",
                         "intent": "api",
                         "kind": "API-token",
                         "owner": {"pk": 7, "username": "vaultx-api", "name": "", "is_active": True},
@@ -1185,7 +1214,7 @@ def main() -> None:
             expect(page).to_have_url(re.compile(r"/toegang#tokens$"))
             expect(card).to_be_in_viewport()
             expect(card.locator("tr", has_text="bob-mail")).to_contain_text("uitgeschakeld")
-            expect(card.locator("tr", has_text="vaultx-api")).to_contain_text("serviceaccount van VaultX")
+            expect(card.locator("tr", has_text="vaultx-api")).to_contain_text("serviceaccount van Vault-X")
             expect(card.locator("tr", has_text="jordan-script")).to_contain_text("over 401 dagen")
             expect(card.get_by_role("link", name=re.compile(r"^Openen in Authentik\s*: bob$"))).to_have_attribute(
                 "href", "https://authentik.example.org/if/admin/#/identity/users/2"
@@ -1315,7 +1344,7 @@ def main() -> None:
             # Zonder herstelflow in Authentik: geen zoekveld, wel wat er ontbreekt.
             rec["status"] = {
                 "authentik": True,
-                "error": "Authentik heeft geen herstelflow voor de brand die VaultX gebruikt (authentik.example.org)",
+                "error": "Authentik heeft geen herstelflow voor de brand die Vault-X gebruikt (authentik.example.org)",
                 "flow": None,
                 "domain": "authentik.example.org",
             }
@@ -1428,7 +1457,7 @@ def main() -> None:
             card.get_by_label("URL van Authentik").fill("https://authentik.example.org")
             card.get_by_label("API-token").fill("e2e-token-uit-de-webinterface-9876")
             card.get_by_role("button", name="Opslaan").click()
-            expect(card.get_by_text("ingesteld in VaultX").first).to_be_visible()
+            expect(card.get_by_text("ingesteld in Vault-X").first).to_be_visible()
             expect(card.get_by_label("API-token")).to_have_attribute("placeholder", "ingesteld (…9876); leeg laten = ongewijzigd")
             if shots:
                 page.screenshot(path=str(shots / "integraties-ingesteld.png"), full_page=True)
@@ -1523,7 +1552,7 @@ def main() -> None:
             page.goto(f"{ui}/users/{bob_id}")
             page.get_by_role("button", name="Deactiveren…").click()
             dialog = page.get_by_role("dialog", name="Bob deactiveren")
-            expect(dialog).to_contain_text("Alle sessies in VaultX stoppen meteen")
+            expect(dialog).to_contain_text("Alle sessies in Vault-X stoppen meteen")
             box = dialog.get_by_label("Ook overal afmelden in Authentik")
             expect(box).not_to_be_checked()  # enkel als je het aanvinkt
             box.check()

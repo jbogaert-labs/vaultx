@@ -441,7 +441,7 @@ async def test_vaultx_sync_rate_limit_per_device(admin, make_client, monkeypatch
 
     async with get_sessionmaker_()() as db:
         found = await doctor._plugins(db, get_settings())
-    hit = [f for f in found if "VaultX Sync: 1 toestel" in f.message]
+    hit = [f for f in found if "Vault-X Sync: 1 toestel" in f.message]
     assert hit and hit[0].level == doctor.INFO
     # Eén auditregel, ook na twee keer 429.
     from sqlalchemy import func, select

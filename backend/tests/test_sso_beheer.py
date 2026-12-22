@@ -249,7 +249,7 @@ async def test_live_state_from_authentik_matches_catalog_and_lists_the_rest(
         },
     )
     assert r.status_code == 201, r.text
-    assert r.json()["status"] == "verouderd"  # werkt, versie onbekend tot VaultX zelf uitrolt
+    assert r.json()["status"] == "verouderd"  # werkt, versie onbekend tot Vault-X zelf uitrolt
     # Home Assistant registreren: ClusterForge rolt uit, VaultX controleert meteen.
     r = await admin.post_json(
         "/api/v1/sso-plugins/targets",
@@ -327,7 +327,7 @@ async def test_check_in_batches_and_one_odd_app_never_fails_the_rest(admin, fake
     assert res["boem"]["status"] == "let_op" and msgs["boem"][-1] == "Controle mislukt (RuntimeError)"
     # Een regex als redirect URI is geen adres om te proberen; een ongeldige hostnaam is "ongeldig adres".
     assert not any("bereikbaar" in m or "mislukt" in m for m in msgs["regex-app"])
-    assert "App niet bereikbaar vanaf VaultX (ongeldig adres)" in msgs["idna"]
+    assert "App niet bereikbaar vanaf Vault-X (ongeldig adres)" in msgs["idna"]
     assert res["proxmoxve"]["status"] == "let_op" and "Geen groep gekoppeld" in msgs["proxmoxve"][-2]
     assert msgs["weg"] == ["Niet (meer) gevonden in Authentik; vernieuw de pagina"]
     assert len(fake_authentik.requests) == reads

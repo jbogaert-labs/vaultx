@@ -66,7 +66,7 @@ async def my_sessions(p: CurrentPrincipal, db: DbSession, settings: SettingsDep)
     ]
 
 
-@router.post("/password", summary="Change my VaultX password")
+@router.post("/password", summary="Change my Vault-X password")
 async def change_my_password(
     data: PasswordChange, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> dict:

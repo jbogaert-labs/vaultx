@@ -1,6 +1,6 @@
 # Crash reports (plugin `crashrapporten`)
 
-Admin > **About & updates** > **Crash reports** keeps errors VaultX did not catch, so you can view
+Admin > **About & updates** > **Crash reports** keeps errors Vault-X did not catch, so you can view
 them, export them or report them as a bug on GitHub. The plugin is **off by default**: turn it on with
 *Turn on crash reports* on that page (or at *Settings > Plugins*). Off = nothing is kept.
 
@@ -11,7 +11,7 @@ them, export them or report them as a bug on GitHub. The plugin is **off by defa
   lines and code, no local variables).
 - **Browser**: an error in the web interface that nobody caught (`error`, `unhandledrejection`, or an
   error while drawing a page). With the page, the stack and the browser. Each error once per loaded
-  page, at most 10, and at most 30 per user per hour. VaultX does not count errors from browser
+  page, at most 10, and at most 30 per user per hour. Vault-X does not count errors from browser
   extensions.
 
 Equal errors (same source, kind, place and top lines of the stack) count together: you see how often
@@ -21,7 +21,7 @@ and when last. At most 500 reports; the oldest go first.
 
 No request bodies, cookies, headers (except the user agent) or query strings. Text that looks like an
 email address, password, token, JWT, key, EncString or long hash is replaced by `[weg]` before it is
-stored; in the message and the stack too. Nothing leaves VaultX by itself: a report only goes out when
+stored; in the message and the stack too. Nothing leaves Vault-X by itself: a report only goes out when
 you export or report it.
 
 ## Export and report

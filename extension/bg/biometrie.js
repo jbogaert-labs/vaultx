@@ -51,7 +51,7 @@ async function bioOptions({ mode }) {
     return {
       rpId: await bioRpId(),
       salt: VXBw.toB64(crypto.getRandomValues(new Uint8Array(BIO_SALT_BYTES))),
-      userName: cfg.email || "VaultX",
+      userName: cfg.email || "Vault-X",
       exclude: (await local.get("bio"))?.credentialId || null,
     };
   }

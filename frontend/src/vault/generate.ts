@@ -157,35 +157,45 @@ export function passphraseBits(o: PassphraseOptions): number {
 
 export type GeneratorKind = "password" | "passphrase";
 
+/** Settings only: how long and with which characters or words. The generated value is never part of it. */
 export interface GeneratorChoice {
   kind: GeneratorKind;
-  password: GeneratorOptions;
-  passphrase: PassphraseOptions;
+  chars: GeneratorOptions;
+  words: PassphraseOptions;
 }
 
 export const CHOICE_DEFAULTS: GeneratorChoice = {
   kind: "password",
-  password: GENERATOR_DEFAULTS,
-  passphrase: PASSPHRASE_DEFAULTS,
+  chars: GENERATOR_DEFAULTS,
+  words: PASSPHRASE_DEFAULTS,
 };
 
 /** Een wachtwoord meteen; een wachtzin pas als de woordenlijst er is (de eerste keer laadt die nog). */
 export function generateSecret(c: GeneratorChoice): string | Promise<string> {
-  if (c.kind !== "passphrase") return generatePassword(c.password);
-  return loadEffWords().then((words) => generatePassphrase(c.passphrase, words));
+  if (c.kind !== "passphrase") return generatePassword(c.chars);
+  return loadEffWords().then((words) => generatePassphrase(c.words, words));
 }
 
 const CHOICE_KEY = "vx-generator";
 
+/** The known settings with the right type; anything else falls back to the default. */
+function settings<T extends object>(defaults: T, raw: unknown): T {
+  const given = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(defaults).map(([key, value]) => [key, typeof given[key] === typeof value ? given[key] : value]),
+  ) as T;
+}
+
 /** De laatste keuze in deze browser (enkel instellingen, nooit een wachtwoord). */
 export function loadChoice(): GeneratorChoice {
   try {
-    const raw = JSON.parse(localStorage.getItem(CHOICE_KEY) ?? "null") as Partial<GeneratorChoice> | null;
+    const raw = JSON.parse(localStorage.getItem(CHOICE_KEY) ?? "null") as Record<string, unknown> | null;
     if (!raw || typeof raw !== "object") return CHOICE_DEFAULTS;
     return {
       kind: raw.kind === "passphrase" ? "passphrase" : "password",
-      password: { ...GENERATOR_DEFAULTS, ...raw.password },
-      passphrase: { ...PASSPHRASE_DEFAULTS, ...raw.passphrase },
+      // Up to 0.9.7 the two groups were stored as "password" and "passphrase".
+      chars: settings(GENERATOR_DEFAULTS, raw.chars ?? raw.password),
+      words: settings(PASSPHRASE_DEFAULTS, raw.words ?? raw.passphrase),
     };
   } catch {
     return CHOICE_DEFAULTS;

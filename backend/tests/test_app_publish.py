@@ -319,7 +319,7 @@ async def test_unpublish_removes_host_authentik_and_catalog(admin, fake_npm, fak
         f"NPM: proxy host grafana.domain.be (#{change['npm_id']}) verwijderen.",
         "Authentik: applicatie 'Grafana' (vaultx-grafana-domain-be) verwijderen.",
         "Authentik: proxy provider 'VaultX: grafana.domain.be' verwijderen.",
-        "VaultX: 'Grafana' uit de catalogus halen.",
+        "Vault-X: 'Grafana' uit de catalogus halen.",
     ]
     assert plan["before"]["domain_names"] == ["grafana.domain.be"]
 

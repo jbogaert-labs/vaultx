@@ -240,7 +240,7 @@ class SsoBeheerService:
             "method": {
                 "current": method,
                 "label": _(METHOD_LABELS.get(method, _("no provider"))),
-                "detail": _("From Authentik (not in the VaultX catalog)"),
+                "detail": _("From Authentik (not in the Vault-X catalog)"),
                 "target": method,
                 "status": "sso_active" if a.provider_pk is not None else "local",
                 "double_login": [],

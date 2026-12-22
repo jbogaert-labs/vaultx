@@ -2,8 +2,8 @@
   "myApps": {
     "title": "Mijn apps",
     "subtitle": "De apps waar Authentik je binnenlaat, en apps met een eigen login. Eén klik om te openen.",
-    "authentikError": "Authentik niet gelezen ({error}): VaultX toont alles wat kan.",
-    "notLinked": "Je VaultX-account hangt niet aan een Authentik-gebruiker (je logde niet in via Authentik). Je ziet enkel apps die iedereen mag openen en apps met een eigen login.",
+    "authentikError": "Authentik niet gelezen ({error}): Vault-X toont alles wat kan.",
+    "notLinked": "Je Vault-X-account hangt niet aan een Authentik-gebruiker (je logde niet in via Authentik). Je ziet enkel apps die iedereen mag openen en apps met een eigen login.",
     "empty": "Geen apps gevonden. Vraag een beheerder om je aan een organisatie of team toe te voegen.",
     "passwordInVault": "Wachtwoord in je kluis",
     "login": {
@@ -21,7 +21,7 @@
       },
       "unknown": {
         "label": "misschien",
-        "hint": "Authentik beslist; VaultX kan niet zeker zeggen of je binnenkomt."
+        "hint": "Authentik beslist; Vault-X kan niet zeker zeggen of je binnenkomt."
       }
     }
   },

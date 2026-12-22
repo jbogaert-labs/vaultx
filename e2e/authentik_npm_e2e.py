@@ -513,9 +513,9 @@ def main() -> None:
         mfa_flow = ak.c.post(
             "/flows/instances/",
             json={
-                "name": "VaultX e2e MFA",
+                "name": "Vault-X e2e MFA",
                 "slug": "vaultx-e2e-mfa",
-                "title": "VaultX e2e",
+                "title": "Vault-X e2e",
                 "designation": "authentication",
             },
         ).raise_for_status().json()

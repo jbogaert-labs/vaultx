@@ -441,6 +441,8 @@ def main() -> None:
             page.get_by_label("Herhaal master password").fill(PASSWORD)
             page.get_by_label("Ik begrijp").check()
             page.get_by_role("button", name="Kluis activeren").click()
+            # Activating opens the vault at once; lock it to go through unlocking below.
+            page.get_by_role("button", name="Vergrendelen", exact=True).click(timeout=30_000)
             expect(page.get_by_role("heading", name="Kluis ontgrendelen")).to_be_visible(timeout=30_000)
 
             step("Demokluis vullen (mappen, logins met TOTP, kaart, notitie)")

@@ -308,21 +308,21 @@ def main() -> None:
             )
             page.goto(f"{ui}/instellingen/integraties")
             group = page.locator("section.card").filter(
-                has=page.get_by_role("heading", name="Sync met media")
+                has=page.get_by_role("heading", name="Sync met HomeCloud-X")
             )
             card = page.locator("section.card").filter(
-                has=page.get_by_role("heading", name="Snapshots op media")
+                has=page.get_by_role("heading", name="Snapshots op HomeCloud-X")
             )
             expect(card).to_contain_text("Vul hierboven de URL", timeout=30_000)
             # Eerst weigert media (rechten op /data/vaultx): de fout staat meteen bij het
             # formulier én in de statuskaart, zonder herladen.
             media.fail = True
-            group.get_by_label("URL van media").fill(media.url)
-            group.get_by_label("Token van media").fill(MEDIA_TOKEN)
+            group.get_by_label("URL van HomeCloud-X").fill(media.url)
+            group.get_by_label("Token van HomeCloud-X").fill(MEDIA_TOKEN)
             group.get_by_label("Wachtzin voor de snapshot").fill(PASSPHRASE)
             group.get_by_role("button", name="Opslaan").click()
             expect(group).to_contain_text(
-                "De snapshot naar media lukte niet", timeout=60_000
+                "De snapshot naar HomeCloud-X lukte niet", timeout=60_000
             )
             expect(group).to_contain_text("HTTP 500")
             expect(card).to_contain_text("Laatste fout:", timeout=30_000)
@@ -332,10 +332,10 @@ def main() -> None:
             )
             # Media in orde: opnieuw Opslaan (token opnieuw getypt) en de snapshot staat er.
             media.fail = False
-            group.get_by_label("Token van media").fill(MEDIA_TOKEN)
+            group.get_by_label("Token van HomeCloud-X").fill(MEDIA_TOKEN)
             group.get_by_role("button", name="Opslaan").click()
-            expect(group).to_contain_text("staat op media", timeout=60_000)
-            expect(card).to_contain_text("1 snapshot(s) op media", timeout=30_000)
+            expect(group).to_contain_text("staat op HomeCloud-X", timeout=60_000)
+            expect(card).to_contain_text("1 snapshot(s) op HomeCloud-X", timeout=30_000)
             expect(card).to_contain_text("op tijd")
             expect(card).not_to_contain_text("Laatste fout:")
             # Backlog 105: per snapshot waarom hij blijft, en wat de laatste push opruimde.
@@ -344,7 +344,7 @@ def main() -> None:
             row = card.locator("details.media-snapshots tbody tr")
             expect(row).to_have_count(1)
             expect(row.locator(".badge")).to_have_text(["laatste", "week", "maand"])
-            expect(card.locator("details.media-snapshots")).to_contain_text("VaultX houdt de laatste 14")
+            expect(card.locator("details.media-snapshots")).to_contain_text("Vault-X houdt de laatste 14")
             # Backlog 125: de snapshot nu controleren (zoals media-verify) en het resultaat zien.
             verify = card.locator(".media-verify")
             expect(verify).to_contain_text("nooit gecontroleerd")
@@ -368,7 +368,7 @@ def main() -> None:
                 "snapshot niet versleuteld"
             )
             # Een VaultX met een kluis biedt geen terugzetten aan.
-            expect(card.get_by_text("Terugzetten in deze VaultX…")).to_have_count(0)
+            expect(card.get_by_text("Terugzetten in deze Vault-X…")).to_have_count(0)
             ctx.clear_cookies()
 
             step("Database wissen: VaultX B start leeg op dezelfde media")
@@ -381,10 +381,10 @@ def main() -> None:
             fake.next_claims = dict(admin_claims)
             page.goto(f"{ui}/auth/login?next=/instellingen/integraties")
             card = page.locator("section.card").filter(
-                has=page.get_by_role("heading", name="Snapshots op media")
+                has=page.get_by_role("heading", name="Snapshots op HomeCloud-X")
             )
             expect(card).to_be_visible(timeout=30_000)
-            card.get_by_text("Terugzetten in deze VaultX…").click()
+            card.get_by_text("Terugzetten in deze Vault-X…").click()
             restore = card.locator("details.media-restore")
             expect(restore.get_by_role("combobox", name="Snapshot")).to_have_value(
                 next(iter(media.snapshots))
@@ -456,7 +456,7 @@ def main() -> None:
             assert not errors, "\n".join(errors)
             browser.close()
         print(
-            "==> OK: snapshot van media teruggezet in een lege VaultX, kluis en notities open met hetzelfde master password"
+            "==> OK: snapshot van HomeCloud-X teruggezet in een lege Vault-X, kluis en notities open met hetzelfde master password"
         )
     finally:
         stop(backend)

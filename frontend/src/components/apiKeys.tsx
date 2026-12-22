@@ -2,7 +2,7 @@
 // Een sleutel kan enkel tellingen lezen: geen kluisitems, notities of links, en niets wijzigen.
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api } from "../api/client";
 import { formatDate, relative } from "../format";
 import { useT } from "../i18n";
@@ -42,6 +42,8 @@ export function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
   const [days, setDays] = useState("90");
   const [token, setToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Set on the first click itself: a second click before the button is disabled makes no second key.
+  const sending = useRef(false);
 
   const refresh = () => void qc.invalidateQueries({ queryKey: ["me", "api-keys"] });
   const add = useMutation({
@@ -52,6 +54,9 @@ export function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
       setCopied(false);
       setAdding(false);
       refresh();
+    },
+    onSettled: () => {
+      sending.current = false;
     },
   });
   const revoke = useMutation({ mutationFn: (id: string) => api.delete(`${BASE}/${id}`), onSuccess: refresh });
@@ -97,6 +102,8 @@ export function ApiKeys({ isAdmin }: { isAdmin: boolean }) {
           style={{ maxWidth: 520 }}
           onSubmit={(e) => {
             e.preventDefault();
+            if (sending.current) return;
+            sending.current = true;
             add.mutate();
           }}
         >

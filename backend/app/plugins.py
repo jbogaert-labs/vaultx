@@ -1,4 +1,4 @@
-"""Plugins: VaultX opgedeeld in onderdelen die een beheerder aan- of uitzet.
+"""Plugins: Vault-X opgedeeld in onderdelen die een beheerder aan- of uitzet.
 
 De kern (kluis, Bitwarden-compatibiliteit, lokale login, gebruikers, organisaties, audit,
 integraties) is altijd aan. Al de rest is een plugin: NPM, Authentik-automatisering, LDAP,
@@ -9,7 +9,7 @@ SSO-migratie, notities, links, Sends, noodtoegang, ... Elke plugin beschrijft hi
 - welke achtergrondtaken (die slaan hun ronde over),
 - welke integratie-instellingen (groepen op Instellingen > Integraties).
 
-Principes: standalone (alles in VaultX zelf in te stellen, nooit afhankelijk van
+Principes: standalone (alles in Vault-X zelf in te stellen, nooit afhankelijk van
 ClusterForge) en SSO is een toevoeging. Lokaal inloggen (e-mail + master password + MFA) zit
 daarom in de kern en hangt van geen enkele plugin af; ook met de Authentik-plugin uit blijft
 de knop "Inloggen via Authentik" werken zolang OIDC is ingesteld.
@@ -86,7 +86,7 @@ PLUGINS: tuple[Plugin, ...] = (
         (
             "Protect apps with Authentik, automatic login (OIDC per app), teams as Authentik groups, "
             "access requests, the Access matrix, who has no second factor, My apps and Authentik events. "
-            "Logging in to VaultX through Authentik does not depend on this plugin."
+            "Logging in to Vault-X through Authentik does not depend on this plugin."
         ),
         "integratie",
         pages=("/toegang", "/mijn-apps"),
@@ -108,11 +108,11 @@ PLUGINS: tuple[Plugin, ...] = (
         "uitnodigen",
         "Invite through Authentik",
         (
-            "Invite someone to a team or an organization: VaultX creates an invitation in Authentik "
+            "Invite someone to a team or an organization: Vault-X creates an invitation in Authentik "
             "(single use, with an expiry date). Whoever opens the link creates their own Authentik "
-            "account and is in the team's group right away. Needed: the VaultX enrollment flow in "
+            "account and is in the team's group right away. Needed: the Vault-X enrollment flow in "
             "Authentik (a blueprint you import once) and the role VaultX uitnodigen for the token. "
-            "VaultX shows the link once and never stores, logs or reports it."
+            "Vault-X shows the link once and never stores, logs or reports it."
         ),
         "integratie",
         requires=("authentik",),
@@ -155,7 +155,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "SSO overview",
         (
             "Menu SSO > Overview: all apps with their real state from Authentik (method, provider, "
-            "groups, does it work), the account VaultX Invuller fills in (also for apps without SSO, "
+            "groups, does it work), the account Vault-X Invuller fills in (also for apps without SSO, "
             "such as NPM) and the emergency login; change settings in Authentik with a preview first. "
             "Authentik does the SSO itself; nothing changes in the apps."
         ),
@@ -183,10 +183,10 @@ PLUGINS: tuple[Plugin, ...] = (
         "Notifications (ntfy)",
         (
             "Notifications to your phone through ntfy (your own server, set in Integrations; topic "
-            "vaultx by default): only VaultX's own functional notifications (logins from outside, new "
-            "devices, locked accounts, emergency access, leaked passwords, sync with media, SSO plugins, "
-            "apps no longer behind Authentik, full exports), each with a fixed problem ID and Resolved "
-            "with the same ID; infrastructure (service down, backups, certificates) is reported by "
+            "vaultx by default): only Vault-X's own functional notifications (logins from outside, new "
+            "devices, locked accounts, emergency access, leaked passwords, sync with HomeCloud-X, SSO "
+            "plugins, apps no longer behind Authentik, full exports), each with a fixed problem ID and "
+            "Resolved with the same ID; infrastructure (service down, backups, certificates) is reported by "
             "ClusterForge. A fixed priority table 1-5. The same notification at most once an hour, never "
             "secrets or personal data; ntfy being down delays nothing."
         ),
@@ -203,7 +203,7 @@ PLUGINS: tuple[Plugin, ...] = (
     ),
     Plugin(
         "invuller",
-        "VaultX Invuller",
+        "Vault-X Invuller",
         (
             "Unlock with Authentik on a linked device, insight into automatic filling and the Browser "
             "extensions menu (downloads for Chrome/Edge and Firefox, version per browser)."
@@ -220,8 +220,8 @@ PLUGINS: tuple[Plugin, ...] = (
         "app-installeren",
         "Install as an app",
         (
-            "The browser can install VaultX as an app (its own window and an icon on your home screen or "
-            "desktop), after logging in, from the browser's menu. On Android VaultX then appears under "
+            "The browser can install Vault-X as an app (its own window and an icon on your home screen or "
+            "desktop), after logging in, from the browser's menu. On Android Vault-X then appears under "
             "Share (with Links on): a shared page opens Add link in Links with the address and title "
             "already filled in (you save it yourself). No service worker: nothing is stored offline. Off "
             "= no longer installable; an installed app simply stays the web interface."
@@ -230,10 +230,10 @@ PLUGINS: tuple[Plugin, ...] = (
     ),
     Plugin(
         "vaultx-profiel",
-        "VaultX profile",
+        "Vault-X profile",
         (
-            "VaultX Invuller syncs your bookmarks (bar and folders) and the extension's settings between "
-            "your browsers, with VaultX as the source. End-to-end encrypted with your vault key; the "
+            "Vault-X Invuller syncs your bookmarks (bar and folders) and the extension's settings between "
+            "your browsers, with Vault-X as the source. End-to-end encrypted with your vault key; the "
             "server only sees an encrypted blob. The latest versions are kept so you can restore them. "
             "Switch it on per browser in the extension's window."
         ),
@@ -246,7 +246,7 @@ PLUGINS: tuple[Plugin, ...] = (
         (
             "Passkeys (FIDO2) that the Bitwarden apps store in your vault: show and delete them in the "
             "web vault, include them in the emergency kit, and sign in with a passkey from the vault "
-            "through VaultX Invuller. The key stays end-to-end encrypted; only the browser signs."
+            "through Vault-X Invuller. The key stays end-to-end encrypted; only the browser signs."
         ),
         "kluis",
     ),
@@ -267,7 +267,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "A Generate button next to Username in the web vault editor, like Bitwarden's username "
             "generator: a random word (with numbers), a plus-addressed e-mail (you+k3x9q2ma@domain) or a "
             "catch-all address (k3x9q2ma@yourdomain), with 8 random characters or the item's website in "
-            "it. Everything happens in the browser; VaultX sends nothing out and only your choice is "
+            "it. Everything happens in the browser; Vault-X sends nothing out and only your choice is "
             "kept in this browser. Off = a plain Username field."
         ),
         "kluis",
@@ -278,7 +278,7 @@ PLUGINS: tuple[Plugin, ...] = (
         (
             "Your own groups of domains or IP addresses that count as one site when filling, like "
             "Bitwarden's domain rules (for example example.com and 192.168.1.10): managed in My vault, "
-            "sent to the Bitwarden apps when they sync and used by VaultX Invuller. Off = no groups "
+            "sent to the Bitwarden apps when they sync and used by Vault-X Invuller. Off = no groups "
             "(they are kept)."
         ),
         "kluis",
@@ -322,7 +322,7 @@ PLUGINS: tuple[Plugin, ...] = (
         (
             "Single sign-on (SSO) in the Bitwarden apps: the extension, the desktop app, the CLI and the "
             "mobile apps sign in through Authentik instead of with the master password; then you unlock "
-            "the vault with your master password. Only for an Authentik account linked to a VaultX "
+            "the vault with your master password. Only for an Authentik account linked to a Vault-X "
             "account with a vault (never a new account); the vault's second step still applies. Nothing "
             "changes in Authentik. Off by default. Off = only e-mail and master password, as before "
             "(that keeps working with the plugin on too)."
@@ -339,7 +339,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "password. A device where you are already signed in (the web vault, the extension, the "
             "desktop app or your phone) shows the request with the device, IP address, time and "
             "fingerprint phrase, and approves or denies it. The user key goes encrypted to the new "
-            "device; VaultX never sees it. Valid for 15 minutes, usable once; the vault's second step "
+            "device; Vault-X never sees it. Valid for 15 minutes, usable once; the vault's second step "
             "still applies. Off by default. Off = the apps don't show the button."
         ),
         "kluis",
@@ -353,9 +353,9 @@ PLUGINS: tuple[Plugin, ...] = (
             "Like Log in with passkey in Bitwarden: a passkey with PRF (a YubiKey 5, Google Password "
             "Manager on Android, iCloud Keychain, Windows Hello on Windows 11) unlocks the web vault, "
             "Notes and the Configs vault without the master password. Linking asks for your master "
-            "password and, if it is on, the vault's second step; unlocking asks for your VaultX session "
+            "password and, if it is on, the vault's second step; unlocking asks for your Vault-X session "
             "and the passkey with a PIN or biometrics. The browser wraps the vault key with a secret "
-            "only the passkey knows; VaultX cannot open it. Only works on VaultX's domain name. Changing "
+            "only the passkey knows; Vault-X cannot open it. Only works on Vault-X's domain name. Changing "
             "the master password removes the passkeys. Off by default. Off = only the master password, "
             "as before (that always keeps working)."
         ),
@@ -405,7 +405,7 @@ PLUGINS: tuple[Plugin, ...] = (
         (
             "When you change your master password, also replace your vault's encryption key, like "
             "Bitwarden: the browser encrypts everything again (items, notes, Configs vault, Sends, "
-            "emergency access, ...) and VaultX replaces it in one go, with a backup for 7 days to undo "
+            "emergency access, ...) and Vault-X replaces it in one go, with a backup for 7 days to undo "
             "it. Off = only change the master password."
         ),
         "kluis",
@@ -427,9 +427,9 @@ PLUGINS: tuple[Plugin, ...] = (
         (
             "In the web vault under Health: logins without a TOTP key on a site that offers two-step "
             "login with an authenticator app, with a link to that site's guide (like Inactive two-step "
-            "login in Bitwarden). The list comes from 2FA Directory: VaultX fetches it at most once a "
-            "week, only when someone looks. Your browser compares it with your vault; VaultX doesn't see "
-            "which sites are in it. Off by default: on = VaultX asks 2FA Directory for the list itself."
+            "login in Bitwarden). The list comes from 2FA Directory: Vault-X fetches it at most once a "
+            "week, only when someone looks. Your browser compares it with your vault; Vault-X doesn't see "
+            "which sites are in it. Off by default: on = Vault-X asks 2FA Directory for the list itself."
         ),
         "kluis",
         default_enabled=False,
@@ -464,11 +464,11 @@ PLUGINS: tuple[Plugin, ...] = (
     ),
     Plugin(
         "obsidian-sync",
-        "Obsidian (VaultX Sync)",
+        "Obsidian (Vault-X Sync)",
         (
-            "Download the Obsidian plugin VaultX Sync (or the vaultx-notes command for a plain folder) "
+            "Download the Obsidian plugin Vault-X Sync (or the vaultx-notes command for a plain folder) "
             "and sync your notes end-to-end encrypted with an Obsidian vault. Off = the notes API no "
-            "longer accepts tokens from VaultX Sync or vaultx-notes."
+            "longer accepts tokens from Vault-X Sync or vaultx-notes."
         ),
         "kennis",
         requires=("notities",),
@@ -490,7 +490,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Obsidian Bases",
         (
             "Show Bases from Obsidian (```base blocks and embedded .base files) in Notes as a table, "
-            "read-only: filters, formulas, sorting, grouping and summaries. What VaultX doesn't know "
+            "read-only: filters, formulas, sorting, grouping and summaries. What Vault-X doesn't know "
             "(for example maps) is shown with an explanation. Off = you see the source or the attachment."
         ),
         "kennis",
@@ -516,7 +516,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "the readable version (title, text and images) on the server; the note itself stays "
             "encrypted. Links to other notes, attachments, properties and ||secret|| parts don't appear "
             "on the page. Updating keeps the same link; every link expires (after a day up to a year), "
-            "can be revoked and is recorded in the audit log; VaultX only stores a hash, so you see the "
+            "can be revoked and is recorded in the audit log; Vault-X only stores a hash, so you see the "
             "link once. Search engines don't index the page. Off by default: on = anyone with such a "
             "link can read that note."
         ),
@@ -530,8 +530,8 @@ PLUGINS: tuple[Plugin, ...] = (
         "Daily note",
         (
             "Like Daily notes in Obsidian: Today in Notes opens today's note or creates it from a "
-            "template, in a folder and with a name (format) of your choice. VaultX uses the same "
-            "settings file as Obsidian (.obsidian/daily-notes.json, encrypted), so VaultX, VaultX Sync "
+            "template, in a folder and with a name (format) of your choice. Vault-X uses the same "
+            "settings file as Obsidian (.obsidian/daily-notes.json, encrypted), so Vault-X, Vault-X Sync "
             "and Obsidian create the same note. Calendar shows a month with a dot on every day that has "
             "a daily note, like the Calendar plugin. Off = no Today button and no calendar."
         ),
@@ -543,7 +543,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Obsidian Kanban",
         (
             "Show Kanban boards from Obsidian (a note with kanban-plugin in its properties) in Notes as "
-            "a board: drag, tick off, add, edit and archive cards. VaultX writes back the same Markdown "
+            "a board: drag, tick off, add, edit and archive cards. Vault-X writes back the same Markdown "
             "as the Kanban plugin, so Obsidian opens the board unchanged. Off = you see the Markdown, as "
             "in Obsidian without the plugin."
         ),
@@ -567,7 +567,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "links",
         "Links",
         "Bookmarks and archive like Linkwarden (collections, tags, readable version, import), and "
-        "saving pages from VaultX Invuller (context menu or popup).",
+        "saving pages from Vault-X Invuller (context menu or popup).",
         "kennis",
         pages=("/links",),
     ),
@@ -575,12 +575,12 @@ PLUGINS: tuple[Plugin, ...] = (
         "links-rss",
         "RSS feeds in Links",
         (
-            "Follow RSS and Atom feeds like in Linkwarden: one or more feeds per collection. VaultX "
+            "Follow RSS and Atom feeds like in Linkwarden: one or more feeds per collection. Vault-X "
             "fetches them every hour and adds new items as links tagged rss in that collection, with the "
             "text from the feed to search in (the 5 newest right away when you follow). Import feeds as "
             "OPML (folders become subcollections) and export them. Only public addresses or your own "
             "apps from NPM; an administrator may also follow a feed on the LAN. Off by default: on = "
-            "VaultX fetches those feeds itself."
+            "Vault-X fetches those feeds itself."
         ),
         "kennis",
         requires=("links",),
@@ -597,7 +597,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "the Links search also finds words from that text. At most 2 MB per page. You choose whether "
             "new links are saved automatically (also for links from RSS feeds). Only public addresses or "
             "your own apps from NPM; an administrator may also save a page on the LAN. Off by default: "
-            "on = VaultX fetches those pages itself."
+            "on = Vault-X fetches those pages itself."
         ),
         "kennis",
         requires=("links",),
@@ -608,12 +608,12 @@ PLUGINS: tuple[Plugin, ...] = (
         "links-controle",
         "Find broken links",
         (
-            "Once a week VaultX checks whether every link still answers, with the same secured fetch as "
+            "Once a week Vault-X checks whether every link still answers, with the same secured fetch as "
             "the readable copy, and shows the Broken filter in Links: HTTP 404 or 410, a host that "
             "doesn't exist, or unreachable three times in a row (after a failed attempt, again the next "
             "day). Nothing is deleted automatically; Check again works per link. Only public addresses "
             "or your own apps from NPM; an administrator's link may also point to the LAN. Off by "
-            "default: on = VaultX visits every link itself, and those sites see the IP address of VaultX."
+            "default: on = Vault-X visits every link itself, and those sites see the IP address of Vault-X."
         ),
         "kennis",
         requires=("links",),
@@ -627,7 +627,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "Highlight text in the readable copy of a link, like the highlights in Linkwarden: select a "
             "part, pick a color and add a note. A list per link, and Highlights in the Links sidebar "
             "searches all highlights. Works with the readable copies from a Linkwarden import or from "
-            "the plugin links-archief. Everything stays in VaultX. Off = no highlights shown or made "
+            "the plugin links-archief. Everything stays in Vault-X. Off = no highlights shown or made "
             "(what you highlighted is kept)."
         ),
         "kennis",
@@ -641,7 +641,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "tracking codes (utm_, fbclid, ...), www., a trailing / or the # part, and with http and "
             "https treated alike. Per group you choose which link to keep; Merge adds the tags, "
             "highlights and readable copies of the others and deletes them. Handy after a few imports. "
-            "Everything stays in VaultX."
+            "Everything stays in Vault-X."
         ),
         "kennis",
         requires=("links",),
@@ -651,10 +651,10 @@ PLUGINS: tuple[Plugin, ...] = (
         "Card view in Links",
         (
             "Links as cards instead of a list, like in Linkwarden: per link the preview image from a "
-            "Linkwarden import, or the image of the page (og:image) that VaultX keeps with a new "
+            "Linkwarden import, or the image of the page (og:image) that Vault-X keeps with a new "
             "readable copy when the plugin links-archief is on too: at most 512 KB, only PNG, JPEG or "
             "WebP, with the same secured fetch as the icons. Your browser remembers List or Cards. Off = "
-            "only the list, and VaultX fetches no images of pages."
+            "only the list, and Vault-X fetches no images of pages."
         ),
         "kennis",
         requires=("links",),
@@ -667,7 +667,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "address, like the uploaded files in Linkwarden: Add link > File, or drop the file on Links. "
             "The title opens the file in the browser. The browser sends it in chunks of 768 KB, so the "
             "default nginx limit is enough. The import from the Linkwarden database then also brings "
-            "uploaded files along. Everything stays in VaultX. Off = no new files; stored files stay."
+            "uploaded files along. Everything stays in Vault-X. Off = no new files; stored files stay."
         ),
         "kennis",
         requires=("links",),
@@ -679,7 +679,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "Put links on Read later, like Pocket and Wallabag: Reading list in the Links sidebar shows "
             "what you haven't read yet (latest added first), and Read what you already read. A link is "
             "also marked read when you read its readable copy to the end. Also in Select, Add link and "
-            "Export. Everything stays in VaultX. Off = no reading list (what is on it is kept)."
+            "Export. Everything stays in Vault-X. Off = no reading list (what is on it is kept)."
         ),
         "kennis",
         requires=("links",),
@@ -688,11 +688,11 @@ PLUGINS: tuple[Plugin, ...] = (
         "links-bladwijzerbalk",
         "Bookmarks bar in Links",
         (
-            "VaultX Invuller keeps your browser's bookmarks bar in sync with a collection in Links, both "
+            "Vault-X Invuller keeps your browser's bookmarks bar in sync with a collection in Links, both "
             "ways: a folder on the bar is a subcollection, a bookmark a link, in the same order. What you"
             " add, rename, move or delete on the bar is in Links within a minute, and what you change in "
             "Links is on the bar of every browser at its next round. Tags, readable copies and highlights"
-            " stay with a link. Switch it on per browser in the extension's window. Unlike the VaultX "
+            " stay with a link. Switch it on per browser in the extension's window. Unlike the Vault-X "
             "profile, the bar is not end-to-end encrypted: like the rest of Links, the server can read "
             "the addresses."
         ),
@@ -719,12 +719,12 @@ PLUGINS: tuple[Plugin, ...] = (
         "Linkwarden extension",
         (
             "Save to Links with the official Linkwarden browser extension (Chrome, Edge, Firefox, "
-            "Safari): in the extension choose the API Key method, with your VaultX address followed by "
-            "/api/linkwarden and a key you create in Links > Linkwarden extension. VaultX speaks the "
+            "Safari): in the extension choose the API Key method, with your Vault-X address followed by "
+            "/api/linkwarden and a key you create in Links > Linkwarden extension. Vault-X speaks the "
             "part of the Linkwarden API the extension uses: choose collections and tags, save a page "
             "(also all tabs or through the right-click menu), see whether a page is already saved and "
             "upload a screenshot. A key only works for that, expires and can be revoked. The Linkwarden "
-            "mobile app is experimental: it doesn't work with VaultX yet. Off by default: on = a new way "
+            "mobile app is experimental: it doesn't work with Vault-X yet. Off by default: on = a new way "
             "to write to Links with a key."
         ),
         "kennis",
@@ -740,7 +740,7 @@ PLUGINS: tuple[Plugin, ...] = (
             "whoever has the link sees, without logging in, the titles, addresses, descriptions and tags "
             "of its links (and, if you choose, those of the subcollections). No readable copies, no text "
             "of the pages and not who shared it. Every link expires (after a day up to a year), can be "
-            "revoked and is recorded in the audit log; VaultX only stores a hash, so you see the link "
+            "revoked and is recorded in the audit log; Vault-X only stores a hash, so you see the link "
             "once. Search engines don't index the page. Off by default: on = anyone with such a link can "
             "read that collection."
         ),
@@ -764,15 +764,15 @@ PLUGINS: tuple[Plugin, ...] = (
     ),
     Plugin(
         "media-sync",
-        "Sync with media",
+        "Sync with HomeCloud-X",
         (
-            "Now and then an encrypted, read-only snapshot of vaults and notes to media; with a viewer "
-            "and restore if VaultX is broken."
+            "Now and then an encrypted, read-only snapshot of vaults and notes to HomeCloud-X; with a viewer "
+            "and restore if Vault-X is broken."
         ),
         "beheer",
         starts_with=("media",),
         integration_groups=("media",),
-        background=("snapshot to media",),
+        background=("snapshot to HomeCloud-X",),
         env=(
             "media_sync_url",
             "media_sync_token",
@@ -790,7 +790,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "Expiry overview",
         (
             "Everything that expires on one page: certificates (NPM and Authentik), the Authentik token "
-            "of VaultX, API keys and vault items with an expiry date (field vx:expires or vx:verloopt, or a "
+            "of Vault-X, API keys and vault items with an expiry date (field vx:expires or vx:verloopt, or a "
             "card). "
             "Reminders 30, 7 and 1 day ahead through ntfy, and Resolved once it is renewed (certificates "
             "are reported by ClusterForge). Of vault items the server only knows the id and the date."
@@ -817,12 +817,12 @@ PLUGINS: tuple[Plugin, ...] = (
         "updates",
         "Newer version",
         (
-            "On System status: is there a newer VaultX on GitHub than what runs here? With the PRs it "
+            "On System status: is there a newer Vault-X on GitHub than what runs here? With the PRs it "
             "brings (from CHANGELOG.md on GitHub), their migrations and what to do on update, and the "
             "commit to set in ClusterForge. Also which version of Authentik and Nginx Proxy Manager runs "
             "and whether there is a newer one (Authentik says so itself, otherwise the latest release on "
             "GitHub). Only when an administrator looks, remembered for an hour; GitHub down = nothing "
-            "wrong. Off by default: on = VaultX asks GitHub, without sending anything along."
+            "wrong. Off by default: on = Vault-X asks GitHub, without sending anything along."
         ),
         "beheer",
         requires=("systeemstatus",),
@@ -857,7 +857,7 @@ PLUGINS: tuple[Plugin, ...] = (
         "crashrapporten",
         "Crash reports",
         (
-            "Errors VaultX did not catch, in the server (a 500 in the API) and in the browser, on About & "
+            "Errors Vault-X did not catch, in the server (a 500 in the API) and in the browser, on About & "
             "updates: how often, where and the stack, to export or report as a bug on GitHub. No request "
             "bodies, cookies, headers or query strings; text that looks like an e-mail address, token or "
             "key is removed before it is stored. At most 500 reports. Off: nothing is recorded."

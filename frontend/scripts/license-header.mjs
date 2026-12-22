@@ -1,5 +1,5 @@
 // Licentiekop bovenaan de losse downloads (GNU AGPL-3.0, ook voor de extensies en de
-// clients): VaultX Sync (main.js), vaultx-notes.mjs en vaultx-ssh-agent.mjs zeggen zelf onder welke
+// clients): Vault-X Sync (main.js), vaultx-notes.mjs en vaultx-ssh-agent.mjs zeggen zelf onder welke
 // licentie ze vallen en waar de bron en de volledige tekst staan, en welke npm-pakketten mee in het
 // bestand zitten, met hun licentie en copyrightregel (MIT vraagt dat die meegaat). De minifier van
 // Vite haalt /*! … */-commentaar weg, ook dat van de pakketten zelf; daarom zet vite.config.ts deze
@@ -38,7 +38,7 @@ export function bundledPackages(moduleIds) {
 /** De kop als /*! … *\/-commentaar, zonder regeleinde op het einde (de bundler zet er een). */
 export function licenseHeader(title, moduleIds = []) {
   const lines = [
-    `${title}: part of VaultX.`,
+    `${title}: part of Vault-X.`,
     "SPDX-License-Identifier: AGPL-3.0-only",
     `Source code and full license text: ${REPO}`,
   ];

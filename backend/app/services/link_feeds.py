@@ -281,7 +281,7 @@ def _atom(root: ET.Element, url: str) -> ParsedFeed:
 def parse_feed(data: bytes, url: str) -> ParsedFeed:
     """RSS 2.0 (en 0.9x), RSS 1.0 (RDF) of Atom 1.0. Items met de nieuwste eerst."""
     if _ENTITY.search(data):
-        raise FeedError(_("the feed defines its own XML entities; VaultX doesn't read those"))
+        raise FeedError(_("the feed defines its own XML entities; Vault-X doesn't read those"))
     try:
         root = ET.fromstring(data)  # noqa: S314 - geen entiteiten (hierboven), expat haalt niets op
     except ET.ParseError:
@@ -355,7 +355,7 @@ async def fetch_feed(url: str, allow_private: Callable[[str], bool]) -> tuple[by
             resp, body, final = await icons.get_limited(client, url, MAX_FEED_BYTES + 1)
     except icons.BlockedAddress:
         raise FeedError(
-            _("VaultX doesn't fetch this address: only public addresses or your own apps from NPM")
+            _("Vault-X doesn't fetch this address: only public addresses or your own apps from NPM")
         ) from None
     except httpx.TooManyRedirects:
         raise FeedError(_("too many redirects")) from None

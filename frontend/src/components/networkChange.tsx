@@ -92,43 +92,45 @@ export function NetworkChangeCard({ base, onDone }: { base: string; onDone: () =
           {scan.moves.length === 0 ? (
             <p className="small">{t("npmUi.networkChange.noForwardAddressesFoundIn")} {scan.old} {t("npmUi.networkChange.text")}</p>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th><span className="sr-only">{t("npmUi.networkChange.actions")}</span></th>
-                  <th>Object</th>
-                  <th>{t("npmUi.networkChange.change")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {scan.moves.map((m) => (
-                  <tr key={key(m)}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={picked.has(key(m))}
-                        onChange={(e) => {
-                          const next = new Set(picked);
-                          if (e.target.checked) next.add(key(m));
-                          else next.delete(key(m));
-                          setPicked(next);
-                        }}
-                      />
-                    </td>
-                    <td>
-                      {m.label} <span className="small muted">({KIND[m.kind]})</span>
-                    </td>
-                    <td className="small">
-                      {m.changes.map((c) => (
-                        <div key={c.where}>
-                          {c.where}: <span className="mono">{c.from}</span> → <span className="mono">{c.to}</span>
-                        </div>
-                      ))}
-                    </td>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><span className="sr-only">{t("npmUi.networkChange.actions")}</span></th>
+                    <th>Object</th>
+                    <th>{t("npmUi.networkChange.change")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {scan.moves.map((m) => (
+                    <tr key={key(m)}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={picked.has(key(m))}
+                          onChange={(e) => {
+                            const next = new Set(picked);
+                            if (e.target.checked) next.add(key(m));
+                            else next.delete(key(m));
+                            setPicked(next);
+                          }}
+                        />
+                      </td>
+                      <td>
+                        {m.label} <span className="small muted">({KIND[m.kind]})</span>
+                      </td>
+                      <td className="small">
+                        {m.changes.map((c) => (
+                          <div key={c.where}>
+                            {c.where}: <span className="mono">{c.from}</span> → <span className="mono">{c.to}</span>
+                          </div>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
           {scan.hints.length > 0 && (
             <div className="warn-box small">

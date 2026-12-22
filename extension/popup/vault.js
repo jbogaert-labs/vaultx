@@ -130,8 +130,8 @@
         parts.push(h("ul", { class: "items" }, all.slice(0, shown).map((i) => row(i, vault))));
         if (all.length > shown) parts.push(more(all.length - shown));
       }
-      if (f.trash && all.length) parts.push(h("p", { class: "muted small pad-x" }, t("Items in de prullenbak vult VaultX niet in. Zet ze terug of verwijder ze definitief in het item.")));
-      if (f.archive && !f.trash && all.length) parts.push(h("p", { class: "muted small pad-x" }, t("Gearchiveerde items vult VaultX niet in. Uit het archief halen doe je in een Bitwarden-app of in de webkluis.")));
+      if (f.trash && all.length) parts.push(h("p", { class: "muted small pad-x" }, t("Items in de prullenbak vult Vault-X niet in. Zet ze terug of verwijder ze definitief in het item.")));
+      if (f.archive && !f.trash && all.length) parts.push(h("p", { class: "muted small pad-x" }, t("Gearchiveerde items vult Vault-X niet in. Uit het archief halen doe je in een Bitwarden-app of in de webkluis.")));
       const live = vault.items.filter((i) => !i.deleted).length;
       parts.push(h("p", { class: "muted small pad-x footer-line" }, `${tn(live, "{n} item", "{n} items")} · ${t("gesynchroniseerd {when}", { when: VXP.ago(vault.syncedAt) })}`));
       list.replaceChildren(...parts);

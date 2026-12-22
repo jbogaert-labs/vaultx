@@ -5,12 +5,12 @@
   },
   "mediaFirstPush": {
     "viewStatus": "Status bekijken",
-    "sendingASnapshotTo": "Meteen een snapshot naar media sturen…",
+    "sendingASnapshotTo": "Meteen een snapshot naar HomeCloud-X sturen…",
     "done": "gelukt",
     "snapshot": "Snapshot",
-    "isOnMedia": "({sizeText}) staat op media.",
+    "isOnMedia": "({sizeText}) staat op HomeCloud-X.",
     "failed": "mislukt",
-    "theSnapshotToMedia": "De snapshot naar media lukte niet. Controleer URL, token en wachtzin, en aan de kant van media de rechten op de map."
+    "theSnapshotToMedia": "De snapshot naar HomeCloud-X lukte niet. Controleer URL, token en wachtzin, en aan de kant van HomeCloud-X de rechten op de map."
   },
   "groupCard": {
     "backTo": "Terug naar {env_name}",
@@ -32,7 +32,7 @@
     "readAgainNow": "Nu opnieuw uitlezen"
   },
   "npmCard": {
-    "vaultxReadsTheProxy": "VaultX leest de proxy hosts uit NPM voor de catalogus en de SSO-migratie, en zet er op jouw vraag Authentik-bescherming op. Het wachtwoord staat versleuteld in de database; instellingen per koppeling wijzig je op de pagina van de koppeling.",
+    "vaultxReadsTheProxy": "Vault-X leest de proxy hosts uit NPM voor de catalogus en de SSO-migratie, en zet er op jouw vraag Authentik-bescherming op. Het wachtwoord staat versleuteld in de database; instellingen per koppeling wijzig je op de pagina van de koppeling.",
     "noNpmConnectionYet": "Nog geen NPM-koppeling.",
     "connection": "Koppeling",
     "adminUrl": "Beheer-URL",
@@ -49,11 +49,11 @@
     "checkTooOld": "controle te oud",
     "snapshotWorks": "snapshot werkt",
     "check": "Controle:",
-    "vaultxHasntFetchedAnd": "VaultX heeft nog geen snapshot van media gehaald en geopend.",
+    "vaultxHasntFetchedAnd": "Vault-X heeft nog geen snapshot van HomeCloud-X gehaald en geopend.",
     "lastCheck": "laatste controle {date}.",
     "isTheTimer": "Draait de timer",
     "stillRunning": "nog?",
-    "aCheckFetchesThe": "Een controle haalt de nieuwste snapshot van media, opent hem met de wachtzin en legt de aantallen naast deze VaultX. Er verandert niets.",
+    "aCheckFetchesThe": "Een controle haalt de nieuwste snapshot van HomeCloud-X, opent hem met de wachtzin en legt de aantallen naast deze Vault-X. Er verandert niets.",
     "outcomeOfTheCheck": "Uitkomst van de controle",
     "attention": "let op",
     "checking": "Bezig met controleren…",
@@ -70,16 +70,16 @@
     "lastError": "Laatste fout: {last_error}"
   },
   "pruneText": {
-    "nothingPrunedAtThe": "Bij de laatste push niets opgeruimd: media kent DELETE /snapshots/{id} nog niet.",
+    "nothingPrunedAtThe": "Bij de laatste push niets opgeruimd: HomeCloud-X kent DELETE /snapshots/{id} nog niet.",
     "pruningAtTheLast": "Opruimen bij de laatste push mislukt: {prune_error}",
     "nothingNeededPruningAt": "Bij de laatste push hoefde er niets opgeruimd te worden.",
     "fromTo": " (van {snapshotWhen} tot {snapshotWhen2})",
     "prunedAtTheLast": "Bij de laatste push opgeruimd: {pruned} oudere snapshot(s){span}."
   },
   "mediaSnapshots": {
-    "snapshotSOnMedia": "{total} snapshot(s) op media, nieuwste {value}",
-    "pruningIsOffVaultx": "Opruimen staat uit (VAULTX_MEDIA_SYNC_KEEP_LAST=0): alles blijft op media.",
-    "vaultxKeepsTheLast": "VaultX houdt de laatste {keep_last}, de nieuwste van elke week ({weekly} weken) en van elke maand ({monthly} maanden). De rest gaat weg bij de volgende push.",
+    "snapshotSOnMedia": "{total} snapshot(s) op HomeCloud-X, nieuwste {value}",
+    "pruningIsOffVaultx": "Opruimen staat uit (VAULTX_MEDIA_SYNC_KEEP_LAST=0): alles blijft op HomeCloud-X.",
+    "vaultxKeepsTheLast": "Vault-X houdt de laatste {keep_last}, de nieuwste van elke week ({weekly} weken) en van elke maand ({monthly} maanden). De rest gaat weg bij de volgende push.",
     "snapshot": "Snapshot",
     "size": "Grootte",
     "keptAs": "Bewaard als",
@@ -91,23 +91,23 @@
     "vaultSItemS": "{vault_accounts} kluis(en), {vault_ciphers} item(s), {vault_notes} notitie(s). Log opnieuw in op je kluis met je master password."
   },
   "mediaRestore": {
-    "restoreIntoThisVaultx": "Terugzetten in deze VaultX…",
-    "thisVaultxDoesntHave": "Deze VaultX heeft nog geen enkele kluis, dus je kan hier een snapshot van media terugzetten. Je opent daarna alles met hetzelfde master password als voordien.",
+    "restoreIntoThisVaultx": "Terugzetten in deze Vault-X…",
+    "thisVaultxDoesntHave": "Deze Vault-X heeft nog geen enkele kluis, dus je kan hier een snapshot van HomeCloud-X terugzetten. Je opent daarna alles met hetzelfde master password als voordien.",
     "snapshot": "Snapshot",
     "kb": "{id} ({round} kB)",
     "fetchingTheSnapshotHeader": "Kop van de snapshot ophalen…",
     "madeOn": "Gemaakt {date} op",
-    "vaultxSchema": "(VaultX {vaultx_version}, schema",
+    "vaultxSchema": "(Vault-X {vaultx_version}, schema",
     "vaultSItemS": "): {users} kluis(en), {items} item(s), {notes} notitie(s).",
     "thisSnapshotHasDatabase": "Deze snapshot heeft databaseschema",
-    "thisVaultx": ", deze VaultX",
-    "firstDeployVaultxVersion": ". Zet eerst met ClusterForge de VaultX-versie {vaultx_version} neer en zet dan terug.",
+    "thisVaultx": ", deze Vault-X",
+    "firstDeployVaultxVersion": ". Zet eerst met ClusterForge de Vault-X-versie {vaultx_version} neer en zet dan terug.",
     "typeTerugzettenToConfirm": "Typ TERUGZETTEN om te bevestigen",
     "restore": "Terugzetten"
   },
   "mediaSyncCard": {
-    "snapshotsOnMedia": "Snapshots op media",
-    "fillInTheUrl": "Vul hierboven de URL, het token en de wachtzin in om snapshots naar media te sturen.",
+    "snapshotsOnMedia": "Snapshots op HomeCloud-X",
+    "fillInTheUrl": "Vul hierboven de URL, het token en de wachtzin in om snapshots naar HomeCloud-X te sturen.",
     "lastTime": "Laatste keer: {date}",
     "done": "gelukt",
     "failed": "mislukt",
@@ -115,19 +115,19 @@
     "automaticallyEveryHours": "Automatisch om de {interval_hours} uur.",
     "onlyWithTheButton": "Enkel met de knop.",
     "snapshot": "Snapshot",
-    "isOnMedia": "({sizeText}) staat op media.",
-    "sendToMediaNow": "Nu naar media sturen",
+    "isOnMedia": "({sizeText}) staat op HomeCloud-X.",
+    "sendToMediaNow": "Nu naar HomeCloud-X sturen",
     "downloadTheViewer": "Viewer downloaden",
-    "lostVaultxCompletelySteps": "VaultX helemaal kwijt? Stappen om alles terug te zetten:"
+    "lostVaultxCompletelySteps": "Vault-X helemaal kwijt? Stappen om alles terug te zetten:"
   },
   "integrationsPage": {
     "integrations": "Integraties",
-    "connectionsBetweenVaultxAnd": "Koppelingen van VaultX met andere diensten. Wat je hier instelt, staat versleuteld in de database en geldt meteen op alle nodes; zonder waarde hier geldt de env-variabele.",
+    "connectionsBetweenVaultxAnd": "Koppelingen van Vault-X met andere diensten. Wat je hier instelt, staat versleuteld in de database en geldt meteen op alle nodes; zonder waarde hier geldt de env-variabele.",
     "otherConnections": "Andere koppelingen",
     "clusterforgeAndDashboardsUse": "ClusterForge en dashboards gebruiken een API-sleutel die je maakt op je eigen accountpagina (klik op je naam linksonder)."
   },
   "source": {
-    "vaultx": "ingesteld in VaultX",
+    "vaultx": "ingesteld in Vault-X",
     "env": "uit env-variabele",
     "leeg": "niet ingesteld",
     "onleesbaar": "niet te lezen, vul opnieuw in"
@@ -137,9 +137,9 @@
     "sendTest": "Testmelding sturen"
   },
   "intro": {
-    "authentik": "VaultX praat met de API van Authentik voor de SSO-migratie, Beschermen met Authentik, de LDAP-outpost en de groepen. Inloggen met Authentik (OIDC) staat hier los van.",
-    "login": "Authentik is een toevoeging: een Authentik-account koppel je altijd zelf aan een bestaand VaultX-account (gebruikersmenu > Authentik-accounts). Enkel de allereerste gebruiker van een lege VaultX komt er vanzelf.",
-    "ntfy": "VaultX stuurt meldingen naar je gsm: logins van buitenaf, nieuwe toestellen, vergrendelde accounts, noodtoegang, back-ups en alles wat op het dashboard als waarschuwing staat, met Opgelost als het weg is. Hoogstens één keer per uur dezelfde melding, nooit geheimen of namen. Zonder token staat melden uit; ClusterForge zet NTFY_URL, NTFY_TOKEN en NTFY_TOPIC.",
+    "authentik": "Vault-X praat met de API van Authentik voor de SSO-migratie, Beschermen met Authentik, de LDAP-outpost en de groepen. Inloggen met Authentik (OIDC) staat hier los van.",
+    "login": "Authentik is een toevoeging: een Authentik-account koppel je altijd zelf aan een bestaand Vault-X-account (gebruikersmenu > Authentik-accounts). Enkel de allereerste gebruiker van een lege Vault-X komt er vanzelf.",
+    "ntfy": "Vault-X stuurt meldingen naar je gsm: logins van buitenaf, nieuwe toestellen, vergrendelde accounts, noodtoegang, back-ups en alles wat op het dashboard als waarschuwing staat, met Opgelost als het weg is. Hoogstens één keer per uur dezelfde melding, nooit geheimen of namen. Zonder token staat melden uit; ClusterForge zet NTFY_URL, NTFY_TOKEN en NTFY_TOPIC.",
     "push": "De Bitwarden-app op iPhone en Android hoort een wijziging enkel via een pushmelding van Apple of Google, over de relay van Bitwarden. Vraag gratis een installatie-id en -sleutel aan op bitwarden.com/host en kies hier dezelfde regio (Data Region). Test en bewaar ze, en log daarna op je gsm uit en opnieuw in in de Bitwarden-app. Naar Bitwarden gaan enkel willekeurige id's, het pushtoken van de app en het soort wijziging, nooit inhoud, namen of e-mailadressen."
   },
   "kept": {
@@ -155,7 +155,7 @@
     "ntfy": "Meldingen (ntfy)",
     "hibp": "Have I Been Pwned",
     "push": "Pushmeldingen op gsm (Bitwarden-relay)",
-    "media": "Sync met media",
+    "media": "Sync met HomeCloud-X",
     "over": "Over & updates",
     "taal": "Taal"
   },
@@ -177,7 +177,7 @@
     },
     "oidc_new_accounts": {
       "label": "Nieuwe accounts via Authentik toestaan",
-      "help": "Uit (aanbevolen): een onbekend Authentik-account kan enkel koppelen aan een bestaand account; nieuwe accounts maakt een beheerder aan. Aan: het keuzescherm biedt ook 'Nieuw VaultX-account'."
+      "help": "Uit (aanbevolen): een onbekend Authentik-account kan enkel koppelen aan een bestaand account; nieuwe accounts maakt een beheerder aan. Aan: het keuzescherm biedt ook 'Nieuw Vault-X-account'."
     },
     "ntfy_url": {
       "label": "Server",
@@ -208,7 +208,7 @@
     },
     "ntfy_infra": {
       "label": "Ook infra melden (zonder ClusterForge)",
-      "help": "Uit (aanbevolen): dienst plat, back-ups, certificaten van hosts en de LDAP-outpost meldt ClusterForge. Enkel aanzetten als VaultX zonder ClusterForge draait."
+      "help": "Uit (aanbevolen): dienst plat, back-ups, certificaten van hosts en de LDAP-outpost meldt ClusterForge. Enkel aanzetten als Vault-X zonder ClusterForge draait."
     },
     "hibp_enabled": {
       "label": "Gelekte wachtwoorden opzoeken",
@@ -231,16 +231,16 @@
       "help": "Hoort bij die installatie-id. Zonder id en sleutel gaat er niets naar Bitwarden."
     },
     "media_sync_url": {
-      "label": "URL van media",
-      "help": "Bv. https://media.example.com. VaultX zet daar af en toe een versleutelde, alleen-lezen snapshot van je kluizen en notities (docs/media-sync.md)."
+      "label": "URL van HomeCloud-X",
+      "help": "Bv. https://media.example.com. Vault-X zet daar af en toe een versleutelde, alleen-lezen snapshot van je kluizen en notities (docs/media-sync.md)."
     },
     "media_sync_token": {
-      "label": "Token van media",
-      "help": "Aangemaakt in media voor VaultX."
+      "label": "Token van HomeCloud-X",
+      "help": "Aangemaakt in HomeCloud-X voor Vault-X."
     },
     "media_sync_passphrase": {
       "label": "Wachtzin voor de snapshot",
-      "help": "Versleutelt de hele snapshot (bovenop de kluisversleuteling). Bewaar ze ook buiten VaultX (bv. in je noodkit): zonder kan niemand de snapshot openen, ook jij niet."
+      "help": "Versleutelt de hele snapshot (bovenop de kluisversleuteling). Bewaar ze ook buiten Vault-X (bv. in je noodkit): zonder kan niemand de snapshot openen, ook jij niet."
     },
     "default_locale": {
       "label": "Standaardtaal",
@@ -248,7 +248,7 @@
     },
     "releases_url": {
       "label": "Releases op GitHub",
-      "help": "De repo waar de releases van VaultX staan, bv. https://github.com/<organisatie>/vaultx. Over & updates vraagt er enkel naar als een beheerder op Controleren klikt. Leeg = VAULTX_UPDATES_REPO."
+      "help": "De repo waar de releases van Vault-X staan, bv. https://github.com/<organisatie>/vaultx. Over & updates vraagt er enkel naar als een beheerder op Controleren klikt. Leeg = VAULTX_UPDATES_REPO."
     },
     "docs_url": {
       "label": "Documentatie",

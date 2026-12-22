@@ -1,10 +1,10 @@
 """Beveiligingssleutels en passkeys (WebAuthn/FIDO2) als tweede stap.
 
 Gebruikt voor de kluis (Bitwarden-provider 7 "FIDO2 WebAuthn": extensies, apps en de
-webkluis) en voor het VaultX-wachtwoordlogin. Een YubiKey, een andere FIDO2-sleutel of
+webkluis) en voor het Vault-X-wachtwoordlogin. Een YubiKey, een andere FIDO2-sleutel of
 een passkey (Windows Hello, telefoon, Bitwarden ...) werkt allemaal op dezelfde manier.
 
-Challenges zijn zelfdragend: tijdstip + willekeur + HMAC over gebruiker en doel. VaultX
+Challenges zijn zelfdragend: tijdstip + willekeur + HMAC over gebruiker en doel. Vault-X
 hoeft ze dus niet op te slaan, en twee apparaten die tegelijk inloggen zitten elkaar
 niet in de weg. Een challenge geldt vijf minuten en wordt na gebruik geweigerd: per
 gebruiker en doel moet elke geslaagde challenge nieuwer zijn dan de vorige.
@@ -69,7 +69,7 @@ class WebAuthnError(Exception):
 
 
 def rp_id(settings: Settings) -> str | None:
-    """Domeinnaam waaraan de sleutels hangen, of None als VaultX enkel een IP-adres heeft."""
+    """Domeinnaam waaraan de sleutels hangen, of None als Vault-X enkel een IP-adres heeft."""
     host = (settings.webauthn_rp_id or urlsplit(settings.public_url).hostname or "").strip().lower()
     if not host:
         return None
@@ -81,7 +81,7 @@ def rp_id(settings: Settings) -> str | None:
 
 
 def expected_origins(settings: Settings, rp: str) -> list[str]:
-    """Adressen van VaultX waarop een sleutel mag gebruikt worden: die met de RP ID als host
+    """Adressen van Vault-X waarop een sleutel mag gebruikt worden: die met de RP ID als host
     of als hoger domein (vaultx.example.com met RP ID example.com)."""
     out = []
     for origin in sorted(settings.allowed_origins):
@@ -110,7 +110,7 @@ def new_challenge(settings: Settings, user_id: UUID, purpose: str) -> bytes:
 
 
 def check_challenge(settings: Settings, user_id: UUID, purpose: str, challenge: bytes) -> int:
-    """Controleert een challenge die VaultX zelf uitgaf; geeft het tijdstip (ms) terug."""
+    """Controleert een challenge die Vault-X zelf uitgaf; geeft het tijdstip (ms) terug."""
     if len(challenge) != 24 + _MAC_BYTES:
         raise WebAuthnError(_("Invalid challenge. Try again."))
     body, mac = challenge[:24], challenge[24:]
@@ -193,7 +193,7 @@ class WebAuthnService:
             raise WebAuthnError(
                 _(
                     "Security keys only work on a domain name. Set VAULTX_PUBLIC_URL to the https "
-                    "address of VaultX (e.g. https://vaultx.example.com)."
+                    "address of Vault-X (e.g. https://vaultx.example.com)."
                 )
             )
         return rp
@@ -219,7 +219,7 @@ class WebAuthnService:
             raise WebAuthnError(_("You can link at most {MAX_KEYS} keys.", MAX_KEYS=MAX_KEYS))
         options = generate_registration_options(
             rp_id=rp,
-            rp_name="VaultX",
+            rp_name="Vault-X",
             user_id=user_id.bytes,
             user_name=user_name,
             user_display_name=display_name,

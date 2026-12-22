@@ -1,9 +1,9 @@
 # Configuration
 
-Almost everything is set in VaultX itself, so you rarely edit files:
+Almost everything is set in Vault-X itself, so you rarely edit files:
 
 - **Settings > Integrations**: Authentik API, login via Authentik, ntfy notifications, Have I Been
-  Pwned, Bitwarden push relay, sync with media, *About & updates* (releases URL, documentation,
+  Pwned, Bitwarden push relay, sync with HomeCloud-X, *About & updates* (releases URL, documentation,
   GitHub Sponsors, Buy me a coffee) and the **default language**. Values are stored encrypted in
   the database and win over environment variables.
 - **Settings > Plugins**: switch features on or off. A plugin that is off disappears from the menu
@@ -23,5 +23,8 @@ Only what is needed to start:
 | `VAULTX_COOKIE_SECURE` | `true` behind HTTPS |
 | `VAULTX_DEFAULT_LOCALE` | `en` or `nl` |
 | `VAULTX_OIDC_ISSUER`, `VAULTX_OIDC_CLIENT_ID`, `VAULTX_OIDC_CLIENT_SECRET` | Optional: login via Authentik |
+
+No outbound internet from the server? Set `VAULTX_VAULT_ICONS=false`. Behind Nginx Proxy Manager, tick
+**HTTP/2 Support** on the proxy host.
 
 The full list with explanations is in `deploy/debian/vaultx.env.example` and `docker/env.example`.

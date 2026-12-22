@@ -244,7 +244,7 @@ def plan_publish(
             _(
                 (
                     "Let's Encrypt checks through http://{domain}/.well-known/acme-challenge/: {domain} "
-                    "must reach this NPM from the internet on port 80. If that fails, VaultX publishes "
+                    "must reach this NPM from the internet on port 80. If that fails, Vault-X publishes "
                     "nothing."
                 ),
                 domain=domain,
@@ -318,7 +318,7 @@ def plan_publish(
             _(
                 (
                     "NPM: request a Let's Encrypt certificate for {domain} (HTTP challenge) and wait until "
-                    "it's there. If that fails, VaultX stops here and creates nothing else."
+                    "it's there. If that fails, Vault-X stops here and creates nothing else."
                 ),
                 domain=domain,
             )
@@ -381,7 +381,7 @@ def plan_publish(
         plan.steps.append(_("NPM: {value} in the custom location '/'.", value=" en ".join(what)))
     if not https and not data.protect:
         plan.warn("no_tls", _("Without a certificate the app is only reachable over http."))
-    plan.steps.append(_("VaultX: put the app in the catalog."))
+    plan.steps.append(_("Vault-X: put the app in the catalog."))
     plan.body = {k: v for k, v in host.items() if k not in ("id", "meta")}
     plan.body["meta"] = {"letsencrypt_agree": False, "dns_challenge": False}
     return plan

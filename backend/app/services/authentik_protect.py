@@ -230,7 +230,10 @@ class AuthentikProtector:
         if not domain or external is None:
             plan.block(
                 "ak_no_domain",
-                _("The host only has wildcard domains; VaultX can't create an Authentik provider for those."),
+                _(
+                    "The host only has wildcard domains; Vault-X can't create an Authentik provider "
+                    "for those."
+                ),
             )
             return plan
         try:
@@ -284,7 +287,7 @@ class AuthentikProtector:
                     "ak_provider_proxy_mode",
                     _(
                         (
-                            "Provider '{value}' for {domain} is in proxy mode, not forward auth. VaultX "
+                            "Provider '{value}' for {domain} is in proxy mode, not forward auth. Vault-X "
                             "doesn't change it; set it in Authentik to 'Forward auth (single application)'."
                         ),
                         value=found.get("name"),
@@ -323,7 +326,7 @@ class AuthentikProtector:
                 _(
                     (
                         "Domain-level provider '{value}' on outpost '{value2}' already covers {domain}. "
-                        "VaultX creates nothing in Authentik."
+                        "Vault-X creates nothing in Authentik."
                     ),
                     value=found.get("name"),
                     value2=outpost.get("name"),
@@ -341,7 +344,7 @@ class AuthentikProtector:
                     "ak_access_existing",
                     _(
                         (
-                            "Authentik application '{value}' already exists; VaultX leaves the access "
+                            "Authentik application '{value}' already exists; Vault-X leaves the access "
                             "there as it is."
                         ),
                         value=plan.provider.get("assigned_application_name") or slug,
@@ -416,7 +419,7 @@ class AuthentikProtector:
                 "ak_extra_domains",
                 _(
                     (
-                        "The host also has {value}. The provider VaultX creates only covers {domain}; on "
+                        "The host also has {value}. The provider Vault-X creates only covers {domain}; on "
                         "the other domains the outpost returns an error."
                     ),
                     value=", ".join(other_domains),
@@ -591,7 +594,7 @@ class AuthentikProtector:
 
 
 ACCESS_RIGHTS = N_(
-    "The VaultX API token may not read or remove the application's group bindings. Also give the "
+    "The Vault-X API token may not read or remove the application's group bindings. Also give the "
     "VaultX role in Authentik 'authentik_policies.view_policybinding' and "
     "'authentik_policies.delete_policybinding' (the blueprint "
     "deploy/authentik/vaultx-rechten.yaml has them)."
@@ -681,7 +684,7 @@ class AccessChanger:
                 "ak_access_not_owned",
                 _(
                     (
-                        "VaultX didn't create {where} itself (it reused what was already in Authentik). "
+                        "Vault-X didn't create {where} itself (it reused what was already in Authentik). "
                         "You change its access in Authentik: Applications > the application > Policy / "
                         "Group / User Bindings."
                     ),
@@ -767,7 +770,7 @@ class AccessChanger:
             plan.info(
                 "ak_other_bindings",
                 _(
-                    "The application also has bindings VaultX didn't make ({value}); those stay.",
+                    "The application also has bindings Vault-X didn't make ({value}); those stay.",
                     value=", ".join(others),
                 ),
             )
@@ -799,7 +802,7 @@ class AccessChanger:
         if access == state.access:
             plan.info(
                 "ak_access_repair",
-                _("The bindings in Authentik no longer match {label}; VaultX restores them.", label=label),
+                _("The bindings in Authentik no longer match {label}; Vault-X restores them.", label=label),
             )
         for g in plan.add:
             plan.steps.append(

@@ -281,6 +281,8 @@ def main() -> None:
             page.get_by_label("Herhaal master password").fill(PASSWORD)
             page.get_by_label("Ik begrijp").check()
             page.get_by_role("button", name="Kluis activeren").click()
+            # Activating opens the vault at once; lock it to go through unlocking below.
+            page.get_by_role("button", name="Vergrendelen", exact=True).click(timeout=30_000)
             expect(page.get_by_role("heading", name="Kluis ontgrendelen")).to_be_visible(timeout=30_000)
 
             step("Een Bitwarden-client zet een item klaar (met eigen itemsleutel en passkey)")
@@ -759,7 +761,7 @@ def main() -> None:
 
             step("De webkluis staat in de apparatenlijst")
             page.get_by_role("link", name="Apps, apparaten en beveiliging").click()
-            expect(page.get_by_text("VaultX-webkluis (Chrome)", exact=True)).to_be_visible()
+            expect(page.get_by_text("Vault-X-webkluis (Chrome)", exact=True)).to_be_visible()
             a11y_check(page, "webkluis: apps, apparaten en beveiliging")
 
             step("API-sleutel voor bw login --apikey tonen en ermee inloggen")
@@ -797,7 +799,7 @@ def main() -> None:
             assert r.json() == {"saved": 4}, r.text
             page.reload()
             # Na herladen is de webkluis dicht: enkel ids en hosts, geen namen.
-            card = page.locator(".card", has=page.get_by_role("heading", name="VaultX Invuller"))
+            card = page.locator(".card", has=page.get_by_role("heading", name="Vault-X Invuller"))
             expect(card.get_by_text("grafana.example.com")).to_be_visible(timeout=30_000)
             expect(card.get_by_text("Open de webkluis")).to_be_visible()
             expect(card.get_by_text("Grafana", exact=True)).to_have_count(0)
@@ -1180,7 +1182,7 @@ def main() -> None:
             weak.get_by_role("button", name="Sends…").click()
             dialog = weak.locator("dialog[open]")
             expect(dialog.get_by_role("heading", name="Open links (0)")).to_be_visible(timeout=30_000)
-            expect(dialog).to_contain_text("Share a password, text or file with someone without VaultX")
+            expect(dialog).to_contain_text("Share a password, text or file with someone without Vault-X")
             expect(dialog.get_by_label("Valid for")).to_contain_text("1 hour")
             expect(dialog.get_by_label("Valid for")).to_contain_text("7 days")
             dialog.get_by_role("button", name="Close").first.click()
@@ -1228,7 +1230,7 @@ def main() -> None:
                 weak.get_by_role("button", name="Import…").click()
                 dialog = weak.locator("dialog[open]")
                 expect(dialog.get_by_role("heading", name="Import into your vault")).to_be_visible(timeout=30_000)
-                expect(dialog).to_contain_text("An export from VaultX or Bitwarden:")
+                expect(dialog).to_contain_text("An export from Vault-X or Bitwarden:")
                 dialog.get_by_label("File (.json, .zip or .csv)").set_input_files(str(csv_path))
                 summary = dialog.get_by_role("status")
                 expect(summary).to_contain_text("CSV from Edge, Chrome or another Chromium browser.", timeout=30_000)
@@ -1252,7 +1254,7 @@ def main() -> None:
                 dialog.get_by_role("button", name="Create emergency kit").click()
             assert re.fullmatch(r"vaultx-emergency-kit-sheet-\d{4}-\d\d-\d\d\.html", sheet_dl.value.suggested_filename)
             sheet = Path(sheet_dl.value.path()).read_text(encoding="utf-8")
-            assert '<html lang="en">' in sheet and "<h1>VaultX emergency kit</h1>" in sheet, sheet[:500]
+            assert '<html lang="en">' in sheet and "<h1>Vault-X emergency kit</h1>" in sheet, sheet[:500]
             assert "PBKDF2-SHA256 with 600,000 iterations" in sheet, sheet
             assert "Tools &#62; Import data &#62; &#34;Bitwarden (json)&#34;" in sheet, sheet
             assert "bw import bitwardenjson vaultx-emergency-kit-" in sheet, sheet
@@ -1273,8 +1275,8 @@ def main() -> None:
             card.get_by_role("button", name="Unlock", exact=True).click()
             expect(card).to_be_hidden(timeout=60_000)
             weak.goto(f"{ui}/vault/settings")
-            expect(weak.get_by_text("VaultX web vault (Chrome)", exact=True)).to_be_visible(timeout=30_000)
-            expect(weak.get_by_text("VaultX-webkluis (Chrome)", exact=True)).to_have_count(0)
+            expect(weak.get_by_text("Vault-X web vault (Chrome)", exact=True)).to_be_visible(timeout=30_000)
+            expect(weak.get_by_text("Vault-X-webkluis (Chrome)", exact=True)).to_have_count(0)
             r = weak.request.put(f"{ui}/api/v1/me/locale", data={"locale": None}, headers=csrf)
             assert r.ok, r.text()
             weak_ctx.close()

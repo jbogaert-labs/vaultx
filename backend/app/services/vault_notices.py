@@ -53,9 +53,9 @@ class VaultNotices:
         self.db = db
 
     @staticmethod
-    def since(account: VaultAccount, now: datetime) -> datetime:
+    def since(user: User, account: VaultAccount | None, now: datetime) -> datetime:
         start = now - timedelta(days=WINDOW_DAYS)
-        seen = account.notices_seen_at
+        seen = account.notices_seen_at if account else user.notices_seen_at
         return max(start, seen) if seen else start
 
     async def _devices(self, user_id: UUID, since: datetime) -> list[Notice]:
@@ -171,7 +171,7 @@ class VaultNotices:
                 "account_locked",
                 "warn",
                 at,
-                _("Password sign-in to your VaultX account was locked"),
+                _("Password sign-in to your Vault-X account was locked"),
                 _(
                     "Too many wrong passwords{where}; sign-in with your password was blocked for a while. If "
                     "it wasn't you, change your password and turn on a second step.",
@@ -269,19 +269,23 @@ class VaultNotices:
             )
         return out
 
-    async def list(self, user: User, account: VaultAccount, now: datetime | None = None) -> dict[str, Any]:
+    async def list(
+        self, user: User, account: VaultAccount | None, now: datetime | None = None
+    ) -> dict[str, Any]:
+        """Without a vault only what concerns the VaultX account itself: a blocked sign-in."""
         now = now or datetime.now(UTC)
-        since = self.since(account, now)
-        notices = [
-            *await self._emergency(user.id, since),
-            *await self._failed(user.id, since),
-            *await self._account_locked(user.id, since),
-            *await self._unlock_passkeys(user.id, since),
-            *await self._devices(user.id, since),
-        ]
+        since = self.since(user, account, now)
+        notices = await self._account_locked(user.id, since)
+        if account:
+            notices += [
+                *await self._emergency(user.id, since),
+                *await self._failed(user.id, since),
+                *await self._unlock_passkeys(user.id, since),
+                *await self._devices(user.id, since),
+            ]
         notices.sort(key=lambda n: n.at, reverse=True)
         return {"since": since, "notices": [n.as_dict() for n in notices]}
 
-    async def dismiss(self, account: VaultAccount, now: datetime | None = None) -> None:
-        account.notices_seen_at = now or datetime.now(UTC)
+    async def dismiss(self, user: User, account: VaultAccount | None, now: datetime | None = None) -> None:
+        (account or user).notices_seen_at = now or datetime.now(UTC)
         await self.db.commit()

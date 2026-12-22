@@ -18,7 +18,7 @@ await build({
   target: "es2022",
   external: ["obsidian", "electron"],
   outfile: "main.js",
-  banner: { js: licenseHeader("VaultX Sync for Obsidian") },
+  banner: { js: licenseHeader("Vault-X Sync for Obsidian") },
   sourcemap: false,
   minify: true,
   nodePaths,

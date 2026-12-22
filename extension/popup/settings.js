@@ -65,7 +65,7 @@
     // aanvaardt de vraag enkel rechtstreeks vanuit een handeling van de gebruiker.
     const askBookmarks = () => ext.permissions.request({ permissions: ["bookmarks"] }).catch(() => false);
     return card(
-      t("VaultX-profiel"),
+      t("Vault-X-profiel"),
       h(
         "label",
         { class: "check small" },
@@ -82,11 +82,11 @@
               .catch((ex) => showError(err, ex));
           },
         }),
-        ` ${t("Bladwijzers en instellingen syncen met VaultX")}`,
+        ` ${t("Bladwijzers en instellingen syncen met Vault-X")}`,
       ),
       p.on && !p.bookmarksAllowed
         ? h("div", { class: "muted small" },
-            t("Zonder toestemming voor je bladwijzers synct VaultX enkel de instellingen van de extensie."), " ",
+            t("Zonder toestemming voor je bladwijzers synct Vault-X enkel de instellingen van de extensie."), " ",
             h("button", { type: "button", onclick: () => {
               askBookmarks()
                 .then((ok) => (ok ? call("vx-profile-sync", {}) : null))
@@ -96,18 +96,18 @@
         : null,
       p.on
         ? h("p", { class: "muted small" }, `${p.bookmarksAllowed ? `${tn(p.bookmarks, "{n} bladwijzer", "{n} bladwijzers")} · ` : ""}${info}${p.revision.bladwijzers ? ` · ${t("versie {n}", { n: p.revision.bladwijzers })}` : ""}`)
-        : h("p", { class: "muted small" }, t("Versleuteld met je kluis: VaultX bewaart enkel een blob die alleen jouw browsers kunnen lezen.")),
-      p.on && p.skipped ? h("p", { class: "muted small" }, t("{n} bladwijzer(s) kan deze browser niet tonen; ze blijven in VaultX voor je andere browsers.", { n: p.skipped })) : null,
+        : h("p", { class: "muted small" }, t("Versleuteld met je kluis: Vault-X bewaart enkel een blob die alleen jouw browsers kunnen lezen.")),
+      p.on && p.skipped ? h("p", { class: "muted small" }, t("{n} bladwijzer(s) kan deze browser niet tonen; ze blijven in Vault-X voor je andere browsers.", { n: p.skipped })) : null,
       p.on && p.hold
         ? h("div", { class: "warn small", role: "alert" },
-            t("Deze browser zou {removed} van de {total} bladwijzers in VaultX weghalen. Klopt dat?", { removed: p.hold.removed, total: p.hold.total }),
+            t("Deze browser zou {removed} van de {total} bladwijzers in Vault-X weghalen. Klopt dat?", { removed: p.hold.removed, total: p.hold.total }),
             h("div", { class: "row" },
               h("button", { type: "button", onclick: run({ confirm: true }) }, t("Toch doorvoeren")),
-              h("button", { type: "button", onclick: run({ fromVaultX: true }) }, t("Terughalen uit VaultX"))))
+              h("button", { type: "button", onclick: run({ fromVaultX: true }) }, t("Terughalen uit Vault-X"))))
         : null,
       p.on && p.error
         ? h("div", { class: "warn small", role: "alert" }, p.error,
-            p.errorCode === "unreadable" ? h("div", { class: "row" }, h("button", { type: "button", onclick: run({ overwrite: true }) }, t("Deze browser naar VaultX schrijven"))) : null)
+            p.errorCode === "unreadable" ? h("div", { class: "row" }, h("button", { type: "button", onclick: run({ overwrite: true }) }, t("Deze browser naar Vault-X schrijven"))) : null)
         : null,
       p.on
         ? h("div", { class: "row" },
@@ -392,7 +392,7 @@
       title: t("Nooit vragen om op te slaan"),
       actions: [iconButton("plus", t("Site toevoegen"), add)],
       node: h("div", { class: "item-view" },
-        h("p", { class: "small muted pad-x" }, t("Op deze sites (en hun subdomeinen) vraagt VaultX nooit om een login op te slaan of bij te werken.")),
+        h("p", { class: "small muted pad-x" }, t("Op deze sites (en hun subdomeinen) vraagt Vault-X nooit om een login op te slaan of bij te werken.")),
         h("section", { class: "card" },
           domains.length
             ? domains.map((d) => h("div", { class: "line" },
@@ -419,7 +419,7 @@
     return {
       title: t("Keuze per site"),
       node: h("div", { class: "item-view" },
-        h("p", { class: "small muted pad-x" }, t("Sites waar je zelf koos hoe VaultX invult. Weghalen: de site volgt weer de instelling voor nieuwe sites.")),
+        h("p", { class: "small muted pad-x" }, t("Sites waar je zelf koos hoe Vault-X invult. Weghalen: de site volgt weer de instelling voor nieuwe sites.")),
         h("section", { class: "card" },
           sites.length
             ? sites.map((x) => h("div", { class: "line" },
@@ -528,14 +528,14 @@
 
     const autofill = card(t("Invullen"),
       toggle("autofill", t("Op nieuwe sites automatisch invullen")),
-      h("p", { class: "muted small" }, t("Uit: pas invullen na een klik op het VaultX-icoon in het veld, zodat een script op de pagina niets kan lezen voor je kiest. Per site te kiezen op Tab of in het keuzemenu.")),
+      h("p", { class: "muted small" }, t("Uit: pas invullen na een klik op het Vault-X-icoon in het veld, zodat een script op de pagina niets kan lezen voor je kiest. Per site te kiezen op Tab of in het keuzemenu.")),
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "siteModes" }) }, icon("globe", 16), h("span", {}, t("Keuze per site")), icon("chevron", 14)),
       toggle("autoEnter", t("Daarna zelf op Enter drukken")),
       toggle("notices", t("Meldingen in de pagina tonen (bv. inloggen lukte niet)")),
       toggle("askAdd", t("Vragen om nieuwe logins op te slaan")),
       toggle("askUpdate", t("Vragen om gewijzigde wachtwoorden bij te werken")),
       toggle("askInPage", t("Die vragen ook in de pagina zelf tonen")),
-      toggle("contextMenu", t("VaultX in het contextmenu (rechtermuisknop)")),
+      toggle("contextMenu", t("Vault-X in het contextmenu (rechtermuisknop)")),
       toggle("healthWarnings", t("Melden als een ingevuld wachtwoord gelekt, zwak of hergebruikt is")),
       toggle("phishWarnings", t("Waarschuwen als je een kluiswachtwoord intypt op een andere site")),
       toggle("passkeys", t("Aanmelden met een passkey uit de kluis")),
@@ -545,7 +545,7 @@
     const look = card(t("Weergave"),
       choose("language", t("Taal"), [["auto", t("Automatisch (taal van de browser)")], ["nl", "Nederlands"], ["en", "English"]], false),
       choose("theme", t("Thema"), tr([["system", nl("Systeem")], ["light", nl("Licht")], ["dark", nl("Donker")]]), false),
-      toggle("showIcons", t("Website-iconen tonen (van je eigen VaultX)")),
+      toggle("showIcons", t("Website-iconen tonen (van je eigen Vault-X)")),
       toggle("showCardsOnTab", t("Kaarten tonen op het tabblad Tab")),
       toggle("showIdentitiesOnTab", t("Identiteiten tonen op het tabblad Tab")),
       toggle("badgeCount", t("Aantal passende logins op het icoon van de extensie")));
@@ -554,10 +554,10 @@
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "folders" }) }, icon("folder", 16), h("span", {}, t("Mappen")), icon("chevron", 14)),
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "genHistory" }) }, icon("history", 16), h("span", {}, t("Geschiedenis van de generator")), icon("chevron", 14)),
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "export" }) }, icon("download", 16), h("span", {}, t("Kluis exporteren")), icon("chevron", 14)),
-      h("a", { class: "nav-line", href: `${status.server}/`, target: "_blank", rel: "noopener" }, icon("external", 16), h("span", {}, t("VaultX openen (importeren, rapporten, gedeelde kluizen)")), icon("chevron", 14)));
+      h("a", { class: "nav-line", href: `${status.server}/`, target: "_blank", rel: "noopener" }, icon("external", 16), h("span", {}, t("Vault-X openen (importeren, rapporten, gedeelde kluizen)")), icon("chevron", 14)));
 
     // Een nieuwere versie staat bovenaan elk scherm (popup.js, updateBanner).
-    const about = card(t("Over"), h("p", { class: "small" }, t("VaultX Invuller {version}", { version: status.version })));
+    const about = card(t("Over"), h("p", { class: "small" }, t("Vault-X Invuller {version}", { version: status.version })));
 
     return { node: h("div", { class: "settings-view" }, account, security, autofill, look, vault, await profileBox(), await barBox(), await shortcutsBox(), about, err) };
   };

@@ -12,7 +12,7 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health", summary="Liveness")
 async def health(request: Request) -> dict:
-    """``proto`` is het schema zoals VaultX het ziet (uvicorn neemt het over uit X-Forwarded-Proto
+    """``proto`` is het schema zoals Vault-X het ziet (uvicorn neemt het over uit X-Forwarded-Proto
     van de nginx op de node). ``doctor`` legt het naast VAULTX_PUBLIC_URL (controle proxy)."""
     return {"status": "ok", "service": "vaultx", "version": __version__, "proto": request.url.scheme}
 

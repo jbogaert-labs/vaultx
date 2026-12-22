@@ -137,7 +137,7 @@ def sync_limit(env: dict[str, str], script: Path) -> None:
     gebruikt de limiet eerst op; een volledige sync moet daarna toch afgerond raken."""
     port = free_port()
     base = f"http://127.0.0.1:{port}"
-    print(f"VaultX Sync: limiet van {LIMIT} per minuut, de sync wacht de Retry-After af (±1 minuut)")
+    print(f"Vault-X Sync: limiet van {LIMIT} per minuut, de sync wacht de Retry-After af (±1 minuut)")
     server = serve({**env, "VAULTX_PUBLIC_URL": base, "VAULTX_NOTES_SYNC_RATE_PER_MINUTE": str(LIMIT)}, port)
     try:
         subprocess.run(["node", str(script), base, EMAIL, PASSWORD, str(LIMIT)], check=True, timeout=240)

@@ -137,7 +137,7 @@ def _scheme(result: Result, want: str, health: Page) -> None:
     except ValueError:
         data = None
     if not isinstance(data, dict) or data.get("service") != "vaultx":
-        result.add(INFO, _("{url} gives no answer from VaultX: scheme not checked", url=url))
+        result.add(INFO, _("{url} gives no answer from Vault-X: scheme not checked", url=url))
         return
     seen = data.get("proto")
     if seen is None:
@@ -153,18 +153,18 @@ def _scheme(result: Result, want: str, health: Page) -> None:
         )
         return
     if seen == want:
-        result.good.append(_("VaultX sees {want}", want=want))
+        result.good.append(_("Vault-X sees {want}", want=want))
         return
     if want == "https":
         result.add(
             WARN,
             _(
                 (
-                    "VaultX sees requests through {base} as {seen}, not https: nginx on the nodes doesn't "
+                    "Vault-X sees requests through {base} as {seen}, not https: nginx on the nodes doesn't "
                     "trust X-Forwarded-Proto from NPM. Put the IP of NPM in /etc/vaultx/nginx-realip.conf "
                     "(set_real_ip_from) or, with the ClusterForge nginx template, the map $vaultx_proto "
                     "and 'proxy_set_header X-Forwarded-Proto $vaultx_proto' from {NODE_CONF} (#84). "
-                    "Logging in still works (VaultX falls back to VAULTX_PUBLIC_URL), but addresses VaultX "
+                    "Logging in still works (Vault-X falls back to VAULTX_PUBLIC_URL), but addresses Vault-X "
                     "builds itself get http."
                 ),
                 base=result.base,
@@ -177,7 +177,7 @@ def _scheme(result: Result, want: str, health: Page) -> None:
         WARN,
         _(
             (
-                "VaultX sees requests through {base} as {seen}, but VAULTX_PUBLIC_URL starts with {want}: "
+                "Vault-X sees requests through {base} as {seen}, but VAULTX_PUBLIC_URL starts with {want}: "
                 "set VAULTX_PUBLIC_URL to the address as the browser opens it."
             ),
             base=result.base,
@@ -240,7 +240,7 @@ def _headers(result: Result, want: str, root: Page) -> None:
                 INFO,
                 _(
                     (
-                        "No HSTS through {base}: switch on HSTS Enabled for the VaultX host in NPM (SSL "
+                        "No HSTS through {base}: switch on HSTS Enabled for the Vault-X host in NPM (SSL "
                         "tab); then the browser only opens the domain over https."
                     ),
                     base=result.base,
@@ -270,7 +270,7 @@ def _csp(result: Result, policies: list[Policy], reporting: list[str]) -> None:
                 (
                     "The web app gets {count} CSPs (the nodes and a proxy in front, e.g. add_header in "
                     "Advanced of NPM): the browser applies all of them and the strictest wins. Keep them "
-                    "only on the nodes, then every VaultX update brings its own CSP."
+                    "only on the nodes, then every Vault-X update brings its own CSP."
                 ),
                 count=count,
             ),
@@ -282,7 +282,7 @@ def _csp(result: Result, policies: list[Policy], reporting: list[str]) -> None:
             INFO,
             _(
                 (
-                    "The CSP doesn't report blocked content to VaultX (no report-uri or report-to, #119): "
+                    "The CSP doesn't report blocked content to Vault-X (no report-uri or report-to, #119): "
                     "add '{REPORT}' to the CSP and {ENDPOINTS} in location / (see {NODE_CONF})."
                 ),
                 REPORT=REPORT,
@@ -297,7 +297,7 @@ def _csp(result: Result, policies: list[Policy], reporting: list[str]) -> None:
             _(
                 (
                     "The CSP uses report-to {value}, but the Reporting-Endpoints header doesn't name that "
-                    "group: Chrome and Edge then report nothing to VaultX (#119). Add {ENDPOINTS} in "
+                    "group: Chrome and Edge then report nothing to Vault-X (#119). Add {ENDPOINTS} in "
                     "location / (see {NODE_CONF})."
                 ),
                 value=", ".join(missing),
@@ -306,7 +306,7 @@ def _csp(result: Result, policies: list[Policy], reporting: list[str]) -> None:
             ),
         )
     if clean:
-        result.good.append(_("one CSP with reports to VaultX"))
+        result.good.append(_("one CSP with reports to Vault-X"))
 
 
 def check(public_url: str, health: Page, root: Page | None) -> Result:

@@ -78,7 +78,7 @@ async def config(settings: SettingsDep) -> dict[str, Any]:
     return {
         "version": COMPAT_SERVER_VERSION,
         "gitHash": "vaultx",
-        "server": {"name": "VaultX", "url": f"https://github.com/{settings.updates_repo}"},
+        "server": {"name": "Vault-X", "url": f"https://github.com/{settings.updates_repo}"},
         "environment": {
             "cloudRegion": None,
             "vault": base,
@@ -226,12 +226,12 @@ class PasswordHintIn(BaseModel):
     email: str = Field(max_length=320)
 
 
-@router.post("/accounts/password-hint", summary="Ask for a password hint (VaultX doesn't store one)")
+@router.post("/accounts/password-hint", summary="Ask for a password hint (Vault-X doesn't store one)")
 async def password_hint(body: PasswordHintIn) -> None:
     # Hetzelfde antwoord voor elk adres: zegt niets over welke accounts bestaan.
     raise InvalidOperationError(
         _(
-            "VaultX doesn't store a hint for your master password. If you forgot it, look in VaultX at "
+            "Vault-X doesn't store a hint for your master password. If you forgot it, look in Vault-X at "
             "My vault (emergency access, or create the vault again)."
         )
     )
@@ -247,7 +247,7 @@ async def device_push_token(
     identifier: str, request: Request, c: Caller, db: DbSession, settings: SettingsDep
 ) -> Response:
     """De mobiele apps melden hun pushtoken (bij een nieuwe login of een nieuw token) en wissen het.
-    Met de plugin push bewaart VaultX het en meldt het de gsm aan bij de relay van Bitwarden
+    Met de plugin push bewaart Vault-X het en meldt het de gsm aan bij de relay van Bitwarden
     (backlog 176); zonder plugin aanvaardt het en gooit het weg, zoals voorheen (backlog 164: anders
     krijgen de apps een 404 en proberen ze het telkens opnieuw). Wissen kan altijd."""
     clear = request.url.path.endswith("/clear-token")
@@ -301,7 +301,7 @@ async def device_push_token(
 
 @router.get("/notifications", summary="Notification center of the apps: always empty")
 async def app_notifications(c: Caller) -> dict[str, Any]:
-    """De extensie haalt hier de meldingen van Bitwarden op (backlog 164). VaultX meldt via zijn
+    """De extensie haalt hier de meldingen van Bitwarden op (backlog 164). Vault-X meldt via zijn
     eigen meldingen en ntfy, dus de lijst is leeg in plaats van een 404."""
     return list_json([])
 
@@ -332,7 +332,7 @@ async def domains(c: Caller) -> dict[str, Any]:
 
 
 class DomainsIn(BaseModel):
-    """Zoals ``UpdateDomainsRequestModel`` van Bitwarden. De vaste lijst van Bitwarden kent VaultX niet:
+    """Zoals ``UpdateDomainsRequestModel`` van Bitwarden. De vaste lijst van Bitwarden kent Vault-X niet:
     ``excludedGlobalEquivalentDomains`` wordt aanvaard en genegeerd."""
 
     model_config = {"populate_by_name": True, "extra": "ignore"}
@@ -806,7 +806,7 @@ class FillEventsIn(BaseModel):
 
 @router.get(
     "/vaultx/ldap-hosts",
-    summary="VaultX Invuller: hosts of apps that sign in through the LDAP outpost (only host names)",
+    summary="Vault-X Invuller: hosts of apps that sign in through the LDAP outpost (only host names)",
 )
 async def ldap_hosts_for_invuller(c: Caller, db: DbSession) -> dict[str, Any]:
     # Plugin LDAP uit: een lege lijst (geen 404), zodat de Invuller zijn oude lijst ook wist.
@@ -817,7 +817,7 @@ async def ldap_hosts_for_invuller(c: Caller, db: DbSession) -> dict[str, Any]:
 
 @router.get(
     "/vaultx/autofill-accounts",
-    summary="VaultX Invuller: per app the hosts and the vault item filled in there (only ids)",
+    summary="Vault-X Invuller: per app the hosts and the vault item filled in there (only ids)",
 )
 async def autofill_accounts_for_invuller(c: Caller, db: DbSession) -> dict[str, Any]:
     # Plugin SSO-beheer uit: een lege lijst (geen 404), zodat de Invuller zijn oude lijst wist.
@@ -828,7 +828,7 @@ async def autofill_accounts_for_invuller(c: Caller, db: DbSession) -> dict[str, 
 
 @router.get(
     "/vaultx/plugins",
-    summary="VaultX Invuller: which plugins are on (e.g. passkeys); without the admin overview",
+    summary="Vault-X Invuller: which plugins are on (e.g. passkeys); without the admin overview",
 )
 async def plugins_for_invuller(c: Caller, settings: SettingsDep) -> dict[str, Any]:
     await plugins.refresh(settings)
@@ -846,7 +846,7 @@ _profile = [Depends(plugins.require("vaultx-profiel"))]
 
 @router.get(
     "/vaultx/profile",
-    summary="VaultX profile: latest encrypted version of the bookmarks and settings",
+    summary="Vault-X profile: latest encrypted version of the bookmarks and settings",
     dependencies=_profile,
 )
 async def profile_current(c: Caller, db: DbSession, settings: SettingsDep) -> dict[str, Any]:
@@ -855,7 +855,7 @@ async def profile_current(c: Caller, db: DbSession, settings: SettingsDep) -> di
 
 @router.put(
     "/vaultx/profile/{section}",
-    summary="VaultX profile: save a new version (409 if there's a newer one in the meantime)",
+    summary="Vault-X profile: save a new version (409 if there's a newer one in the meantime)",
     dependencies=_profile,
     response_model=None,
 )
@@ -873,7 +873,7 @@ async def profile_save(
 
 @router.get(
     "/vaultx/profile/{section}/versions",
-    summary="VaultX profile: saved versions (without content)",
+    summary="Vault-X profile: saved versions (without content)",
     dependencies=_profile,
 )
 async def profile_versions(section: str, c: Caller, db: DbSession, settings: SettingsDep) -> dict[str, Any]:
@@ -882,7 +882,7 @@ async def profile_versions(section: str, c: Caller, db: DbSession, settings: Set
 
 @router.get(
     "/vaultx/profile/{section}/versions/{revision}",
-    summary="VaultX profile: one saved version (encrypted), to restore",
+    summary="Vault-X profile: one saved version (encrypted), to restore",
     dependencies=_profile,
 )
 async def profile_version(
@@ -893,7 +893,7 @@ async def profile_version(
 
 @router.post(
     "/vaultx/fill-events",
-    summary="VaultX Invuller: filled-in items (id and host, never content)",
+    summary="Vault-X Invuller: filled-in items (id and host, never content)",
     dependencies=[Depends(plugins.require("invuller"))],
 )
 async def fill_events(body: FillEventsIn, c: Caller, db: DbSession) -> dict[str, int]:

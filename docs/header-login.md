@@ -2,7 +2,7 @@
 
 Some apps accept the user in a header when they are behind a trusted proxy: `Remote-User` (many
 apps), `X-WEBAUTH-USER` (Grafana), `X-Forwarded-User`, ... When Authentik is in front of the app
-(forward auth, set up by VaultX), nginx in NPM already knows the user. VaultX can pass it on as a
+(forward auth, set up by Vault-X), nginx in NPM already knows the user. Vault-X can pass it on as a
 header: you are then signed in to the app at once, without a second login.
 
 This is only NPM config, not a connector to the app.
@@ -13,12 +13,12 @@ This is only NPM config, not a connector to the app.
 value: user name, email, name or uid from Authentik. **Preview** shows what changes in NPM; **Apply**
 carries it out through Manage NPM, with a journal, a check afterwards and automatic rollback.
 
-The card is only on hosts that VaultX protected with Authentik. Without Authentik in front, anyone can
+The card is only on hosts that Vault-X protected with Authentik. Without Authentik in front, anyone can
 send the header themselves.
 
-## What VaultX puts in NPM
+## What Vault-X puts in NPM
 
-In every custom location with VaultX's Authentik protection:
+In every custom location with Vault-X's Authentik protection:
 
 ```nginx
 # >>> vaultx:header-login (Remote-User = gebruikersnaam uit Authentik)
@@ -55,7 +55,7 @@ with it. The refusal stays.
 - The app must only be reachable through NPM. If it also listens directly on the LAN, whoever reaches
   it there can set the header themselves. Set NPM as a trusted proxy in the app (e.g. Grafana
   `[auth.proxy] whitelist`), or let the app listen only on an internal network.
-- nginx drops a header with an underscore (`_`) by default; VaultX only accepts letters, digits and
+- nginx drops a header with an underscore (`_`) by default; Vault-X only accepts letters, digits and
   dashes.
 - You cannot choose headers that nginx, NPM or Authentik set themselves (`Host`, `Authorization`,
   `X-authentik-*`, ...).

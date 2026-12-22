@@ -4,14 +4,14 @@ Admin > **About & updates** (only instance administrators) shows:
 
 1. **This installation**: version, commit, build date (when the web interface was built, or
    `VAULTX_BUILD_DATE`), the node that answered and who updates this installation.
-2. **Releases**: with *Check for updates* VaultX asks GitHub which releases exist
-   (`GET /repos/<owner>/<repo>/releases`), with their release notes. Without a click VaultX asks
+2. **Releases**: with *Check for updates* Vault-X asks GitHub which releases exist
+   (`GET /repos/<owner>/<repo>/releases`), with their release notes. Without a click Vault-X asks
    nothing; no token, version or user is ever sent along. Remembered for an hour; GitHub down = *not
    checked*, never an error. After the check the top says *Running 0.9.5 · newest v0.9.6*.
 3. **Update**, depending on who manages the installation (see below). Under every way there is also
-   *Does VaultX run in ClusterForge?*: the steps for ClusterForge and why you never update on a node
+   *Does Vault-X run in ClusterForge?*: the steps for ClusterForge and why you never update on a node
    itself there (the nodes would run different code on the same database).
-4. **Support VaultX**: two buttons, **💖 Sponsor on GitHub** and **☕ Buy me a coffee**, with one
+4. **Support Vault-X**: two buttons, **💖 Sponsor on GitHub** and **☕ Buy me a coffee**, with one
    sentence of text ("Buy me a coffee if you want to keep receiving updates, new features and
    projects."). No pop-ups.
 5. **Crash reports** (plugin `crashrapporten`, off by default): turn on, view, export and report as a
@@ -35,7 +35,7 @@ Only for the rollout (env): `VAULTX_MANAGED_BY`, `VAULTX_MANAGED_URL`, `VAULTX_S
 
 ## Who updates?
 
-VaultX chooses in this order:
+Vault-X chooses in this order:
 
 | Mode | Recognised by | Button *Update*? |
 |-------|-------------|-------------------|
@@ -49,12 +49,12 @@ VaultX chooses in this order:
 ### What ClusterForge sets
 
 `VAULTX_MANAGED_BY=clusterforge` in `/etc/vaultx/vaultx.env` (and optionally `VAULTX_MANAGED_URL` = the
-cluster's page in ClusterForge, then VaultX shows a link). Without that variable VaultX still
+cluster's page in ClusterForge, then Vault-X shows a link). Without that variable Vault-X still
 recognises ClusterForge by `cf-vaultx.service`.
 
 ## Self-update (one node, without ClusterForge)
 
-VaultX runs as user `vaultx` and cannot change code, packages or the database as root itself. The
+Vault-X runs as user `vaultx` and cannot change code, packages or the database as root itself. The
 button only writes a request: the release tag, in `/var/lib/vaultx/selfupdate/request`. The helper
 does the rest:
 
@@ -73,9 +73,9 @@ does the rest:
      (with the new code, which knows the downgrade); if that fails too, restore the dump. Then the
      previous code, packages, web interface and config, restart and the health check again.
 - The state is in `/var/lib/vaultx-selfupdate/status.json` (*running*, *succeeded*, *rolled back*,
-  *failed*). VaultX reads the log from `update.log` in the same folder, which selfupdate.sh writes line
+  *failed*). Vault-X reads the log from `update.log` in the same folder, which selfupdate.sh writes line
   by line: during the update the page shows it **live** (every 2 seconds, with *Follow the end*), also
-  while VaultX itself restarts. After that the log folds up, or stays open if the update was rolled
+  while Vault-X itself restarts. After that the log folds up, or stays open if the update was rolled
   back or failed.
 
 By hand works too: `sudo /opt/vaultx/deploy/debian/selfupdate.sh v1.2.3`.

@@ -37,6 +37,7 @@ import {
 } from "../vault/keyRotationUi";
 import { t, useT } from "../i18n";
 import { secondStepProof, type SecondStep } from "../vault/stepUp";
+import { useWebVault } from "../vault/webSession";
 
 const BASE = "/api/v1/me/vault";
 // Backlog 264: de plugin kluis-passkey staat standaard uit; de kaart laadt enkel als ze aan staat.
@@ -60,7 +61,10 @@ export function VaultPage({ tab = "items" }: { tab?: "items" | "settings" }) {
         subtitle={t("myvault.vaultPage.subtitle")}
       />
       {!s.enrolled ? (
-        <Enroll s={s} onDone={refresh} />
+        <>
+          <VaultNotices />
+          <Enroll s={s} onDone={refresh} />
+        </>
       ) : (
         <>
           <nav className="page-tabs" aria-label={t("myvault.vaultPage.sections")}>
@@ -86,8 +90,15 @@ function Enroll({ s, onDone }: { s: VaultStatus; onDone: () => void }) {
   const email = s.email ?? "";
   const mismatch = confirmPw.length > 0 && confirmPw !== password;
 
+  const webVault = useWebVault();
   const enroll = useMutation({
-    mutationFn: async () => api.post<VaultStatus>(BASE, await createVaultKeys(email, password)),
+    mutationFn: async () => {
+      const status = await api.post<VaultStatus>(BASE, await createVaultKeys(email, password));
+      // Activated means open: unlock right away with the password just chosen (a new vault has no
+      // second step yet). If that fails for any reason, the usual unlock form shows.
+      await webVault.unlock(status, password).catch(() => undefined);
+      return status;
+    },
     onSuccess: () => {
       setPassword("");
       setConfirmPw("");

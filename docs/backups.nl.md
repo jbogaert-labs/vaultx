@@ -33,5 +33,5 @@ database om te bewijzen dat hij werkt. De zelfupdate maakt eerst ook een back-up
     versleuteld zijn met een sleutel die niet op de server staat.
 
 !!! tip "Buiten de server"
-    Kopieer de dumps naar een andere machine. De optionele plugin *Sync met media* bewaart ook een
+    Kopieer de dumps naar een andere machine. De optionele plugin *Sync met HomeCloud-X* bewaart ook een
     versleutelde, alleen-lezen snapshot elders.

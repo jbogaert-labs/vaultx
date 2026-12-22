@@ -22,11 +22,11 @@ describe("deactiveren en afmelden in Authentik (backlog 269)", () => {
     });
     expect(describeLogout("bob", { ended: 1, accounts: ["bob", "bob2"], skipped: ["akadmin"], not_found: 1 }).text).toBe(
       "bob is gedeactiveerd en afgemeld in Authentik: 1 sessie beëindigd (bob, bob2). De authentik Default Admin " +
-        "(akadmin) is overgeslagen: die meldt VaultX nooit af. 1 identiteit bestaat niet (meer) in Authentik.",
+        "(akadmin) is overgeslagen: die meldt Vault-X nooit af. 1 identiteit bestaat niet (meer) in Authentik.",
     );
     expect(describeLogout("bob", { ended: 0, accounts: [], skipped: ["akadmin"], not_found: 2 }).text).toBe(
       "bob is gedeactiveerd. In Authentik was er niemand om af te melden. De authentik Default Admin (akadmin) is " +
-        "overgeslagen: die meldt VaultX nooit af. 2 identiteiten bestaan niet (meer) in Authentik.",
+        "overgeslagen: die meldt Vault-X nooit af. 2 identiteiten bestaan niet (meer) in Authentik.",
     );
   });
 

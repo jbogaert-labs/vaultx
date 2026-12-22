@@ -60,8 +60,8 @@ async function linksLookup({ url }) {
     return {
       enabled: false,
       message: off
-        ? t("Links staat uit in VaultX (Instellingen > Plugins).")
-        : t("Deze versie van VaultX kan nog niet bewaren vanuit de Invuller. Werk VaultX bij."),
+        ? t("Links staat uit in Vault-X (Instellingen > Plugins).")
+        : t("Deze versie van Vault-X kan nog niet bewaren vanuit de Invuller. Werk Vault-X bij."),
     };
   }
 }

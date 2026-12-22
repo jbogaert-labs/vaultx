@@ -217,7 +217,7 @@ class UserService:
         user = p.user
         if not user.has_password:
             raise InvalidOperationError(
-                _("Your account has no VaultX password; ask an administrator for one")
+                _("Your account has no Vault-X password; ask an administrator for one")
             )
         now = datetime.now(UTC)
         if user.locked_until is not None and user.locked_until > now:

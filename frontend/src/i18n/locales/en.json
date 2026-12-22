@@ -22,7 +22,7 @@
       "verify": "Verify after downloading:",
       "version": "version {version}"
     },
-    "timeout": "No answer from VaultX within {seconds} s (time-out)",
+    "timeout": "No answer from Vault-X within {seconds} s (time-out)",
     "invalidInput": "Invalid input ({field}): {message}",
     "field": "field"
   },
@@ -36,9 +36,15 @@
     "languageDefault": "Default ({name})",
     "mfaNudge": {
       "title": "Your admin account has no two-step verification (MFA) yet",
-      "text": "Anyone who knows your password can manage VaultX. Set up an authenticator app or a security key as a second step.",
+      "text": "Anyone who knows your password can manage Vault-X. Set up an authenticator app or a security key as a second step.",
       "setUp": "Set up now",
       "later": "Later"
+    },
+    "menu": "Menu",
+    "notFound": {
+      "title": "Page not found",
+      "text": "This address does not exist in Vault-X (anymore). Pick a page in the menu.",
+      "home": "To the dashboard"
     }
   },
   "nav": {
@@ -67,7 +73,7 @@
   },
   "about": {
     "title": "About & updates",
-    "subtitle": "Which VaultX runs here, newer releases, updating, documentation.",
+    "subtitle": "Which Vault-X runs here, newer releases, updating, documentation.",
     "version": {
       "title": "This installation",
       "version": "Version",
@@ -88,15 +94,15 @@
     "how": {
       "extern": "This installation is updated by your own deployment (VAULTX_MANAGED_BY). Update it there.",
       "docker": "Update with a new image: set the version in docker-compose.yml, then run docker compose pull && docker compose up -d. Migrations run at start-up.",
-      "cluster": "With more than one node VaultX does not update itself: update node by node with your own deployment, or use ClusterForge.",
+      "cluster": "With more than one node Vault-X does not update itself: update node by node with your own deployment, or use ClusterForge.",
       "niet-ingericht": "Run once as root: /opt/vaultx/deploy/debian/update.sh. That sets up the self-update helper; after that, updating is one click on this page.",
-      "zelfupdate": "One click: first a backup (database + config), then the update, and automatically back to this version if VaultX does not come up healthy."
+      "zelfupdate": "One click: first a backup (database + config), then the update, and automatically back to this version if Vault-X does not come up healthy."
     },
     "releases": {
       "title": "Releases",
       "check": "Check for updates",
-      "notChecked": "Not checked yet. VaultX only contacts GitHub when you click Check for updates, and sends nothing along.",
-      "unknown": "Not checked: {message} Nothing is wrong with VaultX itself.",
+      "notChecked": "Not checked yet. Vault-X only contacts GitHub when you click Check for updates, and sends nothing along.",
+      "unknown": "Not checked: {message} Nothing is wrong with Vault-X itself.",
       "none": "There are no releases with a version number on GitHub (yet).",
       "upToDate": "up to date",
       "upToDateText": "The newest release is {tag}; this installation is up to date.",
@@ -111,10 +117,10 @@
     },
     "cf": {
       "warning": "Do not update from here: this installation is managed by ClusterForge.",
-      "intro": "Updating through VaultX itself would bypass ClusterForge (backup, migrations under a lock, node by node). Use these steps instead:",
-      "step1": "In ClusterForge, open the VaultX cluster and click Edit (Wijzigen).",
+      "intro": "Updating through Vault-X itself would bypass ClusterForge (backup, migrations under a lock, node by node). Use these steps instead:",
+      "step1": "In ClusterForge, open the Vault-X cluster and click Edit (Wijzigen).",
       "open": "Open in ClusterForge",
-      "step2": "Set the field \"VaultX version\" (Versie van VaultX) to this commit:",
+      "step2": "Set the field \"Vault-X version\" (Versie van Vault-X) to this commit:",
       "copyCommit": "Copy commit",
       "fromRelease": "Release {tag} on branch {branch}. Use the commit, not the branch name: ClusterForge only rebuilds when the value changes.",
       "fromBranch": "No releases yet: newest commit of branch {branch}. Use the commit, not the branch name: ClusterForge only rebuilds when the value changes.",
@@ -133,8 +139,8 @@
       "confirmTitle": "Update to {tag}?",
       "confirm1": "Backup of the database and configuration.",
       "confirm2": "New code, Python packages only if needed, new web interface.",
-      "confirm3": "Restart with migrations; VaultX is unavailable for a minute or two.",
-      "confirm4": "Health check. If VaultX does not come up healthy, everything is rolled back automatically (migrations, code, interface).",
+      "confirm3": "Restart with migrations; Vault-X is unavailable for a minute or two.",
+      "confirm4": "Health check. If Vault-X does not come up healthy, everything is rolled back automatically (migrations, code, interface).",
       "go": "Update now",
       "state": {
         "bezig": "in progress",
@@ -159,11 +165,11 @@
     },
     "crash": {
       "title": "Crash reports",
-      "intro": "Keep errors VaultX did not catch, in the server (a 500 in the API) and in the browser: how often, where and the stack. Export them, or report one as a bug on GitHub with the form already filled in.",
-      "privacy": "No request bodies, cookies, headers or query strings; text that looks like an e-mail address, token or key is removed before it is stored. At most 500 reports. Nothing leaves VaultX unless you export or report it yourself.",
+      "intro": "Keep errors Vault-X did not catch, in the server (a 500 in the API) and in the browser: how often, where and the stack. Export them, or report one as a bug on GitHub with the form already filled in.",
+      "privacy": "No request bodies, cookies, headers or query strings; text that looks like an e-mail address, token or key is removed before it is stored. At most 500 reports. Nothing leaves Vault-X unless you export or report it yourself.",
       "turnOn": "Turn on crash reports",
       "turnOff": "Turn off",
-      "on": "On: VaultX keeps errors it did not catch (at most {max}).",
+      "on": "On: Vault-X keeps errors it did not catch (at most {max}).",
       "none": "No crash reports. Good news.",
       "export": "Export (JSON)",
       "clear": "Clear",
@@ -172,18 +178,18 @@
       "reportThis": "Report this on GitHub",
       "seen": "{count}× · last {when}",
       "noMessage": "(no message)",
-      "details": "First {first} · VaultX {version} · node {node} · request {request}",
+      "details": "First {first} · Vault-X {version} · node {node} · request {request}",
       "source": {
         "server": "Server",
         "browser": "Browser"
       }
     },
     "cfHint": {
-      "summary": "Does VaultX run in ClusterForge?",
+      "summary": "Does Vault-X run in ClusterForge?",
       "text": "Then never update here, with Update now or update.sh on a node: the nodes would run different code against the same database and the cluster can break. Update through ClusterForge instead:"
     },
     "support": {
-      "title": "Support VaultX"
+      "title": "Support Vault-X"
     }
   },
   "login": {
@@ -192,13 +198,13 @@
       "idp_error": "Authentik refused the login.",
       "idp_unreachable": "Authentik cannot be reached right now.",
       "token_invalid": "The answer from Authentik could not be verified.",
-      "account_disabled": "Your account is disabled in VaultX. Contact an administrator.",
-      "authentik_not_here": "Logging in with Authentik is not possible on this address. Log in with your VaultX password.",
-      "link_no_session": "Linking only works when you are logged in with your VaultX account first.",
+      "account_disabled": "Your account is disabled in Vault-X. Contact an administrator.",
+      "authentik_not_here": "Logging in with Authentik is not possible on this address. Log in with your Vault-X password.",
+      "link_no_session": "Linking only works when you are logged in with your Vault-X account first.",
       "bitwarden_sso_off": "Logging in to the Bitwarden apps via Authentik is off. An administrator can switch it on under Settings > Plugins (Bitwarden apps via Authentik). Logging in with e-mail and master password always works.",
       "bitwarden_sso_request": "This sign-in request from a Bitwarden app is not valid (unknown app or return address). Start signing in again from the app.",
-      "identity_in_use": "That Authentik account already belongs to another VaultX account with content. An administrator can unlink it there.",
-      "authentik_not_configured": "Logging in with Authentik is not set up. Log in with your VaultX password.",
+      "identity_in_use": "That Authentik account already belongs to another Vault-X account with content. An administrator can unlink it there.",
+      "authentik_not_configured": "Logging in with Authentik is not set up. Log in with your Vault-X password.",
       "other": "Login failed ({error})."
     },
     "help": {
@@ -209,7 +215,7 @@
       "noted": "Your request is noted. If an account belongs to these details, your system administrator can restore it with the code below.",
       "giveCode": "Give this recovery code to your system administrator:",
       "copyCode": "Copy code",
-      "command": "With it, the administrator runs this command on the VaultX server (as root). The code works once and is valid until {until}.",
+      "command": "With it, the administrator runs this command on the Vault-X server (as root). The code works once and is valid until {until}.",
       "copyCommand": "Copy command",
       "temporary": "You then get a temporary password to restore access to your account. It works for one hour. When you first log in you choose a new password right away; then set up two-step verification (security key, authenticator app) again.",
       "vault": "Your vault stays encrypted with your master password; nobody can reset that for you. Do you log in via Authentik? Then Authentik handles your password and MFA."
@@ -218,15 +224,15 @@
     "loading": "Loading…",
     "loginMyself": "Log in myself instead",
     "intro": {
-      "both": "Log in with your VaultX account or with Authentik.",
-      "password": "Log in with your VaultX account.",
+      "both": "Log in with your Vault-X account or with Authentik.",
+      "password": "Log in with your Vault-X account.",
       "ldap": "Log in with your Authentik account.",
       "authentik": "Administration. You log in with your Authentik account."
     },
     "loggedOut": "You are logged out.",
-    "emergency": "Emergency access: VaultX does not send you to Authentik automatically here.",
-    "lanOnly": "From outside you log in via Authentik. Logging in with your VaultX password only works on your home network.",
-    "notHere": "You cannot log in on this address. Use the normal address of VaultX, or the LAN address at home.",
+    "emergency": "Emergency access: Vault-X does not send you to Authentik automatically here.",
+    "lanOnly": "From outside you log in via Authentik. Logging in with your Vault-X password only works on your home network.",
+    "notHere": "You cannot log in on this address. Use the normal address of Vault-X, or the LAN address at home.",
     "change": {
       "intro": "You are logging in with a temporary password. Choose your own new password now.",
       "new": "New password",
@@ -237,7 +243,7 @@
     "otp": "Code from your authenticator app",
     "key": {
       "touch": "Insert and touch your security key, or use your passkey. Your browser will ask for it.",
-      "notHere": "Your security key only works on the domain name of VaultX, not on this address. Log in there, or use your recovery code (it switches off the second step for your login). Also link an authenticator app on your account page: that works on every address.",
+      "notHere": "Your security key only works on the domain name of Vault-X, not on this address. Log in there, or use your recovery code (it switches off the second step for your login). Also link an authenticator app on your account page: that works on every address.",
       "use": "Use security key",
       "mine": "With my key"
     },
@@ -250,9 +256,9 @@
     "withAuthentik": "Log in with Authentik",
     "withoutAuthentik": "Log in without Authentik",
     "orWithout": "or without Authentik",
-    "mfaOutside": "From outside, VaultX always asks for a second step after your password (authenticator app or security key).",
+    "mfaOutside": "From outside, Vault-X always asks for a second step after your password (authenticator app or security key).",
     "how": "Log in with",
-    "vaultxAccount": "VaultX account",
+    "vaultxAccount": "Vault-X account",
     "usernameAuthentik": "Username in Authentik",
     "username": "Username or e-mail",
     "password": "Password",
@@ -260,7 +266,7 @@
     "forgot": "Forgot your password or cannot log in?",
     "or": "or",
     "viaAuthentikAt": "Log in via Authentik (on {host})",
-    "authentikElsewhere": "Authentik does not work on this address. The button opens the login page on the public name of VaultX.",
+    "authentikElsewhere": "Authentik does not work on this address. The button opens the login page on the public name of Vault-X.",
     "firstUser": {
       "text": "No accounts yet. Create the first administrator on the server:",
       "after": "It asks for a password; then log in here with that e-mail address."
@@ -301,7 +307,7 @@
       "open": "Open my vault",
       "activate": "Activate my vault",
       "items": "Items",
-      "notActivated": "Your vault is not activated yet. Activate it to use the Bitwarden apps, VaultX Invuller and the web vault.",
+      "notActivated": "Your vault is not activated yet. Activate it to use the Bitwarden apps, Vault-X Invuller and the web vault.",
       "devices": "Connected devices",
       "changed": "Last change",
       "never": "Not yet"
@@ -397,7 +403,7 @@
       "saving": "Saving…",
       "tooBig": "This file is larger than {max}.",
       "wrongType": "Only a PDF or an image (PNG, JPEG, WebP or GIF).",
-      "proxyTooLarge": "A proxy between your browser and VaultX refuses parts this large (HTTP 413). Allow at least 1 MB per request there.",
+      "proxyTooLarge": "A proxy between your browser and Vault-X refuses parts this large (HTTP 413). Allow at least 1 MB per request there.",
       "download": "Download",
       "urlOptional": "Address (optional; empty = just the file)"
     },
@@ -493,12 +499,12 @@
     "linkwarden": {
       "button": "Linkwarden extension",
       "title": "Linkwarden extension",
-      "intro": "Save to Links with the official Linkwarden browser extension: the save button, right-click menu, \"Save all tabs\" and the badge that shows a page is already saved all work against VaultX. Signing in with a username and password does not: the extension uses a key that only works for this.",
+      "intro": "Save to Links with the official Linkwarden browser extension: the save button, right-click menu, \"Save all tabs\" and the badge that shows a page is already saved all work against Vault-X. Signing in with a username and password does not: the extension uses a key that only works for this.",
       "step1": "Install the Linkwarden extension:",
       "step2": "In its settings, choose the method API Key and enter this address:",
       "address": "Address for the extension",
       "step3": "Create a key below and paste it in the extension's API Key field.",
-      "step4": "Default collection: Unorganized saves without a collection; another name saves in your collection with that name (VaultX creates it if it does not exist yet).",
+      "step4": "Default collection: Unorganized saves without a collection; another name saves in your collection with that name (Vault-X creates it if it does not exist yet).",
       "name": "Name",
       "defaultName": "Linkwarden extension",
       "valid": "Valid for",
@@ -509,7 +515,7 @@
       "create": "Create key",
       "made": "Key {name}",
       "key": "Key for the extension",
-      "once": "You only see this key now: VaultX stores a hash of it. It only works for the Linkwarden extension, never for your vault or notes.",
+      "once": "You only see this key now: Vault-X stores a hash of it. It only works for the Linkwarden extension, never for your vault or notes.",
       "copySelf": "Copying did not work automatically: the key is selected, copy it with Ctrl+C (⌘C).",
       "keys": "Keys",
       "none": "No keys yet.",
@@ -521,21 +527,21 @@
       "app": {
         "badge": "experimental",
         "title": "Linkwarden phone app:",
-        "text": "doesn't work with VaultX yet. It uses much more of the Linkwarden API than the extension (signing in with a password, the overview, reading, archives). To save from your phone, use VaultX as an app: share a page to VaultX."
+        "text": "doesn't work with Vault-X yet. It uses much more of the Linkwarden API than the extension (signing in with a password, the overview, reading, archives). To save from your phone, use Vault-X as an app: share a page to Vault-X."
       }
     },
     "import": {
       "title": "Import links",
       "formats": {
-        "linkwarden": "Linkwarden or VaultX export (.json)",
+        "linkwarden": "Linkwarden or Vault-X export (.json)",
         "bookmarks": "Browser bookmarks (.html)",
         "raindrop": "Raindrop.io (.csv)",
         "pocket": "Pocket (.csv)"
       },
       "help": {
-        "linkwarden": "In Linkwarden: Settings > Data > Export Data. Collections (with nesting), links, tags and pinned links come along; archived files are not in that export. A VaultX export works here too, highlights included.",
+        "linkwarden": "In Linkwarden: Settings > Data > Export Data. Collections (with nesting), links, tags and pinned links come along; archived files are not in that export. A Vault-X export works here too, highlights included.",
         "bookmarks": "In Edge: Favorites > ... > Export favorites. Chrome and Firefox have the same export. Folders become subcollections of \"Imported bookmarks\".",
-        "raindrop": "In Raindrop.io: Settings > Backups > Export > CSV. Everything goes under the collection \"Raindrop.io\", with your collections as subcollections. Tags, notes and dates come along, favourites are pinned and highlights go into the description. VaultX skips what is in the trash.",
+        "raindrop": "In Raindrop.io: Settings > Backups > Export > CSV. Everything goes under the collection \"Raindrop.io\", with your collections as subcollections. Tags, notes and dates come along, favourites are pinned and highlights go into the description. Vault-X skips what is in the trash.",
         "pocket": "Pocket emailed a zip with part_000000.csv (and more parts for a long list): unzip it and pick all the CSV files at once. Everything goes into the collection \"Pocket\", with the tags and the date you saved it. Unread goes on the reading list, archived to Read."
       },
       "file": "File",
@@ -571,7 +577,7 @@
       "again": "Importing again creates no duplicates.",
       "db": {
         "summary": "Linkwarden no longer running? Import straight from its database",
-        "intro": "On the VaultX server, as root. This also brings your highlights, and the screenshots, PDFs and readable versions if you pass the folder with the Linkwarden files (STORAGE_FOLDER, default data). The Linkwarden database is only read.",
+        "intro": "On the Vault-X server, as root. This also brings your highlights, and the screenshots, PDFs and readable versions if you pass the folder with the Linkwarden files (STORAGE_FOLDER, default data). The Linkwarden database is only read.",
         "password": "password-of-linkwarden-db",
         "login": "your-vaultx-login",
         "folder": "/path/to/linkwarden/data",
@@ -587,7 +593,7 @@
       "title": "Change access: {domain}",
       "now": "Now: {label}.",
       "pick": "Who may open the application after signing in with Authentik?",
-      "steps": "What VaultX changes in Authentik",
+      "steps": "What Vault-X changes in Authentik",
       "apply": "Change access",
       "close": "Close",
       "status": {
@@ -607,21 +613,21 @@
       "none": "Select hosts to protect them with Authentik together",
       "protect": "Protect selected hosts",
       "clear": "Clear selection",
-      "pickAll": "Select all hosts VaultX can protect",
+      "pickAll": "Select all hosts Vault-X can protect",
       "pick": "Select {domain}",
       "title": {
         "one": "Protect with Authentik: {count} host",
         "other": "Protect with Authentik: {count} hosts"
       },
       "access": "Who may open the applications after signing in with Authentik? (for all hosts)",
-      "manual": "VaultX creates nothing in Authentik: set up a forward-auth proxy provider on your outpost for each host yourself, or pick an outpost on the connection to let VaultX do it.",
-      "intro": "VaultX protects the hosts one by one, with the same preview, check and rollback as for a single host. If one fails, VaultX rolls back only that host and carries on with the next.",
+      "manual": "Vault-X creates nothing in Authentik: set up a forward-auth proxy provider on your outpost for each host yourself, or pick an outpost on the connection to let Vault-X do it.",
+      "intro": "Vault-X protects the hosts one by one, with the same preview, check and rollback as for a single host. If one fails, Vault-X rolls back only that host and carries on with the next.",
       "host": "Host",
       "preview": "Preview",
       "result": "Outcome",
       "verify": "Check and roll back on failure (per host)",
-      "noVerify": "Without the check, VaultX only rolls a host back when nginx rejects the config. Check yourself that each host now redirects to Authentik.",
-      "closeNote": "If you close this window, VaultX finishes the host it is working on and skips the rest.",
+      "noVerify": "Without the check, Vault-X only rolls a host back when nginx rejects the config. Check yourself that each host now redirects to Authentik.",
+      "closeNote": "If you close this window, Vault-X finishes the host it is working on and skips the rest.",
       "previewing": {
         "one": "Preview: {done} of {count} host checked…",
         "other": "Preview: {done} of {count} hosts checked…"
@@ -682,16 +688,16 @@
         "d1": "1 day"
       },
       "lan": "My own LAN may still reach the application",
-      "lanHint": "Networks from VAULTX_LAN_NETWORKS: {networks}. VaultX itself is on your LAN, so it cannot check the page from outside: look with your phone off Wi-Fi.",
+      "lanHint": "Networks from VAULTX_LAN_NETWORKS: {networks}. Vault-X itself is on your LAN, so it cannot check the page from outside: look with your phone off Wi-Fi.",
       "lanImpossible": "None of the networks in VAULTX_LAN_NETWORKS can be recognised by nginx here.",
       "preview": "Preview",
       "previewUpdate": "Preview update",
       "end": "End maintenance…",
-      "expect": "After the change, VaultX checks that a visitor gets {expect}; otherwise it rolls back.",
+      "expect": "After the change, Vault-X checks that a visitor gets {expect}; otherwise it rolls back.",
       "apply": "Apply",
       "applyEnd": "End maintenance",
       "checked": "Check afterwards: {result}",
-      "self": "This is VaultX itself. With a maintenance page in front of it, the Bitwarden extension, the apps and the web vault stop working, and you could no longer remove the page from here. Do maintenance on VaultX through ClusterForge or on the nodes."
+      "self": "This is Vault-X itself. With a maintenance page in front of it, the Bitwarden extension, the apps and the web vault stop working, and you could no longer remove the page from here. Do maintenance on Vault-X through ClusterForge or on the nodes."
     }
   },
   "notes": {
@@ -742,8 +748,8 @@
       "selected": "{count} ticked ({size})",
       "delete": "Delete…",
       "confirm": {
-        "one": "Delete {count} attachment ({size}) for good? With VaultX Sync it goes to the trash in Obsidian.",
-        "other": "Delete {count} attachments ({size}) for good? With VaultX Sync they go to the trash in Obsidian."
+        "one": "Delete {count} attachment ({size}) for good? With Vault-X Sync it goes to the trash in Obsidian.",
+        "other": "Delete {count} attachments ({size}) for good? With Vault-X Sync they go to the trash in Obsidian."
       },
       "confirmYes": {
         "one": "Yes, delete {count} attachment",
@@ -815,7 +821,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "open": "Open",
-      "once": "You see this link only once: VaultX keeps only a hash. Lost it? Make a new link.",
+      "once": "You see this link only once: Vault-X keeps only a hash. Lost it? Make a new link.",
       "copySelf": "Copying did not work: the link is selected, copy it with Ctrl+C (⌘C).",
       "state": "Published {created} · updated {updated} · {opens}",
       "opens": {
@@ -832,7 +838,7 @@
   },
   "invites": {
     "title": "Invite someone",
-    "intro": "Send someone a one-time link from Authentik: they create their own Authentik account and land straight in the group {group}, so they are a member here after their first sign-in. VaultX shows the link once and never stores or logs it.",
+    "intro": "Send someone a one-time link from Authentik: they create their own Authentik account and land straight in the group {group}, so they are a member here after their first sign-in. Vault-X shows the link once and never stores or logs it.",
     "groupExists": "group exists",
     "groupMissing": "group missing",
     "noGroup": "The group {group} does not exist in Authentik yet. Create it first with the Authentik group card on this page: whoever signs up lands in that group.",
@@ -864,10 +870,10 @@
   "published": {
     "incomplete": "This link is incomplete. Copy the whole link, including everything after the # sign.",
     "expired": "This page has expired. Ask whoever shared it for a new link.",
-    "unknown": "This page does not exist (anymore): it was unpublished, or publishing is off in this VaultX.",
+    "unknown": "This page does not exist (anymore): it was unpublished, or publishing is off in this Vault-X.",
     "error": "The page could not be loaded. Try again later.",
     "updated": "Last updated {date}",
-    "footer": "Published with VaultX. Search engines do not index this page."
+    "footer": "Published with Vault-X. Search engines do not index this page."
   },
   "vault": {
     "passkeyUnlock": {
@@ -876,9 +882,9 @@
         "one": "{count} passkey",
         "other": "{count} passkeys"
       },
-      "intro": "Like \"Log in with passkey\" in Bitwarden: a passkey with the PRF extension opens the web vault, Notes and the Configs vault without your master password. Your browser wraps the vault key with a secret only the passkey knows; VaultX cannot open it. Unlocking needs your VaultX session and the passkey with its PIN or biometrics. Your master password keeps working.",
-      "onlyDomain": "Works only on {domain}, not when you open VaultX through an IP address.",
-      "noDomain": "VaultX has no domain name (VAULTX_PUBLIC_URL is an IP address), so passkeys cannot be used here.",
+      "intro": "Like \"Log in with passkey\" in Bitwarden: a passkey with the PRF extension opens the web vault, Notes and the Configs vault without your master password. Your browser wraps the vault key with a secret only the passkey knows; Vault-X cannot open it. Unlocking needs your Vault-X session and the passkey with its PIN or biometrics. Your master password keeps working.",
+      "onlyDomain": "Works only on {domain}, not when you open Vault-X through an IP address.",
+      "noDomain": "Vault-X has no domain name (VAULTX_PUBLIC_URL is an IP address), so passkeys cannot be used here.",
       "removedWhen": "Changing your master password, replacing the vault key or emptying the vault removes these passkeys.",
       "empty": "No passkey yet.",
       "colName": "Name",
@@ -900,7 +906,7 @@
       "submit": "Add",
       "waiting": "Waiting for your passkey…",
       "unsupported": "This browser does not support passkeys.",
-      "noPrf": "This passkey cannot unlock your vault: it or your browser does not support the PRF extension. A YubiKey 5, Google Password Manager (Android), iCloud Keychain and Windows Hello (Windows 11) usually can. Your browser or password manager may still keep a VaultX passkey from this attempt; you can delete it there.",
+      "noPrf": "This passkey cannot unlock your vault: it or your browser does not support the PRF extension. A YubiKey 5, Google Password Manager (Android), iCloud Keychain and Windows Hello (Windows 11) usually can. Your browser or password manager may still keep a Vault-X passkey from this attempt; you can delete it there.",
       "noPrfShort": "This passkey cannot unlock your vault: it or your browser does not support the PRF extension. A YubiKey 5, Google Password Manager (Android), iCloud Keychain and Windows Hello (Windows 11) usually can."
     },
     "lock": {
@@ -959,7 +965,7 @@
     },
     "leakcheck": {
       "title": "Leak check unavailable.",
-      "unreachable": "VaultX can't reach Have I Been Pwned (api.pwnedpasswords.com) right now{reason}. Your vault is fine. Let the nodes reach that address, or turn the leak check off under Settings > Integrations; VaultX tries again by itself."
+      "unreachable": "Vault-X can't reach Have I Been Pwned (api.pwnedpasswords.com) right now{reason}. Your vault is fine. Let the nodes reach that address, or turn the leak check off under Settings > Integrations; Vault-X tries again by itself."
     },
     "problems": {
       "gelekt": {
@@ -1026,7 +1032,7 @@
       "attachmentNoKey": "Attachment \"{name}\" has no key of its own and cannot be moved; delete it first."
     },
     "crypto": {
-      "noWebCrypto": "WebCrypto is not available. Open VaultX over HTTPS.",
+      "noWebCrypto": "WebCrypto is not available. Open Vault-X over HTTPS.",
       "unknownFormat": "Unknown encryption format",
       "wrongKey": "Wrong key",
       "weakPbkdf2": "The server asks for too few PBKDF2 iterations; unlocking refused.",
@@ -1070,8 +1076,8 @@
     "session": {
       "secondStep": "Confirm with your second step.",
       "notEnrolled": "Your vault is not active yet",
-      "unreachable": "VaultX got no answer to the unlock request (/identity/connect/token): the request was redirected or blocked on the way. Is there Authentik forward auth in NPM for VaultX? Remove it; VaultX signs in through Authentik itself. The Bitwarden extension has the same problem.",
-      "deviceName": "VaultX web vault ({browser})",
+      "unreachable": "Vault-X got no answer to the unlock request (/identity/connect/token): the request was redirected or blocked on the way. Is there Authentik forward auth in NPM for Vault-X? Remove it; Vault-X signs in through Authentik itself. The Bitwarden extension has the same problem.",
+      "deviceName": "Vault-X web vault ({browser})",
       "locked": "The vault is locked",
       "expired": "Your vault session expired or this device was signed out. Unlock again.",
       "idle": "The vault was locked after {time} without activity."
@@ -1115,9 +1121,9 @@
       "title": "Recovery key",
       "active": "On",
       "invalid": "No longer works",
-      "intro": "If you forget your master password, nobody can open your vault any more, not even VaultX. With a recovery key you can set a new master password yourself. Print it and keep it somewhere safe, not on this computer.",
+      "intro": "If you forget your master password, nobody can open your vault any more, not even Vault-X. With a recovery key you can set a new master password yourself. Print it and keep it somewhere safe, not on this computer.",
       "recovered": "New master password set. All devices were signed out: sign in everywhere again with your new master password.",
-      "onlyOnce": "You see this key only once. Print it or write it down now. Anyone who has it and can get into your VaultX account can replace your master password.",
+      "onlyOnce": "You see this key only once. Print it or write it down now. Anyone who has it and can get into your Vault-X account can replace your master password.",
       "print": "Print",
       "copy": "Copy",
       "stored": "I've stored it",
@@ -1132,23 +1138,23 @@
       "delete": "Delete",
       "confirmDelete": "Delete the recovery key? If you then forget your master password, your vault is lost (unless you have emergency access).",
       "forgot": "Forgot your master password?",
-      "forgotIntro": "Type the recovery key from your printed sheet and choose a new master password. This only works shortly after you signed in to VaultX; otherwise sign in again first. All devices are signed out afterwards.",
+      "forgotIntro": "Type the recovery key from your printed sheet and choose a new master password. This only works shortly after you signed in to Vault-X; otherwise sign in again first. All devices are signed out afterwards.",
       "keyLabel": "Recovery key",
       "newPassword": "New master password",
       "repeat": "Repeat the new master password",
       "mismatch": "The passwords don't match",
       "setNew": "Set new master password",
-      "printTitle": "VaultX recovery key",
+      "printTitle": "Vault-X recovery key",
       "printFor": "Vault of {email} on {server}, created on {date}.",
-      "printHow": "Forgot your master password? Sign in to VaultX, go to My vault > Apps, devices and security > Recovery key > Forgot your master password?, type this key and choose a new master password.",
-      "printKeep": "Keep this sheet somewhere safe, away from your computer. Anyone who has this key and can get into your VaultX account can replace your master password."
+      "printHow": "Forgot your master password? Sign in to Vault-X, go to My vault > Apps, devices and security > Recovery key > Forgot your master password?, type this key and choose a new master password.",
+      "printKeep": "Keep this sheet somewhere safe, away from your computer. Anyone who has this key and can get into your Vault-X account can replace your master password."
     }
   },
   "access": {
     "inactive": {
       "title": "Not signed in to Authentik for a long time",
       "refresh": "Check again",
-      "rights": "Give the VaultX service account in Authentik this permission (through its role), or use an admin token:",
+      "rights": "Give the Vault-X service account in Authentik this permission (through its role), or use an admin token:",
       "unreachable": "Authentik can't be reached.",
       "summary": {
         "one": "{count} of the {checked} active users hasn't signed in for {days} days or more.",
@@ -1162,7 +1168,7 @@
       "empty": "Everyone signed in during the last {days} days.",
       "user": "User",
       "lastLogin": "Last sign-in",
-      "account": "VaultX account",
+      "account": "Vault-X account",
       "note": "Note",
       "inAuthentik": "In Authentik",
       "admin": "admin",
@@ -1185,7 +1191,7 @@
       "last24h": "last 24 hours",
       "last7d": "last 7 days",
       "notRead": "Couldn't read Authentik: {error}",
-      "truncated": "Many events: VaultX only counted the last 200 of each kind. Choose a shorter period.",
+      "truncated": "Many events: Vault-X only counted the last 200 of each kind. Choose a shorter period.",
       "failedByUser": "Failed sign-ins per user",
       "fromIp": "From IP",
       "noFailed": "No failed sign-ins.",
@@ -1257,7 +1263,7 @@
         "ntfy": "Send notifications (ntfy)",
         "verloop": "Expiry reminders",
         "config-export": "Config export",
-        "media-sync": "Snapshot to media",
+        "media-sync": "Snapshot to HomeCloud-X",
         "links-rss": "Fetch RSS feeds",
         "links-archief": "Save readable copies",
         "links-controle": "Check links",
@@ -1298,7 +1304,7 @@
         "other": "{count} migrations (run automatically)"
       },
       "nothingNew": "Nothing new since the previous version.",
-      "updated": "VaultX was updated: {counts}.",
+      "updated": "Vault-X was updated: {counts}.",
       "whatsNew": "What's new?",
       "seen": "Seen"
     }
@@ -1354,7 +1360,7 @@
     "changeStatus": {
       "running": {
         "label": "Running",
-        "hint": "VaultX is changing the host"
+        "hint": "Vault-X is changing the host"
       },
       "applied": {
         "label": "Applied",
@@ -1370,7 +1376,7 @@
       },
       "refused": {
         "label": "Not applied",
-        "hint": "VaultX changed nothing"
+        "hint": "Vault-X changed nothing"
       },
       "interrupted": {
         "label": "Interrupted",
@@ -1395,9 +1401,9 @@
   },
   "server": {
     "De Authentik-API is niet ingesteld (Integraties > Authentik-API).": "The Authentik API is not set up (Integrations > Authentik API).",
-    "De Authentik-API is niet ingesteld op de VaultX-server": "The Authentik API is not set up on the VaultX server",
+    "De Authentik-API is niet ingesteld op de Vault-X-server": "The Authentik API is not set up on the Vault-X server",
     "Authentik: {error}": "Authentik: {error}",
-    "Sync met media is niet ingesteld (Integraties > Sync met media)": "Sync with media is not set up (Integrations > Sync with media)",
+    "Sync met HomeCloud-X is niet ingesteld (Integraties > Sync met HomeCloud-X)": "Sync with HomeCloud-X is not set up (Integrations > Sync with HomeCloud-X)",
     "Plugin '{name}' staat uit (Instellingen > Plugins)": "Plugin '{name}' is off (Settings > Plugins)",
     "Organisatie niet gevonden": "Organization not found",
     "Team niet gevonden": "Team not found",
@@ -1418,7 +1424,7 @@
     "De kluis is uitgeschakeld op deze server": "The vault is switched off on this server",
     "CSRF-header ontbreekt": "CSRF header missing",
     "Deze Send bestaat niet (meer)": "This Send doesn't exist (any more)",
-    "Dit account is gedeactiveerd in VaultX": "This account is deactivated in VaultX",
+    "Dit account is gedeactiveerd in Vault-X": "This account is deactivated in Vault-X",
     "Inloggen met een wachtwoord staat uit": "Logging in with a password is off",
     "Inloggen met een wachtwoord staat uit (VAULTX_LOCAL_LOGIN_ENABLED)": "Logging in with a password is off (VAULTX_LOCAL_LOGIN_ENABLED)",
     "Te veel foute pogingen. Probeer het over enkele minuten opnieuw.": "Too many wrong attempts. Try again in a few minutes.",
@@ -1442,7 +1448,7 @@
       "logInAgain": "Log in again"
     },
     "applicationDetail": {
-      "afterSavingVaultxTurnsOff": "After saving VaultX turns off automatic updating, so the next sync doesn't overwrite your choices.",
+      "afterSavingVaultxTurnsOff": "After saving Vault-X turns off automatic updating, so the next sync doesn't overwrite your choices.",
       "automaticLogin": "automatic login",
       "catalog": "Catalog",
       "certificateVWordDate": "Certificate {v}{word} {date}",
@@ -1476,9 +1482,9 @@
       "signInThroughAuthentik": "Sign in through Authentik",
       "signingInThroughAuthentikDoesn": "Signing in through Authentik doesn't work here.",
       "thisSignInRequestFrom": "This sign-in request from the Bitwarden app is incomplete. Start signing in again from the app.",
-      "toVaultx": "To VaultX",
-      "vaultxIsNotReachableTry": "VaultX is not reachable. Try again in a moment.",
-      "vaultxSignInThroughAuthentik": "VaultX: sign in through Authentik",
+      "toVaultx": "To Vault-X",
+      "vaultxIsNotReachableTry": "Vault-X is not reachable. Try again in a moment.",
+      "vaultxSignInThroughAuthentik": "Vault-X: sign in through Authentik",
       "yourBitwardenAppSignsIn": "Your Bitwarden app signs in through Authentik. Please wait…"
     },
     "browserExtensions": {
@@ -1506,7 +1512,7 @@
       "emailAddressOfTheNpm": "Email address of the NPM account",
       "everythingThatRunsBehindNginx": "Everything that runs behind Nginx Proxy Manager, with how you get in. NPM connections fill this automatically.",
       "fetchingOutpostsFromAuthentik": "Fetching outposts from Authentik…",
-      "hereVaultxTalksToA": "Here VaultX talks to a host before and after a change, with the domain name as Host header. Empty = the host of the admin URL.",
+      "hereVaultxTalksToA": "Here Vault-X talks to a host before and after a change, with the domain name as Host header. Empty = the host of the admin URL.",
       "hostOfTheAdminUrl": "host of the admin URL",
       "httpPort": "HTTP port",
       "httpsPort": "HTTPS port",
@@ -1518,7 +1524,7 @@
       "noICreateTheProvider": "No, I create the provider myself in Authentik",
       "notFound": "(not found)",
       "onThisOutpost": "On this outpost",
-      "onlyAtAnAdministratorS": "Only at an administrator's request, per host, with a preview first. If the check afterwards fails, VaultX restores the previous config.",
+      "onlyAtAnAdministratorS": "Only at an administrator's request, per host, with a preview first. If the check afterwards fails, Vault-X restores the previous config.",
       "optionalOnPublishApp": "Optional. On \"Publish app\"",
       "organization": "Organization",
       "password": "Password",
@@ -1534,8 +1540,8 @@
       "theAuthentikApiIsNot": "The Authentik API is not set up (Integrations > Authentik API).",
       "theCatalogIsStillEmpty": "The catalog is still empty. Connect an Nginx Proxy Manager to fill it.",
       "thePortOfTheNpm": "The port of the NPM admin interface (default 81), not the proxy port.",
-      "vaultxMayChangeProxyHosts": "VaultX may change proxy hosts in this NPM",
-      "vaultxThenCreatesAProxy": "VaultX then creates a proxy provider (forward auth), an application and the group binding per host ",
+      "vaultxMayChangeProxyHosts": "Vault-X may change proxy hosts in this NPM",
+      "vaultxThenCreatesAProxy": "Vault-X then creates a proxy provider (forward auth), an application and the group binding per host ",
       "warningsOnTheHost": "Warnings on the host",
       "yesOnOutpost": "Yes, on outpost",
       "description": "Description",
@@ -1579,19 +1585,19 @@
       "afterLinkingWith": ". After linking, with",
       "cancel": "Cancel",
       "continue": "Continue",
-      "createNewVaultxAccount": "Create new VaultX account",
-      "doYouAlreadyHaveA": "Do you already have a VaultX account? Log in with it first (e.g. with email and password), then you link",
+      "createNewVaultxAccount": "Create new Vault-X account",
+      "doYouAlreadyHaveA": "Do you already have a Vault-X account? Log in with it first (e.g. with email and password), then you link",
       "linkTo": "Link to",
       "linkToMyExistingAccount": "Link to my existing account",
       "linkedFromNowOnWith": "Linked. From now on, with Authentik account",
       "loading": "Loading…",
-      "newAccountsThroughAuthentikAre": "New accounts through Authentik are off. If you don't have a VaultX account yet, ask the administrator for one.",
+      "newAccountsThroughAuthentikAre": "New accounts through Authentik are off. If you don't have a Vault-X account yet, ask the administrator for one.",
       "noAuthentikAccountIsWaiting": "No Authentik account is waiting for a choice (any more). Log in again.",
       "thisIdentity": "this identity",
       "toTheLoginPage": "To the login page",
-      "vaultxDoesnTKnowThat": ". VaultX doesn't know that account yet.",
+      "vaultxDoesnTKnowThat": ". Vault-X doesn't know that account yet.",
       "youGetIntoThisAccount": "you get into this account, with the same vault and notes.",
-      "youGetIntoYourVaultx": "you get into your VaultX account",
+      "youGetIntoYourVaultx": "you get into your Vault-X account",
       "youReSignedInAs": "You're signed in as",
       "youSignedInToAuthentik": "You signed in to Authentik as",
       "toIt": "to it."
@@ -1620,7 +1626,7 @@
       "newOrganization": "New organization",
       "noOrganizationsYetCreateOne": "No organizations yet. Create one.",
       "organizations": "Organizations",
-      "tenantsWithinVaultxTeamsAnd": "Tenants within VaultX. Teams, and later vaults and applications, hang under an organization.",
+      "tenantsWithinVaultxTeamsAnd": "Tenants within Vault-X. Teams, and later vaults and applications, hang under an organization.",
       "youArenTAMember": "You aren't a member of an organization yet."
     },
     "pageToc": {
@@ -1676,9 +1682,9 @@
       "checkAgain": "Check again",
       "checking": "Checking…",
       "doesnTExpire": "doesn't expire",
-      "eG20270331": "(e.g. 2027-03-31 or 31/03/2027) or as the expiry date of a card. VaultX only gets the id of the item and the date, never the name or contents.",
+      "eG20270331": "(e.g. 2027-03-31 or 31/03/2027) or as the expiry date of a card. Vault-X only gets the id of the item and the date, never the name or contents.",
       "everythingRowscountWord": "Everything ({rowsCount}){word}",
-      "everythingThatExpiresCertificatesVaultx": "Everything that expires: certificates, VaultX's Authentik token, API keys and vault items with an expiry date. Reminders go out 30, 7 and 1 day in advance through ntfy, and when it's renewed Resolved follows. Certificates are infra: ClusterForge reports those.",
+      "everythingThatExpiresCertificatesVaultx": "Everything that expires: certificates, Vault-X's Authentik token, API keys and vault items with an expiry date. Reminders go out 30, 7 and 1 day in advance through ntfy, and when it's renewed Resolved follows. Certificates are infra: ClusterForge reports those.",
       "expired": "expired",
       "expiryDateOfTheCard": "expiry date of the card",
       "expiryDatesOfYourVault": "Expiry dates of your vault items last passed on:",
@@ -1701,17 +1707,19 @@
       "waiting": "waiting",
       "within30Days": "within 30 days",
       "within7Days": "within 7 days",
-      "youSeeYourOwnApi": "You see your own API keys and vault items. Reminders through ntfy only go to the administrator of this VaultX, so about their own things.",
+      "youSeeYourOwnApi": "You see your own API keys and vault items. Reminders through ntfy only go to the administrator of this Vault-X, so about their own things.",
       "daysLeft": {
         "one": "{count} day left",
         "other": "{count} days left"
       },
       "expires": "Expires",
-      "what": "What"
+      "what": "What",
+      "lockedVaultItems": "Vault items: {count}",
+      "lockedVaultItemsHint": "The first date is shown. Unlock your vault to see each item."
     },
     "webauthn": {
       "cancelledOrWaitedTooLong": "Cancelled or waited too long. Try again and touch your key when it blinks.",
-      "securityKeysDonTWork": "Security keys don't work here. Open VaultX through its domain name with https.",
+      "securityKeysDonTWork": "Security keys don't work here. Open Vault-X through its domain name with https.",
       "thisKeyIsAlreadyLinked": "This key is already linked."
     },
     "webauthnPrf": {

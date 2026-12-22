@@ -279,7 +279,7 @@ class NpmManageService:
         if plan.expect and target is None and plan.kind in HOST_KINDS and not plan.blocked:
             plan.warn(
                 "no_probe",
-                _("The host only has wildcard domains; VaultX can't check the result itself."),
+                _("The host only has wildcard domains; Vault-X can't check the result itself."),
             )
         return PreviewView(plan=plan, probe=target, certificate_check=cert_check)
 
@@ -289,7 +289,7 @@ class NpmManageService:
             plan.block(
                 "write_disabled",
                 _(
-                    "Writing to this NPM is off. Turn on 'VaultX may change' on the connection; the "
+                    "Writing to this NPM is off. Turn on 'Vault-X may change' on the connection; the "
                     "NPM account then needs 'Manage' on hosts, streams, access lists and certificates."
                 ),
             )
@@ -362,7 +362,7 @@ class NpmManageService:
         for stale in await self.changes.stale_running(conn.id, journal_id or 0, now - STALE_AFTER, kind):
             stale.status = NpmChangeStatus.interrupted.value
             stale.finished_at = now
-            stale.message = _("Interrupted (did VaultX restart during the change?). Check NPM.")
+            stale.message = _("Interrupted (did Vault-X restart during the change?). Check NPM.")
         change = self.changes.add(
             NpmChange(
                 organization_id=org_id,
@@ -510,7 +510,7 @@ class NpmManageService:
             }[action]
             out.message = _(done, kind=_(KINDS[kind].label).capitalize(), label=plan.label)
             if not verify and plan.expect:
-                out.message += _(" Not checked: VaultX didn't reach the result afterwards.")
+                out.message += _(" Not checked: Vault-X didn't reach the result afterwards.")
             if out.warnings:
                 out.message += " " + " ".join(out.warnings)
             return

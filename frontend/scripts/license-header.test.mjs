@@ -22,7 +22,7 @@ describe("licentiekop van de losse downloads (AGPL-3.0, ook voor de clients)", (
     const header = licenseHeader("vaultx-notes");
     expect(header.startsWith("/*!\n")).toBe(true);
     expect(header.endsWith("\n */")).toBe(true);
-    expect(header).toContain(" * vaultx-notes: part of VaultX.");
+    expect(header).toContain(" * vaultx-notes: part of Vault-X.");
     expect(header).toContain(" * SPDX-License-Identifier: AGPL-3.0-only");
     expect(header).toContain(" * Source code and full license text: https://github.com/jbogaert-labs/vaultx");
     expect(header).not.toContain("Includes:");
@@ -35,7 +35,7 @@ describe("licentiekop van de losse downloads (AGPL-3.0, ook voor de clients)", (
     const bare = await fakePackage(dir, "zonder-licentie", { version: "0.1.0" });
     const ids = ["\0rolldown/runtime.js", "/repo/frontend/src/vault/crypto.ts", hash, hash.replace("index.js", "other.js"), bare, scoped];
     expect(bundledPackages(ids).map((p) => p.name)).toEqual(["@scope/tool", "hash-wasm", "zonder-licentie"]);
-    const header = licenseHeader("VaultX Sync for Obsidian", ids);
+    const header = licenseHeader("Vault-X Sync for Obsidian", ids);
     expect(header).toContain(" * Includes:\n");
     expect(header).toContain(" *   hash-wasm 4.13.0 (MIT), Copyright (c) 2020 Dani Biró\n");
     // Een */ in een copyrightregel sluit het commentaar niet af.

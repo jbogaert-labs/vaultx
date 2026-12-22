@@ -89,7 +89,7 @@ async def read_status(client: AuthentikClient, setup: LdapSetup) -> MfaStatus:
     if st.leftover:
         st.messages.append(
             _(
-                "The provider is no longer on the VaultX flow (put back by hand?). Clean up that flow; "
+                "The provider is no longer on the Vault-X flow (put back by hand?). Clean up that flow; "
                 "the bind flow itself then stays as it is now."
             )
         )
@@ -151,7 +151,7 @@ class LdapMfaService:
                 "authenticator validation (code from an app, recovery code or Duo push; without an "
                 "authenticator: refused) and sign-in."
             ),
-            _("Service accounts (like the VaultX bind account) skip the authenticator validation."),
+            _("Service accounts (like the Vault-X bind account) skip the authenticator validation."),
             _("Put the LDAP provider on this flow; the previous flow is remembered to restore it."),
             _(
                 "Note: whoever doesn't have an authenticator in Authentik yet can no longer log in "
@@ -162,7 +162,7 @@ class LdapMfaService:
     async def enforce(self, p: Principal, org_id: UUID) -> dict[str, Any]:
         setup = await self.outpost._get(p, org_id, "mfa_enforce")
         if setup.mfa_flow_pk:
-            raise InvalidOperationError(_("MFA is already required through the VaultX flow."))
+            raise InvalidOperationError(_("MFA is already required through the Vault-X flow."))
         org = await self.outpost.orgs.get(org_id)
         slug = flow_slug(org.slug)
         made: dict[str, Any] = {"flow_slug": slug, "stages": [], "policy": None}
@@ -280,7 +280,7 @@ class LdapMfaService:
         """De vorige bindflow terugzetten en de flow van VaultX weghalen."""
         setup = await self.outpost._get(p, org_id, "mfa_relax")
         if not setup.mfa_flow_pk:
-            raise InvalidOperationError(_("MFA is not required through VaultX."))
+            raise InvalidOperationError(_("MFA is not required through Vault-X."))
         try:
             async with self.outpost.authentik_factory() as client:
                 current = None

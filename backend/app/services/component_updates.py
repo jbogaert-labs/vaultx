@@ -36,7 +36,7 @@ from app.services.npm_client import NPMError
 AUTHENTIK_REPO = "goauthentik/authentik"
 NPM_REPO = "NginxProxyManager/nginx-proxy-manager"
 NOT_SET = N_("The Authentik API is not set up (Integrations > Authentik API).")
-HOW = N_("VaultX doesn't update this: you do that where it runs, after the release notes.")
+HOW = N_("Vault-X doesn't update this: you do that where it runs, after the release notes.")
 
 _cache: dict[str, tuple[datetime, dict[str, Any]]] = {}
 
@@ -154,7 +154,7 @@ async def _latest_release(gh: httpx.AsyncClient, repo: str) -> tuple[str | None,
         version = clean(r.json().get("tag_name"))
     except (httpx.HTTPError, ValueError, AttributeError) as exc:
         return None, _(
-            "GitHub not reachable ({name__}); nothing wrong with VaultX.", name__=type(exc).__name__
+            "GitHub not reachable ({name__}); nothing wrong with Vault-X.", name__=type(exc).__name__
         )
     if version is None:
         return None, _("GitHub returned no version for {repo}.", repo=repo)

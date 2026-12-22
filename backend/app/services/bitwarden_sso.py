@@ -64,20 +64,20 @@ _STATE_RE = re.compile(r"^[\x21-\x7e]{8,512}$")
 _CHALLENGE_RE = re.compile(r"^[A-Za-z0-9_-]{43,128}$")
 
 OFF = N_(
-    "Logging in to the Bitwarden apps through Authentik is off in VaultX. An administrator turns "
+    "Logging in to the Bitwarden apps through Authentik is off in Vault-X. An administrator turns "
     "it on at Settings > Plugins (Bitwarden apps via Authentik). Logging in with email and master "
     "password always works."
 )
 UNLINKED = N_(
-    "This Authentik account doesn't belong to any VaultX account. Sign in once in the VaultX web "
+    "This Authentik account doesn't belong to any Vault-X account. Sign in once in the Vault-X web "
     "interface and link it at your name > Authentik accounts, or log in with email and master "
     "password."
 )
 NO_VAULT = N_(
-    "You don't have a vault in VaultX yet. Activate it first in the web interface (My vault) and "
+    "You don't have a vault in Vault-X yet. Activate it first in the web interface (My vault) and "
     "then log in again."
 )
-DISABLED = N_("Your VaultX account is deactivated.")
+DISABLED = N_("Your Vault-X account is deactivated.")
 # Wat de app toont als Authentik zelf weigerde of de terugkeer niet klopte (zie /auth/callback).
 CALLBACK_ERRORS = {
     "idp_error": N_("Authentik refused the sign-in"),

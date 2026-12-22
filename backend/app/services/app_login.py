@@ -314,7 +314,7 @@ class AppLoginService:
                         "login_redirect_foreign",
                         _(
                             (
-                                "Redirect URI {uri} goes to {host}, a domain VaultX doesn't know from NPM "
+                                "Redirect URI {uri} goes to {host}, a domain Vault-X doesn't know from NPM "
                                 "or the catalog. Users' tokens then go to that server."
                             ),
                             uri=uri,
@@ -467,7 +467,7 @@ class AppLoginService:
             plan.steps.append(_("Authentik: sign-in for all Authentik users (no group binding)."))
         plan.steps.append(
             _(
-                "Then VaultX shows the issuer, client ID and secret to fill in in the app. VaultX "
+                "Then Vault-X shows the issuer, client ID and secret to fill in in the app. Vault-X "
                 "changes nothing in the app itself."
             )
         )
@@ -476,7 +476,7 @@ class AppLoginService:
     async def preview(self, p: Principal, org_id: UUID, app_id: UUID, req: LoginRequest) -> LoginPlan:
         app = await self._manage(p, org_id, app_id, "configure")
         if not self.settings.authentik_api_enabled:
-            raise InvalidOperationError(_("The Authentik API is not set up on the VaultX server"))
+            raise InvalidOperationError(_("The Authentik API is not set up on the Vault-X server"))
         existing = await self.logins.for_application(app.id)
         ctx = await self._context(app, p)
         try:
@@ -524,7 +524,7 @@ class AppLoginService:
                     if errors:
                         message += _(" Rolling back in Authentik did not fully succeed: ") + "; ".join(errors)
                     else:
-                        message += _(" VaultX rolled back what it created in Authentik.")
+                        message += _(" Vault-X rolled back what it created in Authentik.")
                     await self.audit.record(
                         "app_login.configure",
                         p.actor,
@@ -584,7 +584,7 @@ class AppLoginService:
                     value2=state.get("slug"),
                 ) + "; ".join(errors)
             else:
-                message += _(" VaultX rolled back what it created in Authentik.")
+                message += _(" Vault-X rolled back what it created in Authentik.")
             await self.audit.record(
                 "app_login.configure",
                 actor,
@@ -667,7 +667,7 @@ class AppLoginService:
                 "slug": login_slug(domain, attempt),
                 "provider": provider_pk,
                 "meta_launch_url": plan.app_url,
-                "meta_description": _("Automatic login, created by VaultX"),
+                "meta_description": _("Automatic login, created by Vault-X"),
                 "policy_engine_mode": "any",
             }
             try:

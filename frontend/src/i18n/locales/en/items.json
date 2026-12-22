@@ -51,11 +51,11 @@
     "searchPlaceholder": "Search the vault  /",
     "searchLabel": "Search the vault",
     "select": "Select",
-    "weakHint": "Short, predictable or a common word. This is only an overview: VaultX never refuses a password.",
+    "weakHint": "Short, predictable or a common word. This is only an overview: Vault-X never refuses a password.",
     "changePassword": "Change the password on the site",
     "changePasswordOf": "Change the password of {name} on the site",
     "reusedHint": "The same password on more than one item: if one leaks, they are all exposed.",
-    "exposedHint": "Looked up at Have I Been Pwned. Only the first 5 characters of the SHA-1 hash go to VaultX and HIBP; your password and the full hash never leave this browser. This happens automatically once a day while your vault is open; VaultX only remembers which items were exposed and reports a new leak via ntfy.",
+    "exposedHint": "Looked up at Have I Been Pwned. Only the first 5 characters of the SHA-1 hash go to Vault-X and HIBP; your password and the full hash never leave this browser. This happens automatically once a day while your vault is open; Vault-X only remembers which items were exposed and reports a new leak via ntfy.",
     "lastChecked": "Last checked: {date}.",
     "busyProgress": "Working… {pwnedBusy}",
     "checkAgain": {
@@ -71,7 +71,7 @@
     "unsecuredAfter": "; if that works, change the address (Edit > Website).",
     "unsecuredLan": " Addresses on your own network (LAN) get https through NPM with their own certificate; if you trust that network, you can also leave them as they are.",
     "inBrowser": "Everything happens in your browser.",
-    "twofaHint": "These sites offer two-step verification with an authenticator app, and the item has no TOTP key yet. Turn it on at the site and store the key in the item (Edit > TOTP key): then VaultX also fills in the code. Your browser compares the list with your vault; VaultX does not see which sites are in it.",
+    "twofaHint": "These sites offer two-step verification with an authenticator app, and the item has no TOTP key yet. Turn it on at the site and store the key in the item (Edit > TOTP key): then Vault-X also fills in the code. Your browser compares the list with your vault; Vault-X does not see which sites are in it.",
     "listOf": "List from {date} ({number} sites).",
     "fetchFailed": "The last attempt to fetch the list failed: {error}.",
     "previousKept": " The previous list is still used.",
@@ -83,7 +83,7 @@
     "noCodes": "No items with a verification code.",
     "notChecked": "Not checked yet.",
     "loadingDirectory": "Loading the 2FA Directory list…",
-    "noDirectory": "VaultX does not have the 2FA Directory list yet.",
+    "noDirectory": "Vault-X does not have the 2FA Directory list yet.",
     "nothingGood": "Nothing found: well done.",
     "nothingFound": "Nothing found.",
     "noItems": "No items yet.",
@@ -100,7 +100,8 @@
     "shortcutsLine": "Shortcuts: / search · Ctrl+O open · n new · j/k next/previous · u/p/t copy · Esc",
     "pickItem": "Pick an item, or create a new one.",
     "duplicates": "Duplicate items",
-    "duplicateHint": " · duplicate"
+    "duplicateHint": " · duplicate",
+    "show": "Show"
   },
   "kitDialog": {
     "nItems": {
@@ -128,7 +129,7 @@
     "create": "Create emergency kit",
     "doneBefore": "Done: {done} Put the file on a USB stick, open the sheet",
     "doneAfter": "and print it. Write the export password on the sheet by hand. Then delete both files from your Downloads folder.",
-    "intro": "An encrypted export of your vault in Bitwarden format (\"JSON, password protected\"), plus a sheet to print with the steps to restore it, even without VaultX. Everything happens in this browser.",
+    "intro": "An encrypted export of your vault in Bitwarden format (\"JSON, password protected\"), plus a sheet to print with the steps to restore it, even without Vault-X. Everything happens in this browser.",
     "masterConfirm": "Master password (to confirm)",
     "exportPassword": "Password for the export",
     "again": "Repeat"
@@ -236,12 +237,12 @@
   "webUnlock": {
     "notAccepted": "That was not accepted. Try again.",
     "title": "Unlock vault",
-    "introBefore": "Your browser derives your key from your master password and decrypts the items itself; VaultX never sees the password or the contents of your items. After {lockLabel} without activity the vault locks itself (set this under",
+    "introBefore": "Your browser derives your key from your master password and decrypts the items itself; Vault-X never sees the password or the contents of your items. After {lockLabel} without activity the vault locks itself (set this under",
     "settingsLink": "Apps, devices and security",
     "masterFor": "Master password for {email}",
     "confirmKey": "Confirm with your security key or passkey: click the button and touch your YubiKey when it blinks.",
     "keyOnlyOnBefore": "Your security key only works on",
-    "vaultxDomain": "the VaultX domain name",
+    "vaultxDomain": "the Vault-X domain name",
     "keyOnlyOnAfter": ". Here you can use the code from your authenticator app or your recovery code.",
     "codeLabel": "Code from your authenticator app or recovery code",
     "recoveryCode": "Recovery code",
@@ -273,7 +274,7 @@
     "savedNew": "New password saved in the vault (the old one is in the history).",
     "reverted": "Vault item reverted to the old password.",
     "title": "Rotate password: {name}",
-    "intro": "VaultX creates a new 24-character password, saves it in this item first and then sets it in the app through its API. For that, the old and the new password pass through the VaultX server once (not stored, not logged). Admins only.",
+    "intro": "Vault-X creates a new 24-character password, saves it in this item first and then sets it in the app through its API. For that, the old and the new password pass through the Vault-X server once (not stored, not logged). Admins only.",
     "appUrl": "Address of the app",
     "user": "User:",
     "proxmoxNote": " Only realm pve or pbs; root@pam stays the break-glass account.",
@@ -321,7 +322,7 @@
     "edit": "Edit",
     "rotate": "Rotate…",
     "shareItem": "Share…",
-    "shareLinkHint": "A one-time link for someone without VaultX",
+    "shareLinkHint": "A one-time link for someone without Vault-X",
     "shareLink": "Share via link…",
     "toTrash": "Move to trash",
     "username": "Username",
@@ -336,7 +337,7 @@
     "unsecuredAfter": "; if that works, change the address (Edit > Website).",
     "unsecuredLan": " On your own network NPM provides https with its own certificate.",
     "createdOn": "· created {date}",
-    "passkeyHint": "Signing in with a passkey from the vault works with VaultX Invuller or the Bitwarden apps. The private key never leaves your vault.",
+    "passkeyHint": "Signing in with a passkey from the vault works with Vault-X Invuller or the Bitwarden apps. The private key never leaves your vault.",
     "cardholder": "Cardholder name",
     "brand": "Brand",
     "cardNumber": "Card number",
@@ -427,7 +428,7 @@
     "rsa": "RSA 4096 (for older devices)",
     "creating": "Creating key…",
     "create": "Create key",
-    "createdHint": "Created in your browser; it only goes to VaultX encrypted. Or paste an existing private key below.",
+    "createdHint": "Created in your browser; it only goes to Vault-X encrypted. Or paste an existing private key below.",
     "privateKey": "Private key",
     "publicKey": "Public key",
     "publicHint": "From the private key; put this on the server in ~/.ssh/authorized_keys.",
@@ -468,8 +469,8 @@
       "other": "Merged: {count} items are in the trash."
     },
     "doneKept": {
-      "one": "Merged: {count} item is in the trash; {kept} stayed (attachments, or a passkey VaultX can't read).",
-      "other": "Merged: {count} items are in the trash; {kept} stayed (attachments, or a passkey VaultX can't read)."
+      "one": "Merged: {count} item is in the trash; {kept} stayed (attachments, or a passkey Vault-X can't read).",
+      "other": "Merged: {count} items are in the trash; {kept} stayed (attachments, or a passkey Vault-X can't read)."
     }
   }
 }

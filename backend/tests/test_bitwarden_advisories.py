@@ -134,7 +134,7 @@ async def test_authentik_account_must_match_in_full(admin, make_client):
         r, state, verifier = await _sso(browser, sub, idp={"email": "slachtoffer@example.com"})
         r = await _redeem(app, _back(r, CLI, state), verifier)
         assert r.status_code == 400, r.text
-        assert "hoort bij geen VaultX-account" in r.json()["ErrorModel"]["Message"]
+        assert "hoort bij geen Vault-X-account" in r.json()["ErrorModel"]["Message"]
 
     # De webinterface: in deze tests krijgt een onbekende identiteit een eigen, nieuw account.
     other = await make_client()

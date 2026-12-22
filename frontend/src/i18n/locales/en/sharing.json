@@ -61,7 +61,7 @@
     "allowed": "What may that person do after approval",
     "allowView": "View your items",
     "allowTakeOver": "Take over your vault: set a new master password",
-    "takeOverNote": "After a takeover your current master password no longer works, all your devices are signed out and the two-step verification of your vault is turned off. Your VaultX login through Authentik stays as it is.",
+    "takeOverNote": "After a takeover your current master password no longer works, all your devices are signed out and the two-step verification of your vault is turned off. Your Vault-X login through Authentik stays as it is.",
     "yourMaster": "Your master password",
     "masterLabel": "Master password for emergency access",
     "grant": "Grant access",
@@ -74,7 +74,7 @@
     "doneBefore": "Sign in to a Bitwarden app with",
     "doneAfter": "and the new master password. All devices of {name} have been signed out and the two-step verification of that vault is off.",
     "introBefore": "You choose a new master password for the vault of",
-    "introAfter": ". Your browser wraps the key of that vault again; VaultX does not see the password. After that the old master password no longer works, all devices of {name} are signed out and the two-step verification of that vault is turned off. The owner sees this in the audit log.",
+    "introAfter": ". Your browser wraps the key of that vault again; Vault-X does not see the password. After that the old master password no longer works, all devices of {name} are signed out and the two-step verification of that vault is turned off. The owner sees this in the audit log.",
     "newMaster": "New master password",
     "again": "Repeat",
     "mismatch": "The two passwords differ",
@@ -98,7 +98,7 @@
     "inBitwarden": "in a Bitwarden app under",
     "accountSecurity": "Account security",
     "fingerprintPhrase": "Fingerprint phrase",
-    "orInVaultX": ", or in the VaultX web vault under"
+    "orInVaultX": ", or in the Vault-X web vault under"
   },
   "ownPhrase": {
     "yours": "Your fingerprint phrase:"
@@ -148,7 +148,7 @@
     "copyLink": "Copy link"
   },
   "sendsDialog": {
-    "introBefore": "Share a password, text or file with someone without VaultX: they open the link in their browser. The key is only in the link; the server never sees the content. Sends disappear by themselves after the chosen time. To share a vault item, use",
+    "introBefore": "Share a password, text or file with someone without Vault-X: they open the link in their browser. The key is only in the link; the server never sees the content. Sends disappear by themselves after the chosen time. To share a vault item, use",
     "shareViaLink": "Share via link…",
     "introAfter": "on the item.",
     "created": "Send created. Copy the link now and pass it on.",
@@ -182,7 +182,7 @@
     "file": "File",
     "fileLabel": "File to share",
     "fileNote": "Encrypted in your browser; counts toward your attachment storage.",
-    "once": "One-time: the link works once, then VaultX erases the content",
+    "once": "One-time: the link works once, then Vault-X erases the content",
     "maxOpen": "Open at most this many times",
     "passwordOptional": "Password (optional)",
     "hideText": "Only show the text after a click",
@@ -216,7 +216,7 @@
   },
   "sharedVaultsDialog": {
     "title": "Shared vaults",
-    "intro": "A shared vault belongs to an organization in VaultX. Who may access it follows from your Authentik groups (organization and teams); per collection you choose which team or person may read or edit. The Bitwarden apps show the shared items too.",
+    "intro": "A shared vault belongs to an organization in Vault-X. Who may access it follows from your Authentik groups (organization and teams); per collection you choose which team or person may read or edit. The Bitwarden apps show the shared items too.",
     "noOrg": "You are not a member of an organization yet."
   },
   "orgPanel": {
@@ -285,11 +285,11 @@
     "passwordAfter": ", and you can revoke it there.",
     "another": "Create another link",
     "done": "Done",
-    "intro": "For someone without VaultX: they see the chosen fields in the browser, each with a copy button. The key is only in the link; the server cannot read the content.",
+    "intro": "For someone without Vault-X: they see the chosen fields in the browser, each with a copy button. The key is only in the link; the server cannot read the content.",
     "noFields": "This item has no fields to share.",
     "what": "What do you share?",
     "nameForRecipient": "Name the recipient sees",
-    "once": "One-time: the link works once, then VaultX erases the content",
+    "once": "One-time: the link works once, then Vault-X erases the content",
     "passwordOptional": "Password (optional)",
     "hideContent": "Only show the content after a click",
     "tooMuch": "Too much to share in one link ({length} characters, at most {SHARE_MAX_CHARS}). Choose fewer fields.",

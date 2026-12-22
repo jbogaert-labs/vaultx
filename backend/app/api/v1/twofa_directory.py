@@ -1,7 +1,7 @@
 """Waar kan tweestapsverificatie aan? (backlog 225, plugin ``tweestap-mogelijk``, standaard uit).
 
 De webkluis haalt de hele lijst van 2FA Directory hier op en vergelijkt ze in de browser met de
-ontgrendelde kluis: VaultX krijgt nooit te zien welke sites in een kluis staan. Zie
+ontgrendelde kluis: Vault-X krijgt nooit te zien welke sites in een kluis staan. Zie
 app.services.twofa_directory."""
 
 import hashlib
@@ -51,7 +51,7 @@ def _tag(row: TwofaDirectory | None) -> str:
     summary="Sites with two-step login (TOTP) according to 2FA Directory",
     description=(
         "The whole list; the browser compares it with the vault itself. If it's older than a "
-        "week, VaultX fetches a new one first. With ETag: send it along in If-None-Match and "
+        "week, Vault-X fetches a new one first. With ETag: send it along in If-None-Match and "
         "you get 304."
     ),
     responses=NOT_MODIFIED,

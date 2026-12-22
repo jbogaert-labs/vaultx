@@ -116,13 +116,13 @@ def test_charsets_titles_and_other_types():
     assert "Één zin" in readable.extract(body[:-1], "text/html; charset=utf-8", "https://x.example/").text
     assert "Één zin" in readable.extract(body[:-1], "text/html", "https://x.example/").text
     titled = (
-        "<title>Zo installeer je VaultX op Debian | Mijn Blog</title><p>"
+        "<title>Zo installeer je Vault-X op Debian | Mijn Blog</title><p>"
         + "Genoeg tekst om te bewaren, met wat woorden en komma's, en nog meer. " * 2
         + "</p>"
     )
     assert (
         readable.extract(titled.encode(), "", "https://x.example/").title
-        == "Zo installeer je VaultX op Debian"
+        == "Zo installeer je Vault-X op Debian"
     )
 
     plain = readable.extract(

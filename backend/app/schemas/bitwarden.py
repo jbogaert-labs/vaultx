@@ -1,7 +1,7 @@
 """Draadformaat van de Bitwarden-clients (requests en responses).
 
 Alleen dit bestand en app/api/bitwarden/ kennen de veldnamen van het Bitwarden-
-protocol; de services werken met de VaultX-modellen. Responses gebruiken
+protocol; de services werken met de Vault-X-modellen. Responses gebruiken
 camelCase, zoals de huidige Bitwarden-server: de clients lezen elk veld zowel
 in PascalCase als camelCase.
 """

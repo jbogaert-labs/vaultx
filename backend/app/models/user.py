@@ -66,6 +66,9 @@ class User(TimestampMixin, Base):
     # eerste login een eigen wachtwoord te kiezen (geeft nog geen sessie). NULL = gewoon wachtwoord.
     password_temporary_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # "Seen" on the security notices, for an account without a vault (with a vault: VaultAccount).
+    notices_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     memberships = relationship("Membership", back_populates="user", cascade="all, delete-orphan")
 
     @property
