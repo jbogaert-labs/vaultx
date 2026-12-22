@@ -57,6 +57,7 @@ from app.services.audit import AuditService
 from app.services.device_unlock import revoke_all
 from app.services.lockout import count_failure
 from app.services.principal import Principal
+from app.services.totp import PENDING_EXPIRED as TOTP_PENDING_EXPIRED
 from app.services.vault_auth import (
     VaultCaller,
     api_key_context,
@@ -609,7 +610,7 @@ class VaultService:
         if account.totp_secret is not None:
             raise ConflictError(_("An authenticator app is already linked. Remove it first."))
         secret = totp.new_secret()
-        account.totp_pending = self._seal_totp(settings, account, secret)
+        account.totp_pending = self._seal_totp(settings, account, totp.pending(secret))
         await self.db.commit()
         return secret, totp.otpauth_uri(secret, account.email)
 
@@ -622,13 +623,17 @@ class VaultService:
         if account.totp_pending is None:
             raise InvalidOperationError(_("Start again: there's no new link ready"))
         try:
-            secret = self._open_totp(settings, account, account.totp_pending)
+            secret = totp.open_pending(self._open_totp(settings, account, account.totp_pending))
         except SealedSecretError:
             raise InvalidOperationError(_("Start again: the new link can no longer be read")) from None
+        if secret is None:  # Waited too long since the master password
+            account.totp_pending = None
+            await self.db.commit()
+            raise InvalidOperationError(_(TOTP_PENDING_EXPIRED))
         step = totp.verify(secret, code, None)
         if step is None:
             raise InvalidOperationError(_("The code is wrong. Check your phone's clock and try again."))
-        account.totp_secret = account.totp_pending
+        account.totp_secret = self._seal_totp(settings, account, secret)
         account.totp_pending = None
         account.totp_last_step = step
         recovery = await self._turn_on(account)
@@ -778,7 +783,15 @@ class VaultService:
         )
         await self.db.commit()
 
-    async def reset(self, p: Principal, master_password_hash: str | None, settings: Settings) -> None:
+    async def reset(
+        self,
+        p: Principal,
+        master_password_hash: str | None,
+        settings: Settings,
+        *,
+        code: str | None = None,
+        security_key: str | None = None,
+    ) -> None:
         """Verwijdert de kluis met alle items. Zonder master password is de inhoud
         toch onleesbaar; dit is de enige 'herstel'-optie bij een vergeten wachtwoord.
 
@@ -806,6 +819,10 @@ class VaultService:
             account = await self.accounts.lock(p.user.id)
             if account is None:
                 raise NotFoundError(_("You don't have a vault yet"))
+            # A fresh session alone is not enough when the vault has a second
+            # step; that step (a code, the recovery code or a key) still proves it is you.
+            if account.two_factor_enabled:
+                await self._verify_second_factor(p, account, settings, "vault.reset", code, security_key)
         items, trash = await self.ciphers.counts(account.user_id)
         # Vóór het wissen: de apparaten verdwijnen met de kluis, en de relay (plugin push) moet nog
         # weten welke gsm's de afmelding krijgen.

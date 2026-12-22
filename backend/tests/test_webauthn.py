@@ -379,3 +379,22 @@ async def test_one_answer_cannot_be_used_twice_at_the_same_moment(make_client):
             return "ok"
 
     assert sorted(await asyncio.gather(use(), use())) == ["ok", "refused"]
+
+
+async def test_a_registration_challenge_works_once(make_client):
+    """The same registration options can't link a second key afterwards."""
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    r = await c.post_json(
+        f"{VAULT}/2fa/security-keys/options", {"master_password_hash": account.password_hash}
+    )
+    options = r.json()["options"]
+    first = await c.post_json(
+        f"{VAULT}/2fa/security-keys", {"name": "A", "credential": SoftKey().create(options)}
+    )
+    assert first.status_code == 201, first.text
+    second = await c.post_json(
+        f"{VAULT}/2fa/security-keys", {"name": "B", "credential": SoftKey().create(options)}
+    )
+    assert second.status_code in (400, 403, 422), second.text
+    assert "already used" in second.text or "al gebruikt" in second.text

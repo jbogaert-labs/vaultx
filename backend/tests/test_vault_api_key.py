@@ -55,6 +55,15 @@ async def test_api_key_login(make_client):
     ):
         r = await _apikey_login(bot, cid, secret)
         assert r.status_code == 400 and r.json()["error"] == "invalid_client", (cid, r.text)
+    # An unknown key leaves no anonymous row in the audit log.
+    from sqlalchemy import select
+
+    from app.core.db import get_sessionmaker
+    from app.models import AuditLog
+
+    async with get_sessionmaker()() as db:
+        rows = (await db.scalars(select(AuditLog).where(AuditLog.action == "vault.login"))).all()
+    assert not [a for a in rows if a.actor_type == "anonymous"], [a.details for a in rows]
 
     # Vernieuwen: de oude sleutel werkt niet meer, de nieuwe wel.
     r = await jordan.post(

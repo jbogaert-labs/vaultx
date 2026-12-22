@@ -154,6 +154,21 @@ async def test_share_with_a_user_view_then_edit(admin, make_client):
     assert (
         await bob.patch_json(f"{L}/shared/links/{added['id']}", {"collection_id": None})
     ).status_code == 422
+    # The link remembers who set its address; the owner setting it clears that.
+    from app.models import Link
+
+    async def set_by(link_id: str):
+        async with get_sessionmaker()() as db:
+            return (await db.get(Link, UUID(link_id))).url_set_by
+
+    assert await set_by(added["id"]) == UUID(bob.uid)
+    assert await set_by(grafana["id"]) is None
+    r = await bob.patch_json(f"{L}/shared/links/{grafana['id']}", {"url": "http://192.168.1.50/"})
+    assert r.status_code == 200, r.text
+    assert await set_by(grafana["id"]) == UUID(bob.uid)
+    r = await jordan.patch_json(f"{L}/{grafana['id']}", {"url": "https://grafana.example.com/"})
+    assert r.status_code == 200, r.text
+    assert await set_by(grafana["id"]) is None
     assert (await bob.delete_(f"{L}/shared/links/{added['id']}")).status_code == 204
     assert added["id"] not in [x["id"] for x in (await jordan.get(L)).json()["items"]]
     audit = (await admin.get("/api/v1/audit", params={"action": "links.link.create"})).json()["items"]

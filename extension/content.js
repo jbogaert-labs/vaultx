@@ -489,7 +489,9 @@
       // Security review VX-01: geen URI van het item past, VaultX stelt deze login voor op deze site.
       const note = document.createElement("div");
       note.className = "hint";
-      note.textContent = t("Voorgesteld door Vault-X voor deze site. Kies enkel als je het adres vertrouwt; daarna vult Vault-X hier zoals gewoonlijk in.");
+      note.textContent = items.some((i) => i.group)
+        ? t("Past via je equivalente domeinen, niet via het adres van de login. Kies enkel als je deze site vertrouwt; daarna vult Vault-X hier zoals gewoonlijk in.")
+        : t("Voorgesteld door Vault-X voor deze site. Kies enkel als je het adres vertrouwt; daarna vult Vault-X hier zoals gewoonlijk in.");
       box.append(note);
     }
     const hint = document.createElement("div");
@@ -508,6 +510,12 @@
       u.className = "user";
       u.textContent = item.username || "";
       b.append(n, u);
+      if (item.group) {
+        const g = document.createElement("div");
+        g.className = "user";
+        g.textContent = t("Via equivalente domeinen: {group}", { group: item.group });
+        b.append(g);
+      }
       b.onclick = async (e) => {
         const problem = clickProblem(ui, e);
         if (problem === "verborgen") hint.hidden = false;

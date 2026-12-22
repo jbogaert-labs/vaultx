@@ -509,6 +509,28 @@ class LoginSecurityKeyService:
         except WebAuthnError as exc:
             raise InvalidOperationError(str(exc)) from exc
 
+    async def confirm_identity_link(
+        self,
+        p: Principal,
+        password: str | None,
+        *,
+        security_key: str | None = None,
+        recovery_code: str | None = None,
+        code: str | None = None,
+    ) -> None:
+        """Linking another Authentik account to this VaultX account needs the
+        VaultX password and the existing second step, like changing a second step. An account without
+        a VaultX password signs in through Authentik only; linking makes it sign in there again."""
+        user = await self.db.get(User, p.user.id, with_for_update=True)
+        assert user is not None
+        if user.password_hash is None:
+            return
+        user = await self._verify_password(p, password or "", "user.identity_linked")
+        await self._require_existing_factor(
+            p, user, security_key=security_key, recovery_code=recovery_code, code=code
+        )
+        await self.db.commit()
+
     async def _require_existing_factor(
         self,
         p: Principal,
@@ -663,7 +685,7 @@ class LoginSecurityKeyService:
         )
         user.failed_logins = 0
         secret = totp.new_secret()
-        user.login_totp_pending = seal_login_totp(self.settings, user.id, secret)
+        user.login_totp_pending = seal_login_totp(self.settings, user.id, totp.pending(secret))
         await self.db.commit()
         account = user.username or user.email or str(user.id)
         return secret, totp.otpauth_uri(secret, account, issuer="VaultX-login")
@@ -675,13 +697,17 @@ class LoginSecurityKeyService:
         if user.login_totp_pending is None:
             raise InvalidOperationError(_("Start again: there is no authenticator app pending"))
         try:
-            secret = open_login_totp(self.settings, user.id, user.login_totp_pending)
+            secret = totp.open_pending(open_login_totp(self.settings, user.id, user.login_totp_pending))
         except SealedSecretError:
             raise InvalidOperationError(_("Start again: the new link can no longer be read")) from None
+        if secret is None:
+            user.login_totp_pending = None
+            await self.db.commit()
+            raise InvalidOperationError(_(totp.PENDING_EXPIRED))
         step = totp.verify(secret, code, None)
         if step is None:
             raise InvalidOperationError(_("The code is wrong. Check that your phone's clock is correct."))
-        user.login_totp_secret = user.login_totp_pending
+        user.login_totp_secret = seal_login_totp(self.settings, user.id, secret)
         user.login_totp_pending = None
         user.login_totp_last_step = step
         recovery = None

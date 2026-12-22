@@ -50,3 +50,21 @@ test("garbage from the server is ignored", () => {
   const out = hintedItems(all, "https://npm.example.com/", { accounts: "x", ldapHosts: null, approvals: 5 });
   assert.deepEqual(out, { candidates: [], hinted: [], ldap: false });
 });
+
+// A match only through an equivalent-domains group needs the same per-origin approval.
+test("an equivalent-domains match is a suggestion with its group until approved on that origin", () => {
+  const { groupMatches } = require("../lib/match.js");
+  const items = [
+    { id: "own", name: "Own", uris: [{ uri: "https://login.example.org" }] },
+    { id: "bank", name: "Bank", uris: [{ uri: "https://bank.example.com" }] },
+  ];
+  const groups = [["example.com", "evil.example"]];
+  const out = groupMatches(items, "https://evil.example/login", groups, []);
+  assert.deepEqual(out.approved, []);
+  assert.deepEqual(out.pending.map((i) => [i.id, i.group]), [["bank", ["example.com", "evil.example"]]]);
+  const ok = groupMatches(items, "https://evil.example/login", groups, ["https://evil.example:443|bank"]);
+  assert.deepEqual(ok.approved.map((i) => i.id), ["bank"]);
+  assert.deepEqual(ok.pending, []);
+  // A direct match never counts as a group match.
+  assert.deepEqual(groupMatches(items, "https://bank.example.com/", groups, []).pending, []);
+});

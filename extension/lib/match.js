@@ -21,11 +21,68 @@
   // Reguliere expressies komen uit (gedeelde) kluisitems: een lid van een gedeelde kluis kan er een
   // bewaren die bij elke pagina blijft hangen (security review VX-26). Daarom een maximale lengte,
   // een afgekapte URL en geen herhaalde groep met een herhaling of keuze erin, zoals (a+)+ of (a|aa)*.
+  // Sinds 0.9.21 strenger (de vorige controle liet ((a+))+ en a*a*a*a*b door): een parser die groepen op
+  // elke diepte volgt, geen terugverwijzingen, hoogstens drie onbegrensde herhalingen en een kortere URL.
   const REGEX_MAX = 256;
-  const URL_MAX = 2048;
-  const NESTED_REPEAT = /\([^()]*[+*}|][^()]*\)\s*[+*{]/;
+  const URL_MAX = 512;
+  const MAX_UNBOUNDED = 3;
+
+  /** Kan dit patroon (in de praktijk) exponentieel of te lang terugzoeken? */
+  function riskyRegex(pattern) {
+    if (/\\[1-9]|\\k</.test(pattern)) return true; // terugverwijzing
+    const stack = [{ repeats: false }];
+    let unbounded = 0;
+    let lastClosed = null; // de groep die net sloot: wordt die zelf herhaald?
+    for (let i = 0; i < pattern.length; i++) {
+      const c = pattern[i];
+      if (c === "\\") {
+        i++;
+        lastClosed = null;
+        continue;
+      }
+      if (c === "[") {
+        // tekenklasse overslaan
+        i++;
+        if (pattern[i] === "^") i++;
+        if (pattern[i] === "]") i++;
+        while (i < pattern.length && pattern[i] !== "]") i += pattern[i] === "\\" ? 2 : 1;
+        lastClosed = null;
+        continue;
+      }
+      if (c === "(") {
+        stack.push({ repeats: false });
+        lastClosed = null;
+        // (?:  (?=  (?!  (?<=  (?<!  (?<naam>: het vraagteken is geen herhaling
+        const prefix = /^\(\?(?::|=|!|<=|<!|<[A-Za-z_$][\w$]*>)/.exec(pattern.slice(i));
+        if (prefix) i += prefix[0].length - 1;
+        continue;
+      }
+      if (c === ")") {
+        lastClosed = stack.length > 1 ? stack.pop() : null;
+        if (lastClosed && lastClosed.repeats) stack[stack.length - 1].repeats = true;
+        continue;
+      }
+      const quant = c === "*" || c === "+" || c === "?" || c === "{";
+      const unboundedQuant = c === "*" || c === "+" || (c === "{" && /^\{\d*,\}/.test(pattern.slice(i)));
+      if (c === "|") stack[stack.length - 1].repeats = true;
+      if (quant) {
+        if (c === "{" && /^\{\d+(,\d*)?\}/.test(pattern.slice(i)) === false) {
+          lastClosed = null;
+          continue; // een gewone {
+        }
+        if (unboundedQuant) unbounded++;
+        // een herhaalde groep met een herhaling of keuze erin
+        if (lastClosed && lastClosed.repeats && (unboundedQuant || c === "{")) return true;
+        stack[stack.length - 1].repeats = true;
+        if (c === "{") i = pattern.indexOf("}", i);
+      }
+      lastClosed = null;
+    }
+    return unbounded > MAX_UNBOUNDED;
+  }
+
   function regexMatches(pattern, url) {
-    if (typeof pattern !== "string" || pattern.length > REGEX_MAX || NESTED_REPEAT.test(pattern)) return false;
+    if (typeof pattern !== "string" || pattern.length > REGEX_MAX || riskyRegex(pattern)) return false;
     try {
       return new RegExp(pattern).test(String(url).slice(0, URL_MAX));
     } catch {
@@ -111,6 +168,28 @@
     return items.filter((item) =>
       (item.uris || []).some((u) => uriMatches(u.uri, typeof u.match === "number" ? u.match : null, pageUrl, groups)),
     );
+  }
+
+  /**
+   * Items die enkel via een groep van equivalente domeinen op deze pagina passen. De lijst
+   * staat niet versleuteld op de server, dus zo'n match is een voorstel: pas na je eigen keuze op deze site (approvals,
+   * "origin|id") telt het item als kandidaat. `group` is de groep waardoor het past, om te tonen.
+   */
+  function groupMatches(all, pageUrl, groups, approvals) {
+    const none = { approved: [], pending: [] };
+    if (!Array.isArray(all) || !Array.isArray(groups) || !groups.length) return none;
+    const own = new Set(matchingItems(all, pageUrl, []).map((i) => i.id));
+    const origin = originOf(pageUrl);
+    const ok = new Set(Array.isArray(approvals) ? approvals : []);
+    const out = { approved: [], pending: [] };
+    for (const item of all) {
+      if (own.has(item.id)) continue;
+      const group = groups.find((g) => matchingItems([item], pageUrl, [g]).length);
+      if (!group) continue;
+      if (ok.has(`${origin}|${item.id}`)) out.approved.push(item);
+      else out.pending.push({ ...item, group: group.slice() });
+    }
+    return out;
   }
 
   /**
@@ -240,6 +319,8 @@
     onLdapHost,
     accountFor,
     hintedItems,
+    groupMatches,
+    riskyRegex,
     ldapPassword,
     autoPick,
     shouldSubmit,

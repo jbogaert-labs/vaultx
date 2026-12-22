@@ -151,7 +151,7 @@
           VXP.itemIcon({ type: 1, icon: page ? page.hostname : null }),
           h("span", { class: "who" },
             h("span", { class: "name" }, i.name),
-            h("span", { class: "sub muted" }, [i.username || "", i.preferred ? t("standaard op deze site") : "", i.hint ? t("Voorgesteld door Vault-X") : ""].filter(Boolean).join(" · ")))),
+            h("span", { class: "sub muted" }, [i.username || "", i.preferred ? t("standaard op deze site") : "", i.hint ? (i.group ? t("Via equivalente domeinen: {group}", { group: i.group }) : t("Voorgesteld door Vault-X")) : ""].filter(Boolean).join(" · ")))),
         h("span", { class: "row-actions" },
           i.username ? iconButton("user", t("Gebruikersnaam kopiëren"), () => copyField(i.id, "username")) : null,
           iconButton("key", t("Wachtwoord kopiëren"), () => copyField(i.id, "password")),

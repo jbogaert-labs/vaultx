@@ -226,3 +226,30 @@ def test_symlinked_request_is_ignored(setup):
     assert proc.returncode == 0
     assert not (req / "request").exists() and target.exists()
     assert head(setup) == setup["v1"]
+
+
+def test_log_and_status_are_not_world_readable(setup):
+    """The log and status may name paths and errors: root and the service only."""
+    proc, st = run(setup, "v0.2.0")
+    assert st["state"] == "gelukt", proc.stdout + proc.stderr
+    for name in ("status.json", "update.log"):
+        mode = (setup["tmp"] / "state" / name).stat().st_mode
+        assert mode & 0o007 == 0, (name, oct(mode))
+
+
+AGE = """out=""
+while [ $# -gt 0 ]; do
+  case "$1" in -o) out=$2; shift 2 ;; -r|-R) shift 2 ;; *) in=$1; shift ;; esac
+done
+{ echo "age-encrypted"; cat "$in"; } >"$out"
+"""
+
+
+def test_with_backup_encryption_the_update_backup_ends_up_encrypted(setup):
+    """With VAULTX_BACKUP_AGE_RECIPIENTS no plain dump or env copy stays behind after the update."""
+    _exe(setup["tmp"] / "bin" / "age", AGE)
+    proc, st = run(setup, "v0.2.0", VAULTX_BACKUP_AGE_RECIPIENTS="age1example")
+    assert st["state"] == "gelukt", proc.stdout + proc.stderr
+    names = sorted(p.name.split("-", 2)[-1] for p in (setup["tmp"] / "backups").iterdir())
+    assert all(n.endswith(".age") for n in names), names
+    assert st["backup"].endswith(".dump.age") and Path(st["backup"]).read_text().startswith("age-encrypted")

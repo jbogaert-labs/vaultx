@@ -441,6 +441,7 @@ class LinkMembersService:
             user_id=col.user_id,
             collection_id=col.id,
             url=data.url,
+            url_set_by=p.user.id if p.user.id != col.user_id else None,
             name=data.name.strip(),
             description=data.description,
             pinned=False,
@@ -476,7 +477,11 @@ class LinkMembersService:
             link.collection_id = target.id
         if data.url is not None and data.url != link.url:
             link.url = data.url
+            # Fetched from now on with the rights of whoever set this address too,
+            # and a queued readable copy starts over for the new address.
+            link.url_set_by = p.user.id if p.user.id != link.user_id else None
             await link_check.reset(self.db, link.id)
+            await link_archive.restart(self.db, link, requested_by=p.user.id)
         if data.name is not None:
             link.name = data.name.strip()
         if data.description is not None:

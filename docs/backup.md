@@ -64,9 +64,16 @@ backup on your own machine instead, or point `VAULTX_BACKUP_AGE_IDENTITY` at a k
 the key on the server. To restore: `age -d -i vaultx-backup.key vaultx-<time>.dump.age > vaultx.dump`
 (the same for the env file), then follow the steps below.
 
-The backup the self-update makes just before an update stays unencrypted on the server, because it
-is the way back if the update fails; it is not part of the nightly rotation and can be removed once
-the new version runs.
+Treat the copy of `vaultx.env` as just as sensitive as the dump: with `VAULTX_SECRET_KEY` it opens
+everything the server keeps sealed.
+
+The backup that `update.sh` and the self-update make just before an update is the way back if the
+update fails, so it is a plain dump while the update runs. With `VAULTX_BACKUP_AGE_RECIPIENTS` set
+(in this environment, on `vaultx-backup.service` as above, or in `vaultx.env`) it is encrypted the
+same way as soon as the update succeeded or was rolled back; only when even the rollback fails does
+it stay plain, for the manual restore. Without `age` installed, the update refuses to start. The
+nightly rotation keeps the newest `VAULTX_BACKUP_KEEP` files of each kind (`.dump`, `.env`,
+`.dump.age`, `.env.age`), so plain files from before you turned encryption on rotate out too.
 
 ### Restoring
 

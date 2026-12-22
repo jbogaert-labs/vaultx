@@ -777,12 +777,18 @@ async function accountFor(url) {
  * item dat je op deze site al eens koos telt mee (candidates); de rest staat in `hinted`, voor het keuzemenu na een klik.
  */
 async function candidatesFor(all, url, stage) {
-  const direct = VXMatch.matchingItems(all, url, await local.get("domains"));
-  if (direct.length) return { candidates: direct, hinted: [], ldap: false };
+  const approvals = await local.get("hintOk");
+  // Een match enkel via een groep van equivalente domeinen is een voorstel, zoals hieronder.
+  const direct = VXMatch.matchingItems(all, url, []);
+  const grouped = VXMatch.groupMatches(all, url, await local.get("domains"), approvals);
+  if (direct.length || grouped.approved.length) {
+    return { candidates: [...direct, ...grouped.approved], hinted: grouped.pending, ldap: false };
+  }
+  if (grouped.pending.length) return { candidates: [], hinted: grouped.pending, ldap: false };
   return VXMatch.hintedItems(all, url, {
     accounts: await local.get("autofillAccounts"),
     ldapHosts: await local.get("ldapHosts"),
-    approvals: await local.get("hintOk"),
+    approvals,
     stage,
   });
 }
@@ -1145,7 +1151,10 @@ async function forgetSiteMode({ origin }) {
 }
 
 function publicItem(i) {
-  return { id: i.id, name: i.name || t("(zonder naam)"), username: i.username };
+  const out = { id: i.id, name: i.name || t("(zonder naam)"), username: i.username };
+  // Past enkel via een groep van equivalente domeinen: toon welke.
+  if (Array.isArray(i.group)) out.group = i.group.join(", ");
+  return out;
 }
 
 /** Het keuzemenu: het item dat je op deze site koos bovenaan, de rest op naam. */

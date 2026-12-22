@@ -52,6 +52,7 @@ from app.core.i18n import _
 from app.models import Link, LinkArchive, LinkArchiveJob, LinkArchiveSettings, User
 from app.services import icons, job_runs, readable
 from app.services.audit import AuditService
+from app.services.link_fetch import policy_for
 from app.services.principal import Principal
 
 log = logging.getLogger(__name__)
@@ -229,6 +230,13 @@ async def queue_new(
     return len(todo)
 
 
+async def restart(db: AsyncSession, link: Link, requested_by: UUID | None = None) -> None:
+    """The address changed: a queued or failed job for the old address goes, and
+    a new one is queued if the owner saves new links automatically. Saved copies stay until replaced."""
+    await db.execute(delete(LinkArchiveJob).where(LinkArchiveJob.link_id == link.id))
+    await queue_new(db, link.user_id, [link], "zelf", requested_by=requested_by)
+
+
 async def states(db: AsyncSession, link_ids: list[UUID]) -> dict[UUID, tuple[str, str | None]]:
     """Per link in de wachtrij: ("wachtrij", fout van de vorige poging of None) of ("mislukt", fout).
     Eén query voor een hele lijst."""
@@ -255,14 +263,6 @@ class LinkArchiver:
         self.fetcher = fetcher or fetch_page
         self.preview_fetcher = preview_fetcher or fetch_preview
 
-    async def _allow(self, lan: bool) -> tuple[Callable[[str], bool], set[str]]:
-        from app.services.link_feeds import own_hosts  # link_feeds gebruikt deze module ook
-
-        hosts = await own_hosts(self.db)
-        if lan:  # een beheerder mag ook een pagina op het LAN bewaren (nooit loopback, VX-02)
-            return icons.FetchPolicy(lan=True), hosts
-        return icons.FetchPolicy.own_sites(hosts), hosts
-
     async def capture(
         self, link: Link, user: User, now: datetime, requested_by: User | None = None
     ) -> tuple[dict[str, Any], Preview | None]:
@@ -272,7 +272,10 @@ class LinkArchiver:
         van de twee, zodat een lid geen LAN-adres laat ophalen met de rechten van een beheerder (VX-02)."""
         if urlsplit(link.url).scheme.lower() not in ("http", "https"):
             raise ArchiveError(_("only http or https addresses"))
-        allow, own = await self._allow(user.is_admin and (requested_by is None or requested_by.is_admin))
+        # Owner, whoever set the address and whoever asked, the smallest rights.
+        allow, own = await policy_for(
+            self.db, user.id, link.url_set_by, requested_by.id if requested_by else None
+        )
         # Geen databaseverbinding vasthouden terwijl de site antwoordt (tot 25 seconden).
         await self.db.commit()
         page = await self.fetcher(link.url, allow)

@@ -269,3 +269,28 @@ async def test_a_new_request_does_not_cancel_an_earlier_code(admin, make_client,
 def test_cli_requires_code_or_login(capsys):
     assert cli.main(["reset-account"]) == 1
     assert "herstelcode" in capsys.readouterr().err
+
+
+async def test_requests_count_per_network_and_ipv6_rotation_does_not_help(admin):
+    """The per-login limit counts per network (an IPv6 /64 is one), so others can't use up
+    your requests from one place; a total per login caps many places."""
+    from app.core.context import RequestMeta
+    from app.core.db import get_sessionmaker
+    from app.core.errors import TooManyAttemptsError
+    from app.services import account_reset
+
+    assert account_reset.network_of("2001:db8:1:2::5") == account_reset.network_of("2001:db8:1:2:ffff::9")
+    assert account_reset.network_of("2001:db8:1:3::5") != account_reset.network_of("2001:db8:1:2::5")
+    assert account_reset.network_of("::ffff:192.0.2.7") == "192.0.2.7"
+
+    async def ask(ip: str) -> bool:
+        async with get_sessionmaker()() as db:
+            try:
+                await account_reset.create_request(db, "dana", RequestMeta(ip_address=ip))
+            except TooManyAttemptsError:
+                return False
+            return True
+
+    rotating = [await ask(f"2001:db8:1:2::{i}") for i in range(1, 5)]
+    assert rotating == [True, True, True, False]
+    assert await ask("192.0.2.10"), "the owner, elsewhere, still gets a code"

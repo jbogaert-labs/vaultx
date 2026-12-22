@@ -5,6 +5,8 @@ import { Card, ErrorBox, Loading } from "../components/ui";
 import { useT } from "../i18n";
 
 type Groups = { groups: string[][] };
+/** Master password hash plus the second step, built by the caller. */
+export type DomainProof = (password: string, code: string) => Promise<Record<string, unknown>>;
 
 const DOMAINS_URL = "/api/v1/me/vault/domains";
 
@@ -20,18 +22,23 @@ export function splitGroup(text: string): string[] {
  * Equivalente domeinen (backlog 192, plugin domeinen): groepen die bij het invullen als één site
  * gelden, zoals de domeinregels van Bitwarden. Elke groep is één tekstveld met komma's ertussen.
  */
-export function DomainRulesCard() {
+export function DomainRulesCard({ prove, twoFactor }: { prove: DomainProof; twoFactor: boolean }) {
   const t = useT();
   const qc = useQueryClient();
   const data = useQuery({ queryKey: ["vault-domains"], queryFn: () => api.get<Groups>(DOMAINS_URL) });
   // null = zoals op de server; een wijziging maakt er een eigen lijst van tot je bewaart.
   const [edited, setEdited] = useState<string[] | null>(null);
   const [saved, setSaved] = useState(false);
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const server = data.data?.groups ?? [];
 
   const save = useMutation({
-    mutationFn: (groups: string[][]) => api.put<Groups>(DOMAINS_URL, { groups }),
+    // Changing the groups widens where logins are offered: master password and second step first.
+    mutationFn: async (groups: string[][]) => api.put<Groups>(DOMAINS_URL, { groups, ...(await prove(password, code)) }),
     onSuccess: (r) => {
+      setPassword("");
+      setCode("");
       // De server schoont op (kleine letters, zonder https:// of poort): toon wat hij bewaarde.
       qc.setQueryData(["vault-domains"], r);
       setEdited(null);
@@ -86,7 +93,31 @@ export function DomainRulesCard() {
         <button className="btn" onClick={() => edit([...rows, ""])}>
           {t("myvault.domainRulesCard.addGroup")}
         </button>
-        <button className="btn btn-primary" disabled={!changed || save.isPending} onClick={() => save.mutate(groups)}>
+      </div>
+      {changed && (
+        <p className="small muted">{t("myvault.domainRulesCard.confirm")}</p>
+      )}
+      <div className="row wrap">
+        {changed && (
+          <input
+            type="password"
+            aria-label={t("myvault.domainRulesCard.masterPassword")}
+            placeholder={t("myvault.domainRulesCard.masterPassword")}
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        )}
+        {changed && twoFactor && (
+          <input
+            aria-label={t("myvault.authenticator.codeOrRecovery")}
+            placeholder={t("myvault.authenticator.codeOrRecovery")}
+            autoComplete="one-time-code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        )}
+        <button className="btn btn-primary" disabled={!changed || !password || save.isPending} onClick={() => save.mutate(groups)}>
           {save.isPending ? t("myvault.domainRulesCard.saving") : t("myvault.domainRulesCard.save")}
         </button>
         {saved && !changed && (

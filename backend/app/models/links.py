@@ -107,6 +107,10 @@ class Link(TimestampMixin, Base):
         UUID(as_uuid=True), ForeignKey("link_collections.id", ondelete="CASCADE"), index=True
     )
     url: Mapped[str] = mapped_column(Text)
+    # The member of a shared collection who added the link or last changed its
+    # address (empty = the owner). Fetching uses the smallest network rights of owner and member. No
+    # foreign key: a removed member keeps counting as "not an admin".
+    url_set_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     name: Mapped[str] = mapped_column(Text, default="")
     description: Mapped[str] = mapped_column(Text, default="")
     pinned: Mapped[bool] = mapped_column(Boolean, default=False)

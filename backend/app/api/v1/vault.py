@@ -45,7 +45,7 @@ from app.services.principal import Actor
 from app.services.recovery_key import RecoveryKeyService
 from app.services.vault import VaultService
 from app.services.vault_auth import device_type_name
-from app.services.vault_domains import groups_of, save_groups
+from app.services.vault_domains import groups_of, normalize_groups, save_groups
 from app.services.vault_notices import VaultNotices
 from app.services.webauthn import rp_id
 
@@ -312,7 +312,8 @@ async def remove_security_key(
     summary="Delete the vault with all items (master password, or just logged in again)",
 )
 async def reset(body: VaultReset, p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
-    await VaultService(db).reset(p, body.master_password_hash, settings)
+    key = json.dumps(body.security_key) if body.security_key else None
+    await VaultService(db).reset(p, body.master_password_hash, settings, code=body.code, security_key=key)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -397,6 +398,11 @@ class DomainGroups(BaseModel):
     groups: list[list[str]] = Field(default_factory=list, max_length=1000)
 
 
+class DomainGroupsIn(MasterPasswordProof):
+    groups: list[list[str]] = Field(default_factory=list, max_length=1000)
+    master_password_hash: str = Field(default="", max_length=128)
+
+
 @router.get(
     "/domains",
     response_model=DomainGroups,
@@ -414,9 +420,15 @@ async def vault_domains(p: CurrentPrincipal, db: DbSession, settings: SettingsDe
     dependencies=[Depends(plugins.require("domeinen"))],
 )
 async def save_vault_domains(
-    body: DomainGroups, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
+    body: DomainGroupsIn, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> DomainGroups:
+    # A group decides where logins get offered, so changing the list asks for
+    # the master password and the second step, like other settings that widen access.
     account = await _account(p, db, settings)
+    if normalize_groups(body.groups) != (account.equivalent_domains or []):
+        await VaultService(db).prove_login(
+            p, body.master_password_hash, body.code, _key(body), settings, "vault.domains.update"
+        )
     groups = await save_groups(
         db, account, body.groups, Actor.for_user(p.user, p.meta), now=datetime.now(UTC)
     )

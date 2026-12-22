@@ -31,6 +31,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hmac
+import logging
 import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -55,6 +56,8 @@ from app.services.audit import AuditService
 from app.services.principal import Actor
 from app.services.vault_auth import VaultCaller, device_type_name, normalize_email
 from app.services.vault_push import PushType, publish
+
+log = logging.getLogger(__name__)
 
 PLUGIN = "inloggen-met-apparaat"
 LIFETIME = timedelta(minutes=15)
@@ -230,6 +233,11 @@ class AuthRequestService:
             reason = _("different kind of device than at the previous sign-in")
         elif not user.is_active:
             reason = _("user deactivated")
+        if reason is not None and user is None:
+            # No anonymous row in the append-only audit log for a made-up
+            # address; anyone could fill it. The log file still says it happened.
+            log.info("Sign-in request for an unknown email address refused")
+            raise VaultXError(_(UNKNOWN))
         if reason is not None:
             await self.audit.record(
                 "vault.auth_request.create",

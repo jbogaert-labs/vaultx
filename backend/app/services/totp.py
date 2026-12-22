@@ -14,6 +14,8 @@ import struct
 import time
 from urllib.parse import quote, urlencode
 
+from app.core.i18n import N_
+
 PERIOD = 30
 DIGITS = 6
 # Eén stap ervoor en erna aanvaarden: klokken van telefoons lopen soms wat achter.
@@ -68,3 +70,23 @@ def new_recovery_code() -> str:
 
 def normalize_recovery_code(code: str) -> str:
     return "".join(ch for ch in code.upper() if ch.isalnum())
+
+
+# A new authenticator app waits at most this long for its first code: the password and second step
+# that started the setup must be recent when the app becomes active.
+PENDING_TTL = 600
+PENDING_EXPIRED = N_("Start again: the new link waited longer than 10 minutes for a code")
+
+
+def pending(secret: str, when: float | None = None) -> str:
+    """The value to seal while a new app waits for its first code: the secret plus when it started."""
+    return f"{secret}|{int(time.time() if when is None else when)}"
+
+
+def open_pending(value: str, when: float | None = None) -> str | None:
+    """The secret of a waiting app, or None when it waited too long (or was started by an older version)."""
+    secret, _sep, started = value.partition("|")
+    if not started.isdigit():
+        return None
+    now = time.time() if when is None else when
+    return secret if 0 <= now - int(started) <= PENDING_TTL else None

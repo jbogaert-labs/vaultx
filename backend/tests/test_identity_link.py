@@ -3,7 +3,7 @@ een Authentik-identiteit (bv. akadmin) aan je bestaande account koppelen."""
 
 from __future__ import annotations
 
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
@@ -28,7 +28,14 @@ async def _flow(c, sub: str, *, email: str | None = None, **params) -> httpx.Res
         "name": sub.title(),
         "groups": ["vaultx-admins"] if sub == "jordan" else [],
     }
+    if params.get("link") and "ticket" not in params:
+        # Linking starts with a confirmation from this session.
+        start = await c.post("/auth/link/start", json={"next": "/vault"}, headers=c.mutating_headers())
+        if start.status_code == 200:
+            params["ticket"] = parse_qs(urlsplit(start.json()["url"]).query)["ticket"][0]
     r = await c.get("/auth/login", params={"next": "/vault", **params})
+    if r.headers.get("location", "").startswith("/login?error="):
+        return r
     assert r.status_code == 303, r.text
     async with httpx.AsyncClient() as idp:
         r2 = await idp.get(r.headers["location"])
@@ -202,3 +209,60 @@ async def test_no_new_accounts_via_authentik_by_default(make_client, monkeypatch
     # Koppelen kan wel.
     await _flow(c, "jordan", email="jordan@example.com")
     assert (await c.post("/auth/pending/link", headers=c.mutating_headers())).status_code == 200
+
+
+async def test_linking_needs_a_confirmation_from_this_session(make_client):
+    """Without a ticket from /auth/link/start, or with one from another
+    session, /auth/login?link=1 refuses; a ticket can't be carried over to another browser."""
+    jordan = await make_client()
+    await _flow(jordan, "jordan", email="jordan@example.com")
+    r = await jordan.get("/auth/login", params={"link": "1", "next": "/vault"})
+    assert r.headers["location"].startswith("/login?error=link_no_session")
+
+    start = await jordan.post("/auth/link/start", json={"next": "/vault"}, headers=jordan.mutating_headers())
+    ticket = parse_qs(urlsplit(start.json()["url"]).query)["ticket"][0]
+    other = await make_client()
+    await _flow(other, "bob", email="bob@example.com")
+    r = await other.get("/auth/login", params={"link": "1", "next": "/vault", "ticket": ticket})
+    assert r.headers["location"].startswith("/login?error=link_no_session")
+    # The ticket of this session works.
+    r = await _flow(jordan, "akadmin", email="admin@example.org", link="1", ticket=ticket)
+    assert "gekoppeld=1" in r.headers["location"], r.headers["location"]
+
+
+async def test_linking_with_a_password_account_needs_the_password(admin, make_client):
+    from tests.test_password_login import PW, create, pw_login
+
+    await create(admin)
+    c = await make_client()
+    assert (await pw_login(c, "carol", PW)).status_code == 200
+    r = await c.post("/auth/link/start", json={"next": "/"}, headers=c.mutating_headers())
+    assert r.status_code == 422, r.text
+    r = await c.post("/auth/link/start", json={"password": "fout"}, headers=c.mutating_headers())
+    assert r.status_code == 422, r.text
+    r = await c.post("/auth/link/start", json={"password": PW}, headers=c.mutating_headers())
+    assert r.status_code == 200 and "ticket=" in r.json()["url"]
+
+
+async def test_waiting_identity_only_for_a_session_that_signed_in_after_it(make_client):
+    """An older session in the browser can't take a waiting identity."""
+    c = await make_client()
+    await _flow(c, "jordan", email="jordan@example.com")  # first user, session now
+    import asyncio
+
+    await asyncio.sleep(1.1)
+    r = await _flow(c, "akadmin", email="admin@example.org")
+    assert r.headers["location"].startswith("/login/nieuw")
+    r = await c.post("/auth/pending/link", headers=c.mutating_headers())
+    assert r.status_code == 403, r.text
+
+
+async def test_a_new_link_shows_in_the_vault_notices(make_client):
+    from tests.test_vault_orgs import _person
+
+    c, _account, _payload, _bw = await _person(make_client, "alice", [])
+    r = await _flow(c, "akadmin", email="admin@example.org", link="1")
+    assert "gekoppeld=1" in r.headers["location"], r.headers["location"]
+    notices = (await c.get("/api/v1/me/vault/notices")).json()["notices"]
+    titles = [n["title"] for n in notices if n["kind"] == "identity"]
+    assert titles == ["Authentik-account gekoppeld: akadmin"]

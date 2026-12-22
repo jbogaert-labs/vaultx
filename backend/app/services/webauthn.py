@@ -28,7 +28,7 @@ from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from webauthn import (
     generate_authentication_options,
@@ -102,6 +102,11 @@ def _mac_key(settings: Settings) -> bytes:
 def _mac(settings: Settings, user_id: UUID, purpose: str, body: bytes) -> bytes:
     msg = user_id.bytes + purpose.encode() + b"\x00" + body
     return hmac.new(_mac_key(settings), msg, hashlib.sha256).digest()[:_MAC_BYTES]
+
+
+def _lock_key(name: str) -> int:
+    """A signed 64-bit key for pg_advisory_xact_lock."""
+    return int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "big", signed=True)
 
 
 def new_challenge(settings: Settings, user_id: UUID, purpose: str) -> bytes:
@@ -240,7 +245,17 @@ class WebAuthnService:
         rp = self._rp()
         data = parse_credential(raw)
         challenge = _client_challenge(data)
-        check_challenge(self.settings, user_id, f"register:{scope}", challenge)
+        issued_ms = check_challenge(self.settings, user_id, f"register:{scope}", challenge)
+        # A registration challenge works once too: it must be newer than every key already linked in
+        # this scope. The lock makes two requests with the same answer wait for each other.
+        await self.db.execute(
+            select(func.pg_advisory_xact_lock(_lock_key(f"webauthn-register:{user_id}:{scope}")))
+        )
+        newest = max(
+            (c.created_at for c in await self.repo.for_user(user_id, scope) if c.created_at), default=None
+        )
+        if newest is not None and issued_ms <= int(newest.timestamp() * 1000):
+            raise WebAuthnError(_("This request was already used. Try again."))
         try:
             verified = verify_registration_response(
                 credential=data,

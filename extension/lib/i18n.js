@@ -554,6 +554,9 @@
     "Voorgesteld door Vault-X voor deze site. Kies enkel als je het adres vertrouwt; daarna vult Vault-X hier zoals gewoonlijk in.":
       "Suggested by Vault-X for this site. Only choose it if you trust this address; after that Vault-X fills in here as usual.",
     "Voorgesteld door Vault-X": "Suggested by Vault-X",
+    "Via equivalente domeinen: {group}": "Via equivalent domains: {group}",
+    "Past via je equivalente domeinen, niet via het adres van de login. Kies enkel als je deze site vertrouwt; daarna vult Vault-X hier zoals gewoonlijk in.":
+      "Matches through your equivalent domains, not the login's address. Only choose it if you trust this site; after that Vault-X fills here as usual.",
     "Voortaan automatisch invullen op deze site": "From now on fill in automatically on this site",
     "Daarna zelf op Enter drukken": "Then press Enter automatically",
     "Meldingen in de pagina tonen (bv. inloggen lukte niet)": "Show notices in the page (e.g. login failed)",

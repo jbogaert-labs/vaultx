@@ -282,7 +282,7 @@ def main() -> None:
             expect(ak2.get_by_role("heading", name="Jordan")).to_be_visible()
             card = ak2.locator(".card", has=ak2.get_by_role("heading", name="Authentik-accounts"))
             expect(card.get_by_role("cell", name="akadmin")).to_be_visible()
-            expect(card.get_by_role("link", name="Authentik-account koppelen")).to_be_visible()
+            expect(card.get_by_role("button", name="Authentik-account koppelen")).to_be_visible()
             shot(ak2, "14-authentik-accounts")
             users = ak2.request.get(f"{ui}/api/v1/users").json()["items"]
             assert not any(u["email"] == "admin@example.org" for u in users), users

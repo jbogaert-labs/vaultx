@@ -26,18 +26,18 @@ if [ ${#age_args[@]} -gt 0 ]; then
   runuser -u postgres -- pg_dump -Fc "$DB_NAME" | age "${age_args[@]}" > "$BACKUP_DIR/vaultx-$STAMP.dump.age.part"
   mv "$BACKUP_DIR/vaultx-$STAMP.dump.age.part" "$BACKUP_DIR/vaultx-$STAMP.dump.age"
   age "${age_args[@]}" < "$ENV_FILE" > "$BACKUP_DIR/vaultx-$STAMP.env.age"
-  exts=(dump.age env.age)
   out="$BACKUP_DIR/vaultx-$STAMP.dump.age"
 else
   runuser -u postgres -- pg_dump -Fc "$DB_NAME" > "$BACKUP_DIR/vaultx-$STAMP.dump.part"
   mv "$BACKUP_DIR/vaultx-$STAMP.dump.part" "$BACKUP_DIR/vaultx-$STAMP.dump"
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
-  exts=(dump env)
   out="$BACKUP_DIR/vaultx-$STAMP.dump"
   echo "LET OP: back-up onversleuteld (dump en geheime sleutel samen). Zet VAULTX_BACKUP_AGE_RECIPIENTS, zie docs/backup.md." >&2
 fi
 # Oudste weg, per soort; de namen bevatten de tijd, dus sorteren op naam volstaat.
-for ext in "${exts[@]}"; do
+# Every kind, also the ones this run didn't write: after turning encryption on (or off) the old
+# files rotate out too.
+for ext in dump env dump.age env.age; do
   mapfile -t old < <(printf '%s\n' "$BACKUP_DIR"/vaultx-*."$ext" | sort -r | tail -n +"$((KEEP + 1))")
   [ "${#old[@]}" -eq 0 ] || rm -f -- "${old[@]}"
 done

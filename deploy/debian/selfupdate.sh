@@ -46,13 +46,28 @@ main() {
   if [ -z "$TAG" ]; then
     local req=$REQ_DIR/request
     [ -e "$req" ] || [ -L "$req" ] || exit 0
-    if [ -L "$req" ] || [ ! -f "$req" ]; then rm -f "$req"; exit 0; fi
-    TAG=$(head -c 120 "$req" | head -n 1 | tr -d '\r\n\t ')
+    # Check and read in one step: open without following a link, then check the opened file itself,
+    # so the request can't be swapped for a link between the check and the read.
+    TAG=$("$PY" -I - "$req" <<'PYEOF' || true
+import os, stat, sys
+try:
+    fd = os.open(sys.argv[1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+except OSError:
+    sys.exit(0)
+with os.fdopen(fd, "rb") as f:
+    if stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+        line = f.read(120).split(b"\n", 1)[0]
+        print("".join(line.decode("ascii", "replace").split()))
+PYEOF
+)
     rm -f "$req"
+    [ -n "$TAG" ] || exit 0
   fi
 
+  # The log and status may name paths and errors: readable for root and the VaultX service only.
+  APP_GROUP=$(id -gn "$SERVICE" 2>/dev/null || true)
   : >"$LOG"
-  chmod 644 "$LOG"
+  if [ -n "$APP_GROUP" ]; then chgrp "$APP_GROUP" "$LOG"; chmod 640 "$LOG"; else chmod 600 "$LOG"; fi
   exec > >(tee -a "$LOG") 2>&1
 
   OLD_SHA=""
@@ -63,7 +78,7 @@ main() {
   REQS_CHANGED=0
 
   status() { # status <state> <step> [bericht]
-    STATE_FILE=$STATE_DIR/status.json "$PY" -I - "$1" "$2" "${3:-}" "$OLD_SHA" "$TAG" "$STARTED" "$DUMP" "$LOG" <<'PYEOF' || true
+    STATE_FILE=$STATE_DIR/status.json APP_GROUP=$APP_GROUP "$PY" -I - "$1" "$2" "${3:-}" "$OLD_SHA" "$TAG" "$STARTED" "$DUMP" "$LOG" <<'PYEOF' || true
 import json, os, sys, datetime
 state, step, msg, old, tag, started, dump, log = sys.argv[1:9]
 try:
@@ -78,7 +93,11 @@ path = os.environ["STATE_FILE"]
 tmp = path + ".tmp"
 with open(tmp, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False)
-os.chmod(tmp, 0o644)
+group = os.environ.get("APP_GROUP")
+if group:
+    import grp
+    os.chown(tmp, 0, grp.getgrnam(group).gr_gid)
+os.chmod(tmp, 0o640 if group else 0o600)
 os.replace(tmp, path)
 PYEOF
   }
@@ -135,6 +154,29 @@ PYEOF
   [ -n "$OLD_REV" ] || fail "Kan de huidige migratie niet lezen (alembic current)."
   echo "nu: $(git rev-parse --short "$OLD_SHA") (migratie $OLD_REV), straks: $TAG ($(git rev-parse --short "$NEW_SHA"))"
 
+  # With VAULTX_BACKUP_AGE_RECIPIENTS (as in backup.sh) the backup of this update ends up encrypted
+  # with age too. The plain dump is only needed while a rollback is still possible.
+  # Looked up like the nightly backup: this environment, vaultx-backup.service, then the env file.
+  AGE_RCP=${VAULTX_BACKUP_AGE_RECIPIENTS:-}
+  [ -n "$AGE_RCP" ] || AGE_RCP=$(systemctl show -p Environment --value vaultx-backup.service 2>/dev/null |
+    tr ' ' '\n' | sed -n 's/^VAULTX_BACKUP_AGE_RECIPIENTS=//p' | tail -n 1 || true)
+  [ -n "$AGE_RCP" ] || AGE_RCP=$(sed -n 's/^VAULTX_BACKUP_AGE_RECIPIENTS=//p' "$ENV_FILE" 2>/dev/null |
+    tail -n 1 | tr -d "\"'" || true)
+  seal_backup() { # seal_backup <file>...: encrypt with age, then remove the plain file
+    [ -n "$AGE_RCP" ] || return 0
+    local args f
+    if [ -f "$AGE_RCP" ]; then args=(-R "$AGE_RCP"); else args=(-r "$AGE_RCP"); fi
+    for f in "$@"; do
+      [ -f "$f" ] || continue
+      if (umask 077 && age "${args[@]}" -o "$f.age.part" "$f") && mv "$f.age.part" "$f.age"; then
+        rm -f "$f"
+      else
+        rm -f "$f.age.part"
+        echo "WARNING: could not encrypt $f; it stays unencrypted" >&2
+      fi
+    done
+  }
+  [ -z "$AGE_RCP" ] || command -v age >/dev/null || fail "VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)."
   log "Back-up naar $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
   runuser -u postgres -- pg_dump -Fc "$DB_NAME" >"$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump.part" ||
@@ -178,11 +220,13 @@ PYEOF
     if [ "$RESTARTED" = 1 ]; then
       systemctl start "$SERVICE"
       if healthy "$OLD_SHA"; then
+        seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"
         status teruggezet "klaar" "De update naar $TAG lukte niet; VaultX draait weer op $(git rev-parse --short "$OLD_SHA"). Zie het logboek."
       else
         status mislukt "terugzetten" "De update naar $TAG lukte niet en de vorige versie komt ook niet op. Zet de back-up terug volgens docs/backup.md: $DUMP"
       fi
     else
+      seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"
       status teruggezet "klaar" "De update naar $TAG lukte niet vóór het herstarten; er is niets veranderd. Zie het logboek."
     fi
     exit 1
@@ -225,6 +269,8 @@ PYEOF
   trap - ERR
   rm -rf frontend/dist.prev
   for f in "$UNIT" "$NGINX_SITE"; do rm -f "$f.bak-$STAMP"; done
+  seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"
+  [ -e "$DUMP" ] || DUMP=$DUMP.age
   status gelukt "klaar" "VaultX draait nu op $TAG. Back-up van ervoor: $DUMP"
   printf '\n==> Klaar: VaultX draait op %s\n' "$TAG"
 }
