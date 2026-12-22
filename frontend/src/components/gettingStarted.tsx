@@ -10,6 +10,7 @@ import { isWebVaultDevice } from "../vault/webSession";
 import { t, useT } from "../i18n";
 
 const HIDE_KEY = "vaultx.aan-de-slag.verborgen";
+const GUIDE_URL = "https://github.com/jbogaert-labs/vaultx/blob/main/docs/aan-de-slag.md";
 
 function hidden(): boolean {
   try {
@@ -103,7 +104,10 @@ export function GettingStarted({ status }: { status: VaultStatus }) {
         ))}
       </ol>
       <p className="small muted">
-        {t("myvault.gettingStarted.more")}{" "}<code>docs/aan-de-slag.md</code>{" "}{t("myvault.gettingStarted.inRepo")}
+        {t("myvault.gettingStarted.more")}{" "}
+        <a href={GUIDE_URL} target="_blank" rel="noreferrer">
+          {t("myvault.gettingStarted.guide")}
+        </a>
       </p>
     </section>
   );

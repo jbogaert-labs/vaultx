@@ -14,6 +14,16 @@ curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
 irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 ```
 
+Op een minimale Debian: eerst `apt install curl`; als root laat je sudo weg.
+
+De installer biedt HTTPS aan met een zelfondertekend certificaat; de Bitwarden-apps en passkeys hebben
+HTTPS nodig.
+
+Op Linux vraagt het script daarna het eerste beheerdersaccount en toont het het adres om te openen. Op
+Windows toont het de opdracht om het account aan te maken.
+
+Gebruik op een gsm de officiële Bitwarden-app. De webinterface is gemaakt voor een computerscherm.
+
 Dezelfde opdracht opnieuw uitvoeren **werkt bij**: ze haalt de nieuwste `compose.yaml` en images en
 houdt je instellingen.
 
@@ -70,6 +80,7 @@ cd /opt/vaultx && sudo docker compose exec backend python -m app.cli set-passwor
 | Geheugen (RAM) | 1 GB; Windows met Docker Desktop: 4 GB | 2 GB; Windows: 8 GB |
 | Vrije schijfruimte | 2 GB | 10 GB, en meer naarmate bijlagen, bestanden in Links en back-ups groeien |
 | Software, Linux | Docker Engine met Docker Compose v2 (het script kan Docker installeren) | de huidige Docker Engine |
+| Proxmox LXC | unprivileged, met nesting en keyctl aan | hetzelfde |
 | Software, Windows | Windows 10 of 11 (64-bit) met Docker Desktop (het script biedt het aan via winget) | Docker Desktop met de WSL 2-backend |
 
 VaultX heeft geen optionele containers: plugins draaien in de backend, dus "met alles" vraagt
@@ -80,7 +91,9 @@ vooral meer schijfruimte, en wat meer geheugen en CPU voor de taken op de achter
 - **Cluster** (ClusterForge, 3 nodes): per node ongeveer hetzelfde als op één machine, plus 150 tot
   250 MB voor PostgreSQL met Patroni.
 
-Dit zijn schattingen; na de eerste publieke release komen er gemeten waarden.
+Gemeten op v0.9.7 met 2.000 kluisitems, 2.000 notities en 150 gebruikers: samen ongeveer 0,4 GB
+geheugen (VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). Een verse Docker-installatie gebruikt na 10
+minuten 231 MB.
 
 Onder de linkerkolom (het minimum) stopt het script, onder de rechterkolom (met alles) waarschuwt
 het. Toch installeren: zet `VAULTX_SKIP_CHECKS=1`, bijvoorbeeld
@@ -100,7 +113,7 @@ installatie; daarna pas je ze aan in `.env`.
 | `VAULTX_TLS_NAMES` | | Extra hostnamen of IP-adressen voor het certificaat, gescheiden door komma's (Linux) |
 | `VAULTX_PUBLIC_URL` | `http(s)://<deze host>:<poort>` (Windows: `http://localhost:<poort>`) | Adres waarop mensen VaultX openen |
 | `VAULTX_ADMIN_USER`, `VAULTX_ADMIN_EMAIL`, `VAULTX_ADMIN_PASSWORD` | | Dit beheerdersaccount aanmaken zonder te vragen, bij een nieuwe installatie (Linux) |
-| `NONINTERACTIVE` | | `1`: geen vragen: Docker installeren als het ontbreekt, de volgende vrije poort nemen, geen HTTPS tenzij `VAULTX_HTTPS=1` (Linux) |
+| `NONINTERACTIVE` | | `1`: geen vragen: Docker installeren als het ontbreekt, de volgende vrije poort nemen, HTTPS instellen tenzij `VAULTX_HTTPS=0` (Linux) |
 | `VAULTX_SKIP_CHECKS` | | `1`: doorgaan onder de minimumvereisten |
 | `VAULTX_VERSION` | `latest` | Versie van de images in een nieuwe `.env`, bv. `v0.9.0` om op één release te blijven |
 | `VAULTX_BUILD` | `auto` | `auto`: de images uit de broncode bouwen als ze niet te downloaden zijn; `always`: bouwen zonder eerst te downloaden; `never`: dan stoppen |
@@ -179,3 +192,57 @@ kun je met één klik bijwerken (zie [Bijwerken](updating.md)).
 VaultX werkt zonder Authentik: je logt in met e-mail, master password en een tweede factor.
 Single sign-on via Authentik, Nginx Proxy Manager en de andere integraties stel je later in bij
 *Instellingen > Integraties*.
+
+## Verwijderen
+
+Maak eerst een [back-up](backups.md) als je je kluis misschien nog terug wilt.
+
+### Docker
+
+!!! danger "Hierna zijn alle gegevens weg"
+    `down -v` wist de database met alle kluizen, notities en instellingen. Enkel een back-up brengt
+    ze terug.
+
+Stop eerst VaultX en verwijder de containers, gegevens en images, en wis pas daarna de map
+(`docker compose` heeft de bestanden erin nodig). Als root laat je sudo weg:
+
+```bash
+cd /opt/vaultx && sudo docker compose down -v --rmi all
+cd / && sudo rm -rf /opt/vaultx
+```
+
+Windows (PowerShell): `cd $HOME\vaultx; docker compose down -v --rmi all`, daarna
+`cd $HOME; Remove-Item -Recurse -Force vaultx`. Docker zelf blijft geïnstalleerd.
+
+### Debian zonder Docker
+
+!!! danger "Hierna zijn alle gegevens weg"
+    `dropdb` wist de database met alle kluizen, notities en instellingen. Enkel een back-up brengt
+    ze terug.
+
+Als root:
+
+```bash
+# Services en timers
+systemctl disable --now vaultx.service vaultx-backup.timer vaultx-selfupdate.path
+systemctl disable --now vaultx-verify-backup.timer vaultx-media-verify.timer 2>/dev/null   # enkel als je ze toevoegde
+rm -f /etc/systemd/system/vaultx*
+systemctl daemon-reload
+
+# nginx-site
+rm -f /etc/nginx/sites-enabled/vaultx /etc/nginx/sites-available/vaultx*
+nginx -t && systemctl reload nginx
+
+# Database en databasegebruiker
+runuser -u postgres -- dropdb vaultx
+runuser -u postgres -- dropuser vaultx
+
+# Programma, configuratie, werkmappen en systeemgebruiker
+rm -rf /opt/vaultx /etc/vaultx /var/lib/vaultx /var/lib/vaultx-selfupdate
+rm -f /var/lib/systemd/timers/stamp-vaultx-*
+userdel vaultx
+```
+
+De back-ups in `/var/backups/vaultx` blijven staan. Daarin zitten je kluizen en de geheime sleutel:
+bewaar ze op een veilige plek, of wis ze met `rm -rf /var/backups/vaultx`. Ook nginx, PostgreSQL, Node
+en Python blijven geïnstalleerd; verwijder ze met `apt` als niets anders ze gebruikt.

@@ -58,20 +58,19 @@ cp /opt/vaultx/deploy/debian/vaultx.env.example /etc/vaultx/vaultx.env
 chmod 640 /etc/vaultx/vaultx.env && chgrp vaultx /etc/vaultx/vaultx.env
 ```
 
-Fill in at least this in `/etc/vaultx/vaultx.env`:
+Fill in at least `VAULTX_DATABASE_URL`, `VAULTX_PUBLIC_URL` and `VAULTX_SECRET_KEY`. The
+`VAULTX_OIDC_*` values are only needed if you sign in through Authentik (see
+[authentik.md](authentik.md)); leave them empty otherwise. In `/etc/vaultx/vaultx.env`:
 
 ```
 VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:PASSWORD@127.0.0.1:5432/vaultx
 VAULTX_PUBLIC_URL=https://vaultx.example.com
 VAULTX_SECRET_KEY=...            # openssl rand -base64 48
-VAULTX_OIDC_ISSUER=https://auth.example.com/application/o/vaultx/
-VAULTX_OIDC_CLIENT_ID=...
-VAULTX_OIDC_CLIENT_SECRET=...
 ```
 
-The Authentik side is in [authentik.md](authentik.md). All other options are listed with their
-default value in `deploy/debian/vaultx.env.example`. Put your own account in the Authentik group
-`vaultx-admins`, otherwise you are not an admin after signing in.
+All other options are listed with their default value in `deploy/debian/vaultx.env.example`. With
+Authentik, an account in the Authentik group `vaultx-admins` is an administrator; without it, create
+the first administrator in step 7.
 
 The session cookie is `Secure`: signing in only works over HTTPS (via NPM). If you test over plain
 http temporarily, set `VAULTX_COOKIE_SECURE=false` and `VAULTX_PUBLIC_URL=http://...`, and revert it
@@ -82,14 +81,14 @@ as soon as NPM is in front.
 ```bash
 cp /opt/vaultx/deploy/debian/vaultx.service /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now vaultx
-curl http://127.0.0.1:8000/health
+curl --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/health   # the first start takes a few seconds
 
 /opt/vaultx/deploy/debian/tls-cert.sh       # self-signed certificate for https on the container
 cp /opt/vaultx/deploy/debian/nginx-realip.conf /etc/vaultx/   # put the IP of your NPM host here
 cp /opt/vaultx/deploy/debian/nginx-vaultx.conf /etc/nginx/sites-available/vaultx
 ln -s /etc/nginx/sites-available/vaultx /etc/nginx/sites-enabled/
 rm -f /etc/nginx/sites-enabled/default
-nginx -t && systemctl reload nginx
+nginx -t && systemctl reload-or-restart nginx
 ```
 
 ### Directly via https on the container
@@ -111,13 +110,13 @@ nginx also listens on port 443 with a self-signed certificate:
 - Port 80 stays for NPM: a request via a proxy (with `X-Forwarded-Proto` or `X-Forwarded-For`, NPM
   always sends those) simply passes, and nothing changes in NPM or in `vaultx.env`. If you open a
   page of the web app **directly** on `http://<IP>`, nginx sends you to `https://<IP>` on the same
-  address (security bundle 13/12), so your password never crosses the network unencrypted. The
+  address, so your password never crosses the network unencrypted. The
   API, `/identity`, `/health`, `/icons` and `/notifications` never redirect (apps and health checks
   do not follow a redirect to a self-signed certificate), neither does a POST, and without a
   certificate nothing redirects. Signing in with a password works on `https://<IP>` right away;
   signing in via Authentik only when that address is in `VAULTX_EXTRA_ORIGINS` and is a redirect URI
   in Authentik (see [authentik.md](authentik.md)).
-- The container does not set HSTS itself (pentest 14/12): the proxy in front does (NPM, SSL tab, see
+- The container does not set HSTS itself: the proxy in front does (NPM, SSL tab, see
   below, or ClusterForge centrally), so the browser gets only one. A browser ignores HSTS on an IP
   address and as long as it does not trust the certificate: emergency access on
   `https://<IP>/login?lokaal=1` therefore always keeps working.
@@ -131,7 +130,7 @@ and the clipboard keep working), `X-Frame-Options` and `Referrer-Policy`. `/.wel
 build recreates the file on every update, with `Expires` just under a year later. Your own
 security.txt for your installation: put it in NPM on that path.
 
-Compression (BREACH, pentest 14/12): the nginx on the container only compresses the static files
+Compression (BREACH): the nginx on the container only compresses the static files
 in `/assets/`, never the web app page or the API. VaultX itself only compresses the end-to-end
 encrypted lists (sync, items, notes); every other response gets `Cache-Control: no-store,
 no-transform`, so a proxy in front (e.g. Cloudflare) does not compress it either. To compress
@@ -140,9 +139,10 @@ nothing for VaultX in NPM as well, put `gzip off;` in the host's *Advanced*.
 The service runs the migrations on every start (`ExecStartPre`), listens only on 127.0.0.1 and is
 locked down with systemd hardening.
 
-## 6. Nginx Proxy Manager
+## 6. A reverse proxy in front (optional)
 
-New Proxy Host:
+You can use VaultX directly on `https://<IP>` (above), or put a reverse proxy with a real certificate
+in front. With Nginx Proxy Manager, a new Proxy Host:
 
 - Domain: `vaultx.example.com`
 - Scheme `http`, Forward Hostname = IP of the container, port `80`
@@ -152,6 +152,20 @@ New Proxy Host:
 Do **not** put Authentik forward auth (outpost) in front of VaultX itself: VaultX does the OIDC
 sign-in itself, and forward auth would also block Authentik's back-channel logout to
 `/auth/backchannel-logout`.
+
+## 7. First administrator, nightly backup and updates
+
+```bash
+# First administrator (asks for a password)
+set -a; . /etc/vaultx/vaultx.env; set +a
+cd /opt/vaultx/backend && /opt/vaultx/venv/bin/python -m app.cli create-user --username admin --email you@example.com --admin
+
+# Nightly backup timer and one-click updates: update.sh installs and enables them
+/opt/vaultx/deploy/debian/update.sh
+```
+
+Without this step there is no account to sign in with (unless you use Authentik), no nightly backup
+and no one-click update.
 
 ## Updating
 

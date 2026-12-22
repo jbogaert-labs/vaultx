@@ -34,6 +34,11 @@ Out of scope: the official Bitwarden apps, Authentik, Nginx Proxy Manager and ot
 software (report those upstream), and findings that need an already compromised server or admin
 account (see `docs/runbook-server-overgenomen.md` for what VaultX does protect then).
 
+## Audit status
+
+No human third party has audited this project yet. The security work so far: automated scans and a
+separate AI-assisted security review.
+
 ## Design notes
 
 - Vault items are end-to-end encrypted in the client (Bitwarden-compatible); the server never sees

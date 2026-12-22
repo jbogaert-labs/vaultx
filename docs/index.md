@@ -1,7 +1,7 @@
 # VaultX
 
-**A self-hosted password vault for the official Bitwarden apps, with Authentik and Nginx Proxy
-Manager built in.**
+**A self-hosted password vault that works with the official Bitwarden apps, plus encrypted notes and
+an SSO overview for your homelab.**
 
 - Works with the Bitwarden browser extensions, desktop and mobile apps (end-to-end encrypted, the
   server never sees your master password).

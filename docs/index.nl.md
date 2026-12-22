@@ -1,7 +1,7 @@
 # VaultX
 
-**Een self-hosted wachtwoordkluis voor de officiële Bitwarden-apps, met Authentik en Nginx Proxy
-Manager ingebouwd.**
+**Een self-hosted wachtwoordkluis die werkt met de officiële Bitwarden-apps, met daarnaast
+versleutelde notities en een SSO-overzicht voor je homelab.**
 
 - Werkt met de Bitwarden-browserextensies, desktop- en gsm-apps (end-to-end versleuteld, de server
   ziet je master password nooit).

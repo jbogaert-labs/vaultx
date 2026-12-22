@@ -14,6 +14,15 @@ curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
 irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 ```
 
+On a minimal Debian: `apt install curl` first; as root, leave out sudo.
+
+The installer offers HTTPS with a self-signed certificate; the Bitwarden apps and passkeys need HTTPS.
+
+On Linux the script then asks for the first admin account and prints the URL to open. On Windows it
+prints the command to create it.
+
+On a phone, use the official Bitwarden app. The web interface is built for a computer screen.
+
 Run the same command again to **update**: it fetches the newest `compose.yaml` and images and keeps
 your settings.
 
@@ -67,6 +76,7 @@ cd /opt/vaultx && sudo docker compose exec backend python -m app.cli set-passwor
 | Memory (RAM) | 1 GB; Windows with Docker Desktop: 4 GB | 2 GB; Windows: 8 GB |
 | Free disk space | 2 GB | 10 GB, and more as attachments, Links files and backups grow |
 | Software, Linux | Docker Engine with Docker Compose v2 (the installer can install Docker) | the current Docker Engine |
+| Proxmox LXC | unprivileged, with nesting and keyctl enabled | the same |
 | Software, Windows | Windows 10 or 11 (64-bit) with Docker Desktop (the installer offers it via winget) | Docker Desktop with the WSL 2 backend |
 
 VaultX has no optional containers: plugins run in the backend, so "with everything" mainly needs
@@ -77,7 +87,8 @@ more disk space, and a bit more memory and CPU for the background jobs.
 - **Cluster** (ClusterForge, 3 nodes): per node about the same as one machine, plus 150 to 250 MB
   for PostgreSQL with Patroni.
 
-These values are estimates; measured values follow after the first public release.
+Measured on v0.9.7 with 2,000 vault items, 2,000 notes and 150 users: about 0.4 GB of memory in total
+(VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). A fresh Docker install uses 231 MB after 10 minutes.
 
 The installer stops below the left column (the minimum) and warns below the right column (with
 everything). To install anyway, set `VAULTX_SKIP_CHECKS=1`, for example
@@ -97,7 +108,7 @@ after that, change them in `.env`.
 | `VAULTX_TLS_NAMES` | | Extra host names or IP addresses for the certificate, comma separated (Linux) |
 | `VAULTX_PUBLIC_URL` | `http(s)://<this host>:<port>` (Windows: `http://localhost:<port>`) | Address people use to open VaultX |
 | `VAULTX_ADMIN_USER`, `VAULTX_ADMIN_EMAIL`, `VAULTX_ADMIN_PASSWORD` | | Create this admin account without asking, on a new install (Linux) |
-| `NONINTERACTIVE` | | `1`: no questions: install Docker when it is missing, take the next free port, no HTTPS unless `VAULTX_HTTPS=1` (Linux) |
+| `NONINTERACTIVE` | | `1`: no questions: install Docker when it is missing, take the next free port, set up HTTPS unless `VAULTX_HTTPS=0` (Linux) |
 | `VAULTX_SKIP_CHECKS` | | `1`: continue below the minimum requirements |
 | `VAULTX_VERSION` | `latest` | Image version in a new `.env`, e.g. `v0.9.0` to stay on one release |
 | `VAULTX_BUILD` | `auto` | `auto`: build the images from the source code when they cannot be downloaded; `always`: build without downloading them first; `never`: stop instead |
@@ -175,3 +186,55 @@ the repository: VaultX in `/opt/vaultx` with systemd and nginx. After the first
 VaultX works without Authentik: you log in with e-mail, master password and a second factor.
 Authentik single sign-on, Nginx Proxy Manager and the other integrations can be added later under
 *Settings > Integrations*.
+
+## Uninstalling
+
+Make a [backup](backups.md) first if you may want your vault back.
+
+### Docker
+
+!!! danger "All data is gone after this"
+    `down -v` deletes the database with every vault, note and setting. Only a backup brings it back.
+
+First stop VaultX and remove its containers, data and images, and only then delete the folder
+(`docker compose` needs the files in it). As root, leave out sudo:
+
+```bash
+cd /opt/vaultx && sudo docker compose down -v --rmi all
+cd / && sudo rm -rf /opt/vaultx
+```
+
+Windows (PowerShell): `cd $HOME\vaultx; docker compose down -v --rmi all`, then
+`cd $HOME; Remove-Item -Recurse -Force vaultx`. Docker itself stays installed.
+
+### Debian without Docker
+
+!!! danger "All data is gone after this"
+    `dropdb` deletes the database with every vault, note and setting. Only a backup brings it back.
+
+As root:
+
+```bash
+# Services and timers
+systemctl disable --now vaultx.service vaultx-backup.timer vaultx-selfupdate.path
+systemctl disable --now vaultx-verify-backup.timer vaultx-media-verify.timer 2>/dev/null   # only if you added them
+rm -f /etc/systemd/system/vaultx*
+systemctl daemon-reload
+
+# nginx site
+rm -f /etc/nginx/sites-enabled/vaultx /etc/nginx/sites-available/vaultx*
+nginx -t && systemctl reload nginx
+
+# Database and database user
+runuser -u postgres -- dropdb vaultx
+runuser -u postgres -- dropuser vaultx
+
+# Program, configuration, working folders and system user
+rm -rf /opt/vaultx /etc/vaultx /var/lib/vaultx /var/lib/vaultx-selfupdate
+rm -f /var/lib/systemd/timers/stamp-vaultx-*
+userdel vaultx
+```
+
+The backups in `/var/backups/vaultx` stay. They hold your vaults and the secret key: move them
+somewhere safe, or delete them with `rm -rf /var/backups/vaultx`. nginx, PostgreSQL, Node and Python
+stay installed too; remove them with `apt` if nothing else uses them.
