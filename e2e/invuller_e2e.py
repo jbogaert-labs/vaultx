@@ -2001,6 +2001,8 @@ def main() -> None:
             )
             worker = extension_worker(ctx)
             ext_id = worker.url.split("/")[2]
+            # "auto" follows the browser, and headless Chromium sometimes reports "en" despite the locale.
+            worker.evaluate("ready.then(() => setSettings({ settings: { language: 'nl' } }))")
             errors: list[str] = []
 
             def console(m) -> None:
