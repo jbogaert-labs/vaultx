@@ -328,7 +328,7 @@ async def end_access(db, req_id: UUID, client_factory, status: str, actor: Actor
             if exc.status != 404:  # de groep of de gebruiker bestaat niet meer: niets meer weg te halen
                 error = exc.message
         except Exception as exc:
-            log.exception("Ending temporary access %s failed", req_id)
+            log.exception("Ending temporary access %s failed", req.id)
             error = type(exc).__name__
     req = await db.get(AccessRequest, req_id)
     if error:
@@ -394,7 +394,7 @@ async def expire_due(settings: Settings, client_factory=None) -> int:  # type: i
                 if await end_access(db, req_id, factory, "expired", Actor.system("access-expiry")):
                     done += 1
             except Exception:
-                log.exception("Ending temporary access %s failed", req_id)
+                log.exception("Ending temporary access %s failed", req.id)
                 await db.rollback()
     return done
 
