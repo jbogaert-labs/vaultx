@@ -3,6 +3,62 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which Vault-X itself reads for *What's new* and the update check.
 
+## [0.9.8] - 2026-12-22
+
+A shorter first start, better on a phone, and clearer guides. The name is now written Vault-X everywhere.
+
+### Added
+
+- **One unlock per tab** for *My vault*, *Notes* and the *Configs vault*: open one and the others are open,
+  lock one and all are locked. A vault you just activated is open at once.
+- **Language**: without a choice of your own Vault-X follows the browser, and the login page has a language
+  picker.
+- **Phone layout**: the menu behind one button, tables that scroll inside their card, the vault filters in
+  one list, and fields that do not make a phone zoom in.
+- The login page of an installation without accounts shows the command that creates the first
+  administrator. An unknown address gets a page that says so.
+- A guide to uninstall Vault-X, for Docker and for Debian without Docker.
+
+### Changed
+
+- **On a new installation** the plugins for Authentik, Nginx Proxy Manager and HomeCloud-X start by
+  themselves once that connection is set up. Existing installations keep every plugin as it was.
+- The dashboard of someone who is not an administrator starts with *My vault*.
+- **Vault-X** is written with a hyphen in the app, the browser extension, the Obsidian plugin and the docs.
+  Repository, images, paths, settings, API and extension IDs keep their names. *Sync with media* is now
+  *Sync with HomeCloud-X*.
+- README and guides: measured memory use instead of estimates, optional Authentik, and what a minimal
+  Debian needs first.
+- The nginx on Debian serves HTTPS over HTTP/2.
+
+### Fixed
+
+- Website icons on a server without outgoing internet no longer slow down the web vault.
+- A long menu on a laptop hid *Sign out* and the language picker.
+- The last Dutch texts on English screens.
+- A double click on *Create* made several API keys. An API key on an address it cannot read answers `403`
+  with the reason, and text with broken characters gets `422` instead of an error `500`.
+- A blocked sign-in also shows a notice to an account without a vault.
+
+### Security
+
+- Linking another Authentik account, changing the equivalent domains and deleting a vault without the
+  master password ask for a confirmation or second step first. The first two also show a notice in *My vault*.
+- Shared links are fetched with the permissions of both the owner and the member who set the address.
+- *Sign out everywhere* also ends the Authentik session. Setup steps for an authenticator app or security
+  key expire or work once.
+- With backup encryption on, the backup made before an update is encrypted too. `update.sh` can check commit
+  signatures, like the one-click update.
+- Vault-X Invuller 0.9.21 is stricter about which logins fit a page.
+
+### Upgrading
+
+Three migrations, `0085` to `0087`, run by themselves. No new Python packages. Update Vault-X Invuller to
+0.9.21 and Vault-X Sync for Obsidian to 0.2.6.
+
+On Debian, `update.sh` renews the nginx site; behind Nginx Proxy Manager, turn on *HTTP/2 Support* on the
+host.
+
 ## [0.9.7] - 2026-12-22
 
 A small security release.
