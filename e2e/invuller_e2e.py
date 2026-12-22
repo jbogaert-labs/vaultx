@@ -697,7 +697,19 @@ def vault_steps(ctx, sites: Sites, api: str, account, headers: dict, open_popup,
     popup.get_by_label("Gebruikersnaam", exact=True).fill("created-user")
     popup.get_by_label("Wachtwoord", exact=True).fill(GOOD["created"])
     shot(popup, "10-nieuw-item")
+    # Naam en adres nakijken voor er iets bewaard wordt.
     popup.get_by_role("button", name="Opslaan").click()
+    dialog = popup.get_by_role("dialog", name="Klopt dit?")
+    expect(dialog).to_contain_text("created.localhost")
+    expect(dialog).to_contain_text(f"http://created.localhost:{sites.port}")
+    expect(dialog).to_contain_text("created-user")
+    shot(popup, "10-nakijken")
+    dialog.get_by_role("button", name="Aanpassen").click()
+    sync = httpx.get(f"{api}/api/sync", headers=headers).json()
+    names = [decrypt_cipher(c, account.user_key)["name"] for c in sync["ciphers"]]
+    assert "created.localhost" not in names, names
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog.get_by_role("button", name="Bewaren").click()
     expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
     expect(popup.get_by_text("created-user", exact=True)).to_be_visible()
     # Een nieuw tabblad: het oude kan nog laat invullen (timers in een tabblad op de achtergrond),
@@ -1031,6 +1043,9 @@ def page_steps(
     assert info and "Opslaan in Vault-X?" in info["text"], info
     assert f"new-user op newsite.localhost:{sites.port}" in info["text"], info
     assert set(info["buttons"]) == {"×", "Opslaan", "Niet nu", "Nooit voor deze site"}, info
+    # Onder welke naam en welk adres het bewaard wordt.
+    assert "newsite.localhost" in info["text"].replace(f"newsite.localhost:{sites.port}", ""), info
+    assert f"http://newsite.localhost:{sites.port}" in info["text"], info
     assert GOOD["newsite"] not in info["text"]
     assert site.evaluate("document.activeElement === document.body"), "de vraag neemt de focus niet"
     shot(site, "13-opslaan-in-de-pagina")
@@ -1040,6 +1055,7 @@ def page_steps(
     card = popup.get_by_role("region", name="Login opslaan?")
     expect(card).to_be_visible(timeout=15000)
     expect(card).to_contain_text("als new-user")
+    expect(card).to_contain_text(f"http://newsite.localhost:{sites.port}")
     assert GOOD["newsite"] not in popup.content()
     shot(popup, "13-login-opslaan")
     popup.close()
@@ -1190,6 +1206,119 @@ def page_steps(
     wait_until(lambda: "Opgeslagen in Vault-X" in prompt_text(ctx, site), "Opgeslagen in Vault-X")
     saved = [c for c in mine(api, headers, account) if c["name"] == "spanieuw.localhost"]
     assert [(c["username"], c["password"]) for c in saved] == [("spanieuw-user", GOOD["spanieuw"])], saved
+    site.close()
+
+    step("Bewaren mislukt: de vraag zegt het en blijft staan; na 10 minuten verlopen: '!' en uitleg op Tab")
+    site = visit(sites.url("later"))
+    site.locator("input[name=username]").fill("later-user")
+    site.locator("input[name=password]").fill(GOOD["later"])
+    site.locator("input[name=password]").press("Enter")
+    expect(site.locator("#ok")).to_have_text("Ingelogd op later", timeout=15000)
+    vraag = site.locator("vaultx-invuller[role=dialog]")
+    expect(vraag).to_have_attribute("aria-label", "Vault-X: login opslaan?", timeout=15000)
+    worker.evaluate(
+        "() => { self.savedSaveItem = saveItem; saveItem = async () => { throw new Error('server weg'); }; }"
+    )
+    prompt_click(ctx, site, "Opslaan")
+    wait_until(lambda: "Niet opgeslagen: server weg" in prompt_text(ctx, site), "Niet opgeslagen")
+    shot(site, "13-opslaan-mislukt")
+    worker.evaluate("() => { saveItem = self.savedSaveItem; }")
+    info = prompt(ctx, site)
+    assert info and "Opslaan" in info["buttons"], info
+    worker.evaluate(
+        """async () => {
+            const all = await session.get('proposals');
+            for (const p of Object.values(all)) p.at -= 11 * 60_000;
+            await session.set('proposals', all);
+            await expireProposals();
+        }"""
+    )
+    assert GOOD["later"] not in json.dumps(worker.evaluate("session.get('proposals')")), "wachtwoord weg"
+    wait_until(lambda: badge(sites.url("later")) == "!", "badge: verlopen")
+    prompt_click(ctx, site, "Opslaan")
+    wait_until(lambda: "Er is niets opgeslagen." in prompt_text(ctx, site), "verlopen in de pagina")
+    popup = open_popup()
+    nav(popup, "Tab")
+    card = popup.get_by_role("region", name="Niet opgeslagen")
+    expect(card).to_contain_text("na 10 minuten verlopen", timeout=15000)
+    shot(popup, "13-verlopen")
+
+    step("Bewaren zonder webadres: waarschuwing met het adres van de open pagina")
+    card.get_by_role("button", name="Zelf toevoegen").click()
+    expect(popup.get_by_label("Gebruikersnaam", exact=True)).to_have_value("later-user")
+    expect(popup.get_by_label("Wachtwoord", exact=True)).to_have_value("")
+    popup.get_by_label("Wachtwoord", exact=True).fill(GOOD["later"])
+    popup.get_by_label("Website 1").fill("")
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog = popup.get_by_role("dialog", name="Bewaren zonder webadres?")
+    expect(dialog).to_contain_text(f"http://later.localhost:{sites.port}")
+    shot(popup, "13-zonder-webadres")
+    dialog.get_by_role("button", name="Annuleren").click()
+    assert not [c for c in mine(api, headers, account) if c["name"] == "later.localhost"]
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog.get_by_role("button", name="Bewaren met dit adres").click()
+    expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
+    saved = [c for c in mine(api, headers, account) if c["name"] == "later.localhost"]
+    assert [c["uri"] for c in saved] == [f"http://later.localhost:{sites.port}"], saved
+    wait_until(lambda: badge(sites.url("later")) == "1", "melding weg na het bewaren")
+
+    step("Eigen venster: nooit de naam en het adres van een ander tabblad dan het open tabblad")
+    with ctx.expect_page() as pop:
+        worker.evaluate(
+            "chrome.windows.create({ url: chrome.runtime.getURL('popup.html?popout=1'), type: 'popup', width: 420 })"
+        )
+    own = pop.value
+    blank = ctx.new_page()  # geen webpagina, met de site nog open in een ander tabblad
+    blank.bring_to_front()
+    opened = own.evaluate(
+        """async () => {
+            const win = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+            const [tab] = await chrome.tabs.query({ active: true, windowId: win.id });
+            return { url: tab.url, found: await window.VXP.activeTab() };
+        }"""
+    )
+    assert opened == {"url": "about:blank", "found": None}, opened
+    site.bring_to_front()
+    assert own.evaluate("window.VXP.activeTab().then((tab) => tab.url)").startswith(sites.url("later"))
+    blank.close()
+    own.close()
+
+    step("Een bestaande verificatiecode vervangen: eerst een vraag, Enter annuleert")
+    totp_field = popup.get_by_label("Verificatiecode (TOTP)")
+
+    def stored_totp() -> str:
+        return worker.evaluate(
+            "async () => (await items()).find((i) => i.name === 'later.localhost').totp"
+        )
+
+    popup.get_by_role("button", name="Bewerken").click()
+    totp_field.fill("JBSWY3DPEHPK3PXP")
+    popup.get_by_role("button", name="Opslaan").click()  # de eerste code: geen vraag
+    expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
+    popup.get_by_role("button", name="Bewerken").click()
+    totp_field.fill("GEZDGNBVGY3TQOJQ")
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog = popup.get_by_role("dialog", name="Verificatiecode vervangen?")
+    expect(dialog.get_by_role("button", name="Annuleren")).to_be_focused()
+    shot(popup, "13-code-vervangen")
+    popup.keyboard.press("Enter")
+    expect(dialog).to_have_count(0)
+    assert stored_totp() == "JBSWY3DPEHPK3PXP"
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog.get_by_role("button", name="Vervangen").click()
+    expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
+    assert stored_totp() == "GEZDGNBVGY3TQOJQ"
+
+    step("Kluis: laatst toegevoegd bovenaan")
+    nav(popup, "Kluis")
+    popup.get_by_label("Sorteren").select_option(label="Laatst toegevoegd")
+    expect(popup.locator(".item-row .name").first).to_have_text("later.localhost")
+    width = popup.evaluate("document.documentElement.scrollWidth")
+    trash = popup.get_by_role("button", name="Prullenbak").bounding_box()
+    assert trash and trash["x"] + trash["width"] <= 380 >= width, (trash, width)
+    shot(popup, "13-laatst-toegevoegd")
+    popup.get_by_label("Sorteren").select_option(label="Op naam")
+    popup.close()
     site.close()
 
     step("Sneltoets 'login invullen' (ook voor een item dat niet automatisch invult)")

@@ -187,3 +187,41 @@ async def test_collections_of_a_personal_or_unknown_item_is_404(admin, make_clie
                 assert r.status_code == 404, (path, r.text)
     got = (await bob.get(f"/api/ciphers/{pid}", headers=bob_bw)).json()
     assert got["organizationId"] is None
+
+
+async def test_versions_of_a_shared_item_only_for_who_may_edit(admin, make_client):
+    org, key, cols, (olga, olga_bw), (bob, bob_acc, bob_bw) = await _setup(admin, make_client)
+    # A personal item with a version of its own, then shared: that version stays with Bob's own key.
+    personal = {
+        "type": 1,
+        "name": bob_acc.enc("nas"),
+        "login": {"username": bob_acc.enc("root"), "password": bob_acc.enc("geheim")},
+    }
+    iid = (await bob.post("/api/ciphers", json=personal, headers=bob_bw)).json()["id"]
+    assert (await bob.put(f"/api/ciphers/{iid}", json=personal, headers=bob_bw)).status_code == 200
+    url = f"/api/ciphers/{iid}/versions"
+    assert len((await bob.get(url, headers=bob_bw)).json()["data"]) == 1
+    r = await bob.put(
+        f"/api/ciphers/{iid}/share",
+        json={"cipher": _item(key, "nas", org["id"]), "collectionIds": [cols["Servers"]]},
+        headers=bob_bw,
+    )
+    assert r.status_code == 200, r.text
+    assert (await bob.get(url, headers=bob_bw)).json()["data"] == []
+
+    old = (await bob.get(f"/api/ciphers/{iid}", headers=bob_bw)).json()
+    r = await bob.put(f"/api/ciphers/{iid}", json=_item(key, "nas 2", org["id"]), headers=bob_bw)
+    assert r.status_code == 200, r.text
+    for client, headers in ((bob, bob_bw), (olga, olga_bw)):
+        [version] = (await client.get(url, headers=headers)).json()["data"]
+        assert version["cipher"]["name"] == old["name"]
+        assert version["cipher"]["organizationId"] == org["id"]
+        assert version["replacedBy"] is None, "not the device of another member"
+
+    # Only in Docs (read only for Bob): no earlier versions for him.
+    r = await olga.put(
+        f"/api/ciphers/{iid}/collections_v2", json={"collectionIds": [cols["Docs"]]}, headers=olga_bw
+    )
+    assert r.status_code == 200
+    assert (await bob.get(url, headers=bob_bw)).status_code == 403
+    assert len((await olga.get(url, headers=olga_bw)).json()["data"]) == 1

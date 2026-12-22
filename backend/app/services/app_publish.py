@@ -66,6 +66,7 @@ log = logging.getLogger(__name__)
 
 # Zolang NPM nog geen id gaf (zie NpmChange): één publicatie per koppeling tegelijk.
 PENDING_NPM_ID = 0
+PENDING_CERTIFICATE_ID = -1  # aangevraagd, nog geen id
 DELETE_ATTEMPTS = 3
 UPSTREAM_TIMEOUT = 3.0
 
@@ -175,8 +176,12 @@ class PublishService(NpmWriteService):
 
     @staticmethod
     def _raw(plan: PublishPlan) -> dict[str, Any]:
-        """De host zoals hij in NPM komt te staan, voor probe en Authentik-plan."""
-        return {"id": PENDING_NPM_ID, **plan.body}
+        """De host zoals hij in NPM komt te staan, voor probe en Authentik-plan. Een certificaat dat nog
+        aangevraagd wordt telt mee: de host staat straks op https, en http stuurt dan enkel door."""
+        raw = {"id": PENDING_NPM_ID, **plan.body}
+        if plan.certificate_request and not raw.get("certificate_id"):
+            raw["certificate_id"] = PENDING_CERTIFICATE_ID
+        return raw
 
     # ------------------------------------------------------------ publiceren: voorbeeld
 
@@ -390,6 +395,7 @@ class PublishService(NpmWriteService):
             result["certificate_created"] = int(cert["id"])
             plan.body["certificate_id"] = int(cert["id"])
             result["after"] = plan.body
+            raw = self._raw(plan)
 
         ak_client: AuthentikClient | None = self.authentik_factory() if ctx["use_authentik"] else None
         ak_state: AkState | None = None

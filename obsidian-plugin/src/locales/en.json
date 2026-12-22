@@ -31,8 +31,11 @@
     "forgottenServerEmailAddressAnd": "Forgotten: server, email address and sync state of {folder} ({configPath}). ",
     "alsoSignTheDeviceOut": "Also sign the device out in Vault-X: Notes > ⋯ > Obsidian (Vault-X Sync)… > Your devices.",
     "nothingRememberedForFolderConfig": "Nothing remembered for {folder} (config folder: {configHome}).",
-    "help": "vaultx-notes {version}: keep a folder of Markdown notes (that Obsidian opens directly) in sync,\nend-to-end encrypted, with the notes in Vault-X, without the Obsidian plugin.\n\nUsage:\n  node vaultx-notes.mjs sync <folder> [options]   sync (once, or keep running with --watch)\n  node vaultx-notes.mjs logout <folder>           forget what this device remembers about that folder\n\nOptions:\n  --server <url>          Vault-X server (the first time; remembered per folder after that)\n  --email <address>       your email address in Vault-X (likewise)\n  --watch                 keep running: after a change (10 s of quiet) and every --interval minutes\n  --interval <minutes>    default 5\n  --config, --no-config   also sync .obsidian (settings, themes, plugins); off by default\n  --passwordenv <name>    master password from this environment variable (for a timer)\n  --passwordfile <path>   master password from this file\n  --max-mb <n>            largest attachment in MB, default 25\n  -h, --help              this explanation\n  -v, --version           version (with --server also whether your Vault-X has a newer one)\n\nWhat happens: .md and .canvas become Vault-X notes (title = file name, folder = path), other\nfiles attachments. A conflict becomes a copy \"<name> (conflict <date>).md\"; deleting goes\nto .trash/ in the folder. The folder itself is not encrypted: use disk encryption. When your\nVault-X has a newer vaultx-notes, it says so after syncing (with the sha256).\nDocumentation: docs/obsidian.md in the Vault-X repository.",
-    "renamed": "Renamed: {from} -> {to}"
+    "help": "vaultx-notes {version}: keep a folder of Markdown notes (that Obsidian opens directly) in sync,\nend-to-end encrypted, with the notes in Vault-X, without the Obsidian plugin.\n\nUsage:\n  node vaultx-notes.mjs sync <folder> [options]   sync (once, or keep running with --watch)\n  node vaultx-notes.mjs logout <folder>           forget what this device remembers about that folder\n\nOptions:\n  --server <url>          Vault-X server (the first time; remembered per folder after that)\n  --email <address>       your email address in Vault-X (likewise)\n  --watch                 keep running: after a change (10 s of quiet) and every --interval minutes\n  --interval <minutes>    default 5\n  --config, --no-config   also sync .obsidian (settings, themes, plugins); off by default\n  --passwordenv <name>    master password from this environment variable (for a timer)\n  --passwordfile <path>   master password from this file\n  --max-mb <n>            largest attachment in MB, default 25\n  --restore               put back what is suddenly gone on one side (when the sync stopped for that)\n  --allow-deletions       delete it on the other side too\n  -h, --help              this explanation\n  -v, --version           version (with --server also whether your Vault-X has a newer one)\n\nWhat happens: .md and .canvas become Vault-X notes (title = file name, folder = path), other\nfiles attachments. A conflict becomes a copy \"<name> (conflict <date>).md\"; deleting goes\nto .trash/ in the folder. The folder itself is not encrypted: use disk encryption. When your\nVault-X has a newer vaultx-notes, it says so after syncing (with the sha256).\nDocumentation: docs/obsidian.md in the Vault-X repository.",
+    "renamed": "Renamed: {from} -> {to}",
+    "chooseOneOfDeletions": "Choose one: --allow-deletions or --restore",
+    "stoppedManyGoneHere": "Stopped, nothing was changed: {n} of {total} notes and files are no longer in {folder}, so the sync would delete them from Vault-X. Is the folder empty or not mounted? Put them back with --restore, or delete them with --allow-deletions.",
+    "stoppedManyGoneThere": "Stopped, nothing was changed: {n} of {total} notes and files are no longer in Vault-X, so the sync would delete them from {folder}. Put them back with --restore, or delete them with --allow-deletions."
   },
   "main": {
     "vaultxSync": "Vault-X: sync",
@@ -63,7 +66,15 @@
     "notSyncedYet": "Not synced yet",
     "signOut": "Sign out",
     "emailOnServer": "{email} on {server}",
-    "syncSettings": "Also sync settings and plugins"
+    "syncSettings": "Also sync settings and plugins",
+    "vaultxPaused": "Vault-X: paused",
+    "syncPaused": "Sync paused",
+    "manyGoneHere": "{n} of {total} notes and files are no longer in this Obsidian vault. Syncing would delete them from Vault-X.",
+    "manyGoneThere": "{n} of {total} notes and files are no longer in Vault-X. Syncing would delete them from this Obsidian vault.",
+    "nothingChangedYet": "Nothing has been changed yet. Did you not delete them yourself? Then put them back.",
+    "putBack": "Put them back",
+    "deleteThem": "Delete them",
+    "notNow": "Not now"
   },
   "nodecli": {
     "vNoTerminalToAsk": "{v}: no terminal to ask for it (see --help).",

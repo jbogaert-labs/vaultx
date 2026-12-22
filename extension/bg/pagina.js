@@ -16,12 +16,13 @@
    changeHooks, withKey, vaultData, findRaw, orgKeysFor, checkReprompt, saveItem, copyFromBackground,
    generateWithSaved, touch, browserName, ApiError, addLinkMenus, saveFromMenu, phishCheck */
 
-const PROPOSAL_TTL_MS = 10 * 60_000;
 const USERNAME_TTL_MS = 10 * 60_000;
 const MENU_MAX = 25;
 const BADGE_COUNT_COLOR = "#2f5bea";
 const BADGE_PROPOSAL_COLOR = "#c2410c";
 const BADGE_UPDATE_COLOR = "#b45309";
+const BADGE_EXPIRED_COLOR = "#b42318";
+const PROPOSAL_ALARM = "proposal";
 const action = () => ext.action || ext.browserAction;
 const menus = () => ext.contextMenus || ext.menus;
 
@@ -37,17 +38,46 @@ async function allProposals() {
   return (await session.get("proposals")) || {};
 }
 
+/** Het voorstel van dit tabblad, ook als het verlopen is (dan zonder wachtwoord, met expired). */
+async function anyProposalFor(tabId) {
+  return VXSave.settle((await allProposals())[tabId], Date.now());
+}
+
 async function proposalFor(tabId) {
-  const p = (await allProposals())[tabId];
-  return p && Date.now() - p.at < PROPOSAL_TTL_MS ? p : null;
+  const p = await anyProposalFor(tabId);
+  return p && !p.expired ? p : null;
 }
 
 async function setProposal(tabId, p) {
   const all = await allProposals();
-  for (const [k, v] of Object.entries(all)) if (!v || Date.now() - v.at >= PROPOSAL_TTL_MS) delete all[k];
   if (p) all[tabId] = p;
   else delete all[tabId];
+  await storeProposals(all);
+}
+
+/** Bewaren, zonder het wachtwoord van wat verlopen is, en een alarm voor wat straks verloopt. */
+async function storeProposals(all) {
+  const now = Date.now();
+  let next = Infinity;
+  for (const [k, v] of Object.entries(all)) {
+    const p = VXSave.settle(v, now);
+    if (!p) delete all[k];
+    else {
+      all[k] = p;
+      if (!p.expired) next = Math.min(next, p.at + VXSave.PROPOSAL_TTL_MS);
+    }
+  }
   await session.set("proposals", all);
+  if (Number.isFinite(next)) ext.alarms.create(PROPOSAL_ALARM, { when: next + 500 });
+  else await ext.alarms.clear(PROPOSAL_ALARM);
+}
+
+/** Een voorstel verliep zonder antwoord: "!" op het icoon, en de uitleg op het tabblad Tab. */
+async function expireProposals() {
+  const all = await allProposals();
+  const live = Object.keys(all).filter((k) => all[k] && !all[k].expired);
+  await storeProposals(all);
+  for (const k of live) if (all[k]?.expired) await updateBadge(Number(k));
 }
 
 async function neverDomains() {
@@ -119,6 +149,7 @@ async function onSubmitted(msg, sender) {
     origin: page.origin,
     host: page.host,
     hostname: page.hostname,
+    name: VXSave.loginName(page, all.map((i) => i.name)),
     username: user || (target ? target.username : ""),
     password: newPassword || password,
     at: Date.now(),
@@ -150,9 +181,25 @@ async function submitted(tabId) {
 
 /** Voor het popupvenster: het voorstel zonder het wachtwoord. */
 async function proposalView({ tabId }) {
-  const p = await proposalFor(tabId);
+  const p = await anyProposalFor(tabId);
   if (!p) return null;
-  return { kind: p.kind, itemId: p.itemId, itemName: p.itemName, host: p.host, username: p.username };
+  return {
+    id: p.id,
+    kind: p.kind,
+    itemId: p.itemId,
+    itemName: p.itemName,
+    name: p.kind === "add" ? p.name || p.hostname : p.itemName,
+    address: p.origin,
+    host: p.host,
+    username: p.username,
+    expired: Boolean(p.expired),
+  };
+}
+
+/** Het antwoord geldt enkel voor het voorstel dat getoond werd: intussen kan er een ander zijn. */
+function sameProposal(p, id) {
+  if (p && id && p.id !== id) throw new Error(t("Intussen meldde je je ergens anders aan. Er is niets opgeslagen: kijk het nieuwe voorstel na."));
+  return p;
 }
 
 async function clearProposal(tabId) {
@@ -163,12 +210,12 @@ async function clearProposal(tabId) {
 }
 
 /** "Opslaan" of "Bijwerken" op de kaart. Een item met "opnieuw vragen" wil het master password. */
-async function acceptProposal({ tabId, password }) {
-  const p = await proposalFor(tabId);
-  if (!p) throw new Error(t("Dit voorstel is verlopen"));
+async function acceptProposal({ tabId, password, id }) {
+  const p = sameProposal(await proposalFor(tabId), id);
+  if (!p) throw new Error(t("Dit voorstel is verlopen. Er is niets opgeslagen."));
   if (p.kind === "add") {
     const res = await saveItem({
-      item: { type: 1, name: p.hostname, login: { username: p.username, password: p.password, uris: [{ uri: p.origin, match: null }] } },
+      item: { type: 1, name: p.name || p.hostname, login: { username: p.username, password: p.password, uris: [{ uri: p.origin, match: null }] } },
     });
     await clearProposal(tabId);
     return { id: res.id, kind: "add" };
@@ -190,16 +237,25 @@ async function acceptProposal({ tabId, password }) {
   return { id: res.id, kind: "update" };
 }
 
-/** "Bewerken": de gegevens naar het formulier in het venster (het voorstel zelf is dan klaar). */
-async function proposalDraft({ tabId }) {
-  const p = await proposalFor(tabId);
-  if (!p) throw new Error(t("Dit voorstel is verlopen"));
-  await clearProposal(tabId);
-  return { name: p.hostname, uri: p.origin, username: p.username, password: p.password };
+/**
+ * "Bewerken": de gegevens naar het formulier in het venster. Het voorstel blijft staan tot het
+ * formulier bewaard is: het popupvenster sluit bij een klik ernaast. Verlopen: zonder wachtwoord.
+ */
+async function proposalDraft({ tabId, id }) {
+  const p = sameProposal(await anyProposalFor(tabId), id);
+  if (!p) throw new Error(t("Dit voorstel is verlopen. Er is niets opgeslagen."));
+  return { name: p.name || p.hostname, uri: p.origin, username: p.username, password: p.password || "", proposalTab: tabId, proposalId: p.id };
 }
 
-async function neverForSite({ tabId }) {
-  const p = await proposalFor(tabId);
+/** Bewaard via het formulier: het voorstel is klaar, tenzij er intussen een nieuw is. */
+async function proposalDone({ tabId, id }) {
+  const p = await anyProposalFor(tabId);
+  if (p && p.id === id) await clearProposal(tabId);
+  return { ok: true };
+}
+
+async function neverForSite({ tabId, id }) {
+  const p = sameProposal(await proposalFor(tabId), id);
   if (p) {
     const list = await neverDomains();
     if (!VXSave.isNever(list, p.hostname)) await local.set("neverDomains", [...list, p.hostname].slice(-500));
@@ -275,7 +331,7 @@ async function savePromptAnswer(msg, sender) {
   if (!p || String(p.id || p.at) !== String(msg.id || "")) return { gone: true };
   if (msg.choice === "save") {
     // Een item met "master password opnieuw vragen": dat kan enkel in het popupvenster.
-    const res = await acceptProposal({ tabId });
+    const res = await acceptProposal({ tabId, id: p.id });
     if (res.needPassword) return { needPopup: true };
     return { saved: res.kind };
   }
@@ -298,7 +354,7 @@ async function setNeverDomains({ domains }) {
 // voorstel) mag de badge van een nieuwere niet overschrijven.
 const badgeRounds = new Map();
 
-/** Op het icoon: "+" bij een voorstel, anders het aantal passende logins (Instellingen). */
+/** Op het icoon: "+" bij een voorstel, "!" als het verliep zonder antwoord, anders het aantal passende logins (Instellingen). */
 async function updateBadge(tabId) {
   const a = action();
   if (!a?.setBadgeText || tabId == null || tabId < 0) return;
@@ -307,9 +363,10 @@ async function updateBadge(tabId) {
   try {
     let text = "";
     let color = BADGE_COUNT_COLOR;
-    if (await proposalFor(tabId)) {
-      text = "+";
-      color = BADGE_PROPOSAL_COLOR;
+    const proposal = await anyProposalFor(tabId);
+    if (proposal) {
+      text = proposal.expired ? "!" : "+";
+      color = proposal.expired ? BADGE_EXPIRED_COLOR : BADGE_PROPOSAL_COLOR;
     } else if ((await settings()).badgeCount) {
       const tab = await ext.tabs.get(tabId);
       if (tab?.url && /^https?:/i.test(tab.url)) {
@@ -610,6 +667,9 @@ menus()?.onClicked?.addListener((info, tab) => {
 ext.commands?.onCommand?.addListener((command, tab) => {
   onCommand(command, tab).catch(() => undefined);
 });
+ext.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === PROPOSAL_ALARM) expireProposals().catch(() => undefined);
+});
 lockHooks.push(() => {
   refreshActiveBadges().catch(() => undefined);
   scheduleMenus();
@@ -630,6 +690,7 @@ Object.assign(handlers, {
   "vx-proposal": (m) => proposalView(m),
   "vx-proposal-save": (m) => acceptProposal(m),
   "vx-proposal-draft": (m) => proposalDraft(m),
+  "vx-proposal-done": (m) => proposalDone(m),
   "vx-proposal-never": (m) => neverForSite(m),
   "vx-proposal-dismiss": (m) => clearProposal(m.tabId).then(() => ({ ok: true })),
   "vx-never-domains": () => neverDomains().then((domains) => ({ domains })),
@@ -638,6 +699,7 @@ Object.assign(handlers, {
   "vx-shortcuts": async () => ((await ext.commands?.getAll?.()) || []).map((c) => ({ name: c.name, shortcut: c.shortcut || "", description: c.description || "" })),
 });
 for (const type of [
-  "vx-proposal", "vx-proposal-save", "vx-proposal-draft", "vx-proposal-never", "vx-proposal-dismiss",
+  "vx-proposal", "vx-proposal-save", "vx-proposal-draft", "vx-proposal-done", "vx-proposal-never",
+  "vx-proposal-dismiss",
   "vx-never-domains", "vx-set-never-domains", "vx-fill-form", "vx-shortcuts",
 ]) POPUP_ONLY.add(type);

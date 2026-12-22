@@ -1012,8 +1012,12 @@
     .x:focus-visible{outline:2px solid #fff}
     .body{padding:10px 12px 12px}
     .who{margin:0 0 10px;overflow-wrap:anywhere}
+    .as{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;overflow-wrap:anywhere}
+    .as dt{color:#5b657a}
+    .as dd{margin:0;font-weight:600}
     .msg{margin:0 0 10px;color:#8a4b00}
     .msg.ok{color:#05603a;font-weight:600}
+    .msg.bad{color:#a4161a;font-weight:600}
     .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     button.b{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 12px;border-radius:6px;border:1px solid #c9d2e3;
       background:#fff;color:#1b2333;font-weight:600}
@@ -1025,7 +1029,6 @@
     button.l:hover{background:transparent}
     button.b[disabled]{opacity:.6;cursor:default}`;
   const PROMPT_DONE_MS = 4000; // "Opgeslagen in VaultX"
-  const PROMPT_INFO_MS = 12000; // een uitleg (via het icoon, verlopen …): langer om te lezen
   const PROMPT_RECHECK_MS = 3000;
   let savePrompt = null; // { el, id, state: "open" | "busy" | "done", shownAt }
 
@@ -1085,7 +1088,7 @@
       b.addEventListener("click", (e) => {
         const problem = clickProblem(ui, e);
         if (!problem) answer(choice);
-        else if (problem === "verborgen" && me.state === "open") say(t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het Vault-X-icoon in de werkbalk."), false);
+        else if (problem === "verborgen" && me.state === "open") say(t("Klik genegeerd: de pagina bedekt of verbergt deze vraag. Gebruik het Vault-X-icoon in de werkbalk."), null);
       });
       buttons.push(b);
       row.append(b);
@@ -1103,23 +1106,31 @@
       e.preventDefault();
       answer("later");
     });
-    body.append(make("p", "who", promptText(view)), msg, row);
+    // Onder welke naam en welk adres het bewaard wordt: na te kijken voor je klikt.
+    const as = make("dl", "as");
+    for (const [label, value] of [[t("Naam"), view.name], [t("Adres"), view.address]]) {
+      if (value) as.append(make("dt", "", label), make("dd", "", value));
+    }
+    body.append(make("p", "who", promptText(view)), as, msg, row);
     box.append(head, body);
     ui.shadow.append(box);
 
     const say = (text, ok) => {
       msg.textContent = text;
-      msg.className = ok ? "msg ok" : "msg";
+      msg.className = ok === null ? "msg" : ok ? "msg ok" : "msg bad";
       msg.hidden = false;
     };
     const finish = (text, ok) => {
       me.state = "done";
       row.remove();
       x.disabled = false; // × sluit nu enkel nog
+      x.title = t("Sluiten");
+      x.setAttribute("aria-label", t("Sluiten"));
       say(text, ok);
-      setTimeout(() => {
+      // Niet opgeslagen: dat blijft staan tot je het zelf sluit.
+      if (ok) setTimeout(() => {
         if (savePrompt === me) closeSavePrompt();
-      }, ok ? PROMPT_DONE_MS : PROMPT_INFO_MS);
+      }, PROMPT_DONE_MS);
     };
     async function answer(choice) {
       if (me.state !== "open") return;
@@ -1128,14 +1139,15 @@
       const r = await send({ type: "vx-save-prompt-answer", id: view.id, choice });
       if (savePrompt !== me) return;
       if (r && r.saved) return finish(update ? t("Bijgewerkt in Vault-X") : t("Opgeslagen in Vault-X"), true);
-      if (r && r.needPopup) return finish(t("Dit item vraagt eerst je master password. Werk het bij via het Vault-X-icoon in de werkbalk."), false);
-      if (r && r.gone) return finish(t("Dit voorstel is verlopen"), false);
-      if (r && r.status === 423) return finish(t("De kluis is vergrendeld. Ontgrendel ze via het Vault-X-icoon in de werkbalk; daar staat de vraag ook."), false);
+      if (r && r.needPopup) return finish(t("Nog niet opgeslagen. Dit item vraagt eerst je master password: werk het bij via het Vault-X-icoon in de werkbalk."), false);
+      if (r && r.gone) return choice === "save" ? finish(t("Dit voorstel is verlopen. Er is niets opgeslagen."), false) : closeSavePrompt();
       if (r && r.ok) return closeSavePrompt();
-      // Fout (VaultX onbereikbaar ...): de knoppen blijven, opnieuw proberen kan.
+      // Fout (vergrendeld, VaultX onbereikbaar ...): de knoppen blijven, opnieuw proberen kan.
       me.state = "open";
       for (const b of buttons) b.disabled = false;
-      say(t("Lukte niet: {error}", { error: (r && r.error) || t("geen antwoord van de extensie") }), false);
+      if (choice !== "save") say(t("Lukte niet: {error}", { error: (r && r.error) || t("geen antwoord van de extensie") }), false);
+      else if (r && r.status === 423) say(t("Niet opgeslagen: de kluis is vergrendeld. Ontgrendel ze via het Vault-X-icoon in de werkbalk en probeer opnieuw."), false);
+      else say(t("Niet opgeslagen: {error}", { error: (r && r.error) || t("geen antwoord van de extensie") }), false);
     }
   }
 

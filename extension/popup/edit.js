@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const VXP = window.VXP;
-  const { ext, h, call, icon, iconButton, loadItem, confirmBox, errorBox, showError, field, select, bytesToB64 } = VXP;
+  const { ext, h, call, icon, iconButton, loadItem, modal, confirmBox, errorBox, showError, field, select, bytesToB64 } = VXP;
   const { t, nl } = VXI18n;
 
   const BRANDS = ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "JCB", "Maestro", "UnionPay", "RuPay", "Bancontact"];
@@ -91,7 +91,7 @@
     const render = () => {
       wrap.replaceChildren(
         ...login.uris.map((u, i) => {
-          const input = h("input", { type: "text", value: u.uri, placeholder: "https://…", "aria-label": t("Website {n}", { n: i + 1 }), spellcheck: "false" });
+          const input = h("input", { type: "text", value: u.uri, placeholder: "https://…", autocomplete: "off", "aria-label": t("Website {n}", { n: i + 1 }), spellcheck: "false" });
           input.addEventListener("input", () => {
             u.uri = input.value;
           });
@@ -161,6 +161,67 @@
     return h("section", { class: "card" }, h("h2", { class: "card-title" }, t("Eigen velden")), wrap);
   }
 
+  /** Annuleren is de veilige keuze: de oude sleutel is na het opslaan niet meer in het item. */
+  function confirmTotp(before, after) {
+    if (!before || before === after) return Promise.resolve(true);
+    return confirmBox({
+      title: after ? t("Verificatiecode vervangen?") : t("Verificatiecode verwijderen?"),
+      text: after
+        ? t("Dit item heeft al een verificatiecode (MFA). Na het opslaan geeft Vault-X enkel nog de nieuwe codes.")
+        : t("Dit item heeft een verificatiecode (MFA). Na het opslaan geeft Vault-X er geen codes meer voor."),
+      ok: after ? t("Vervangen") : t("Verwijderen"),
+      danger: true,
+      safe: true,
+    });
+  }
+
+  /** Het adres van de open pagina, als voorstel voor een login zonder webadres. */
+  async function openPage() {
+    try {
+      const u = new URL((await VXP.activeTab())?.url || "");
+      if (!/^https?:$/.test(u.protocol)) return null;
+      const server = VXP.state.server ? new URL(VXP.state.server).origin : null;
+      return u.origin === server ? null : u.origin;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Een login zonder webadres: geeft het adres om toe te voegen, "" voor zonder, of null (terug). */
+  async function askAddress(m) {
+    const page = await openPage();
+    const title = t("Bewaren zonder webadres?");
+    return modal((close) =>
+      h("div", {},
+        h("h2", {}, title),
+        h("p", {}, t("Zonder webadres vult Vault-X deze login nergens in en staat ze niet bij de logins van een pagina.")),
+        VXP.whatIsSaved([[t("Naam"), m.name.trim()], [t("Gebruikersnaam"), m.login.username]]),
+        page ? h("p", { class: "small" }, t("Open pagina: {address}", { address: page })) : null,
+        h("div", { class: "choices" },
+          page ? h("button", { type: "button", class: "primary", onclick: () => close(page) }, t("Bewaren met dit adres")) : null,
+          h("button", { type: "button", onclick: () => close("") }, t("Bewaren zonder adres"))),
+        h("div", { class: "row end" }, h("button", { type: "button", "data-autofocus": page ? null : "", onclick: () => close(null) }, t("Annuleren")))),
+    { label: title });
+  }
+
+  /** Een nieuwe login: naam en adres nakijken voor ze bewaard wordt. */
+  function checkLogin(m, vault) {
+    const name = m.name.trim();
+    const same = vault.items.some((i) => !i.deleted && String(i.name || "").trim().toLowerCase() === name.toLowerCase());
+    const title = t("Klopt dit?");
+    const addresses = m.login.uris.map((u) => String(u.uri || "").trim()).filter(Boolean);
+    return modal((close) =>
+      h("div", {},
+        h("h2", {}, title),
+        h("p", {}, t("Onder deze naam vind je de login terug, en op dit adres vult Vault-X ze in.")),
+        VXP.whatIsSaved([[t("Naam"), name], [t("Adres"), addresses.join(", ")], [t("Gebruikersnaam"), m.login.username]]),
+        same ? h("p", { class: "warn small" }, t("Er staat al een item met deze naam in je kluis. Dat blijft zoals het is.")) : null,
+        h("div", { class: "row end" },
+          h("button", { type: "button", onclick: () => close(false) }, t("Aanpassen")),
+          h("button", { type: "button", class: "primary", "data-autofocus": "", onclick: () => close(true) }, t("Bewaren")))),
+    { label: title }).then(Boolean);
+  }
+
   VXP.views.edit = async (route) => {
     const vault = await VXP.vault();
     let m;
@@ -184,11 +245,12 @@
       m = emptyItem(route.type, route.prefill || {});
     }
     if (m.type === 1 && !m.login.uris.length) m.login.uris.push({ uri: "", match: null });
+    const totpBefore = isNew ? "" : String(m.login?.totp || "").trim();
     const err = errorBox();
     const parts = [];
 
     // --- algemeen
-    const general = [field(t("Naam"), bound(m, "name", { type: "text", required: true, "data-autofocus": "" }))];
+    const general = [field(t("Naam"), bound(m, "name", { type: "text", required: true, autocomplete: "off", "data-autofocus": "" }))];
     const writableOrgs = vault.orgs.filter((o) => o.open && vault.collections.some((c) => c.organizationId === o.id && !c.readOnly));
     const colsBox = h("div", { class: "checks" });
     const folderField = h("div");
@@ -324,13 +386,26 @@
         showError(err, new Error(t("Kies minstens één collectie")));
         return;
       }
+      if (m.type === 1) {
+        if (!(await confirmTotp(totpBefore, String(m.login.totp || "").trim()))) return;
+        if (!m.login.uris.some((u) => String(u.uri || "").trim())) {
+          const address = await askAddress(m);
+          if (address === null) return;
+          if (address) m.login.uris = [{ uri: address, match: null }];
+        } else if (isNew && !(await checkLogin(m, vault))) {
+          return;
+        }
+      }
       saveBtn.disabled = true;
       try {
         const res = await call("vx-item-save", { item: m, collectionIds });
+        const from = route.prefill || {};
+        if (from.proposalId) await call("vx-proposal-done", { tabId: from.proposalTab, id: from.proposalId }).catch(() => undefined);
         VXP.toast(t("Opgeslagen"));
         await VXP.afterChange({ view: "item", id: res.id });
       } catch (ex) {
-        showError(err, ex);
+        showError(err, new Error(t("Niet opgeslagen: {error}", { error: ex?.message || String(ex) })));
+        err.scrollIntoView?.({ block: "nearest" });
         saveBtn.disabled = false;
       }
     });

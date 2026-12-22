@@ -16,7 +16,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.i18n import _
-from app.models import User, VaultAccount, VaultCipher, VaultDevice, VaultFolder
+from app.models import User, VaultAccount, VaultCipher, VaultCipherVersion, VaultDevice, VaultFolder
 from app.services.vault_auth import PreloginData, TokenGrant
 
 # Max. grootte van het versleutelde deel van één item (JSON). Bijlagen horen hier niet in.
@@ -437,6 +437,32 @@ def cipher_json(
         "deletedDate": iso(cipher.deleted_at),
         "archivedDate": iso(archived_at if org else cipher.archived_at),
         "object": "cipherDetails",
+    }
+
+
+def cipher_version_json(version: VaultCipherVersion, current: dict[str, Any]) -> dict[str, Any]:
+    """Een bewaarde stand van een item, in dezelfde vorm als het item zelf (``current``), zodat een
+    client ze net zo ontsleutelt. Bijlagen horen bij het item, niet bij een versie."""
+    return {
+        "id": version.id,
+        "replacedDate": iso(version.replaced_at),
+        "reason": version.reason,
+        # In een gedeelde kluis niet: dat is de naam van een toestel van een ander lid.
+        "replacedBy": version.replaced_by if version.organization_id is None else None,
+        "cipher": {
+            **version.data,
+            **{k: current[k] for k in ("id", "organizationId", "edit", "viewPassword", "collectionIds")},
+            "type": version.type,
+            "folderId": str(version.folder_id) if version.folder_id else None,
+            "favorite": version.favorite,
+            "attachments": None,
+            "revisionDate": iso(version.revision_date),
+            "creationDate": current["creationDate"],
+            "deletedDate": None,
+            "archivedDate": None,
+            "object": "cipherDetails",
+        },
+        "object": "cipherVersion",
     }
 
 

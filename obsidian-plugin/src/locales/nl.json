@@ -31,8 +31,11 @@
     "forgottenServerEmailAddressAnd": "Vergeten: server, e-mailadres en syncstand van {folder} ({configPath}). ",
     "alsoSignTheDeviceOut": "Meld het toestel ook af in Vault-X: Notities > ⋯ > Obsidian (Vault-X Sync)… > Je toestellen.",
     "nothingRememberedForFolderConfig": "Niets onthouden voor {folder} (configmap: {configHome}).",
-    "help": "vaultx-notes {version}: een map met Markdown-notities (die Obsidian rechtstreeks opent)\nend-to-end versleuteld gelijk houden met de notities in Vault-X, zonder Obsidian-plugin.\n\nGebruik:\n  node vaultx-notes.mjs sync <map> [opties]   synchroniseren (één keer, of blijven lopen met --watch)\n  node vaultx-notes.mjs logout <map>          vergeten wat dit toestel over die map onthoudt\n\nOpties:\n  --server <url>          Vault-X-server (de eerste keer; daarna onthouden per map)\n  --email <adres>         je e-mailadres in Vault-X (idem)\n  --watch                 blijven lopen: na een wijziging (10 s stilte) en elke --interval minuten\n  --interval <minuten>    standaard 5\n  --config, --no-config   ook .obsidian (instellingen, thema's, plugins) synchroniseren; standaard niet\n  --passwordenv <naam>    master password uit deze omgevingsvariabele (voor een timer)\n  --passwordfile <pad>    master password uit dit bestand\n  --max-mb <n>            grootste bijlage in MB, standaard 25\n  -h, --help              deze uitleg\n  -v, --version           versie (met --server ook of je Vault-X een nieuwere heeft)\n\nWat er gebeurt: .md en .canvas worden Vault-X-notities (titel = bestandsnaam, map = pad), andere\nbestanden bijlagen. Een conflict wordt een kopie \"<naam> (conflict <datum>).md\"; verwijderen gaat\nnaar .trash/ in de map. De map zelf is niet versleuteld: gebruik schijfversleuteling. Heeft je\nVault-X een nieuwere vaultx-notes, dan zegt het dat na het synchroniseren (met de sha256).\nUitleg: docs/obsidian.md in de repo van Vault-X.",
-    "renamed": "Hernoemd: {from} -> {to}"
+    "help": "vaultx-notes {version}: een map met Markdown-notities (die Obsidian rechtstreeks opent)\nend-to-end versleuteld gelijk houden met de notities in Vault-X, zonder Obsidian-plugin.\n\nGebruik:\n  node vaultx-notes.mjs sync <map> [opties]   synchroniseren (één keer, of blijven lopen met --watch)\n  node vaultx-notes.mjs logout <map>          vergeten wat dit toestel over die map onthoudt\n\nOpties:\n  --server <url>          Vault-X-server (de eerste keer; daarna onthouden per map)\n  --email <adres>         je e-mailadres in Vault-X (idem)\n  --watch                 blijven lopen: na een wijziging (10 s stilte) en elke --interval minuten\n  --interval <minuten>    standaard 5\n  --config, --no-config   ook .obsidian (instellingen, thema's, plugins) synchroniseren; standaard niet\n  --passwordenv <naam>    master password uit deze omgevingsvariabele (voor een timer)\n  --passwordfile <pad>    master password uit dit bestand\n  --max-mb <n>            grootste bijlage in MB, standaard 25\n  --restore               zet terug wat plots aan één kant weg is (als de sync daarvoor stopte)\n  --allow-deletions       gooi het ook aan de andere kant weg\n  -h, --help              deze uitleg\n  -v, --version           versie (met --server ook of je Vault-X een nieuwere heeft)\n\nWat er gebeurt: .md en .canvas worden Vault-X-notities (titel = bestandsnaam, map = pad), andere\nbestanden bijlagen. Een conflict wordt een kopie \"<naam> (conflict <datum>).md\"; verwijderen gaat\nnaar .trash/ in de map. De map zelf is niet versleuteld: gebruik schijfversleuteling. Heeft je\nVault-X een nieuwere vaultx-notes, dan zegt het dat na het synchroniseren (met de sha256).\nUitleg: docs/obsidian.md in de repo van Vault-X.",
+    "renamed": "Hernoemd: {from} -> {to}",
+    "chooseOneOfDeletions": "Kies er één: --allow-deletions of --restore",
+    "stoppedManyGoneHere": "Gestopt, er is niets veranderd: {n} van de {total} notities en bestanden staan niet meer in {folder}, dus de sync zou ze uit Vault-X weggooien. Is de map leeg of niet gekoppeld? Zet ze terug met --restore, of gooi ze weg met --allow-deletions.",
+    "stoppedManyGoneThere": "Gestopt, er is niets veranderd: {n} van de {total} notities en bestanden staan niet meer in Vault-X, dus de sync zou ze uit {folder} weggooien. Zet ze terug met --restore, of gooi ze weg met --allow-deletions."
   },
   "main": {
     "vaultxSync": "Vault-X: synchroniseren",
@@ -63,7 +66,15 @@
     "notSyncedYet": "Nog niet gesynchroniseerd",
     "signOut": "Afmelden",
     "emailOnServer": "{email} op {server}",
-    "syncSettings": "Instellingen en plugins meesynchroniseren"
+    "syncSettings": "Instellingen en plugins meesynchroniseren",
+    "vaultxPaused": "Vault-X: gepauzeerd",
+    "syncPaused": "Synchronisatie gepauzeerd",
+    "manyGoneHere": "{n} van de {total} notities en bestanden staan niet meer in deze Obsidian-kluis. Synchroniseren zou ze uit Vault-X weggooien.",
+    "manyGoneThere": "{n} van de {total} notities en bestanden staan niet meer in Vault-X. Synchroniseren zou ze uit deze Obsidian-kluis weggooien.",
+    "nothingChangedYet": "Er is nog niets veranderd. Gooide je ze niet zelf weg? Zet ze dan terug.",
+    "putBack": "Terugzetten",
+    "deleteThem": "Weggooien",
+    "notNow": "Niet nu"
   },
   "nodecli": {
     "vNoTerminalToAsk": "{v}: geen terminal om het te vragen (zie --help).",

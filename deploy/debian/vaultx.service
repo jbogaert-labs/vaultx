@@ -14,6 +14,8 @@ User=vaultx
 Group=vaultx
 WorkingDirectory=/opt/vaultx/backend
 EnvironmentFile=/etc/vaultx/vaultx.env
+# As root: after an update by an older version the service may not be able to read its own code.
+ExecStartPre=-+/bin/sh /opt/vaultx/deploy/debian/repair-permissions.sh
 ExecStartPre=/opt/vaultx/venv/bin/alembic upgrade head
 ExecStart=/opt/vaultx/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1 --no-server-header
 Restart=on-failure

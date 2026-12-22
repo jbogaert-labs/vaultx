@@ -73,6 +73,7 @@ newer one; without an answer within 5 s everything simply continues.
 | `--config` / `--no-config` | also sync `.obsidian` (themes, plugins and their settings); off by default |
 | `--passwordenv <name>`, `--passwordfile <path>` | master password from an environment variable or file, for a timer or cron (the second step must already be remembered then) |
 | `--max-mb <n>` | largest attachment (default 25) |
+| `--restore`, `--allow-deletions` | the answer when the sync stopped because [too much is gone](#when-a-lot-is-suddenly-gone); counts for one round |
 | `logout <folder>` | forgets what this device knows about the folder; also sign the device out under *Your devices* |
 
 - Without Obsidian, vaultx-notes recognizes a **rename** by the content: a note that disappeared
@@ -97,6 +98,17 @@ attachments and `.obsidian/app.json` with basic settings ([[wikilinks]], shortes
 links on rename, a single Enter is a new line as in Vault-X). Unpack and use *Open folder as vault*
 in Obsidian. The zip is **not encrypted**.
 
+## When a lot is suddenly gone
+
+An empty folder, a network drive that is not mounted or another Vault-X account looks the same as "everything
+was deleted". So before anything changes, the sync counts what is gone on either side. If that is more than
+half (from 10 notes and files), or everything (from 3), it stops:
+
+- Vault-X Sync shows *Sync paused* and asks: **Put them back**, **Delete them** or **Not now**. After *Not
+  now* it stays paused; *Sync now* asks again.
+- vaultx-notes stops with an error (exit code 1). Run it again with `--restore` to put them back, or with
+  `--allow-deletions` to delete them on the other side too.
+
 ## How it syncs
 
 - Every 5 minutes (configurable) and 10 seconds after a change; or with the command *Vault-X Sync:
@@ -106,6 +118,8 @@ in Obsidian. The zip is **not encrypted**.
   ever lost silently.
 - **Deleting** in Obsidian puts the note in Vault-X's trash (restorable). Deleting in Vault-X moves
   the file to Obsidian's trash. If it was changed on the other side in the meantime, it stays.
+- **Turning off** *Also sync settings and plugins* (or `--no-config`) only stops syncing `.obsidian`: the
+  files stay on this device, in Vault-X and on your other devices.
 - **Renaming** in Obsidian renames the same Vault-X note (the history stays); renaming in Vault-X
   renames the file.
 - **After a [key rotation](sleutelrotatie.md)** (0.2.3) Vault-X Sync is signed out: Obsidian

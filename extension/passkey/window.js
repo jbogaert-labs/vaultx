@@ -98,7 +98,7 @@
         h("span", { class: "passkey-text" }, h("strong", {}, title), sub ? h("small", { class: "muted" }, sub) : null));
     const options = [
       ...req.targets.map((x) => option(String(x.n), x.username || x.name, [x.username ? x.name : null, x.hasPasskey ? t("vervangt de passkey voor deze site") : null].filter(Boolean).join(" · "))),
-      option("new", t("Nieuwe login"), req.userName ? t("{user} op {host}", { user: req.userName, host: req.rpId }) : req.rpId),
+      option("new", t("Nieuwe login"), [t("Naam: {name}", { name: req.rpName || req.rpId }), req.userName ? t("{user} op {host}", { user: req.userName, host: req.rpId }) : req.rpId].join(" · ")),
     ];
     const saveBtn = h("button", { type: "submit", class: "primary wide" }, icon("key", 16), t("Bewaren in Vault-X"));
     const form = h("form", {},

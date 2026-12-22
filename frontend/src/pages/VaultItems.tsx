@@ -75,6 +75,7 @@ import { DuplicatesPanel } from "../vault/duplicatesPanel";
 import { getAssertion, webAuthnSupported } from "../webauthn";
 import { EmergencyBanner, EmergencyDialog } from "../vault/emergency";
 import { LoginRequestsBanner } from "../vault/loginRequests";
+import { addedAt, readSort, saveSort, sortItems, type ItemSort } from "../vault/sortItems";
 import { SshKeyEditor, SshLinks, isSshLinkField } from "../vault/sshItem";
 import { SHORTCUT_HELP, isTyping, shortcutFor, step } from "../vault/shortcuts";
 import { ItemSwitcher } from "../vault/itemSwitcher";
@@ -85,12 +86,15 @@ import { useCopy } from "../vault/clipboard";
 import { addToHistory } from "../vault/generatorHistory";
 import { UsernameInput } from "../vault/usernameInput";
 import { prettyCode, useLiveCodes, type LiveCode } from "../vault/liveCodes";
+import { FieldRow } from "../vault/fieldRow";
+import { Reprompt } from "../vault/reprompt";
 import { VirtualList, type VirtualListHandle } from "../vault/virtualList";
 import { t, t as tx, useT } from "../i18n";
 
 // Exporteren met bijlagen en importeren (backlog 207): apart geladen, enkel als je het opent.
 const TransferDialog = lazy(() => import("../vault/transferDialog"));
 // Vensters die je zelden opent, laden pas dan (backlog 267): Mijn kluis blijft klein.
+const ItemVersionsDialog = lazy(() => import("../vault/itemVersionsDialog").then((m) => ({ default: m.ItemVersionsDialog })));
 const SendsDialog = lazy(() => import("../vault/sendsDialog").then((m) => ({ default: m.SendsDialog })));
 const ShareItemDialog = lazy(() => import("../vault/shareItemDialog").then((m) => ({ default: m.ShareItemDialog })));
 const AppsDialog = lazy(() => import("../vault/appsDialog").then((m) => ({ default: m.AppsDialog })));
@@ -368,6 +372,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
 
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<ItemSort>(readSort);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<ItemView | null>(null);
   // Klonen (backlog 181): de uitleg hoort bij precies dat nieuwe item; elke kloon een eigen editor.
@@ -460,7 +465,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   );
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return items.filter((i) => {
+    const found = items.filter((i) => {
       if (filter.kind === "trash") {
         if (!i.deletedDate) return false;
       } else if (i.deletedDate) return false;
@@ -490,7 +495,8 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         s.toLowerCase().includes(q),
       );
     });
-  }, [items, filter, search, health, pwned, twofa, unsecured, totpIds, duplicateIds]);
+    return sortItems(found, sort);
+  }, [items, filter, search, sort, health, pwned, twofa, unsecured, totpIds, duplicateIds]);
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const counts = useMemo(() => {
     const live = items.filter((i) => !i.deletedDate && !i.archivedDate);
@@ -518,7 +524,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   // Een ander filter of een nieuwe zoekterm begint bovenaan (vóór een item tonen, hieronder).
   useLayoutEffect(() => {
     listHandle.current?.toTop();
-  }, [filterKey, search]);
+  }, [filterKey, search, sort]);
   useLayoutEffect(() => {
     const id = revealAfter.current;
     if (!id) return;
@@ -874,6 +880,20 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
           </button>
           <NewItemMenu onPick={newItem} />
         </div>
+        <label className="wv-sort small">
+          <span className="muted">{t("items.vaultBrowser.sort")}</span>
+          <select
+            value={sort}
+            onChange={(e) => {
+              const next = e.target.value as ItemSort;
+              setSort(next);
+              saveSort(next);
+            }}
+          >
+            <option value="name">{t("items.vaultBrowser.sortName")}</option>
+            <option value="added">{t("items.vaultBrowser.sortAdded")}</option>
+          </select>
+        </label>
         {picking && (
           <BulkBar
             items={visible.filter((i) => picked.has(i.id))}
@@ -1027,7 +1047,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       )}
                     </span>
                     <span className="muted small">
-                      {subtitle(i)}
+                      {[subtitle(i), sort === "added" && addedAt(i) > 0 && formatDate(i.creationDate)].filter(Boolean).join(" · ")}
                       {filter.kind === "health" && health.reused.has(i.id) && t("items.vaultBrowser.usedTimes", { times: health.reused.get(i.id) ?? 0 })}
                       {filter.kind === "health" && pwned?.has(i.id) && ` · ${leakLabel(pwned.get(i.id))}`}
                       {filter.kind === "health" && filter.which === "duplicates" && t("items.vaultBrowser.duplicateHint")}
@@ -1732,61 +1752,6 @@ function ItemIcon({ item }: { item: ItemView }) {
 
 // --------------------------------------------------------------------------- bekijken
 
-function FieldRow({
-  label,
-  value,
-  secret = false,
-  mono = false,
-  multiline = false,
-  link = null,
-  copy,
-  copied,
-}: {
-  label: string;
-  value: string;
-  secret?: boolean;
-  mono?: boolean;
-  multiline?: boolean;
-  link?: string | null;
-  copy: (label: string, value: string) => Promise<void>;
-  copied: string | null;
-}) {
-  const t = useT();
-  const [shown, setShown] = useState(false);
-  if (!value) return null;
-  const display = secret && !shown ? "••••••••••••" : value;
-  return (
-    <div className="wv-field">
-      <div className="wv-field-label muted small">{label}</div>
-      <div className="wv-field-row">
-        {link ? (
-          <a className={`wv-field-value${mono ? " mono" : ""}`} href={link} target="_blank" rel="noopener noreferrer">
-            {display}
-          </a>
-        ) : multiline ? (
-          <pre className={`wv-field-value wv-pre${mono ? " mono" : ""}`}>{display}</pre>
-        ) : (
-          <span className={`wv-field-value${mono || secret ? " mono" : ""}`}>{display}</span>
-        )}
-        <span className="wv-field-actions">
-          {secret && (
-            <button className="btn btn-ghost" onClick={() => setShown(!shown)}>
-              {shown ? t("items.fieldRow.hide") : t("items.fieldRow.show")}
-            </button>
-          )}
-          <button
-            className="btn btn-ghost"
-            onClick={() => void copy(label, value)}
-            aria-label={`${copied === label ? t("common.copied") : t("common.copy")}: ${label}`}
-          >
-            {copied === label ? t("common.copied") : t("common.copy")}
-          </button>
-        </span>
-      </div>
-    </div>
-  );
-}
-
 /** Lopende code in een rij van *Verificatiecodes*: klikken kopieert. `live` null = master password eerst. */
 function LiveCodeButton({ name, live, onCopy }: { name: string; live: LiveCode | null; onCopy: (code: string) => void }) {
   const t = useT();
@@ -1891,6 +1856,7 @@ function ItemDetail({
   const [rotating, setRotating] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [linking, setLinking] = useState(false);
+  const [versions, setVersions] = useState(false);
   const org = item.organizationId ? orgs.find((o) => o.id === item.organizationId) : undefined;
   const shareTargets = orgs.filter((o) => writableCollections(o).length > 0);
   const refresh = () => qc.invalidateQueries({ queryKey: SYNC_KEY });
@@ -2161,6 +2127,18 @@ function ItemDetail({
           )}
           <Attachments item={item} userKey={userKey} />
           {item.passwordHistory.length > 0 && <PasswordHistory item={item} copy={copy} copied={copied} />}
+          {item.edit && item.viewPassword && !item.deletedDate && (
+            <div className="wv-group">
+              <button className="btn-link" onClick={() => setVersions(true)}>
+                {t("items.versions.open")}
+              </button>
+            </div>
+          )}
+          {versions && (
+            <Suspense fallback={null}>
+              <ItemVersionsDialog item={item} userKey={userKey} onClose={() => setVersions(false)} />
+            </Suspense>
+          )}
         </>
       )}
       <div className="muted small wv-dates">
@@ -2168,37 +2146,6 @@ function ItemDetail({
         {item.login.passwordRevisionDate && <>{" "}{t("items.itemDetail.passwordChanged", { date: formatDate(item.login.passwordRevisionDate) })}</>}
       </div>
     </div>
-  );
-}
-
-function Reprompt({ verify, onOk }: { verify: (pw: string) => Promise<boolean>; onOk: () => void }) {
-  const t = useT();
-  const [pw, setPw] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [wrong, setWrong] = useState(false);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const ok = await verify(pw).finally(() => setBusy(false));
-    if (ok) onOk();
-    else setWrong(true);
-  };
-  return (
-    <form className="form wv-group" onSubmit={submit} style={{ maxWidth: 420 }}>
-      <p className="muted small" style={{ margin: 0 }}>
-        {t("items.reprompt.intro")}
-      </p>
-      <label className="field">
-        <span>Master password</span>
-        <input type="password" autoComplete="current-password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} />
-      </label>
-      {wrong && <div className="error-box">{t("items.reprompt.wrong")}</div>}
-      <div className="form-actions">
-        <button className="btn btn-primary" disabled={busy || !pw}>
-          {busy ? t("items.reprompt.checking") : t("items.reprompt.show")}
-        </button>
-      </div>
-    </form>
   );
 }
 
@@ -2351,12 +2298,18 @@ function ItemEditor({
     onSuccess: onSaved,
   });
 
+  // An item that already has a verification code: ask before saving another one or none.
+  const totpBefore = isNew ? "" : initial.login.totp.trim();
+  const totpAfter = v.login.totp.trim();
+  const [askTotp, setAskTotp] = useState(false);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate();
+    if (v.type === 1 && totpBefore && totpAfter !== totpBefore) setAskTotp(true);
+    else save.mutate();
   };
 
   return (
+    <>
     <form className="form wv-editor" onSubmit={submit}>
       <div className="wv-view-head">
         <h2>
@@ -2643,6 +2596,29 @@ function ItemEditor({
         </button>
       </div>
     </form>
+    <Modal
+      title={totpAfter ? t("items.itemEditor.totpReplaceTitle") : t("items.itemEditor.totpRemoveTitle")}
+      open={askTotp}
+      onClose={() => setAskTotp(false)}
+    >
+      <p>{totpAfter ? t("items.itemEditor.totpReplaceText") : t("items.itemEditor.totpRemoveText")}</p>
+      <div className="form-actions row">
+        <button type="button" className="btn" onClick={() => setAskTotp(false)}>
+          {t("common.cancel")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-danger"
+          onClick={() => {
+            setAskTotp(false);
+            save.mutate();
+          }}
+        >
+          {totpAfter ? t("items.itemEditor.totpReplace") : t("items.itemEditor.totpRemove")}
+        </button>
+      </div>
+    </Modal>
+    </>
   );
 }
 

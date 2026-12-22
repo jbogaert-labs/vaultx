@@ -247,6 +247,9 @@ class FakeNPM:
             or (host.get("meta") or {}).get("nginx_online") is False
         ):
             return ProbeResult(url=url, status=404)
+        if t.scheme == "http" and host.get("certificate_id") and host.get("ssl_forced"):
+            # Force SSL: over http NPM only redirects, before anything of the host itself.
+            return ProbeResult(url=url, status=301, location=f"https://{t.domain}/")
         configs = [host.get("advanced_config") or ""] + [
             loc.get("advanced_config") or "" for loc in host.get("locations") or []
         ]

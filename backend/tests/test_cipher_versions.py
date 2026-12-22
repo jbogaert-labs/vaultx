@@ -221,3 +221,29 @@ async def test_versions_are_private(make_client):
         assert "niet gevonden" in str(getattr(exc, "message", exc))
     else:
         raise AssertionError("bob mag de versie van alice niet terugzetten")
+
+
+async def test_versions_for_the_web_vault(make_client):
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    h = await bearer(c, account)
+    first = (await c.post("/api/ciphers", json=_with_totp(account), headers=h)).json()
+    url = f"/api/ciphers/{first['id']}/versions"
+    assert (await c.get(url, headers=h)).json()["data"] == []
+    second = await c.put(
+        f"/api/ciphers/{first['id']}", json=login_item(account, "Media", "jordan", "nieuw"), headers=h
+    )
+    assert second.status_code == 200, second.text
+
+    [version] = (await c.get(url, headers=h)).json()["data"]
+    # The same shape as the item, still encrypted, with the revision it had.
+    assert version["cipher"]["login"] == first["login"]
+    assert version["cipher"]["revisionDate"] == first["revisionDate"]
+    assert version["cipher"]["id"] == first["id"] and version["reason"] == "update"
+    assert version["replacedBy"]
+
+    # Not for someone else, and not without signing in.
+    other = await make_client()
+    h2 = await bearer(other, await enroll(other, "piet"))
+    assert (await other.get(url, headers=h2)).status_code == 404
+    assert (await other.get(url)).status_code == 401

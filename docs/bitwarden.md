@@ -1129,7 +1129,8 @@ stored), `/api/notifications` (the apps' notification centre: always empty, Vaul
 its own notices and ntfy), `/api/organizations/{id}/export` (whole shared vault, owners and
 admins),
 `/api/ciphers` (create, read, update, partial update, trash,
-restore, delete, move, archive and unarchive, also in bulk),
+restore, delete, move, archive and unarchive, also in bulk), `/api/ciphers/{id}/versions` (Vault-X only:
+earlier versions, still encrypted),
 `/api/ciphers/import`,
 `/api/ciphers/{id}/attachment/...` (v2, upload, download, renew, delete),
 `/api/folders`, `/api/sends` (list, create, update, `remove-password`, delete),
@@ -1208,7 +1209,14 @@ permanent deletion, the previous state of an item in `vault_cipher_versions`
 (encrypted, like the item itself; the server cannot read them). Per item the
 50 newest versions are kept. Deleting a vault also wipes the versions.
 
-Viewing and restoring, on the server as root:
+**In the web vault**: open an item and choose *Earlier versions…*. Each version says when it was
+replaced, by which device, and which fields changed after it. *View* shows the content, with secrets and
+notes covered; *Restore…* puts that content back in the item. The content it had until then becomes an
+earlier version itself, so you can always go back. Folder, favourite, collections and attachments stay as
+they are. Everything is decrypted in the browser. In a shared vault this needs edit rights with visible
+passwords, and versions from before an item was shared are not listed.
+
+For an item that is permanently deleted, or to get a copy next to the current item, on the server as root:
 
     set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
     /opt/vaultx/venv/bin/python -m app.cli item-history alex@example.com

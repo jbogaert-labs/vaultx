@@ -7,6 +7,7 @@ import {
   type SyncState,
   docPath,
   emptyState,
+  massDeletion,
   renameInState,
   renamesByContent,
   syncOnce,
@@ -300,5 +301,85 @@ describe("syncable", () => {
   it("docPath", () => {
     expect(docPath({ title: "A", folder: "" })).toBe("A.md");
     expect(docPath({ title: "B", folder: "X/Y", kind: "canvas" })).toBe("X/Y/B.canvas");
+  });
+});
+
+describe("wat plots verdwijnt", () => {
+  const filled = async (n: number) => {
+    const fs = new MemFs();
+    const remote = new MemRemote();
+    for (let i = 0; i < n; i++) fs.files.set(`Map/N${i}.md`, `tekst ${i}`);
+    fs.files.set("foto.png", new Uint8Array([1, 2, 3]));
+    const { state } = await run(fs, remote, emptyState());
+    return { fs, remote, state };
+  };
+  const alive = (remote: MemRemote) => [...remote.notes.values()].filter((n) => !n.deleted).length;
+
+  it("instellingen niet meer meesynchroniseren gooit ze nergens weg", async () => {
+    const fs = new MemFs();
+    const remote = new MemRemote();
+    const withConfig = { ...OPT, syncConfig: true };
+    fs.files.set("A.md", "a");
+    fs.files.set(".obsidian/app.json", "{}");
+    fs.files.set(".obsidian/plugins/x/README.md", "lees mij");
+    const first = await syncOnce(fs, remote, emptyState(), withConfig);
+    expect(remote.files.size).toBe(1);
+
+    const off = await run(fs, remote, first.state);
+    expect(off.report).toMatchObject({ deletedLocal: 0, deletedRemote: 0 });
+    expect(fs.files.has(".obsidian/app.json")).toBe(true);
+    expect(remote.files.size).toBe(1);
+    expect(alive(remote)).toBe(2);
+    // Ook op een toestel waar de bestandslijst de instellingen niet eens ziet.
+    fs.files.delete(".obsidian/app.json");
+    await run(fs, remote, off.state);
+    expect(remote.files.size).toBe(1);
+
+    // Weer aan: gewoon verder, zonder conflictkopie.
+    const on = await syncOnce(fs, remote, off.state, withConfig);
+    expect(on.report.conflicts).toEqual([]);
+    expect(fs.files.has(".obsidian/app.json")).toBe(true);
+  });
+
+  it("een lege map stopt de sync voor er iets verandert", async () => {
+    const { fs, remote, state } = await filled(12);
+    const before = new Map(fs.files);
+    fs.files.clear();
+    await expect(run(fs, remote, state)).rejects.toMatchObject({ remote: 13, local: 0, total: 13 });
+    expect(alive(remote)).toBe(12);
+    expect(remote.files.size).toBe(1);
+
+    const back = await syncOnce(fs, remote, state, { ...OPT, deletions: "restore" });
+    expect(new Map(fs.files)).toEqual(before);
+    expect(back.report).toMatchObject({ pulled: 13, deletedRemote: 0, conflicts: [] });
+    expect((await run(fs, remote, back.state)).report).toMatchObject({ pulled: 0, pushed: 0 });
+  });
+
+  it("met een bevestiging gaat het wel weg", async () => {
+    const { fs, remote, state } = await filled(12);
+    fs.files.clear();
+    const { report } = await syncOnce(fs, remote, state, { ...OPT, deletions: "allow" });
+    expect(report.deletedRemote).toBe(13);
+    expect(alive(remote)).toBe(0);
+  });
+
+  it("leeg in Vault-X: hier blijft alles staan tot je kiest", async () => {
+    const { fs, remote, state } = await filled(12);
+    for (const n of remote.notes.values()) n.deleted = true;
+    await expect(run(fs, remote, state)).rejects.toMatchObject({ remote: 0, local: 12, total: 13 });
+    expect(fs.files.size).toBe(13);
+    await syncOnce(fs, remote, state, { ...OPT, deletions: "restore" });
+    expect(alive(remote)).toBe(12);
+    expect(fs.files.size).toBe(13);
+  });
+
+  it("gewoon opruimen blijft zonder vraag werken", async () => {
+    const { fs, remote, state } = await filled(30);
+    for (let i = 0; i < 12; i++) fs.files.delete(`Map/N${i}.md`);
+    const { report } = await run(fs, remote, state);
+    expect(report.deletedRemote).toBe(12);
+    expect(massDeletion(2, 2)).toBe(false);
+    expect(massDeletion(3, 3)).toBe(true);
+    expect(massDeletion(9, 10)).toBe(false);
   });
 });

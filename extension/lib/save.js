@@ -63,6 +63,30 @@
     });
   }
 
+  /**
+   * De naam die een nieuwe login voorstelt: de host van de pagina zelf. Heet er al een item zo (een
+   * andere app op dezelfde host), dan met de poort erbij, zodat je ze uit elkaar houdt.
+   */
+  function loginName(page, names = []) {
+    const taken = new Set((Array.isArray(names) ? names : []).map(norm));
+    return page.host && taken.has(norm(page.hostname)) ? page.host : page.hostname;
+  }
+
+  // Zo lang blijft het wachtwoord van een voorstel in het geheugen van de browser.
+  const PROPOSAL_TTL_MS = 10 * 60_000;
+
+  /**
+   * Een voorstel zoals het nu geldt. Te oud: het wachtwoord gaat weg, wat er gevraagd werd blijft
+   * staan, zodat het popupvenster kan zeggen dat er niets opgeslagen is.
+   */
+  function settle(p, now) {
+    if (!p) return null;
+    const age = now - Number(p.at || 0);
+    if (p.expired || (age >= 0 && age < PROPOSAL_TTL_MS)) return p;
+    const { password: _gone, ...rest } = p;
+    return { ...rest, expired: true };
+  }
+
   // De vraag in de pagina ("Opslaan in VaultX?") komt enkel kort na de login: op de volgende
   // pagina('s), of in een app zonder nieuwe pagina zodra het loginformulier weg is.
   const PROMPT_WINDOW_MS = 2 * 60_000;
@@ -76,7 +100,7 @@
    * van dezelfde site staat er weer: de login lukte niet) of "no".
    */
   function promptState(p, page, now, opts = {}) {
-    if (!p || opts.askInPage === false || p.quiet) return "no";
+    if (!p || p.expired || opts.askInPage === false || p.quiet) return "no";
     const age = now - Number(p.at || 0);
     if (!(age >= 0 && age <= PROMPT_WINDOW_MS)) return "no";
     if (page && page.login && page.origin === p.origin) return "failed";
@@ -86,20 +110,24 @@
 
   /**
    * Wat de pagina te zien krijgt (nooit het wachtwoord). Op een andere site dan die van de login
-   * (bv. terug in de app na Authentik) enkel de host: geen gebruikersnaam of itemnaam.
+   * (bv. terug in de app na Authentik) enkel de host: geen gebruikersnaam of itemnaam. De naam en het
+   * adres waaronder een nieuwe login bewaard wordt staan er altijd bij: die komen van de host zelf.
    */
   function promptView(p, pageOrigin) {
     const same = Boolean(pageOrigin) && pageOrigin === p.origin;
+    const add = p.kind !== "update";
     return {
       id: String(p.id || p.at),
-      kind: p.kind === "update" ? "update" : "add",
+      kind: add ? "add" : "update",
+      name: add ? String(p.name || p.hostname || "") : same ? String(p.itemName || "") : "",
+      address: String(p.origin || ""),
       host: String(p.host || ""),
       username: same ? String(p.username || "") : "",
       itemName: same ? String(p.itemName || "") : "",
     };
   }
 
-  const api = { propose, isNever, promptState, promptView, PROMPT_WINDOW_MS };
+  const api = { propose, isNever, loginName, settle, promptState, promptView, PROMPT_WINDOW_MS, PROPOSAL_TTL_MS };
   root.VXSave = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : self);

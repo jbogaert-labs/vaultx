@@ -18,7 +18,8 @@
     [5, nl("SSH-sleutels")],
   ];
   const NO_FOLDER = "-";
-  const DEFAULT_FILTER = { q: "", org: "", type: 0, folder: "", collection: "", favorites: false, trash: false, archive: false };
+  const DEFAULT_FILTER = { q: "", org: "", type: 0, folder: "", collection: "", favorites: false, trash: false, archive: false, sort: "name" };
+  const SORTS = [["name", nl("Op naam")], ["added", nl("Laatst toegevoegd")]];
 
   VXP.TYPE_NAMES = TYPE_NAMES;
 
@@ -47,7 +48,10 @@
 
   const byName = (a, b) => a.name.localeCompare(b.name, VXI18n.locale(), { sensitivity: "base" }) || a.id.localeCompare(b.id);
 
-  function row(i, vault) {
+  const addedAt = (i) => Date.parse(i.creationDate || "") || 0;
+  const byAdded = (a, b) => addedAt(b) - addedAt(a) || byName(a, b);
+
+  function row(i, vault, added = false) {
     const org = i.organizationId ? vault.orgs.find((o) => o.id === i.organizationId) : null;
     return h(
       "li",
@@ -64,7 +68,7 @@
             org ? h("span", { class: "badge", title: t("Gedeelde kluis: {name}", { name: org.name }) }, icon("share", 12)) : null,
             i.attachments ? h("span", { class: "badge", title: tn(i.attachments, "{n} bijlage", "{n} bijlagen") }, icon("clip", 12)) : null,
             i.broken ? h("span", { class: "badge warn-text", title: t("Niet (helemaal) te ontsleutelen") }, "!") : null),
-          h("span", { class: "sub muted" }, i.sub || ""),
+          h("span", { class: "sub muted" }, [i.sub, added && addedAt(i) ? VXP.fmtDate(addedAt(i)) : ""].filter(Boolean).join(" · ")),
         ),
       ),
       i.type === 1 && !i.deleted
@@ -112,8 +116,9 @@
     let shown = PAGE;
 
     function render() {
-      const all = filtered(vault.items, f).sort(byName);
-      const plain = !f.q && !f.type && !f.org && !f.folder && !f.collection && !f.favorites && !f.trash && !f.archive;
+      const added = f.sort === "added";
+      const all = filtered(vault.items, f).sort(added ? byAdded : byName);
+      const plain = !added && !f.q && !f.type && !f.org && !f.folder && !f.collection && !f.favorites && !f.trash && !f.archive;
       const parts = [];
       if (!all.length) {
         parts.push(h("p", { class: "muted pad" }, f.trash ? t("De prullenbak is leeg.") : f.archive ? t("Het archief is leeg.") : vault.items.length ? t("Geen items gevonden.") : t("Je kluis is nog leeg.")));
@@ -126,8 +131,8 @@
           if (rest.length > shown) parts.push(more(rest.length - shown));
         }
       } else {
-        parts.push(h("h2", { class: "section-title" }, f.trash ? t("Prullenbak") : f.archive ? t("Archief") : tn(all.length, "{n} resultaat", "{n} resultaten")));
-        parts.push(h("ul", { class: "items" }, all.slice(0, shown).map((i) => row(i, vault))));
+        parts.push(h("h2", { class: "section-title" }, f.trash ? t("Prullenbak") : f.archive ? t("Archief") : added && !f.q ? t("Laatst toegevoegd") : tn(all.length, "{n} resultaat", "{n} resultaten")));
+        parts.push(h("ul", { class: "items" }, all.slice(0, shown).map((i) => row(i, vault, added))));
         if (all.length > shown) parts.push(more(all.length - shown));
       }
       if (f.trash && all.length) parts.push(h("p", { class: "muted small pad-x" }, t("Items in de prullenbak vult Vault-X niet in. Zet ze terug of verwijder ze definitief in het item.")));
@@ -155,6 +160,14 @@
     const typeSel = select(TYPE_FILTERS.map(([v, l]) => [v, t(l)]), f.type, { "aria-label": t("Type"), class: "mini" });
     typeSel.addEventListener("change", () => {
       f.type = Number(typeSel.value);
+      save();
+      render();
+    });
+
+    const sortSel = select(SORTS.map(([v, l]) => [v, t(l)]), f.sort, { "aria-label": t("Sorteren"), title: t("Sorteren"), class: "mini sort" });
+    sortSel.addEventListener("change", () => {
+      f.sort = sortSel.value;
+      shown = PAGE;
       save();
       render();
     });
@@ -217,7 +230,8 @@
           h("div", { class: "filter-row" }, typeSel, placeSel, orgSel,
             toggle("favorites", "star", t("Enkel favorieten")),
             toggle("archive", "archive", t("Archief")),
-            toggle("trash", "trash", t("Prullenbak")))),
+            toggle("trash", "trash", t("Prullenbak")),
+            sortSel)),
         list,
       ),
     };

@@ -349,6 +349,67 @@ def main() -> None:
             assert creds[0]["creationDate"].startswith("2026-12-01T10:00:00")
             assert c["favorite"] is True
 
+            step("Een bestaande verificatiecode vervangen: eerst een vraag, met annuleren en op 390 px")
+            detail.get_by_role("button", name="Bewerken").click()
+            field = page.get_by_label("TOTP-sleutel (base32 of otpauth://)")
+            field.fill("GEZDGNBVGY3TQOJQ")
+            page.get_by_role("button", name="Opslaan").click()
+            dialog = page.get_by_role("dialog", name="Verificatiecode vervangen?")
+            expect(dialog).to_contain_text("enkel nog de nieuwe codes")
+            a11y_check(page, "webkluis: verificatiecode vervangen")
+            shot(page, "02-code-vervangen")
+            page.set_viewport_size({"width": 390, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth") <= 390
+            shot(page, "02-code-vervangen-390")
+            page.set_viewport_size({"width": 1400, "height": 900})
+            dialog.get_by_role("button", name="Annuleren").click()
+            c, key = client.by_name("Grafana")
+            assert TOTP_SECRET in client.dec(c["login"]["totp"], key), "annuleren bewaart niets"
+            field.fill("")
+            page.get_by_role("button", name="Opslaan").click()
+            expect(page.get_by_role("dialog", name="Verificatiecode verwijderen?")).to_be_visible()
+            page.keyboard.press("Escape")
+            detail.get_by_role("button", name="Annuleren").click()
+            expect(detail.get_by_role("button", name="Bewerken")).to_be_visible(timeout=30_000)
+            c, key = client.by_name("Grafana")
+            assert TOTP_SECRET in client.dec(c["login"]["totp"], key), "annuleren bewaart niets"
+
+            step("Eerdere versies: een overschreven verificatiecode bekijken en terugzetten, ook op 390 px")
+            detail.get_by_role("button", name="Bewerken").click()
+            field.fill("GEZDGNBVGY3TQOJQ")
+            page.get_by_role("button", name="Opslaan").click()
+            page.get_by_role("dialog", name="Verificatiecode vervangen?").get_by_role(
+                "button", name="Vervangen"
+            ).click()
+            expect(detail.get_by_role("button", name="Bewerken")).to_be_visible(timeout=30_000)
+            before = client.by_name("Grafana")[0]
+            detail.get_by_role("button", name="Eerdere versies…").click()
+            dialog = page.get_by_role("dialog", name="Eerdere versies van Grafana")
+            newest = dialog.locator(".wv-versions > li").first
+            expect(newest).to_contain_text("Daarna gewijzigd: verificatiecode")
+            newest.get_by_role("button", name=re.compile("^Bekijken")).click()
+            expect(newest).to_contain_text("Verificatiecode (TOTP-sleutel)")
+            assert TOTP_SECRET not in dialog.inner_text() and new_pw not in dialog.inner_text(), "afgedekt"
+            a11y_check(page, "webkluis: eerdere versies")
+            shot(page, "02-versies")
+            page.set_viewport_size({"width": 390, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth") <= 390
+            assert dialog.evaluate("d => d.scrollWidth <= d.clientWidth"), "dialoog past op 390 px"
+            shot(page, "02-versies-390")
+            page.set_viewport_size({"width": 1400, "height": 900})
+            newest.get_by_role("button", name="Terugzetten…").click()
+            newest.get_by_role("button", name="Terugzetten", exact=True).click()
+            expect(dialog.get_by_role("status")).to_have_text("Teruggezet.", timeout=30_000)
+            c, key = client.by_name("Grafana")
+            assert TOTP_SECRET in client.dec(c["login"]["totp"], key), "de oude code is terug"
+            assert client.dec(c["login"]["password"], key) == new_pw
+            assert c["favorite"] is True and c["folderId"] == before["folderId"]
+            # Terugzetten is zelf ook een versie: de vervangen code staat nu bovenaan.
+            versions = httpx.get(f"{client.api}/api/ciphers/{c['id']}/versions", headers=client.headers).json()["data"]
+            assert client.dec(versions[0]["cipher"]["login"]["totp"], key) == "GEZDGNBVGY3TQOJQ"
+            expect(dialog.locator(".wv-versions > li")).to_have_count(len(versions))
+            dialog.locator(".modal-head").get_by_role("button").click()
+
             step("Gebruikersnaam genereren: woord, plus-adres en catch-all (backlog 277, plugin gebruikersnamen)")
             detail.get_by_role("button", name="Bewerken").click()
             editor = page.locator(".wv-editor")
@@ -468,6 +529,15 @@ def main() -> None:
             page.get_by_label("Waarde veld 1").fill("1234")
             page.get_by_role("button", name="Opslaan").click()
             expect(detail.get_by_role("heading", name="NAS")).to_be_visible(timeout=30_000)
+            # Laatst toegevoegd bovenaan, met de datum; daarna terug naar de naam.
+            page.get_by_label("Sorteren").select_option(label="Laatst toegevoegd")
+            expect(page.locator(".wv-items .wv-row").first).to_contain_text("NAS")
+            shot(page, "02-laatst-toegevoegd")
+            page.set_viewport_size({"width": 390, "height": 844})
+            assert page.evaluate("document.documentElement.scrollWidth") <= 390
+            shot(page, "02-laatst-toegevoegd-390")
+            page.set_viewport_size({"width": 1400, "height": 900})
+            page.get_by_label("Sorteren").select_option(label="Op naam")
             expect(detail.get_by_text("Thuis")).to_be_visible()
 
             c, key = client.by_name("NAS")

@@ -239,11 +239,31 @@ successful login (see [Save in Vault-X? in the page](#save-in-vault-x-in-the-pag
 Rules:
 
 - only if the vault is unlocked and you clicked the button or pressed Enter yourself;
-- the suggestion stays for 10 minutes, only in the browser's memory;
+- the suggestion stays for 10 minutes, only in the browser's memory. No answer by then? The password is
+  dropped, the icon shows a red **!** and the popup says *Not saved*, with a button to add the login
+  yourself;
+- *Edit* keeps the suggestion until the form is saved, so closing the popup by accident loses nothing;
 - if several items match, the extension does not guess: no suggestion to update;
 - not on Vault-X itself, not for LDAP apps (ESSO), not for items you may not edit;
 - *Settings > Filling in*: both questions can be turned off separately, and the list *Never ask to
   save* (a site also covers its subdomains).
+
+Every question shows the **name and address** the login is saved under, so you can check them first:
+
+- the name is the host of the page itself. If an item already has that name (another app on the same host), the
+  port is added;
+- a new login in the popup asks *Is this right?* with name, address and username before it is saved, and says so
+  when your vault already has an item with that name;
+- in its own window, the extension only uses the tab that is open in the browser, never another one. If that is
+  not a web page, there is no suggestion;
+- if you signed in somewhere else in the meantime, the button of the old question saves nothing.
+
+When you save a login in the popup:
+
+- **without a web address**, the extension warns and offers the address of the open page. Such a login
+  is never filled in and is not listed with the logins of a page. Look for it in *Vault* with the order
+  *Last added*;
+- **with another verification code (TOTP)** than the item had, or none, it asks first. *Cancel* is the default.
 
 Without a suggestion the icon (blue) shows how many logins match the page (can be turned off in
 *Settings > Appearance*).
@@ -372,7 +392,7 @@ None new. The two passkey scripts run on the same sites as filling in.
 ## Save in Vault-X? in the page (0.9.0)
 
 Like the Bitwarden extension: when you sign in with something that is not in the vault yet, the
-page asks at the top right after the login **Save in Vault-X?** with the username and the site,
+page asks at the top right after the login **Save in Vault-X?** with the username, the name and the address,
 and the buttons **Save**, **Not now** and **Never for this site**. Used a different password than
 the one in the item: **Update password in Vault-X?** with **Update** and **Not now**. Chrome, Edge
 and Firefox. The suggestion itself is the same as the orange **+** on the icon (above): if you
@@ -383,6 +403,8 @@ answer in the popup, the question disappears from the page, and vice versa.
   password history). Then *Saved in Vault-X* or *Updated in Vault-X*.
 - **Not now** (or ×, or Escape) drops the suggestion, also on the icon. **Never for this site**
   puts the site on the list *Never ask to save* (*Settings > Filling in*).
+- If saving fails (vault locked, server unreachable) the question says *Not saved* with the reason and
+  stays, so you can try again.
 - An item with *master password re-prompt* is updated via the icon: the page says so.
 - **Only after a successful login.** If the login form of the same site comes back (wrong
   password), the page asks nothing; if you then sign in correctly, it does. A two-step code first?

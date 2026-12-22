@@ -225,12 +225,18 @@
       box.append(build(close));
       back.append(box);
       document.body.append(back);
-      const first = box.querySelector("input, textarea, select, button.primary");
+      const first = box.querySelector("[data-autofocus]") || box.querySelector("input, textarea, select, button.primary");
       if (first) first.focus();
     });
   }
 
-  function confirmBox({ title, text, ok, danger = false }) {
+  /** Onder welke naam en welk adres iets bewaard wordt: [[label, waarde], ...]. */
+  function whatIsSaved(rows) {
+    return h("dl", { class: "saved-as small" }, rows.map(([label, value]) => [h("dt", { class: "muted" }, label), h("dd", {}, value || t("(geen)"))]).flat());
+  }
+
+  /** safe: de focus begint op Annuleren, zodat Enter niets verandert. */
+  function confirmBox({ title, text, ok, danger = false, safe = false }) {
     return modal(
       (close) =>
         h(
@@ -241,7 +247,7 @@
           h(
             "div",
             { class: "row end" },
-            h("button", { type: "button", onclick: () => close(false) }, t("Annuleren")),
+            h("button", { type: "button", "data-autofocus": safe ? "" : null, onclick: () => close(false) }, t("Annuleren")),
             h("button", { type: "button", class: danger ? "primary danger" : "primary", onclick: () => close(true) }, ok || t("OK")),
           ),
         ),
@@ -371,6 +377,10 @@
     }
     const win = ext.windows ? await Promise.resolve(ext.windows.getLastFocused({ windowTypes: ["normal"] })).catch(() => null) : null;
     const inWin = (x) => Boolean(win && x.windowId === win.id);
+    // Staat er een ander tabblad open dan dit venster, dan telt enkel dat: is het geen webpagina, dan is
+    // er geen open pagina. Nooit stil de naam en het adres van een ander tabblad nemen.
+    const [open] = win ? await ext.tabs.query({ active: true, windowId: win.id }) : [];
+    if (open && open.id !== self.id) return /^https?:/i.test(open.url || "") ? open : null;
     const tabs = (await ext.tabs.query({ windowType: "normal" })).filter((x) => x.id !== self.id && /^https?:/i.test(x.url || ""));
     tabs.sort((a, b) => Number(inWin(b)) - Number(inWin(a)) || Number(b.active) - Number(a.active) || (b.lastAccessed || 0) - (a.lastAccessed || 0));
     return tabs[0] || null;
@@ -413,6 +423,7 @@
     b64ToBytes,
     download,
     activeTab,
+    whatIsSaved,
     itemIcon,
     TYPE_ICON,
   });

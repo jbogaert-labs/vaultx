@@ -52,9 +52,12 @@ async def test_publish_with_new_letsencrypt_certificate(admin, fake_npm, fake_au
     assert plan["can_apply"], plan
     assert "http_challenge" in _codes(plan)
     assert plan["certificate"]["provider"] == "letsencrypt"
+    # The check runs on https, like the host will: over http NPM only redirects to https.
+    assert plan["probe_url"].startswith("https://"), plan["probe_url"]
 
     change = await _publish(admin, base, certificate_id=0, letsencrypt=True, domain="new.example.org")
     assert change["status"] == "applied", change
+    assert change["probe_after"]["url"].startswith("https://") and change["probe_after"]["status"] == 302
     [cert] = _le_certs(fake_npm)
     assert cert["domain_names"] == ["new.example.org"]
     host = fake_npm.host(change["npm_id"])
