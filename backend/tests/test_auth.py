@@ -1,3 +1,4 @@
+from unittest.mock import ANY
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -291,6 +292,8 @@ async def test_authentik_login_on_unknown_origin_does_not_jump_to_public_url(mak
         "authentik_url": None,  # publieke URL is hier http: geen knop
         "redirect_to": None,
         "default_locale": get_settings().default_locale,
+        # No account yet in this test: the login page shows how to create one.
+        "first_user_command": ANY,
     }
     r = await c.get("/auth/login", params={"next": "/vault"})
     assert r.status_code == 303

@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from authentik_npm_e2e import Authentik  # noqa: E402
 from autologin_e2e import authentik_login, watch_stages  # noqa: E402
+from integrations import enable_integrations  # noqa: E402
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http  # noqa: E402
 
 SLUG = "vaultx-sso-e2e"
@@ -220,6 +221,7 @@ def main() -> None:
         [sys.executable, "-m", "alembic", "downgrade", "base"], cwd=BACKEND, env=vx.env, check=True
     )
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, env=vx.env, check=True)
+    enable_integrations(vx.env["VAULTX_DATABASE_URL"])
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch()

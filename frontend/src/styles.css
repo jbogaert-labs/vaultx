@@ -1161,3 +1161,8 @@ pre.log { max-height: 260px; overflow: auto; font-size: 12px; white-space: pre-w
 .checksums li { margin: 2px 0; }
 .checksums code { word-break: break-all; }
 .checksums p { margin: 4px 0; }
+
+/* A command to copy, also inside centred text. */
+.info-box pre {
+  text-align: left;
+}

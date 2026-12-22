@@ -40,6 +40,7 @@ FRONTEND = ROOT / "frontend"
 sys.path.insert(0, str(BACKEND))
 
 from a11y import check as a11y_check
+from integrations import enable_integrations  # noqa: E402
 from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
 DB = os.environ.get("VAULTX_DATABASE_URL", "postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e")
@@ -169,6 +170,7 @@ def main() -> None:
     }
     subprocess.run([sys.executable, "-m", "alembic", "downgrade", "base"], cwd=BACKEND, env=env, check=True)
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, env=env, check=True)
+    enable_integrations(env["VAULTX_DATABASE_URL"])
     backend = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(api_port), "--log-level", "warning"],
         cwd=BACKEND,

@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "e2e"))
 
 from a11y import problems as a11y_problems  # noqa: E402
+from integrations import enable_integrations  # noqa: E402
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http  # noqa: E402
 
 CSRF = {"X-VaultX-CSRF": "1"}
@@ -73,6 +74,7 @@ def main() -> None:
     }
     subprocess.run([sys.executable, "-m", "alembic", "downgrade", "base"], cwd=BACKEND, env=env, check=True)
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, env=env, check=True)
+    enable_integrations(env["VAULTX_DATABASE_URL"])
     backend = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(api_port), "--log-level", "warning"],
         cwd=BACKEND,

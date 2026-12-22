@@ -32,7 +32,8 @@ export function canManageTeam(me: Me | undefined, orgId: string, teamId: string)
 export function usePlugins() {
   return useQuery({
     queryKey: ["plugins"],
-    queryFn: () => api.get<{ enabled: string[] }>("/api/v1/plugins"),
+    // Only the list of what is on: the full overview (admins) is for the Plugins page.
+    queryFn: () => api.get<{ enabled: string[] }>("/api/v1/plugins", { full: false }),
     retry: false,
     staleTime: 60_000,
   });

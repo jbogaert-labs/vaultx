@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
+from app import plugins
 from app.api.deps import CurrentPrincipal, DbSession, SettingsDep
 from app.schemas.catalog import SyncResultOut
 from app.services.npm_setup import connect_npm, setup_status
@@ -76,6 +77,8 @@ async def quick_npm(
         organization_id=body.organization_id,
         factory=getattr(request.app.state, "npm_client_factory", None),
     )
+    # The NPM plugin starts on with the first connection: in the menu right away, not at the next refresh.
+    await plugins.load(db)
     return NpmQuickSetupOut(
         organization_id=r.organization_id,
         organization_created=r.organization_created,

@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT / "e2e"))
 
 from authentik_npm_e2e import PASSWORD, Authentik, resolver_rules  # noqa: E402
 from bitwarden_e2e import free_port, login, step  # noqa: E402
+from integrations import enable_integrations  # noqa: E402
 
 from tests.fake_oidc import FakeOIDCProvider  # noqa: E402
 
@@ -258,6 +259,7 @@ def main() -> None:
         "VAULTX_AUTHENTIK_API_TOKEN": sa_token,
     }
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, env=env, check=True)
+    enable_integrations(env["VAULTX_DATABASE_URL"])
     backend = subprocess.Popen(  # noqa: S603 - vaste argumenten
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(port), "--log-level", "warning"],
         cwd=BACKEND,

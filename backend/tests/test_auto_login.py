@@ -1,5 +1,6 @@
 """Meteen ingelogd via Authentik: stil proberen (prompt=none) en automatisch doorsturen."""
 
+from unittest.mock import ANY
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
@@ -40,6 +41,8 @@ async def test_methods_tell_the_login_page_what_to_do(make_client, monkeypatch):
         "authentik_url": None,
         "redirect_to": None,
         "default_locale": get_settings().default_locale,
+        # No account yet in this test: the login page shows how to create one.
+        "first_user_command": ANY,
     }
     monkeypatch.setattr(get_settings(), "local_login_enabled", False)
     m = (await c.get("/auth/methods")).json()

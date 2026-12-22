@@ -37,6 +37,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "e2e"))
 
+from integrations import enable_integrations  # noqa: E402
 from notes_e2e import BACKEND, CSRF, DB, FRONTEND, free_port, open_note, step, wait_http  # noqa: E402
 
 from tests.bw_crypto import encrypt, master_key, master_password_hash, unwrap_user_key  # noqa: E402
@@ -403,6 +404,7 @@ def main() -> None:
     }
     subprocess.run([sys.executable, "-m", "alembic", "downgrade", "base"], cwd=BACKEND, env=env, check=True)
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND, env=env, check=True)
+    enable_integrations(env["VAULTX_DATABASE_URL"])
     backend = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(api_port), "--log-level", "warning"],
         cwd=BACKEND,

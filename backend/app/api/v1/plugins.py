@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app import plugins
@@ -14,10 +14,18 @@ router = APIRouter(prefix="/plugins", tags=["plugins"])
 
 
 @router.get("", summary="Which plugins are on (for the menu); administrators get the full overview")
-async def get_plugins(p: CurrentPrincipal, settings: SettingsDep) -> dict:
+async def get_plugins(
+    p: CurrentPrincipal,
+    settings: SettingsDep,
+    full: bool = Query(
+        True,
+        description="false: only the list of plugins that are on, also for administrators (the menu on every "
+        "page needs no more; the full overview is about 40 kB)",
+    ),
+) -> dict:
     await plugins.refresh(settings)
     out: dict = {"enabled": plugins.enabled_keys(settings)}
-    if p.is_admin:
+    if p.is_admin and full:
         out["plugins"] = plugins.overview(settings)
         out["categories"] = plugins.CATEGORIES
     return out
