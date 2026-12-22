@@ -100,7 +100,8 @@
     "shortcutsLine": "Sneltoetsen: / zoeken · Ctrl+O openen · n nieuw · j/k volgende/vorige · u/p/t kopiëren · Esc",
     "pickItem": "Kies een item, of maak een nieuw item aan.",
     "duplicates": "Dubbele items",
-    "duplicateHint": " · dubbel"
+    "duplicateHint": " · dubbel",
+    "show": "Tonen"
   },
   "kitDialog": {
     "nItems": {

@@ -39,6 +39,12 @@
       "text": "Anyone who knows your password can manage VaultX. Set up an authenticator app or a security key as a second step.",
       "setUp": "Set up now",
       "later": "Later"
+    },
+    "menu": "Menu",
+    "notFound": {
+      "title": "Page not found",
+      "text": "This address does not exist in VaultX (anymore). Pick a page in the menu.",
+      "home": "To the dashboard"
     }
   },
   "nav": {
@@ -1707,7 +1713,9 @@
         "other": "{count} days left"
       },
       "expires": "Expires",
-      "what": "What"
+      "what": "What",
+      "lockedVaultItems": "Vault items: {count}",
+      "lockedVaultItemsHint": "The first date is shown. Unlock your vault to see each item."
     },
     "webauthn": {
       "cancelledOrWaitedTooLong": "Cancelled or waited too long. Try again and touch your key when it blinks.",

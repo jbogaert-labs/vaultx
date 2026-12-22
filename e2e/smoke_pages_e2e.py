@@ -211,6 +211,35 @@ def main() -> None:
                 if shots:
                     name = route.strip("/").replace("/", "_")[:60] or "dashboard"
                     page.screenshot(path=str(shots / f"{name}.png"))
+                # On a phone nothing may be wider than the screen (tables scroll inside .table-wrap).
+                desktop = page.viewport_size
+                page.set_viewport_size({"width": 390, "height": 844})
+                width = page.evaluate("document.documentElement.scrollWidth")
+                assert width <= 390, f"{route}: {width}px wide on a 390px screen"
+                page.set_viewport_size(desktop)
+
+            step("Menu: behind one button on a phone; Log out and the language in view on a small laptop")
+            where["url"] = "/audit (menu)"
+            page.goto(f"{ui}/audit")
+            menu = page.get_by_role("button", name="Menu", exact=True)
+            page.set_viewport_size({"width": 1366, "height": 768})
+            expect(menu).to_be_hidden()
+            expect(page.locator(".whoami select")).to_be_in_viewport(ratio=1)
+            page.set_viewport_size({"width": 390, "height": 844})
+            links = page.get_by_role("navigation").get_by_role("link", name="Mijn kluis")
+            expect(links).to_be_hidden()
+            menu.click()
+            links.click()
+            expect(page.get_by_role("heading", name="Mijn kluis")).to_be_visible(timeout=30_000)
+            expect(links).to_be_hidden()
+            page.set_viewport_size(desktop)
+
+            step("Unknown address: own page, with the menu")
+            where["url"] = "/nope"
+            page.goto(f"{ui}/nope")
+            expect(page.get_by_role("heading", name="Pagina niet gevonden")).to_be_visible(timeout=30_000)
+            expect(page.get_by_role("navigation").get_by_role("link", name="Dashboard")).to_be_visible()
+            a11y += a11y_problems(page, "/nope")
 
             step("Browserextensies: sha256 bij de download (client-apps 14/12, punt 3)")
             where["url"] = "/browserextensies (sha256)"

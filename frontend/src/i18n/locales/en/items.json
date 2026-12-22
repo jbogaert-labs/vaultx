@@ -100,7 +100,8 @@
     "shortcutsLine": "Shortcuts: / search · Ctrl+O open · n new · j/k next/previous · u/p/t copy · Esc",
     "pickItem": "Pick an item, or create a new one.",
     "duplicates": "Duplicate items",
-    "duplicateHint": " · duplicate"
+    "duplicateHint": " · duplicate",
+    "show": "Show"
   },
   "kitDialog": {
     "nItems": {

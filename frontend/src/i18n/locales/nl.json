@@ -39,6 +39,12 @@
       "text": "Wie je wachtwoord kent, kan VaultX beheren. Stel een authenticator-app of een beveiligingssleutel in als tweede stap.",
       "setUp": "Nu instellen",
       "later": "Later"
+    },
+    "menu": "Menu",
+    "notFound": {
+      "title": "Pagina niet gevonden",
+      "text": "Dit adres bestaat niet (meer) in VaultX. Kies een pagina in het menu.",
+      "home": "Naar het dashboard"
     }
   },
   "nav": {
@@ -1707,7 +1713,9 @@
         "other": "nog {count} dagen"
       },
       "expires": "Verloopt",
-      "what": "Wat"
+      "what": "Wat",
+      "lockedVaultItems": "Kluisitems: {count}",
+      "lockedVaultItemsHint": "De eerste datum staat ernaast. Ontgrendel je kluis om elk item te zien."
     },
     "webauthn": {
       "cancelledOrWaitedTooLong": "Geannuleerd of te lang gewacht. Probeer opnieuw en raak je sleutel aan als hij knippert.",

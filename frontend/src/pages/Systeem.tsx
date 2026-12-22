@@ -126,49 +126,51 @@ function Checks({ report }: { report: HealthReport }) {
       {findings.length === 0 ? (
         <Empty>{t("systemStatus.checksCard.noFindings")}</Empty>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{t("systemStatus.checksCard.result")}</th>
-              <th>{t("systemStatus.checksCard.check")}</th>
-              <th>{t("systemStatus.checksCard.message")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {findings.map((f, i) => (
-              <tr key={`${f.check}-${i}`}>
-                <td>
-                  <Badge tone={LEVELS[f.level]?.tone ?? "neutral"}>{LEVELS[f.level]?.label ?? f.level}</Badge>
-                </td>
-                <td>
-                  <code>{checkName(t, f.check)}</code>
-                </td>
-                <td>
-                  {serverText(f.message, "systemStatus.checks")}
-                  {hubHostsFor(f, hub.data).map((h) => (
-                    <div key={h.npm_id} className="row wrap small">
-                      {h.blocked.length > 0 ? (
-                        <span className="muted">{t("systemStatus.checksCard.vaultxCantFixThis", { join: h.blocked.join(" ") })}</span>
-                      ) : (
-                        <button
-                          className="btn"
-                          onClick={() => setFixing(h)}
-                          title={
-                            h.how === "toggle"
-                              ? t("systemStatus.checksCard.switchOnWebsocketsSupport")
-                              : t("systemStatus.checksCard.putTheVaultxWebsockets")
-                          }
-                        >
-                          {t("systemStatus.checksCard.fix")}{" "}{h.domains.length > 0 && <span className="muted">({h.domains.join(", ")})</span>}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("systemStatus.checksCard.result")}</th>
+                <th>{t("systemStatus.checksCard.check")}</th>
+                <th>{t("systemStatus.checksCard.message")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {findings.map((f, i) => (
+                <tr key={`${f.check}-${i}`}>
+                  <td>
+                    <Badge tone={LEVELS[f.level]?.tone ?? "neutral"}>{LEVELS[f.level]?.label ?? f.level}</Badge>
+                  </td>
+                  <td>
+                    <code>{checkName(t, f.check)}</code>
+                  </td>
+                  <td>
+                    {serverText(f.message, "systemStatus.checks")}
+                    {hubHostsFor(f, hub.data).map((h) => (
+                      <div key={h.npm_id} className="row wrap small">
+                        {h.blocked.length > 0 ? (
+                          <span className="muted">{t("systemStatus.checksCard.vaultxCantFixThis", { join: h.blocked.join(" ") })}</span>
+                        ) : (
+                          <button
+                            className="btn"
+                            onClick={() => setFixing(h)}
+                            title={
+                              h.how === "toggle"
+                                ? t("systemStatus.checksCard.switchOnWebsocketsSupport")
+                                : t("systemStatus.checksCard.putTheVaultxWebsockets")
+                            }
+                          >
+                            {t("systemStatus.checksCard.fix")}{" "}{h.domains.length > 0 && <span className="muted">({h.domains.join(", ")})</span>}
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <ErrorBox error={hub.error} />
       {fixing && <HubFixDialog host={fixing} onClose={() => setFixing(null)} />}
@@ -207,51 +209,53 @@ function Nodes({ overview }: { overview: NodesOverview }) {
       {overview.nodes.length === 0 ? (
         <Empty>{t("systemStatus.nodes.noNodeHasReported")}</Empty>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>{t("systemStatus.nodes.node")}</th>
-              <th>{t("systemStatus.nodes.commit")}</th>
-              <th>{t("systemStatus.nodes.version")}</th>
-              <th>{t("systemStatus.nodes.started")}</th>
-              <th>{t("systemStatus.nodes.lastReport")}</th>
-              <th title={t("systemStatus.nodes.differenceWithTheDatabase")}>{t("systemStatus.nodes.clock")}</th>
-              <th>{t("systemStatus.nodes.status")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {overview.nodes.map((n) => (
-              <tr key={n.name}>
-                <td>
-                  {n.name}
-                  {n.name === overview.here.name && <span className="muted small">{" "}{t("systemStatus.nodes.thisOne")}</span>}
-                </td>
-                <td>
-                  <code title={n.commit ?? undefined}>{n.commit_short}</code>
-                  {n.odd_commit && (
-                    <>
-                      {" "}
-                      <Badge tone="warn">{t("systemStatus.nodes.otherCommit")}</Badge>
-                    </>
-                  )}
-                </td>
-                <td>{n.version}</td>
-                <td>{formatDate(n.started_at)}</td>
-                <td title={formatDate(n.last_seen_at)}>{relative(n.last_seen_at)}</td>
-                <td>
-                  {clockOffset(n.clock_offset_ms)}
-                  {clockOff(n, overview.clock_warn_ms) && (
-                    <>
-                      {" "}
-                      <Badge tone="warn">{t("systemStatus.nodes.clockIsOff")}</Badge>
-                    </>
-                  )}
-                </td>
-                <td>{n.active ? <Badge tone="good">{t("common.active")}</Badge> : <Badge>{t("systemStatus.nodes.noLongerReports")}</Badge>}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("systemStatus.nodes.node")}</th>
+                <th>{t("systemStatus.nodes.commit")}</th>
+                <th>{t("systemStatus.nodes.version")}</th>
+                <th>{t("systemStatus.nodes.started")}</th>
+                <th>{t("systemStatus.nodes.lastReport")}</th>
+                <th title={t("systemStatus.nodes.differenceWithTheDatabase")}>{t("systemStatus.nodes.clock")}</th>
+                <th>{t("systemStatus.nodes.status")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {overview.nodes.map((n) => (
+                <tr key={n.name}>
+                  <td>
+                    {n.name}
+                    {n.name === overview.here.name && <span className="muted small">{" "}{t("systemStatus.nodes.thisOne")}</span>}
+                  </td>
+                  <td>
+                    <code title={n.commit ?? undefined}>{n.commit_short}</code>
+                    {n.odd_commit && (
+                      <>
+                        {" "}
+                        <Badge tone="warn">{t("systemStatus.nodes.otherCommit")}</Badge>
+                      </>
+                    )}
+                  </td>
+                  <td>{n.version}</td>
+                  <td>{formatDate(n.started_at)}</td>
+                  <td title={formatDate(n.last_seen_at)}>{relative(n.last_seen_at)}</td>
+                  <td>
+                    {clockOffset(n.clock_offset_ms)}
+                    {clockOff(n, overview.clock_warn_ms) && (
+                      <>
+                        {" "}
+                        <Badge tone="warn">{t("systemStatus.nodes.clockIsOff")}</Badge>
+                      </>
+                    )}
+                  </td>
+                  <td>{n.active ? <Badge tone="good">{t("common.active")}</Badge> : <Badge>{t("systemStatus.nodes.noLongerReports")}</Badge>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </Card>
   );

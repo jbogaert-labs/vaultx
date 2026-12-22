@@ -183,45 +183,47 @@ export function AccessPage() {
           {apps.length === 0 ? (
             <Empty>{t("authentikUi.access.noAppsWithAProxy")}</Empty>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>App</th>
-                  <th>{t("authentikUi.access.door")}</th>
-                  <th>{t("authentikUi.access.who")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {apps.flatMap((a) =>
-                  a.doors.map((d, i) => (
-                    <tr key={`${a.application_id}-${i}`}>
-                      <td>
-                        {i === 0 && (
-                          <>
-                            <Link to={`/catalog/${orgId}/${a.application_id}`}>{a.name}</Link>{" "}
-                            <Badge tone={ACCESS_BADGE[a.access].tone}>{ACCESS_BADGE[a.access].label}</Badge>
-                          </>
-                        )}
-                      </td>
-                      <td>
-                        {DOOR_LABEL[d.kind] ?? d.kind}
-                        <div className="small muted">
-                          {d.label}
-                          {d.authentik_slug && d.authentik_slug !== d.label ? ` · ${d.authentik_slug}` : ""}
-                        </div>
-                      </td>
-                      <td>
-                        {who(d)}
-                        {d.kind !== "open" && d.kind !== "access_list" && d.members.length > 0 && (
-                          <div className="small muted">{d.members.join(", ")}</div>
-                        )}
-                        {d.uncertain && d.note && <div className="small muted">{d.note}</div>}
-                      </td>
-                    </tr>
-                  )),
-                )}
-              </tbody>
-            </table>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App</th>
+                    <th>{t("authentikUi.access.door")}</th>
+                    <th>{t("authentikUi.access.who")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {apps.flatMap((a) =>
+                    a.doors.map((d, i) => (
+                      <tr key={`${a.application_id}-${i}`}>
+                        <td>
+                          {i === 0 && (
+                            <>
+                              <Link to={`/catalog/${orgId}/${a.application_id}`}>{a.name}</Link>{" "}
+                              <Badge tone={ACCESS_BADGE[a.access].tone}>{ACCESS_BADGE[a.access].label}</Badge>
+                            </>
+                          )}
+                        </td>
+                        <td>
+                          {DOOR_LABEL[d.kind] ?? d.kind}
+                          <div className="small muted">
+                            {d.label}
+                            {d.authentik_slug && d.authentik_slug !== d.label ? ` · ${d.authentik_slug}` : ""}
+                          </div>
+                        </td>
+                        <td>
+                          {who(d)}
+                          {d.kind !== "open" && d.kind !== "access_list" && d.members.length > 0 && (
+                            <div className="small muted">{d.members.join(", ")}</div>
+                          )}
+                          {d.uncertain && d.note && <div className="small muted">{d.note}</div>}
+                        </td>
+                      </tr>
+                    )),
+                  )}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
       )}

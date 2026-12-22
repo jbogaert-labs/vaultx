@@ -78,6 +78,9 @@ export function VerloopPage() {
   const d = data.data;
   const rows = d?.items ?? [];
   const soon = rows.filter((r) => r.status === "verlopen" || r.status === "dringend").length;
+  // With the vault locked its items have no name yet: one line for all of them instead of a row each.
+  const lockedItems = names ? [] : rows.filter((r) => r.kind === "kluisitem");
+  const shown = lockedItems.length > 0 ? rows.filter((r) => r.kind !== "kluisitem") : rows;
 
   return (
     <>
@@ -127,61 +130,81 @@ export function VerloopPage() {
           {rows.length === 0 ? (
             <Empty>{t("ui.verloop.nothingThatExpires")}</Empty>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>{t("ui.verloop.expires")}</th>
-                  <th>{t("ui.verloop.what")}</th>
-                  <th>Status</th>
-                  <th>{t("ui.verloop.explanation")}</th>
-                  <th>
-                    <span className="sr-only">{t("ui.verloop.actions")}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const st = statusOf(r);
-                  const name =
-                    r.kind === "kluisitem"
-                      ? (r.cipher_id && names?.get(r.cipher_id)) || t("ui.verloop.vaultLocked")
-                      : r.name;
-                  return (
-                    <tr key={r.key}>
-                      <td>{when(r)}</td>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("ui.verloop.expires")}</th>
+                    <th>{t("ui.verloop.what")}</th>
+                    <th>Status</th>
+                    <th>{t("ui.verloop.explanation")}</th>
+                    <th>
+                      <span className="sr-only">{t("ui.verloop.actions")}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lockedItems.length > 0 && (
+                    <tr>
+                      <td>{when(lockedItems[0])}</td>
                       <td>
-                        <div>{r.label}</div>
-                        {name && <div className="small">{name}</div>}
-                        {r.kind === "kluisitem" && (
-                          <div className="small muted">{r.source === "kaart" ? t("ui.verloop.expiryDateOfTheCard") : expiryFieldName()}</div>
-                        )}
+                        <div>{t("ui.verloop.lockedVaultItems", { count: lockedItems.length })}</div>
+                        <div className="small muted">{t("ui.verloop.vaultLocked")}</div>
                       </td>
                       <td>
-                        <Badge tone={st.tone}>{st.label}</Badge>
-                        {!r.reminders && r.expires_at && (
-                          <div className="small muted">
-                            {r.reminders_by === "clusterforge" ? t("ui.verloop.reportedByClusterforge") : t("ui.verloop.noReminders")}
-                          </div>
-                        )}
+                        <Badge tone={statusOf(lockedItems[0]).tone}>{statusOf(lockedItems[0]).label}</Badge>
                       </td>
-                      <td className="small">{r.kind === "kluisitem" ? t("ui.verloop.anItemInYourVault") : r.detail}</td>
+                      <td className="small">{t("ui.verloop.lockedVaultItemsHint")}</td>
                       <td>
-                        {r.link !== "/verloop" && (
-                          <Link className="btn btn-ghost" to={r.link}>
-                            {t("ui.verloop.open")}
-                          </Link>
-                        )}
-                        {r.kind === "kluisitem" && (
-                          <Link className="btn btn-ghost" to="/vault">
-                            {t("ui.verloop.myVault")}
-                          </Link>
-                        )}
+                        <Link className="btn btn-ghost" to="/vault">
+                          {t("ui.verloop.myVault")}
+                        </Link>
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  )}
+                  {shown.map((r) => {
+                    const st = statusOf(r);
+                    const name =
+                      r.kind === "kluisitem"
+                        ? (r.cipher_id && names?.get(r.cipher_id)) || t("ui.verloop.vaultLocked")
+                        : r.name;
+                    return (
+                      <tr key={r.key}>
+                        <td>{when(r)}</td>
+                        <td>
+                          <div>{r.label}</div>
+                          {name && <div className="small">{name}</div>}
+                          {r.kind === "kluisitem" && (
+                            <div className="small muted">{r.source === "kaart" ? t("ui.verloop.expiryDateOfTheCard") : expiryFieldName()}</div>
+                          )}
+                        </td>
+                        <td>
+                          <Badge tone={st.tone}>{st.label}</Badge>
+                          {!r.reminders && r.expires_at && (
+                            <div className="small muted">
+                              {r.reminders_by === "clusterforge" ? t("ui.verloop.reportedByClusterforge") : t("ui.verloop.noReminders")}
+                            </div>
+                          )}
+                        </td>
+                        <td className="small">{r.kind === "kluisitem" ? t("ui.verloop.anItemInYourVault") : r.detail}</td>
+                        <td>
+                          {r.link !== "/verloop" && (
+                            <Link className="btn btn-ghost" to={r.link}>
+                              {t("ui.verloop.open")}
+                            </Link>
+                          )}
+                          {r.kind === "kluisitem" && (
+                            <Link className="btn btn-ghost" to="/vault">
+                              {t("ui.verloop.myVault")}
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </Card>
       )}

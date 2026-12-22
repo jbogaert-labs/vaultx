@@ -1,11 +1,11 @@
 import { type ComponentType, lazy, useEffect } from "react";
-import { Navigate, Outlet, createBrowserRouter } from "react-router";
+import { Link, Navigate, Outlet, createBrowserRouter } from "react-router";
 import { ApiError, loginUrl } from "./api/client";
 import { useMe } from "./api/hooks";
 import { Layout } from "./components/Layout";
 import { SsoTabsLayout } from "./components/ssoTabs";
 import { ErrorBox, Loading } from "./components/ui";
-import { loadNamespaces, t } from "./i18n";
+import { loadNamespaces, t, useT } from "./i18n";
 import { DashboardPage } from "./pages/Dashboard";
 import { LoginPage } from "./pages/Login";
 
@@ -103,6 +103,19 @@ if (window.location.pathname === "/" && window.location.hash.startsWith("#/send/
   window.history.replaceState(null, "", "/send" + window.location.hash);
 }
 
+function NotFoundPage() {
+  const t = useT();
+  return (
+    <div className="card">
+      <h1>{t("shell.notFound.title")}</h1>
+      <p className="muted">{t("shell.notFound.text")}</p>
+      <p>
+        <Link to="/">{t("shell.notFound.home")}</Link>
+      </p>
+    </div>
+  );
+}
+
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   // Een onbekende Authentik-identiteit: koppelen aan je account of bewust een nieuw account.
@@ -167,6 +180,8 @@ export const router = createBrowserRouter([
           { path: "sso-beheer", element: <Navigate to="/sso" replace /> },
           { path: "toegang", element: <AccessPage /> },
           { path: "mijn-apps", element: <MyAppsPage /> },
+          // Any other address: a page that says so, with the menu still there.
+          { path: "*", element: <NotFoundPage /> },
         ],
       },
     ],

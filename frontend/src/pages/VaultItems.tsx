@@ -678,7 +678,14 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   if (sync.isLoading) return <Loading />;
   if (!sync.data) return <ErrorBox error={sync.error} />;
 
-  const nav = (f: Filter, label: ReactNode, count?: number) => (
+  // The same choices as one list, for a phone (the side menu is hidden there).
+  const choices: { key: string; f: Filter; label: string }[] = [];
+  const nav = (f: Filter, label: ReactNode, count?: number, plain?: string) => {
+    const text = plain ?? (typeof label === "string" ? label : "");
+    choices.push({ key: JSON.stringify(f), f, label: count === undefined ? text : `${text} (${count})` });
+    return navButton(f, label, count);
+  };
+  const navButton = (f: Filter, label: ReactNode, count?: number) => (
     <button
       key={JSON.stringify(f)}
       className={sameFilter(filter, f) ? "active" : undefined}
@@ -756,6 +763,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                         {c.readOnly && !o.manager && <span className="muted small">{" "}{t("items.vaultBrowser.readOnly")}</span>}
                       </>,
                       counts.org(o.id, c.id),
+                      `${o.name} / ${c.name}`,
                     )}
                   </div>
                 ))}
@@ -781,6 +789,25 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         <div className="wv-nav">
           {(counts.archive > 0 || filter.kind === "archive") && nav({ kind: "archive" }, t("items.vaultBrowser.archive"), counts.archive)}
           {nav({ kind: "trash" }, t("items.vaultBrowser.trash"), counts.trash)}
+        </div>
+        <div className="wv-picker">
+          <select
+            aria-label={t("items.vaultBrowser.show")}
+            value={JSON.stringify(filter)}
+            onChange={(e) => {
+              const hit = choices.find((c) => c.key === e.target.value);
+              if (!hit) return;
+              setFilter(hit.f);
+              setSelectedId(null);
+              setPicked(new Set());
+            }}
+          >
+            {choices.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="wv-side-foot">
           <button className="btn btn-ghost" onClick={() => void refresh()} disabled={sync.isFetching}>

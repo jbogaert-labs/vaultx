@@ -326,7 +326,8 @@
     "todo": " (nog te doen)",
     "more": "Meer uitleg:",
     "guide": "de handleiding Aan de slag",
-    "done": " (klaar)"
+    "done": " (klaar)",
+    "showSteps": "Stappen tonen"
   },
   "logoutEverywhereCard": {
     "title": "Overal afmelden",

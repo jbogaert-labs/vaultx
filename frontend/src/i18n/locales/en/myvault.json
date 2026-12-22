@@ -326,7 +326,8 @@
     "todo": " (still to do)",
     "more": "More explanation:",
     "guide": "the getting started guide",
-    "done": " (done)"
+    "done": " (done)",
+    "showSteps": "Show the steps"
   },
   "logoutEverywhereCard": {
     "title": "Sign out everywhere",
