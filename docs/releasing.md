@@ -21,7 +21,7 @@ The owner publishes the release in GitHub's web interface; no workflow creates o
 5. **Images and docs**: `.github/workflows/release.yml` checks that the tag equals `__version__`,
    builds `ghcr.io/jbogaert-labs/vaultx-backend` and `-web` (amd64 and arm64; tags `v0.9.0`, `0.9.0`,
    `0.9` and `latest`, with a provenance attestation) and puts the documentation site on GitHub
-   Pages (the shared workflow *public-release.yml*).
+   Pages. If a job fails, *Re-run failed jobs* on that run is enough; the jobs that passed are left alone.
 
 Once in the repository: the GHCR packages set to *Public* (Packages > package settings), otherwise
 `docker pull` needs a login; Pages with source *GitHub Actions*, and in the environment
@@ -89,8 +89,7 @@ CI runs the script too (without the GIF), so it doesn't break silently.
 
 `docs/` with `mkdocs.yml` in the root: English `page.md`, Dutch `page.nl.md`, theme material and
 `mkdocs-static-i18n`. Only the pages in `exclude_docs` (with `!`) and the install scripts go on the
-site; the other guides in `docs/` stay in the repository. The release workflow builds the site with
-the shared workflow *public-release.yml* and puts it on GitHub Pages
+site; the other guides in `docs/` stay in the repository. The release workflow builds the site and puts it on GitHub Pages
 (https://docs.jbogaert.be/vaultx/). A change to the site or the install scripts is therefore only
 online after the next release. This repository only has a build check (`mkdocs build --strict`) in
 the workflow *Docs site*. Locally: `pip install -r docs/requirements.txt && mkdocs serve`.
