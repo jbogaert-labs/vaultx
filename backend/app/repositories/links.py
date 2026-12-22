@@ -19,6 +19,7 @@ from sqlalchemy.orm import undefer
 
 from app.models import Link, LinkArchive, LinkCheck, LinkCollection, LinkHighlight, LinkTag, link_tag_map
 from app.repositories.base import Repository
+from app.repositories.search import contains
 
 # Backlog 206: zoeken in de tekst van een pagina met PostgreSQL full-text (migratie 0068: GIN-index
 # ix_links_text_fts en de functie vaultx_links_with_text). Configuratie "simple": geen stamwoorden en
@@ -112,10 +113,6 @@ class LinkTagRepository(Repository[LinkTag]):
             .where(link_tag_map.c.tag_id == tag_id)
         )
         return list(rows)
-
-
-def _like(q: str) -> str:
-    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
 def _lexeme(word: str) -> str:
@@ -292,7 +289,7 @@ class LinkRepository(Repository[Link]):
                 )
             )
         for word in (q or "").split():
-            pattern = _like(word)
+            pattern = contains(word)
             where = [
                 Link.name.ilike(pattern),
                 Link.url.ilike(pattern),

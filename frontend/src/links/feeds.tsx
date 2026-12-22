@@ -11,7 +11,7 @@ import { formatDate, relative } from "../format";
 import { t } from "../i18n";
 
 const FEEDS = "/api/v1/links/feeds";
-const MAX_OPML = 1024 * 1024;
+const MAX_OPML = 800 * 1000;
 
 export interface OpmlResult {
   added: number;

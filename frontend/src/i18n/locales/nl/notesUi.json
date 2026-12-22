@@ -471,7 +471,8 @@
     "italic": "Cursief (Ctrl+I)",
     "bold": "Vet (Ctrl+B)",
     "tasks": "Taken",
-    "tasksInbox": "Taken"
+    "tasksInbox": "Taken",
+    "bookmarksHeading": "Bladwijzers"
   },
   "obsidianDialog": {
     "actions": "Acties",

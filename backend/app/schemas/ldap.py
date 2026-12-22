@@ -51,7 +51,7 @@ class LdapStateOut(BaseModel):
 class LdapIn(BaseModel):
     base_dn: str = Field(min_length=3, max_length=255)
     access: str = Field("organization", pattern=ACCESS_PATTERN)
-    ldap_url: str | None = Field(None, max_length=2048, description="ldap://host:389 of ldaps://host:636")
+    ldap_url: str | None = Field(None, max_length=2048, description="ldap://host:389 or ldaps://host:636")
     verify_tls: bool = True
     service_connection: str | None = Field(None, max_length=64, description="Empty = roll out yourself")
 

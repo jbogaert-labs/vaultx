@@ -29,12 +29,16 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
 from app.core.build import ROOT
 from app.core.config import Settings
 from app.core.errors import InvalidOperationError
 from app.core.i18n import _
+from app.models import VaultxReleaseCheck
 
 TIMEOUT = 5.0
 CACHE = timedelta(hours=1)
@@ -263,6 +267,22 @@ async def releases(
     result = await _fetch(r, settings.updates_branch, now, out)
     _cache[r] = (now, result)
     return result
+
+
+async def last_check(db: AsyncSession, settings: Settings) -> dict[str, Any] | None:
+    """Het laatste antwoord, ook als een andere node het vroeg. Na een update klopt de vergelijking niet
+    meer: dan is het weer *niet gecontroleerd*."""
+    row = await db.get(VaultxReleaseCheck, repo(settings) or "")
+    return row.result if row is not None and row.result.get("running") == __version__ else None
+
+
+async def remember_check(db: AsyncSession, result: dict[str, Any]) -> None:
+    if not result.get("repo") or result.get("cached"):
+        return
+    values = {"checked_at": result["checked_at"], "result": jsonable_encoder(result)}
+    stmt = insert(VaultxReleaseCheck).values(repo=result["repo"], **values)
+    await db.execute(stmt.on_conflict_do_update(index_elements=["repo"], set_=values))
+    await db.commit()
 
 
 async def _commit(client: httpx.AsyncClient, r: str, ref: str) -> str | None:

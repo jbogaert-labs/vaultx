@@ -45,7 +45,7 @@ import httpx
 
 from app.core.config import Settings
 from app.core.errors import InvalidOperationError, NotFoundError, UpstreamError
-from app.core.i18n import _
+from app.core.i18n import _, and_join
 from app.services import job_runs
 
 log = logging.getLogger(__name__)
@@ -456,7 +456,7 @@ async def connect(host: str, port: int, user: str, login: SshLogin | str, host_k
         auth += ("publickey",)
     if login.password:
         auth += ("password", "keyboard-interactive")
-    what = " en ".join(x for x in ("sleutel" if keys else "", _("password") if login.password else "") if x)
+    what = and_join(x for x in (_("key") if keys else "", _("password") if login.password else "") if x)
     known = asyncssh.import_known_hosts(f"[{host}]:{port} {host_key}\n{host} {host_key}\n")
     try:
         conn = await asyncssh.connect(
@@ -708,7 +708,7 @@ async def rollout(
         web = await check_web(plugin, target.web_url)
         log.add(
             _("Check: normal login ")
-            + ("aanwezig" if web["local_login"] else _("NOT found"))
+            + (_("present") if web["local_login"] else _("NOT found"))
             + _(", SSO button ")
             + (_("redirects to Authentik") if web["sso_redirect"] else _("doesn't work yet"))
             + (f" ({web['error']})" if web.get("error") else "")
@@ -792,7 +792,7 @@ def _apply_extern_check(target: Any, plugin: PluginDef, web: dict[str, Any]) -> 
         providers = ", ".join(web.get("providers") or []) or _("none")
         log.add(
             _("Check: local login ")
-            + ("aanwezig" if web.get("local_login") else _("NOT found"))
+            + (_("present") if web.get("local_login") else _("NOT found"))
             + (f" (providers: {providers})" if "providers" in web else "")
         )
         log.add(_("Check: {value}", value=web.get("sso_detail") or _("SSO unknown")))
@@ -912,7 +912,7 @@ async def inspect(
         web = await check(target, plugin)
         log.add(
             _("Check: normal login ")
-            + ("aanwezig" if web.get("local_login") else _("NOT found"))
+            + (_("present") if web.get("local_login") else _("NOT found"))
             + _(", SSO button ")
             + (_("redirects to Authentik") if web.get("sso_redirect") else _("doesn't work"))
             + (f" ({web['error']})" if web.get("error") else "")

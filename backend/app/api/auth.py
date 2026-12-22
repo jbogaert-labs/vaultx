@@ -424,7 +424,9 @@ async def _link_current(
     target = safe_next(next)
     # "eigen": je meldde bij Authentik aan met het account dat al bij dit VaultX-account hoort.
     flag = "1" if added is not None else "eigen"
-    resp = RedirectResponse(target + ("&" if "?" in target else "?") + f"gekoppeld={flag}", status_code=303)
+    path, hash_, fragment = target.partition("#")
+    path += ("&" if "?" in path else "?") + f"gekoppeld={flag}"  # vóór het #-deel, anders ziet niemand het
+    resp = RedirectResponse(path + hash_ + fragment, status_code=303)
     drop_flow_cookie(resp, STATE_COOKIE)
     return resp
 
@@ -913,7 +915,7 @@ async def password_second_step(
 
 
 class LdapLogin(BaseModel):
-    login: str = Field(min_length=1, max_length=320, description="Gebruikersnaam (of e-mail) in Authentik")
+    login: str = Field(min_length=1, max_length=320, description="Username (or email) in Authentik")
     password: str = Field(min_length=1, max_length=MAX_PASSWORD_LENGTH)
     code: str | None = Field(
         default=None, max_length=16, description="MFA code from Authentik, if you use one"

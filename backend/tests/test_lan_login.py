@@ -7,7 +7,6 @@ import pytest
 
 from app.core.config import get_settings
 from app.core.network import lan_host
-from app.services.ldap_login import ATTEMPTS
 from tests.test_ldap_login import _ldap, _ready
 from tests.test_password_login import PW, create, pw_login
 
@@ -21,7 +20,6 @@ def _public(admin, monkeypatch):
     # Na het aanmelden van admin (dat loopt via het testadres): VaultX staat nu op een domeinnaam.
     monkeypatch.setattr(get_settings(), "public_url", OUTSIDE)
     monkeypatch.setattr(get_settings(), "password_login_lan_only", True)
-    ATTEMPTS.reset()
 
 
 def test_lan_host():

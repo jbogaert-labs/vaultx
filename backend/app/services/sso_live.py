@@ -341,7 +341,8 @@ async def _run_checks(
             )
     if app.provider_pk is not None and app.groups_known and not app.groups:
         add("let_op", "no_group", _("No group linked: everyone with an Authentik account may enter"))
-    target = app.launch_url or (f"https://{app.external_host}" if app.external_host else None)
+    host = app.external_host or ""  # Authentik bewaart hem met http(s):// ervoor
+    target = app.launch_url or (host if "://" in host else f"https://{host}" if host else None)
     if not target and app.redirect_uris:
         target = _origin(app.redirect_uris[0])
     if target and host_of(target):
@@ -473,8 +474,8 @@ async def plan_change(
             steps.append(
                 _(
                     "Address of the app: {value} → {value2}",
-                    value=app.launch_url or "(leeg)",
-                    value2=new or "(leeg)",
+                    value=app.launch_url or _("(empty)"),
+                    value2=new or _("(empty)"),
                 )
             )
             actions.append(("launch_url", new))
@@ -498,8 +499,8 @@ async def plan_change(
             gone = [u for u in app.redirect_uris if u not in new_list]
             added = [u for u in new_list if u not in app.redirect_uris]
             steps.append(
-                "Redirect URI's: "
-                + ", ".join([*(f"+ {u}" for u in added), *(f"- {u}" for u in gone)] or ["volgorde"])
+                _("Redirect URIs: ")
+                + ", ".join([*(f"+ {u}" for u in added), *(f"- {u}" for u in gone)] or [_("order")])
             )
             actions.append(("redirect_uris", new_list))
     if change.external_host is not None:

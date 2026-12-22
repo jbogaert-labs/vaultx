@@ -32,6 +32,7 @@ from app.core.security import (
     verify_master_password,
 )
 from app.models import (
+    BrowserProfileVersion,
     UserSession,
     VaultAccount,
     VaultCipher,
@@ -829,6 +830,10 @@ class VaultService:
         await publish(self.db, p.user.id, PushType.LOG_OUT)
         await WebAuthnCredentialRepository(self.db).delete_all(account.user_id, SCOPE_VAULT)
         await WebAuthnCredentialRepository(self.db).delete_all(account.user_id, SCOPE_UNLOCK)
+        # Het profiel van de Invuller is versleuteld met dezelfde sleutel: daarna leest niemand het nog.
+        await self.db.execute(
+            delete(BrowserProfileVersion).where(BrowserProfileVersion.user_id == account.user_id)
+        )
         await self.accounts.delete(account)
         await self.audit.record(
             "vault.reset",
@@ -1137,15 +1142,18 @@ class VaultService:
     async def update_cipher_partial(
         self, c: VaultCaller, cipher_id: UUID, *, folder_id: UUID | None, favorite: bool
     ) -> VaultCipher:
+        # Eerst het slot op het account, zoals elke andere wijziging: andersom kunnen twee wijzigingen van
+        # hetzelfde item op elkaar wachten.
+        now = await self._touch(c)
         cipher = await self.get_cipher(c, cipher_id)
         cipher.folder_id = await self._folder_id(c, folder_id)
         cipher.favorite = favorite
-        cipher.revision_date = await self._touch(c)
+        cipher.revision_date = now
         await self.push(c, PushType.SYNC_CIPHER_UPDATE, cipher.id, cipher.revision_date)
         await self.db.commit()
         return cipher
 
-    async def trash_ciphers(self, c: VaultCaller, cipher_ids: list[UUID]) -> None:
+    async def trash_ciphers(self, c: VaultCaller, cipher_ids: list[UUID], *, commit: bool = True) -> None:
         ciphers = await self.ciphers.owned_many(c.account.user_id, cipher_ids)
         if not ciphers:
             raise NotFoundError(_("Item not found"))
@@ -1156,9 +1164,12 @@ class VaultService:
                 cipher.revision_date = now
                 await self._record(c, "vault.item.trash", "vault_item", cipher.id)
         await self._push_many(c, ciphers, PushType.SYNC_CIPHER_UPDATE, now)
-        await self.db.commit()
+        if commit:
+            await self.db.commit()
 
-    async def restore_ciphers(self, c: VaultCaller, cipher_ids: list[UUID]) -> list[VaultCipher]:
+    async def restore_ciphers(
+        self, c: VaultCaller, cipher_ids: list[UUID], *, commit: bool = True
+    ) -> list[VaultCipher]:
         ciphers = await self.ciphers.owned_many(c.account.user_id, cipher_ids)
         if not ciphers:
             raise NotFoundError(_("Item not found"))
@@ -1169,7 +1180,8 @@ class VaultService:
                 cipher.revision_date = now
                 await self._record(c, "vault.item.restore", "vault_item", cipher.id)
         await self._push_many(c, ciphers, PushType.SYNC_CIPHER_UPDATE, now)
-        await self.db.commit()
+        if commit:
+            await self.db.commit()
         return ciphers
 
     async def set_archived(
@@ -1227,7 +1239,7 @@ class VaultService:
         await self.db.commit()
         return own + shared
 
-    async def delete_ciphers(self, c: VaultCaller, cipher_ids: list[UUID]) -> None:
+    async def delete_ciphers(self, c: VaultCaller, cipher_ids: list[UUID], *, commit: bool = True) -> None:
         ciphers = await self.ciphers.owned_many(c.account.user_id, cipher_ids)
         if not ciphers:
             raise NotFoundError(_("Item not found"))
@@ -1237,7 +1249,8 @@ class VaultService:
             version = await self._keep_version(c, cipher, "delete")
             await self._record(c, "vault.item.delete", "vault_item", cipher.id, versie=version.id)
             await self.ciphers.delete(cipher)
-        await self.db.commit()
+        if commit:
+            await self.db.commit()
 
     async def move_ciphers(self, c: VaultCaller, cipher_ids: list[UUID], folder_id: UUID | None) -> None:
         folder_id = await self._folder_id(c, folder_id)
@@ -1265,9 +1278,10 @@ class VaultService:
         return folder
 
     async def update_folder(self, c: VaultCaller, folder_id: UUID, name: str) -> VaultFolder:
+        now = await self._touch(c)  # eerst het account, zie update_cipher_partial
         folder = await self.get_folder(c, folder_id)
         folder.name = name
-        folder.revision_date = await self._touch(c)
+        folder.revision_date = now
         await self._record(c, "vault.folder.update", "vault_folder", folder.id)
         await self.push(c, PushType.SYNC_FOLDER_UPDATE, folder.id, folder.revision_date)
         await self.db.commit()

@@ -173,6 +173,13 @@ class LdapMfaService:
                 previous = str(
                     (await client.ldap_provider(setup.provider_pk)).get("authorization_flow") or ""
                 )
+                if setup.mfa_objects:
+                    # Bij het versoepelen bleef er iets staan: eerst dat weg, anders botst de nieuwe flow.
+                    left = await self._cleanup(client, setup.mfa_objects)
+                    if left:
+                        raise AuthentikError("; ".join(left)[:500])
+                    setup.mfa_objects = None
+                    setup.cleanup_error = None
                 try:
                     flow_pk = await self._build(client, slug, org.name, made)
                     await client.set_ldap_provider_flow(setup.provider_pk, flow_pk)
@@ -303,7 +310,8 @@ class LdapMfaService:
             raise UpstreamError(exc.message) from exc
         setup.mfa_flow_pk = None
         setup.mfa_previous_flow_pk = None
-        setup.mfa_objects = None
+        # Wat niet weg wilde, blijft onthouden: de volgende keer verplichten ruimt het eerst op.
+        setup.mfa_objects = setup.mfa_objects if errors else None
         if errors:
             setup.cleanup_error = "; ".join(errors)[:2000]
         await self.audit.record(

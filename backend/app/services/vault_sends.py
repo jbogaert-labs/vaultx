@@ -38,7 +38,7 @@ from uuid import UUID, uuid4
 from joserfc import jwt
 from joserfc.errors import JoseError
 from joserfc.jwk import OctKey
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import undefer
 
@@ -47,7 +47,7 @@ from app.core.context import RequestMeta
 from app.core.errors import InvalidOperationError, NotFoundError
 from app.core.i18n import _
 from app.core.security import derive_key
-from app.models import VaultAccount, VaultAttachment, VaultSend
+from app.models import VaultAccount, VaultSend
 from app.repositories import VaultAccountRepository
 from app.services.audit import AuditService
 from app.services.notes import check_enc_file, check_enc_name
@@ -55,6 +55,7 @@ from app.services.principal import Actor
 from app.services.vault import next_revision
 from app.services.vault_auth import IdentityError, VaultAuthError, VaultCaller
 from app.services.vault_push import PushType, publish
+from app.services.vault_storage import storage_used
 
 TEXT = 0
 FILE = 1
@@ -424,16 +425,6 @@ class SendService:
         await self.db.commit()
         return send
 
-    async def _usage(self, user_id: UUID) -> int:
-        """Bijlagen en bestanden via Send samen: één quotum, zoals de grens die je al kent."""
-        attachments = await self.db.scalar(
-            select(func.coalesce(func.sum(VaultAttachment.size), 0)).where(VaultAttachment.user_id == user_id)
-        )
-        sends = await self.db.scalar(
-            select(func.coalesce(func.sum(VaultSend.file_size), 0)).where(VaultSend.user_id == user_id)
-        )
-        return int(attachments or 0) + int(sends or 0)
-
     async def create_file(self, c: VaultCaller, body: SendInput) -> VaultSend:
         """Bestand-Send aankondigen; de inhoud volgt met :meth:`upload`."""
         if body.type != FILE:
@@ -442,7 +433,7 @@ class SendService:
         now = await self._touch(c)  # lockt het account: quotum en revisie in één keer
         await self.purge(c.account.user_id)
         quota = self.settings.vault_attachment_storage_mb * 1024 * 1024
-        if await self._usage(c.account.user_id) + (body.file_length or 0) > quota:
+        if await storage_used(self.db, c.account.user_id) + (body.file_length or 0) > quota:
             raise InvalidOperationError(
                 _("Your storage for attachments and files is full; delete other attachments or Sends first")
             )

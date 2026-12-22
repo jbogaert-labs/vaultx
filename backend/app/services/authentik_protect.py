@@ -20,7 +20,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
-from app.core.i18n import N_, _
+from app.core.i18n import N_, _, and_join
 from app.services.authentik_client import AuthentikClient, AuthentikError
 from app.services.authentik_icons import IconFor, set_icon_best_effort
 from app.services.npm_protect import Check
@@ -871,7 +871,7 @@ class AccessChanger:
                 parts.append(_("no binding for {value}", value=", ".join(missing)))
             if left:
                 parts.append(_("still a binding for {value}", value=", ".join(left)))
-            return _("After the change it doesn't match in Authentik: {value}.", value=" en ".join(parts))
+            return _("After the change it doesn't match in Authentik: {value}.", value=and_join(parts))
         return None
 
     async def _undo(

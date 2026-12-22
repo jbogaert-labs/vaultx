@@ -61,7 +61,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import __version__
 from app.core.config import Settings
 from app.core.deadline import TestTimeout, within
-from app.core.i18n import N_, _, current_locale
+from app.core.i18n import N_, _, and_join, current_locale
 from app.core.security import open_secret
 from app.models import AuditChainCheck, AuditLog, LdapSetup, NpmConnection, Organization, User
 from app.services import live_sync, oidc_provider, proxy_check
@@ -1641,7 +1641,7 @@ def clock_advice(names: list[str], every_node: bool) -> str:
             "All nodes are off by the same amount: the clock of the database server itself is "
             "probably wrong. Check there whether the time is synchronized"
         )
-    which = " en ".join(names)
+    which = and_join(names)
     return _(
         (
             "Turn on time synchronization for {which}: in an LXC container the clock comes from the "
@@ -1971,7 +1971,7 @@ async def _jobs(db: AsyncSession, settings: Settings, now: datetime | None = Non
                             "so, restart cf-vaultx.service on that node. {log_hint}"
                         ),
                         label=label,
-                        value=" en ".join(stuck),
+                        value=and_join(stuck),
                         log_hint=log_hint,
                     ),
                 )

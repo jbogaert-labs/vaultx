@@ -415,11 +415,7 @@ class LdapOutpostService:
                 provider_name=plan.provider_name,
                 slug=plan.slug,
             )
-            + (
-                ", ".join(f"'{g['name']}'" for g in plan.groups)
-                if plan.groups
-                else _("for all Authentik users")
-            )
+            + (", ".join(f"'{g['name']}'" for g in plan.groups) if plan.groups else _("all Authentik users"))
             + _(" and the bind account."),
             _(
                 (
@@ -743,7 +739,7 @@ class LdapOutpostService:
             )
         user = (username or "").strip() or None
         key = [f"{org_id}:{user.lower()}"] if user else []
-        if key and LDAP_TEST.blocked(key, LDAP_TEST_LIMIT, LDAP_TEST_WINDOW):
+        if key and await LDAP_TEST.blocked(self.db, key, LDAP_TEST_LIMIT, LDAP_TEST_WINDOW):
             raise TooManyAttemptsError(
                 _("Too many wrong passwords for {user}. Try again in a quarter of an hour.", user=user)
             )
@@ -768,9 +764,9 @@ class LdapOutpostService:
             # De knop laadt nooit eindeloos: na 10 s een duidelijke fout.
             result = LdapResult(ok=False, message=exc.message)
         if key and result.user_ok is False:
-            LDAP_TEST.fail(key)
+            await LDAP_TEST.fail(self.db, key)
         elif key and result.user_ok:
-            LDAP_TEST.clear(key)
+            await LDAP_TEST.clear(self.db, key)
         setup = await self._get(p, org_id, "test")
         setup.last_test_at = datetime.now(UTC)
         setup.last_test_ok = result.ok

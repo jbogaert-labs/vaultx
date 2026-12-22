@@ -416,7 +416,7 @@ class IntegrationService:
                     "label": fd.label,
                     "kind": fd.kind,
                     "help": fd.help,
-                    "env_name": " of ".join(names),
+                    "env_name": _(" or ").join(names),
                     "source": ("onleesbaar" if fd.key in _unreadable else "vaultx")
                     if row
                     else ("env" if env_set or fd.kind in ("bool", "choice") else "leeg"),

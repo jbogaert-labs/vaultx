@@ -26,7 +26,7 @@ router = APIRouter(prefix="/browser-extensions", tags=["browser-extensions"])
 
 
 class XpiIn(BaseModel):
-    data_b64: str = Field(min_length=4, max_length=7_200_000)
+    data_b64: str = Field(min_length=4, max_length=960_000)
 
 
 @router.get("", summary="Signed Firefox version (if an administrator uploaded one)")

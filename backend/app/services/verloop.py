@@ -39,7 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import plugins
 from app.core.config import Settings
-from app.core.i18n import N_, _, _n
+from app.core.i18n import N_, _, _n, current_locale
 from app.models import ApiKey, DiscoveredHost, ExpiryReminder, User, VaultCipher, VaultExpiryMark
 from app.services import job_runs, ntfy
 from app.services.authentik_client import AuthentikClient, AuthentikError
@@ -384,7 +384,8 @@ async def _authentik(
 ) -> None:
     if not (plugins.is_enabled("authentik", settings) and settings.authentik_api_enabled):
         return
-    cached = _authentik_cache.get("data")
+    # Per taal: de uitleg bij elke rij is al vertaald.
+    cached = _authentik_cache.get(current_locale())
     if not refresh and cached and time.monotonic() - cached[0] < AUTHENTIK_TTL:
         items, notes = cached[1], cached[2]
     else:
@@ -395,7 +396,7 @@ async def _authentik(
         except AuthentikError as exc:
             out.errors.append(f"Authentik: {exc.message}")
             return
-        _authentik_cache["data"] = (time.monotonic(), items, notes)
+        _authentik_cache[current_locale()] = (time.monotonic(), items, notes)
     out.items += items
     out.errors += [f"Authentik: {n}" for n in notes]
     out.read.update({"authentik-certificaat", "authentik-token"})

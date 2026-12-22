@@ -33,7 +33,8 @@ from app.models import BrowserExtensionPackage
 FIREFOX_ID = "vaultx-invuller@vaultx.local"
 UPDATES_PATH = "/api/v1/browser-extensions/updates.json"
 XPI_PATH = "/api/v1/browser-extensions/firefox.xpi"
-MAX_BYTES = 5 * 1024 * 1024
+# Als base64 in JSON blijft dit onder de 1 MB per verzoek die nginx toelaat (het pakket is ongeveer 350 kB).
+MAX_BYTES = 700 * 1024
 VERSION = re.compile(r"^\d{1,4}\.\d{1,4}\.\d{1,4}$")
 SIGNATURES = ("META-INF/mozilla.rsa", "META-INF/cose.sig")
 

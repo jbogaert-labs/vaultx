@@ -31,7 +31,13 @@ from app.services.notes import ENC_FILE_HEADER, NotesService, StaleNoteError
 from app.services.principal import Principal
 from app.services.vault_auth import VaultAuthError, VaultAuthService, VaultCaller, note_client_version
 
-router = APIRouter(prefix="/me/notes", tags=["notes"])
+
+def _vault_on(settings: SettingsDep) -> None:
+    if not settings.vault_enabled:
+        raise NotFoundError(_("The vault is switched off on this server"))
+
+
+router = APIRouter(prefix="/me/notes", tags=["notes"], dependencies=[Depends(_vault_on)])
 
 
 async def notes_caller(
@@ -100,11 +106,6 @@ async def _note_client_version(db, caller: VaultCaller, version: str | None) -> 
 CurrentPrincipal = Annotated[Principal | VaultCaller, Depends(notes_caller)]
 
 
-def _enabled(settings: Settings) -> None:
-    if not settings.vault_enabled:
-        raise NotFoundError(_("The vault is switched off on this server"))
-
-
 # Backlog 223: een client die de lijst al heeft, stuurt de ETag mee en krijgt 304 zonder inhoud. Nooit
 # in de cache van de browser (no-store): de client bewaart zelf wat hij nodig heeft.
 @router.get(
@@ -117,7 +118,6 @@ def _enabled(settings: Settings) -> None:
 async def list_notes(
     request: Request, response: Response, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ):
-    _enabled(settings)
     svc = NotesService(db)
     tag = await svc.list_tag(p)
     if etag_matches(request, tag):
@@ -141,7 +141,6 @@ async def list_notes(
 async def note_changes(
     p: CurrentPrincipal, db: DbSession, settings: SettingsDep, since: str | None = None
 ) -> NoteChangesOut:
-    _enabled(settings)
     when: datetime | None = None
     if since:
         try:
@@ -163,7 +162,6 @@ async def note_changes(
 
 @router.post("", response_model=NoteOut, status_code=status.HTTP_201_CREATED, summary="Create note")
 async def create_note(body: NoteCreate, p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> NoteOut:
-    _enabled(settings)
     return NoteOut.model_validate(await NotesService(db).create(p, body))
 
 
@@ -176,7 +174,6 @@ async def create_note(body: NoteCreate, p: CurrentPrincipal, db: DbSession, sett
 async def import_notes(
     body: NoteImport, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> list[NoteOut]:
-    _enabled(settings)
     return [NoteOut.model_validate(n) for n in await NotesService(db).import_many(p, body.notes)]
 
 
@@ -188,7 +185,6 @@ async def import_notes(
 async def report_transfer(
     body: NoteTransferReport, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ) -> Response:
-    _enabled(settings)
     await NotesService(db).report(p, body)
     if body.event == "export":
         amount = _("{notes} notes, {attachments} attachments", notes=body.notes, attachments=body.attachments)
@@ -216,7 +212,6 @@ def _max_blob(settings: Settings) -> int:
     dependencies=[Depends(plugins.require("obsidian-sync"))],
 )
 async def sync_devices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> list[SyncDeviceOut]:
-    _enabled(settings)
     q = (
         select(VaultDevice)
         .where(
@@ -259,7 +254,6 @@ async def sync_devices(p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 async def list_files(
     request: Request, response: Response, p: CurrentPrincipal, db: DbSession, settings: SettingsDep
 ):
-    _enabled(settings)
     files, used = await NotesService(db).list_files(p)
     out = NoteFilesOut(
         files=[NoteFileOut.model_validate(f) for f in files],
@@ -293,7 +287,6 @@ async def upload_file(
     settings: SettingsDep,
     x_vaultx_file_name: str = Header(min_length=1),
 ) -> NoteFileOut:
-    _enabled(settings)
     limit = _max_blob(settings)
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > limit:
@@ -330,7 +323,6 @@ async def upload_file(
     responses={200: {"content": {"application/octet-stream": {}}}},
 )
 async def download_file(file_id: UUID, p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> Response:
-    _enabled(settings)
     f = await NotesService(db).file(p, file_id)
     # Een bijlage verandert nooit (nieuwe inhoud = nieuw id), dus de browser mag ze bijhouden.
     return Response(

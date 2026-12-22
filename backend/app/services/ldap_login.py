@@ -32,7 +32,7 @@ from app.models import LdapSetup, User
 from app.services.audit import AuditService
 from app.services.identity import IdentityService, UnknownIdentityError
 from app.services.ldap_probe import ConnectionFactory, find_username, login_bind, valid_ldap_url
-from app.services.login_attempts import Attempts
+from app.services.login_attempts import LDAP_LOGIN
 from app.services.principal import Actor
 
 WRONG = N_("Username or password is incorrect")
@@ -46,9 +46,6 @@ class LdapSource:
     bind_dn: str | None = None
     bind_password: str | None = None
     origin: str = "instellingen"
-
-
-ATTEMPTS = Attempts()
 
 
 def _first(values: Any) -> str | None:
@@ -184,16 +181,16 @@ class LdapLoginService:
         keys = [f"u:{login.lower()}"] + ([f"ip:{meta.ip_address}"] if meta.ip_address else [])
         window = self.settings.ldap_login_lockout_minutes * 60
         # Per IP iets ruimer: een gedeeld adres (NAT) blokkeert niet meteen iedereen.
-        if ATTEMPTS.blocked(keys[:1], self.settings.ldap_login_max_failed, window) or ATTEMPTS.blocked(
-            keys[1:], self.settings.ldap_login_max_failed * 4, window
-        ):
+        if await LDAP_LOGIN.blocked(
+            self.db, keys[:1], self.settings.ldap_login_max_failed, window
+        ) or await LDAP_LOGIN.blocked(self.db, keys[1:], self.settings.ldap_login_max_failed * 4, window):
             await self._deny(login, meta, _("temporarily locked after too many failed attempts"), "denied")
             raise TooManyAttemptsError(_("Too many failed attempts. Try again in a quarter of an hour."))
 
         username = login
         if "@" in login:
             if not (source.bind_dn and source.bind_password):
-                ATTEMPTS.fail(keys)
+                await LDAP_LOGIN.fail(self.db, keys)
                 await self._deny(login, meta, _("email address without bind account"))
                 raise AuthenticationError(_("Log in through LDAP with your Authentik username"))
             found = await asyncio.to_thread(
@@ -207,7 +204,7 @@ class LdapLoginService:
                 login,
             )
             if not found:
-                ATTEMPTS.fail(keys)
+                await LDAP_LOGIN.fail(self.db, keys)
                 await self._deny(login, meta, _("unknown email address"))
                 raise AuthenticationError(_(WRONG))
             username = found
@@ -222,10 +219,10 @@ class LdapLoginService:
                 _("The Authentik LDAP outpost is not reachable. Log in with your Vault-X password.")
             )
         if res.status != "ok":
-            ATTEMPTS.fail(keys)
+            await LDAP_LOGIN.fail(self.db, keys)
             await self._deny(login, meta, _("bind refused"))
             raise AuthenticationError(_(WRONG))
-        ATTEMPTS.clear(keys[:1])
+        await LDAP_LOGIN.clear(self.db, keys[:1])
         claims = claims_from_entry(res.entry or {}, self.settings.oidc_issuer, username)
         await self._link_existing(claims)
         try:

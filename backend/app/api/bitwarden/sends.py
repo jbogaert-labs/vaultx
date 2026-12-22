@@ -272,7 +272,7 @@ async def get_send(send_id: UUID, c: Caller, db: DbSession, settings: SettingsDe
     return send_json(await SendService(db, settings).get(c, send_id))
 
 
-@router.put("/sends/{send_id}", summary="Send wijzigen")
+@router.put("/sends/{send_id}", summary="Change Send")
 async def update_send(
     send_id: UUID, body: SendIn, c: Caller, db: DbSession, settings: SettingsDep
 ) -> dict[str, Any]:

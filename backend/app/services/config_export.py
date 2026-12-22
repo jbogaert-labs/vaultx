@@ -23,7 +23,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -37,6 +37,7 @@ from app.services.authentik_client import AuthentikClient, AuthentikError
 from app.services.npm import ClientFactory, default_client_factory
 from app.services.npm_client import NPMClient, NPMError
 
+STUCK_AFTER = timedelta(hours=1)
 log = logging.getLogger(__name__)
 
 AuthentikFactory = Callable[[], AuthentikClient]
@@ -234,7 +235,7 @@ class ConfigExportService:
             .scalar_subquery()
         )
         # Een export die na een uur nog op "running" staat, is blijven hangen (node herstart).
-        stuck = datetime.now(UTC) - timedelta(hours=1)
+        stuck = datetime.now(UTC) - STUCK_AFTER
         await self.db.execute(
             delete(ConfigExport).where(
                 ConfigExport.id.not_in(keep),
@@ -253,16 +254,38 @@ def _due(last: datetime | None, now_local: datetime, hour: int) -> bool:
     return last is None or last.astimezone(now_local.tzinfo).date() < now_local.date()
 
 
+def _interrupted(before: datetime):  # type: ignore[no-untyped-def]
+    return select(ConfigExport.id).where(
+        ConfigExport.trigger == "nightly",
+        ConfigExport.status == "running",
+        ConfigExport.created_at < before,
+    )
+
+
 async def claim_nightly(db: AsyncSession, settings: Settings, now: datetime | None = None) -> UUID | None:
     """Maakt de export van vandaag aan als hij er nog niet is; None als het niet hoeft."""
     now_local = (now or datetime.now(UTC)).astimezone()
     async with db.begin():
         await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": LOCK_KEY})
+        # Een export die na een uur nog op "running" staat, brak af (node herstart): die telt niet als
+        # de export van vandaag.
+        cut_off = (await db.scalars(_interrupted((now or datetime.now(UTC)) - STUCK_AFTER))).all()
         last = await db.scalar(
-            select(func.max(ConfigExport.created_at)).where(ConfigExport.trigger == "nightly")
+            select(func.max(ConfigExport.created_at)).where(
+                ConfigExport.trigger == "nightly", ConfigExport.id.not_in(cut_off)
+            )
         )
         if not _due(last, now_local, settings.config_export_hour):
             return None
+        await db.execute(
+            update(ConfigExport)
+            .where(ConfigExport.id.in_(cut_off))
+            .values(
+                status="failed",
+                finished_at=datetime.now(UTC),
+                errors=[_("Interrupted: Vault-X stopped during the export.")],
+            )
+        )
         row = ConfigExport(trigger="nightly", status="running", summary={}, errors=[], data={})
         db.add(row)
         await db.flush()

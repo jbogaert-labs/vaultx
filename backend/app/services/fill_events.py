@@ -15,9 +15,10 @@ from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import VaultCipher, VaultFillEvent
+from app.models import VaultFillEvent
 from app.models.base import utcnow
 from app.services.vault_auth import VaultCaller
+from app.services.vault_orgs import visible_cipher_ids
 
 KEEP_DAYS = 30
 KINDS = {"fill", "failed", "passkey"}
@@ -34,18 +35,11 @@ class FillEventService:
         self.db = db
 
     async def record(self, c: VaultCaller, events: list[dict[str, Any]]) -> int:
-        """Bewaart de gemelde invullingen. Onbekende items (niet van deze gebruiker) vallen weg."""
+        """Bewaart de gemelde invullingen. Onbekende items (niet van deze gebruiker en niet uit een gedeelde
+        kluis die hij ziet) vallen weg."""
         uid = c.user.id
         ids = {e["item_id"] for e in events}
-        own = (
-            set(
-                await self.db.scalars(
-                    select(VaultCipher.id).where(VaultCipher.user_id == uid, VaultCipher.id.in_(ids))
-                )
-            )
-            if ids
-            else set()
-        )
+        own = await visible_cipher_ids(self.db, uid, ids) if ids else set()
         now = utcnow()
         oldest = now - timedelta(days=KEEP_DAYS)
         rows = []

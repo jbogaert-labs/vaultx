@@ -45,7 +45,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.i18n import _
+from app.core.i18n import _, current_locale, thousands
 
 ROOT = Path(__file__).resolve().parents[3]
 _VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
@@ -504,11 +504,10 @@ def duration(seconds: float) -> str:
     minutes = round(seconds / 60)
     if minutes < 60:
         return _("about 1 minute") if minutes <= 1 else _("about {minutes} minutes", minutes=minutes)
-    return _("about {value} hours", value=f"{seconds / 3600:.1f}").replace(".", ",")
-
-
-def _thousands(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
+    hours = f"{seconds / 3600:.1f}"
+    if current_locale().startswith("nl"):
+        hours = hours.replace(".", ",")
+    return _("about {value} hours", value=hours)
 
 
 def apply_counts(report: dict[str, Any], counts: dict[tuple[str, str | None], tuple[int, bool]]) -> None:
@@ -547,7 +546,9 @@ def scan_text(scan: dict[str, Any]) -> str:
     what = scan.get("what") or _("goes through {n} rows of ") + scan["table"]
     if scan.get("rows") is None:
         return what.replace("{n}", _("all")) + _(" (not counted: no database)")
-    n = _thousands(scan["rows"]) if scan.get("exact", True) else "ongeveer " + _thousands(scan["rows"])
+    n = thousands(scan["rows"])
+    if not scan.get("exact", True):
+        n = _("about {value}", value=n)
     return _("{value}: count on {value2}", value=what.replace("{n}", n), value2=duration(scan["seconds"]))
 
 

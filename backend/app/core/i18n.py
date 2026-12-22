@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache, lru_cache
@@ -104,6 +104,17 @@ def default_locale() -> str:
 
 def current_locale() -> str:
     return _current.get() or default_locale()
+
+
+def and_join(parts: Iterable[str]) -> str:
+    """``a and b``, in the language of the reader."""
+    return _(" and ").join(parts)
+
+
+def thousands(n: int) -> str:
+    """12,345 in English, 12.345 in Dutch."""
+    text = f"{n:,}"
+    return text.replace(",", ".") if current_locale().startswith("nl") else text
 
 
 def set_locale(code: str | None, *, explicit: bool = False) -> None:

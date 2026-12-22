@@ -1138,7 +1138,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
           <>
             {pinned.length > 0 && (
               <div className="side-group">
-                <div className="side-label">Bladwijzers</div>
+                <div className="side-label">{tx("notesUi.notes.bookmarksHeading")}</div>
                 <ul className="tree">
                   {pinned.map((n) => (
                     <li key={n.id}>

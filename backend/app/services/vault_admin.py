@@ -16,7 +16,7 @@ from sqlalchemy import Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import PermissionDeniedError
-from app.core.i18n import _
+from app.core.i18n import _, thousands
 from app.models import (
     User,
     VaultAccount,
@@ -28,6 +28,7 @@ from app.models import (
     WebAuthnCredential,
 )
 from app.models.vault import KdfType
+from app.repositories.search import contains
 from app.services.principal import Principal
 from app.services.webauthn import SCOPE_UNLOCK, SCOPE_VAULT
 
@@ -66,9 +67,8 @@ def _kdf(account: VaultAccount) -> tuple[str, bool]:
         mem = account.kdf_memory or 0
         label = f"Argon2id, {account.kdf_iterations}×, {mem} MiB, {account.kdf_parallelism or 1} threads"
         return label, mem < MIN_ARGON2_MEMORY_MIB
-    return f"PBKDF2, {account.kdf_iterations:,}".replace(",", ".") + _(" iterations"), (
-        account.kdf_iterations < MIN_PBKDF2_ITERATIONS
-    )
+    label = _("PBKDF2, {count} iterations", count=thousands(account.kdf_iterations))
+    return label, account.kdf_iterations < MIN_PBKDF2_ITERATIONS
 
 
 class VaultAdminService:
@@ -127,7 +127,7 @@ class VaultAdminService:
         if only_vault:
             stmt = stmt.where(a.user_id.is_not(None))
         if q:
-            like = f"%{q.strip().lower()}%"
+            like = contains(q.strip().lower())
             stmt = stmt.where(
                 or_(
                     func.lower(func.coalesce(u.email, "")).like(like),

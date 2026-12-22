@@ -349,7 +349,9 @@ class WebAuthnService:
                 .execution_options(populate_existing=True)
             )
         ).all()
-        last = max((c.last_challenge_ms or 0 for c in [*creds, *locked]), default=0)
+        # Per sleutel: een antwoord hoort bij één sleutel, dus een tweede toestel met een andere sleutel
+        # dat tegelijk een vraag kreeg, telt niet als hergebruik.
+        last = max((c.last_challenge_ms or 0 for c in [cred, *locked] if c.id == cred.id), default=0)
         if issued_ms <= last:
             raise WebAuthnError(_("This request was already used. Try again."))
         try:

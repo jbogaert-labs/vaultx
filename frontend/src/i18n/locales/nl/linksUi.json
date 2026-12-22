@@ -105,7 +105,7 @@
     "opmlFile": "OPML-bestand",
     "skippedFeeds": "Overgeslagen feeds",
     "skippedcountSkippedSeeBelow": " {skippedCount} overgeslagen (zie hieronder).",
-    "theOpmlFileIsBigger": "Het OPML-bestand is groter dan 1 MB.",
+    "theOpmlFileIsBigger": "Het OPML-bestand is groter dan 800 kB.",
     "unfollow": "Niet meer volgen",
     "vaultxFetchesEveryFeedEvery": "Vault-X haalt elke feed elk uur op en zet nieuwe items als link met tag",
     "working": "Bezig…",

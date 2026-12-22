@@ -21,7 +21,7 @@ from app import plugins
 from app.core.errors import InvalidOperationError, NotFoundError
 from app.core.i18n import _
 from app.models import Link, LinkArchive, LinkHighlight
-from app.repositories.links import _like
+from app.repositories.search import contains
 from app.schemas.link_highlights import HighlightFound, HighlightIn, HighlightOut, HighlightPatch
 from app.schemas.links import LinkHighlightMatch, LinkSnippetPart
 from app.services.principal import Principal
@@ -120,7 +120,7 @@ async def matches(
     words = (q or "").split()[:MATCH_WORDS]
     if not link_ids or not words or not active():
         return {}
-    hit = [or_(LinkHighlight.text.ilike(_like(w)), LinkHighlight.note.ilike(_like(w))) for w in words]
+    hit = [or_(LinkHighlight.text.ilike(contains(w)), LinkHighlight.note.ilike(contains(w))) for w in words]
     rows = await db.scalars(
         select(LinkHighlight)
         .where(LinkHighlight.user_id == user_id, LinkHighlight.link_id.in_(link_ids), or_(*hit))
@@ -238,7 +238,7 @@ class LinkHighlights:
         if color:
             stmt = stmt.where(LinkHighlight.color == color)
         for word in (q or "").split():
-            pattern = _like(word)
+            pattern = contains(word)
             stmt = stmt.where(
                 or_(
                     LinkHighlight.text.ilike(pattern),

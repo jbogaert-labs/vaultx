@@ -144,7 +144,11 @@ PROTECTED_DIRECTIVES: tuple[tuple[str, str, re.Pattern[str]], ...] = (
         re.compile(r"outpost\.goauthentik\.io"),
     ),
     ("sub_filter", N_("the CSS theme (sub_filter)"), re.compile(r"^\s*sub_filter\s", re.M)),
-    ("add_header", "security headers (add_header)", re.compile(r"^\s*(add_header|more_set_headers)\s", re.M)),
+    (
+        "add_header",
+        N_("security headers (add_header)"),
+        re.compile(r"^\s*(add_header|more_set_headers)\s", re.M),
+    ),
 )
 # VaultX-blokken die je ook via NPM beheren mag aanpassen of weghalen (geen bescherming). Het blok
 # websockets (Systeemstatus, backlog 174) zet enkel de upgrade-headers voor de hub van VaultX; onderhoud
@@ -429,14 +433,14 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "certificate": ("provider",),
 }
 FIELD_LABELS = {
-    "domain_names": "domeinnamen",
-    "forward_host": "doelhost",
-    "forward_port": "doelpoort",
-    "forward_domain_name": "doeldomein",
+    "domain_names": N_("domain names"),
+    "forward_host": N_("target host"),
+    "forward_port": N_("target port"),
+    "forward_domain_name": N_("target domain"),
     "incoming_port": N_("incoming port"),
-    "forwarding_host": "doelhost",
-    "forwarding_port": "doelpoort",
-    "name": "naam",
+    "forwarding_host": N_("target host"),
+    "forwarding_port": N_("target port"),
+    "name": N_("name"),
     "provider": N_("kind of certificate"),
 }
 
@@ -666,7 +670,7 @@ def _check_domains(plan: ManagePlan, inv: Inventory, own_id: int | None, domains
     if not domains:
         return
     if len(domains) > MAX_DOMAINS:
-        plan.block("too_many_domains", f"Maximaal {MAX_DOMAINS} domeinnamen per host.")
+        plan.block("too_many_domains", _("At most {max} domain names per host.", max=MAX_DOMAINS))
     bad = [d for d in domains if not isinstance(d, str) or not DOMAIN_RE.fullmatch(d)]
     if bad:
         plan.block("bad_domain", _("Invalid domain name: {value}.", value=", ".join(map(str, bad))))
@@ -1004,7 +1008,7 @@ def guard_config(plan: ManagePlan, before: str, after: str, where: str, confirm:
             message = _(
                 "In {where}, {label} disappears ({n_before} → {n_after} lines).",
                 where=where,
-                label=label,
+                label=_(label),
                 n_before=n_before,
                 n_after=n_after,
             )

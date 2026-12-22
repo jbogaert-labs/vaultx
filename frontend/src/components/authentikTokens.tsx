@@ -70,7 +70,7 @@ function TokensBody({ d }: { d: AuthentikTokens }) {
                 <th scope="col">{tx("authentikUi.authentikTokens.owner")}</th>
                 <th scope="col">Token</th>
                 <th scope="col">{tx("authentikUi.authentikTokens.kind")}</th>
-                <th scope="col">Verloopt</th>
+                <th scope="col">{tx("authentikUi.authentikTokens.expiresColumn")}</th>
                 <th scope="col">
                   <span className="sr-only">In Authentik</span>
                 </th>

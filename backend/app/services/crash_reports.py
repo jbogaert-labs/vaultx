@@ -75,8 +75,10 @@ def clean_path(path: str | None) -> str | None:
 
 
 def fingerprint(source: str, kind: str, path: str | None, stack: str) -> str:
-    """Zelfde bron, soort, plaats en de bovenste vijf regels van de stack (zonder getallen)."""
-    top = "\n".join(line.strip() for line in stack.strip().splitlines()[-5:])
+    """Zelfde bron, soort, plaats en de vijf regels van de stack het dichtst bij de fout (zonder
+    getallen). Python zet die onderaan, een browser bovenaan: onderaan staat daar bij elke fout React."""
+    lines = stack.strip().splitlines()
+    top = "\n".join(line.strip() for line in (lines[:5] if source == "browser" else lines[-5:]))
     top = re.sub(r"\d+", "", top)
     raw = "\x00".join((source, kind, path or "", top))
     return hashlib.sha256(raw.encode()).hexdigest()

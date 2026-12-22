@@ -141,7 +141,7 @@ async def response(
 ) -> dict[str, Any]:
     ip = [f"ip:{meta.ip_address}"] if meta.ip_address else []
     if ip and (
-        IDENTITY_IP.blocked(ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW)
+        await IDENTITY_IP.blocked(db, ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW)
         or not AUTH_RESPONSE_IP.allow(ip, AUTH_RESPONSE_IP_LIMIT, AUTH_RESPONSE_IP_WINDOW)
     ):
         raise TooManyAttemptsError(
@@ -153,6 +153,6 @@ async def response(
     if row is None:
         # Een foute code telt mee voor de grens op mislukte aanmeldingen per IP.
         if wrong_code and ip:
-            IDENTITY_IP.fail(ip)
+            await IDENTITY_IP.fail(db, ip)
         raise NotFoundError(_(GONE))
     return (await svc.as_json([row]))[0]

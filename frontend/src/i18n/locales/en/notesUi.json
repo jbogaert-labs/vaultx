@@ -471,7 +471,8 @@
     "italic": "Italic (Ctrl+I)",
     "bold": "Bold (Ctrl+B)",
     "tasks": "Tasks",
-    "tasksInbox": "Tasks"
+    "tasksInbox": "Tasks",
+    "bookmarksHeading": "Bookmarks"
   },
   "obsidianDialog": {
     "actions": "Actions",

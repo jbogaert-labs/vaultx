@@ -34,11 +34,12 @@ else
   out="$BACKUP_DIR/vaultx-$STAMP.dump"
   echo "LET OP: back-up onversleuteld (dump en geheime sleutel samen). Zet VAULTX_BACKUP_AGE_RECIPIENTS, zie docs/backup.md." >&2
 fi
-# Oudste weg, per soort; de namen bevatten de tijd, dus sorteren op naam volstaat.
-# Every kind, also the ones this run didn't write: after turning encryption on (or off) the old
-# files rotate out too.
-for ext in dump env dump.age env.age; do
-  mapfile -t old < <(printf '%s\n' "$BACKUP_DIR"/vaultx-*."$ext" | sort -r | tail -n +"$((KEEP + 1))")
-  [ "${#old[@]}" -eq 0 ] || rm -f -- "${old[@]}"
+# Bewaar de nieuwste KEEP back-ups, over alle soorten samen: na het aan- of uitzetten van versleuteling
+# verdwijnen de oude bestanden zo ook. De namen bevatten de tijd, dus sorteren op naam volstaat.
+shopt -s nullglob
+files=("$BACKUP_DIR"/vaultx-*.dump "$BACKUP_DIR"/vaultx-*.env "$BACKUP_DIR"/vaultx-*.dump.age "$BACKUP_DIR"/vaultx-*.env.age)
+mapfile -t old < <(printf '%s\n' "${files[@]}" | sed -E 's/\.(dump|env)(\.age)?$//' | sort -ru | tail -n +"$((KEEP + 1))")
+for base in "${old[@]}"; do
+  rm -f -- "$base.dump" "$base.env" "$base.dump.age" "$base.env.age"
 done
 echo "back-up klaar: $out"

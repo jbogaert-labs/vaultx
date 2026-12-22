@@ -100,7 +100,7 @@ At the bottom of the **RSS feeds** dialog is *From another reader (OPML)* (backl
 - **Export my feeds (OPML)** gives all your feeds in one OPML file (2.0), per collection a folder
   with its path (e.g. *News / Tech*), to read into another reader. The file contains the full
   feed addresses, including a personal key if there is one: keep it to yourself.
-- At most 1 MB and 2000 lines; Vault-X refuses XML with custom entities. The audit log only has
+- At most 800 kB and 2000 lines; Vault-X refuses XML with custom entities. The audit log only has
   counts (`links.feed.import`, `links.feed.export`), never addresses.
 
 ## Keeping a readable copy (plugin `links-archief`)

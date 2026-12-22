@@ -4,6 +4,7 @@ from sqlalchemy import func, or_, select
 
 from app.models import Membership, User, UserIdentity
 from app.repositories.base import Repository
+from app.repositories.search import contains
 
 
 class UserRepository(Repository[User]):
@@ -69,7 +70,7 @@ class UserRepository(Repository[User]):
     ) -> tuple[list[User], int]:
         stmt = select(User).order_by(func.lower(func.coalesce(User.display_name, User.email)), User.id)
         if query:
-            like = f"%{query.lower()}%"
+            like = contains(query.lower())
             stmt = stmt.where(
                 or_(
                     func.lower(User.email).like(like),

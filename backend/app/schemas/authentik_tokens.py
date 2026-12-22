@@ -15,7 +15,7 @@ class TokenOwnerOut(BaseModel):
 class AuthentikTokenOut(BaseModel):
     identifier: str
     description: str = ""
-    intent: str = Field(description="api of app_password")
+    intent: str = Field(description="api or app_password")
     kind: str = Field(description='"API token" or "app password"')
     owner: TokenOwnerOut
     own: bool = Field(description="Of the user behind the Vault-X Authentik token")

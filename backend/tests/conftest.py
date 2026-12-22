@@ -19,8 +19,6 @@ import pytest_asyncio
 from app.services.login_attempts import (
     AUTH_REQUEST_IP,
     AUTH_RESPONSE_IP,
-    IDENTITY_IP,
-    LDAP_TEST,
     PRELOGIN_IP,
 )
 from tests.fake_authentik import TOKEN as AUTHENTIK_TOKEN
@@ -75,6 +73,7 @@ from app.services.npm_client import NPMClient  # noqa: E402
 from app.services.oidc import OIDCProvider  # noqa: E402
 
 TABLES = (
+    "failed_attempts, vaultx_release_checks, "
     "access_requests, account_reset_requests, crash_reports, config_exports, ldap_setups, sso_migrations, "
     "app_logins, "
     "authentik_protections, "
@@ -289,8 +288,6 @@ async def app(fake_npm: FakeNPM, fake_authentik: FakeAuthentik, fake_ldap: FakeL
         "http://authentik.test", AUTHENTIK_TOKEN, transport=fake_authentik.transport
     )
     application.state.ldap_connection_factory = fake_ldap.factory
-    LDAP_TEST.reset()
-    IDENTITY_IP.reset()
     PRELOGIN_IP.reset()
     AUTH_REQUEST_IP.reset()
     AUTH_RESPONSE_IP.reset()
