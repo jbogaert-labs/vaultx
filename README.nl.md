@@ -5,7 +5,7 @@
 <h1 align="center">Vault-X</h1>
 
 <p align="center">
-  <b>Een self-hosted wachtwoordkluis, notities en SSO-overzicht voor je homelab, met automatisch invullen in elke browser.</b><br>
+  <b>Een self-hosted wachtwoordkluis die werkt met de officiële Bitwarden-apps, met daarnaast versleutelde notities en een SSO-overzicht voor je homelab.</b><br>
   <a href="README.md">English</a> · Nederlands
 </p>
 
@@ -47,7 +47,7 @@
 ## Belangrijkste functies
 
 - **Wachtwoordkluis** met organisaties, teams en gedeelde kluizen, TOTP-codes en een volledige auditlog.
-- **Automatisch invullen in de browser** met de extensie van Vault-X voor Chromium-browsers en Firefox.
+- **Automatisch invullen in de browser** met de extensie van Vault-X. Chromium: uitgepakt laden in de ontwikkelaarsmodus. Gewone Firefox: enkel als tijdelijke add-on, tot je een door Mozilla ondertekende versie uploadt. De officiële Bitwarden-extensie werkt in elke browser.
 - **Bitwarden-compatibele API**: gebruik de officiële Bitwarden-apps en -browserextensies, getest met de officiële `bw`-CLI. *(Vault-X is niet verbonden aan Bitwarden.)*
 - **Notities en configs-kluis**: versleutelde notities met vergrendeling, plus een CLI en een Obsidian-plugin om ze te synchroniseren.
 - **SSO-overzicht**: één pagina met al je apps, welk account je waar gebruikt, en automatisch invullen voor apps zonder SSO. Werkt met Authentik (OIDC, SAML, LDAP, forward auth met Nginx Proxy Manager), maar hangt er nooit van af.
@@ -67,9 +67,14 @@ curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
 irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 ```
 
+Op een minimale Debian: eerst `apt install curl`; als root laat je sudo weg.
+De installer biedt HTTPS aan met een zelfondertekend certificaat; de Bitwarden-apps en passkeys hebben HTTPS nodig.
+
 Het script controleert je systeem, biedt aan om Docker te installeren, maakt een `.env` met willekeurige geheimen en start Vault-X.
 Dezelfde opdracht opnieuw uitvoeren werkt bij; je `.env` wordt nooit overschreven.
-Maak daarna het eerste beheerdersaccount aan met de opdracht die het toont, en open het adres dat het geeft.
+Op Linux vraagt het script daarna het eerste beheerdersaccount en toont het het adres om te openen. Op Windows toont het de opdracht om het account aan te maken.
+
+Gebruik op een gsm de officiële Bitwarden-app. De webinterface is gemaakt voor een computerscherm.
 
 ## Vereisten
 
@@ -80,9 +85,10 @@ Maak daarna het eerste beheerdersaccount aan met de opdracht die het toont, en o
 | RAM | 1 GB; Windows met Docker Desktop: 4 GB | 2 GB; Windows: 8 GB |
 | Schijf | 2 GB vrij | 10 GB, en meer naarmate bijlagen, bestanden in Links en back-ups groeien |
 | Software | Linux: Docker Engine met Docker Compose v2 (het script kan Docker installeren). Windows 10 of 11 (64-bit): Docker Desktop | de huidige Docker Engine; Windows: Docker Desktop met WSL 2 |
-| Netwerk | HTTPS via een reverse proxy (nodig voor de browserextensie, de Bitwarden-apps en passkeys) | |
+| Proxmox LXC | unprivileged, met nesting en keyctl aan | |
+| Netwerk | HTTPS, via de installer of je eigen reverse proxy (nodig voor de browserextensie, de Bitwarden-apps en passkeys) | |
 
-Dit zijn schattingen; na de eerste publieke release komen er gemeten waarden. Bouwen uit de broncode (als de images niet te downloaden zijn) vraagt tijdelijk ongeveer 2 GB vrij geheugen en 6 GB vrije schijfruimte. Details: [Installatie](https://docs.jbogaert.be/vaultx/nl/install/#vereisten).
+Gemeten op v0.9.7 met 2.000 kluisitems, 2.000 notities en 150 gebruikers: samen ongeveer 0,4 GB geheugen (VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). Een verse Docker-installatie gebruikt na 10 minuten 231 MB. Bouwen uit de broncode (als de images niet te downloaden zijn) vraagt tijdelijk ongeveer 2 GB vrij geheugen en 6 GB vrije schijfruimte. Details: [Installatie](https://docs.jbogaert.be/vaultx/nl/install/#vereisten).
 
 ## Andere manieren om te installeren
 

@@ -733,7 +733,7 @@ export function TrashView({
                 <td>{relative(n.deleted_at!)}</td>
                 <td className="right nowrap">
                   <button className="btn btn-ghost" onClick={() => onRestore(n.id)}>
-                    Terugzetten
+                    {tx("notesUi.panels.restore")}
                   </button>
                   <button
                     className="btn btn-ghost btn-danger-text"

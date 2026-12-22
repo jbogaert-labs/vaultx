@@ -46,6 +46,11 @@ SLUG = "vaultx-sso-e2e"
 USER = "jordan-sso-e2e"
 EMAIL = "jordan@sso-e2e.test"
 SCOPES = ("openid", "email", "profile")
+# A Dutch choice made on the login page: Authentik stays in the browser language (English).
+DUTCH = """try {
+  localStorage.setItem("vaultx.locale", "nl");
+  sessionStorage.setItem("vaultx.locale.loginPick", "nl");
+} catch {}"""
 
 
 def vaultx_provider(ak: Authentik, redirect_uri: str) -> tuple[str, str, str]:
@@ -228,6 +233,8 @@ def main() -> None:
 
         def new_page() -> Page:
             ctx = browser.new_context(viewport={"width": 1280, "height": 860}, locale="en-US")
+            # Authentik in English ("Not you?"), VaultX in Dutch, as if picked on the login page.
+            ctx.add_init_script(DUTCH)
             page = ctx.new_page()
             page.on("pageerror", lambda e: print("    pagina-fout:", e))
             return page

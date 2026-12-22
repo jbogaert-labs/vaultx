@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   LOCALES,
   NAMESPACES,
@@ -12,6 +12,7 @@ import {
   loadNamespaces,
   locale,
   namespaces,
+  setDefaultLocale,
   setLocale,
   setVisitorLocale,
   supported,
@@ -108,6 +109,25 @@ describe("i18n", () => {
     setLocale("nl");
     setVisitorLocale("en-US"); // de onthouden keuze wint
     expect(locale()).toBe("nl");
+    setLocale(null, "en");
+  });
+
+  it("without an own choice the login page follows the browser, then the installation default", async () => {
+    localStorage.removeItem("vaultx.locale");
+    await loadLocale("nl");
+    const lang = vi.spyOn(navigator, "language", "get");
+    lang.mockReturnValue("nl-BE");
+    setDefaultLocale("en");
+    expect(locale()).toBe("nl");
+    lang.mockReturnValue("fr-FR"); // no French: the installation default
+    setDefaultLocale("nl");
+    expect(locale()).toBe("nl");
+    setDefaultLocale("en");
+    expect(locale()).toBe("en");
+    setLocale("nl"); // a choice on the login page is remembered in this browser
+    setDefaultLocale("en");
+    expect(locale()).toBe("nl");
+    lang.mockRestore();
     setLocale(null, "en");
   });
 

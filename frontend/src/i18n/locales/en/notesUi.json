@@ -469,7 +469,9 @@
     "folder": "Folder",
     "quickSwitcher": "Quick switcher",
     "italic": "Italic (Ctrl+I)",
-    "bold": "Bold (Ctrl+B)"
+    "bold": "Bold (Ctrl+B)",
+    "tasks": "Tasks",
+    "tasksInbox": "Tasks"
   },
   "obsidianDialog": {
     "actions": "Actions",
@@ -571,7 +573,8 @@
     "versionN": "version {n}",
     "versionHistory": "Version history: {title}",
     "with": "with",
-    "now": "now"
+    "now": "now",
+    "restore": "Restore"
   },
   "properties": {
     "noListOfPropertiesKey": "no list of properties (key: value)"
@@ -624,7 +627,8 @@
     "tasksFromYourNotes": "tasks from your notes (",
     "scheduled": "scheduled",
     "high": "high",
-    "repeat": "Repeat"
+    "repeat": "Repeat",
+    "title": "Tasks"
   },
   "versions": {
     "theTitleChangedFromTitle": " The title changed from \"{title}\" to \"{title2}\"."

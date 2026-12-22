@@ -31,7 +31,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
 from app.core.build import commit
-from app.core.i18n import _
+from app.core.i18n import _, current_locale
 from app.models import VaultxNode
 
 log = logging.getLogger(__name__)
@@ -75,7 +75,8 @@ async def measure_offset(db: AsyncSession) -> int:
 
 def format_offset(ms: int) -> str:
     """``+7,2 s`` of ``-0,3 s``, met een komma zoals in het Nederlands."""
-    return f"{ms / 1000:+.1f} s".replace(".", ",")
+    text = f"{ms / 1000:+.1f} s"
+    return text.replace(".", ",") if current_locale().startswith("nl") else text
 
 
 async def beat(

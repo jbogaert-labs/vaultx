@@ -42,7 +42,7 @@ export function TasksView({ tasks, today, inbox, onToggle, onOpen, onAdd }: Prop
 
   return (
     <div className="tasks-page">
-      <h2>Taken</h2>
+      <h2>{tx("notesUi.tasksView.title")}</h2>
       <p className="muted small">
         {tx("notesUi.tasksView.all")} <code>- [ ]</code>{tx("notesUi.tasksView.tasksFromYourNotes")}{open} {tx("notesUi.tasksView.openPutDatesAndPriority")} <code>📅 2026-12-05</code> (deadline), <code>⏳</code> ({tx("notesUi.tasksView.scheduled")}), <code>🛫</code>{" "}
         (start), <code>⏫</code> ({tx("notesUi.tasksView.high")}), <code>🔁 every week</code> {tx("notesUi.tasksView.repeatA")} <code>```tasks</code>{tx("notesUi.tasksView.blockInANoteShows")}

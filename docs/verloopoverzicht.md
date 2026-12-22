@@ -25,7 +25,7 @@ instance administrators. A regular user does see their own API keys and vault it
 
 Two ways, in the web vault, the Bitwarden apps or the Invuller:
 
-- a custom field **`vx:verloopt`** with a date: `2027-03-31`, `31/03/2027`, `31-03-27`, or only a
+- a custom field **`vx:expires`** (or the Dutch **`vx:verloopt`**) with a date: `2027-03-31`, `31/03/2027`, `31-03-27`, or only a
   month (`03/2027`, then the end of that month). Handy for a passport, a domain name, a license or a
   token of another service;
 - a **card** with an expiry month and year: expires on the last day of that month.

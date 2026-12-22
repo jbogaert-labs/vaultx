@@ -79,8 +79,10 @@ const PublishedList = lazy(() => import("../notes/PublishDialog").then((m) => ({
 type Mode = "edit" | "split" | "read";
 type View = "note" | "graph" | "trash" | "tasks";
 
-/** Hier komen taken die je in het takenoverzicht toevoegt (hoofdmap). */
-const INBOX = "Taken";
+/** Hier komen taken die je in het takenoverzicht toevoegt (hoofdmap), in de taal van de gebruiker; een
+ * bestaande notitie met de naam in de andere taal telt ook. */
+const INBOX_NAMES = ["Taken", "Tasks"];
+const inboxName = () => tx("notesUi.notes.tasksInbox");
 
 const MODE_KEY = "vaultx.notes.mode";
 // Kalender bij de dagnotitie open of dicht (backlog 239), per browser zoals de weergave.
@@ -773,7 +775,10 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   const addTask = (text: string, opts: { due?: string; priority?: number; recurrence?: string }) =>
     run(async () => {
       const line = taskLine(text, opts);
-      const inbox = index.notes.find((n) => n.folder === "" && n.title === INBOX && !isCanvas(n));
+      const INBOX = inboxName();
+      const inbox =
+        index.notes.find((n) => n.folder === "" && n.title === INBOX && !isCanvas(n)) ??
+        index.notes.find((n) => n.folder === "" && INBOX_NAMES.includes(n.title) && !isCanvas(n));
       if (inbox && inbox.id === currentId && draft) return edit({ body: appendTask(draft.body, line) });
       if (inbox) {
         const res = await store.save(inbox.id, { ...docOf(inbox), body: appendTask(inbox.body, line) });
@@ -1023,7 +1028,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
             {tx("notesUi.notes.graph")}
           </button>
           <button className={`btn${view === "tasks" ? " selected" : ""}`} onClick={() => setView(view === "tasks" ? "note" : "tasks")}>
-            Taken
+            {tx("notesUi.notes.tasks")}
           </button>
           <div className="menu-wrap">
             <button ref={moreButton} className="btn btn-ghost" onClick={() => setMenu(!menu)} aria-label={tx("notesUi.notes.more")}>
@@ -1202,7 +1207,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
           <TasksView
             tasks={tasks}
             today={isoDate()}
-            inbox={INBOX}
+            inbox={inboxName()}
             onToggle={(t) => toggleTaskRef(t.noteId, t.line, t.key)}
             onOpen={openNote}
             onAdd={addTask}

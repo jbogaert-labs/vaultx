@@ -137,3 +137,16 @@ def test_errors_for_users_go_through_the_translation():
                     continue
                 bad.append(f"{path.relative_to(APP)}:{node.lineno}: f-string")
     assert not bad, "\n".join(bad)
+
+
+def test_plugin_names_are_translated_like_in_the_web_interface():
+    """Server messages name a plugin the way the Plugins page does."""
+    root = APP.parents[1] / "frontend" / "src" / "i18n" / "locales"
+    source = json.loads((root / "en" / "plugins.json").read_text(encoding="utf-8"))["registry"]
+    for code in i18n.available():
+        if code == i18n.SOURCE:
+            continue
+        registry = json.loads((root / code / "plugins.json").read_text(encoding="utf-8"))["registry"]
+        catalog = i18n.catalog(code)
+        wrong = {k for k, v in registry.items() if catalog.get(source[k]["name"]) != v["name"]}
+        assert not wrong, (code, wrong)

@@ -5,7 +5,7 @@
 <h1 align="center">Vault-X</h1>
 
 <p align="center">
-  <b>A self-hosted password vault, notes and SSO overview for your homelab, with autofill in every browser.</b><br>
+  <b>A self-hosted password vault that works with the official Bitwarden apps, plus encrypted notes and an SSO overview for your homelab.</b><br>
   English · <a href="README.nl.md">Nederlands</a>
 </p>
 
@@ -47,7 +47,7 @@
 ## Key features
 
 - **Password vault** with organisations, teams and shared vaults, TOTP codes and a full audit log.
-- **Browser autofill** with the Vault-X extension for Chromium browsers and Firefox.
+- **Browser autofill** with the Vault-X extension. Chromium: load unpacked in Developer mode. Regular Firefox: temporary add-on only, until you upload a Mozilla-signed build. The official Bitwarden extension works in every browser.
 - **Bitwarden-compatible API**: use the official Bitwarden apps and browser extensions, tested with the official `bw` CLI. *(Vault-X is not affiliated with Bitwarden.)*
 - **Notes and configs vault**: encrypted notes with lock, plus a CLI and an Obsidian plugin to sync them.
 - **SSO overview**: one page with all your apps, which account you use where, and autofill for apps without SSO. Works with Authentik (OIDC, SAML, LDAP, forward auth with Nginx Proxy Manager) but never depends on it.
@@ -67,9 +67,14 @@ curl -fsSL https://docs.jbogaert.be/vaultx/install.sh | bash
 irm https://docs.jbogaert.be/vaultx/install.ps1 | iex
 ```
 
+On a minimal Debian: `apt install curl` first; as root, leave out sudo.
+The installer offers HTTPS with a self-signed certificate; the Bitwarden apps and passkeys need HTTPS.
+
 The script checks your system, offers to install Docker, creates a `.env` with random secrets and starts Vault-X.
 Running the same command again updates it; your `.env` is never overwritten.
-Then create the first admin account with the command it prints, and open the URL it shows.
+On Linux the script then asks for the first admin account and prints the URL to open. On Windows it prints the command to create it.
+
+On a phone, use the official Bitwarden app. The web interface is built for a computer screen.
 
 ## Requirements
 
@@ -80,9 +85,10 @@ Then create the first admin account with the command it prints, and open the URL
 | RAM | 1 GB; Windows with Docker Desktop: 4 GB | 2 GB; Windows: 8 GB |
 | Disk | 2 GB free | 10 GB, and more as attachments, Links files and backups grow |
 | Software | Linux: Docker Engine with Docker Compose v2 (the installer can install Docker). Windows 10 or 11 (64-bit): Docker Desktop | the current Docker Engine; Windows: Docker Desktop with WSL 2 |
-| Network | HTTPS via a reverse proxy (required for the browser extension, the Bitwarden apps and passkeys) | |
+| Proxmox LXC | unprivileged, with nesting and keyctl enabled | |
+| Network | HTTPS, via the installer or your own reverse proxy (required for the browser extension, the Bitwarden apps and passkeys) | |
 
-These values are estimates; measured values follow after the first public release. Building from the source code (when the images cannot be downloaded) temporarily needs about 2 GB of free memory and 6 GB of free disk space. Details: [Installation](https://docs.jbogaert.be/vaultx/install/#requirements).
+Measured on v0.9.7 with 2,000 vault items, 2,000 notes and 150 users: about 0.4 GB of memory in total (VaultX 230 MB, PostgreSQL 170 MB, nginx 10 MB). A fresh Docker install uses 231 MB after 10 minutes. Building from the source code (when the images cannot be downloaded) temporarily needs about 2 GB of free memory and 6 GB of free disk space. Details: [Installation](https://docs.jbogaert.be/vaultx/install/#requirements).
 
 ## Other ways to install
 

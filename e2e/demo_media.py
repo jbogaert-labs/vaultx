@@ -430,7 +430,7 @@ def main() -> None:
         wait_http(ui, "webinterface")
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            ctx = browser.new_context(viewport=VIEWPORT, locale="en-US")
+            ctx = browser.new_context(viewport=VIEWPORT, locale="nl-BE")
             page = ctx.new_page()
             page.on("dialog", lambda d: d.accept())
 

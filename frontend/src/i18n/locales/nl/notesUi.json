@@ -469,7 +469,9 @@
     "folder": "Map",
     "quickSwitcher": "Snelkiezer",
     "italic": "Cursief (Ctrl+I)",
-    "bold": "Vet (Ctrl+B)"
+    "bold": "Vet (Ctrl+B)",
+    "tasks": "Taken",
+    "tasksInbox": "Taken"
   },
   "obsidianDialog": {
     "actions": "Acties",
@@ -571,7 +573,8 @@
     "versionN": "versie {n}",
     "versionHistory": "Versiegeschiedenis: {title}",
     "with": "met",
-    "now": "nu"
+    "now": "nu",
+    "restore": "Terugzetten"
   },
   "properties": {
     "noListOfPropertiesKey": "geen lijst van eigenschappen (sleutel: waarde)"
@@ -624,7 +627,8 @@
     "tasksFromYourNotes": "-taken uit je notities (",
     "scheduled": "gepland",
     "high": "hoog",
-    "repeat": "Herhalen"
+    "repeat": "Herhalen",
+    "title": "Taken"
   },
   "versions": {
     "theTitleChangedFromTitle": " De titel veranderde van \"{title}\" naar \"{title2}\"."

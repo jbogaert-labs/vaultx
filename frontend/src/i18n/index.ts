@@ -182,7 +182,17 @@ export function setVisitorLocale(browser: string | null | undefined): void {
   if (!stored()) apply(supported(browser) ?? SOURCE);
 }
 
-/** Kies de taal: de keuze van de gebruiker (onthouden in deze browser), anders de standaard. */
+/** De taal van de browser als VaultX die heeft ("nl-BE" -> "nl"), anders null. */
+export function browserLocale(): string | null {
+  return typeof navigator === "undefined" ? null : supported(navigator.language);
+}
+
+/** Zonder eigen keuze: de taal van de browser, anders de standaardtaal van de installatie. */
+export function defaultLocale(fallback: string | null | undefined): string {
+  return browserLocale() ?? supported(fallback) ?? SOURCE;
+}
+
+/** Kies de taal: de keuze van de gebruiker (onthouden in deze browser), anders de browser of de standaard. */
 export function setLocale(user: string | null | undefined, fallback?: string | null): void {
   const chosen = supported(user);
   try {
@@ -191,12 +201,37 @@ export function setLocale(user: string | null | undefined, fallback?: string | n
   } catch {
     /* privémodus: enkel voor deze pagina */
   }
-  apply(chosen ?? supported(fallback) ?? SOURCE);
+  apply(chosen ?? defaultLocale(fallback));
 }
 
-/** Op de loginpagina: wat deze browser laatst koos, anders de standaardtaal van de installatie. */
+/** Op de loginpagina: wat deze browser laatst koos, anders de taal van de browser, anders de
+ *  standaardtaal van de installatie. */
 export function setDefaultLocale(fallback: string | null | undefined): void {
-  apply(stored() ?? supported(fallback) ?? SOURCE);
+  apply(stored() ?? defaultLocale(fallback));
+}
+
+const LOGIN_PICK = "vaultx.locale.loginPick";
+
+/** A language picked on the login page: remembered in this browser and, after signing in, saved as the
+ *  person's choice if they had none (see Layout). */
+export function pickLoginLocale(code: string): void {
+  setLocale(code);
+  try {
+    sessionStorage.setItem(LOGIN_PICK, code);
+  } catch {
+    /* privémodus */
+  }
+}
+
+/** The language picked on the login page in this tab, once (null if none). */
+export function takeLoginLocale(): string | null {
+  try {
+    const code = supported(sessionStorage.getItem(LOGIN_PICK));
+    sessionStorage.removeItem(LOGIN_PICK);
+    return code;
+  } catch {
+    return null;
+  }
 }
 
 function subscribe(cb: () => void): () => void {

@@ -2,7 +2,7 @@
   "systeemPage": {
     "systemStatus": "Systeemstatus",
     "onlyInstanceAdministratorsSee": "Enkel instantiebeheerders zien de systeemstatus.",
-    "theSameChecksAs": "Dezelfde controles als vx doctor op een node, en welke node welke versie draait.",
+    "theSameChecksAs": "Dezelfde controles als python -m app.cli doctor (vx doctor op een ClusterForge-node), en welke node welke versie draait.",
     "checkAgain": "Opnieuw controleren"
   },
   "checksCard": {
@@ -230,7 +230,13 @@
     "newest": "Nieuwste",
     "state": "Stand",
     "accordingToAuthentik": "volgens Authentik",
-    "releaseNotes": "Release-notes"
+    "releaseNotes": "Release-notes",
+    "status": {
+      "nieuwer": "nieuwer",
+      "actueel": "actueel",
+      "onbekend": "onbekend",
+      "niet ingesteld": "niet ingesteld"
+    }
   },
   "updatesCard": {
     "newerVersion": "Nieuwere versie",

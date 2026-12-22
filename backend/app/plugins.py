@@ -790,7 +790,8 @@ PLUGINS: tuple[Plugin, ...] = (
         "Expiry overview",
         (
             "Everything that expires on one page: certificates (NPM and Authentik), the Authentik token "
-            "of VaultX, API keys and vault items with an expiry date (field vx:verloopt or a card). "
+            "of VaultX, API keys and vault items with an expiry date (field vx:expires or vx:verloopt, or a "
+            "card). "
             "Reminders 30, 7 and 1 day ahead through ntfy, and Resolved once it is renewed (certificates "
             "are reported by ClusterForge). Of vault items the server only knows the id and the date."
         ),

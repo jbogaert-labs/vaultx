@@ -6,7 +6,7 @@ import { Link } from "react-router";
 import { api } from "../api/client";
 import { Badge, Card, Empty, ErrorBox, Loading, PageHeader } from "../components/ui";
 import { formatDate } from "../format";
-import { EXPIRY_FIELD, useExpiryMarksSync } from "../vault/expiry";
+import { expiryFieldName, useExpiryMarksSync } from "../vault/expiry";
 import { useWebVault } from "../vault/webSession";
 import { loadWebVault, SYNC_KEY } from "./VaultItems";
 import { locale, t } from "../i18n";
@@ -119,7 +119,7 @@ export function VerloopPage() {
       )}
       {!key && (
         <div className="info-box small">
-          {t("ui.verloop.vaultItemsUnlockYourVault")} <Link to="/vault">{t("ui.verloop.myVault")}</Link> {t("ui.verloop.toSeeTheirNamesAnd")} <code>{EXPIRY_FIELD}</code> {t("ui.verloop.eG20270331")}
+          {t("ui.verloop.vaultItemsUnlockYourVault")} <Link to="/vault">{t("ui.verloop.myVault")}</Link> {t("ui.verloop.toSeeTheirNamesAnd")} <code>{expiryFieldName()}</code> {t("ui.verloop.eG20270331")}
         </div>
       )}
       {d && (
@@ -153,7 +153,7 @@ export function VerloopPage() {
                         <div>{r.label}</div>
                         {name && <div className="small">{name}</div>}
                         {r.kind === "kluisitem" && (
-                          <div className="small muted">{r.source === "kaart" ? t("ui.verloop.expiryDateOfTheCard") : EXPIRY_FIELD}</div>
+                          <div className="small muted">{r.source === "kaart" ? t("ui.verloop.expiryDateOfTheCard") : expiryFieldName()}</div>
                         )}
                       </td>
                       <td>

@@ -251,7 +251,7 @@
     },
     "verloopoverzicht": {
       "name": "Verloopoverzicht",
-      "description": "Alles wat verloopt op één pagina: certificaten (NPM en Authentik), het Authentik-token van VaultX, API-sleutels en kluisitems met een vervaldatum (veld vx:verloopt of een kaart). Herinneringen 30, 7 en 1 dag vooraf via ntfy, en Opgelost als het vernieuwd is (certificaten meldt ClusterForge). Van kluisitems kent de server enkel id en datum.",
+      "description": "Alles wat verloopt op één pagina: certificaten (NPM en Authentik), het Authentik-token van VaultX, API-sleutels en kluisitems met een vervaldatum (veld vx:verloopt of vx:expires, of een kaart). Herinneringen 30, 7 en 1 dag vooraf via ntfy, en Opgelost als het vernieuwd is (certificaten meldt ClusterForge). Van kluisitems kent de server enkel id en datum.",
       "background": "herinneringen over wat verloopt (elk uur)"
     },
     "systeemstatus": {

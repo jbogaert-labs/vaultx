@@ -126,11 +126,18 @@ const secondStepRemoved: Phrase = (d, action) =>
     forgotten(d),
   );
 
+/** The visible name of a plugin; an unknown (removed) plugin keeps its key. */
+function pluginName(key: string): string {
+  const path = `plugins.registry.${key}.name`;
+  const name = t(path);
+  return name === path ? key : name;
+}
+
 const plugins: Phrase = (d, action) =>
   sum(
     act(action),
     ...Object.entries(d).map(([key, v]) =>
-      w(v === true ? "part.pluginOn" : v === false ? "part.pluginOff" : "part.pluginDefault", { key }),
+      w(v === true ? "part.pluginOn" : v === false ? "part.pluginOff" : "part.pluginDefault", { key: pluginName(key) }),
     ),
   );
 

@@ -10,7 +10,7 @@ import { formatDate, relative } from "../format";
 import { useCopy } from "../vault/clipboard";
 import { countsText, type ReleaseItem, type ReleaseOverview } from "./releaseModel";
 import { ReleaseItemRow } from "./systemReleases";
-import { useT } from "../i18n";
+import { labels, useT } from "../i18n";
 
 export interface UpdatesOverview {
   repo: string;
@@ -49,6 +49,7 @@ const COMPONENTS = ["systeem", "updates", "onderdelen"];
 const COMPONENTS_URL = "/api/v1/system/updates/components";
 
 const STATUS_TONE = { nieuwer: "info", actueel: "good" } as const;
+const STATUS_LABEL = labels("systemStatus.componentVersionsTable.status", ["nieuwer", "actueel", "onbekend", "niet ingesteld"]);
 
 export function ComponentVersionsTable({ data }: { data: ComponentVersions }) {
   const t = useT();
@@ -81,9 +82,9 @@ export function ComponentVersionsTable({ data }: { data: ComponentVersions }) {
                 </td>
                 <td>
                   {c.status in STATUS_TONE ? (
-                    <Badge tone={STATUS_TONE[c.status as keyof typeof STATUS_TONE]}>{c.status}</Badge>
+                    <Badge tone={STATUS_TONE[c.status as keyof typeof STATUS_TONE]}>{STATUS_LABEL[c.status]}</Badge>
                   ) : (
-                    <Badge>{c.status}</Badge>
+                    <Badge>{STATUS_LABEL[c.status] ?? c.status}</Badge>
                   )}
                   {c.url && (
                     <>

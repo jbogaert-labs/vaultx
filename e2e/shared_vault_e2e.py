@@ -175,7 +175,7 @@ def main() -> None:
             login(fake, page, ui, "jordan", ["vaultx-admins", "vaultx:acme:admin"])
 
             step("Bob logt in (team Ops) en activeert zijn kluis met een Bitwarden-client")
-            bob_ctx = browser.new_context()
+            bob_ctx = browser.new_context(locale="nl-BE")
             login(fake, bob_ctx.new_page(), ui, "bob", ["vaultx:acme/ops"])
             bob = Bob(api, bob_ctx, ui)
             assert bob.sync()["profile"]["organizations"] == []
@@ -315,7 +315,7 @@ def main() -> None:
             assert Path(dl.value.path()).read_bytes() == ATTACHMENT
 
             step("Carl komt erbij: de webkluis meldt het, Jordan vergelijkt de vingerafdrukzin en bevestigt")
-            carl_ctx = browser.new_context()
+            carl_ctx = browser.new_context(locale="nl-BE")
             login(fake, carl_ctx.new_page(), ui, "carl", ["vaultx:acme/ops"])
             carl = Bob(api, carl_ctx, ui, "carl")
             page.get_by_role("button", name="Synchroniseren").click()

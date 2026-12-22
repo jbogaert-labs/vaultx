@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import InvalidOperationError
-from app.core.i18n import _
+from app.core.i18n import N_, _
 from app.models import Link, LinkArchive, LinkCollection, LinkHighlight, LinkTag
 from app.repositories import LinkCollectionRepository, LinkRepository
 from app.schemas.link_highlights import CONTEXT, MAX_NOTE, MAX_TEXT
@@ -286,7 +286,7 @@ def parse_vaultx_json(data: dict[str, Any]) -> ImportData:
 
 # Browserbladwijzers (Netscape-formaat: Edge, Chrome, Firefox, ook Linkwarden en Pocket)
 
-BOOKMARKS_ROOT = "Geïmporteerde bladwijzers"
+BOOKMARKS_ROOT = N_("Imported bookmarks")
 
 
 class _BookmarkParser(HTMLParser):
@@ -368,7 +368,7 @@ def parse_bookmarks_html(raw: str) -> ImportData:
     if not out.links:
         raise InvalidOperationError(_("No bookmarks found; expected an HTML export from your browser"))
     # Alles komt onder één collectie, de mappen van de browser worden subcollecties.
-    out.collections.insert(0, ImportCollection(key="root", name=BOOKMARKS_ROOT))
+    out.collections.insert(0, ImportCollection(key="root", name=_(BOOKMARKS_ROOT)))
     return out
 
 

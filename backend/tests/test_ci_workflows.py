@@ -86,3 +86,31 @@ def test_dependency_audit_runs_weekly_and_covers_every_lockfile():
     locks = {p.parent.name for p in root.glob("*/package-lock.json")}
     matrix = re.search(r"package: \[([^\]]+)\]", text)
     assert matrix and {x.strip() for x in matrix.group(1).split(",")} == locks, locks
+
+
+FAST = {"backend", "frontend", "dependencies", "deploy-scripts"}
+TYPES = "types: [opened, synchronize, reopened, ready_for_review, closed]"
+GROUP = "group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+CANCEL = "cancel-in-progress: ${{ github.event_name == 'pull_request' }}"
+OPEN = "github.event.action != 'closed'"
+READY = "!github.event.pull_request.draft"
+
+
+def test_pull_requests_stop_old_runs_and_drafts_run_only_the_fast_jobs():
+    """All repositories share 20 runners. A push, merge or close stops the previous run of a pull
+    request, a run on main always finishes, and the heavy jobs wait until it is ready for review."""
+    if not (WORKFLOWS / "ci.yml").exists():
+        pytest.skip("only in the source repository")
+    for wf in sorted(WORKFLOWS.glob("*.yml")):
+        text = wf.read_text(encoding="utf-8")
+        if not re.search(r"^  pull_request:", text, re.M):
+            continue
+        for part in (TYPES, GROUP, CANCEL):
+            assert part in text, f"{wf.name}: {part}"
+        for name, lines in jobs(text).items():
+            cond = " ".join(line for line in lines if line.startswith("    if:"))
+            if any(line.startswith("    needs:") for line in lines):
+                continue  # skipped together with the job it waits for
+            assert OPEN in cond, f"{wf.name}: job {name} runs for a closed pull request"
+            if wf.name == "ci.yml":
+                assert (READY in cond) == (name not in FAST), f"job {name}: fast or heavy?"

@@ -20,7 +20,7 @@ No migrations and no new Python packages. A blocked sign-in now answers `401` wi
 
 ## [0.9.6] - 2026-12-21
 
-A security release. It fixes the findings of an external security review (VX-01 to VX-34) and of our own
+A security release. It fixes the findings of a separate AI-assisted security review (VX-01 to VX-34) and of our own
 scans with CodeQL, Semgrep, Trivy, ZAP and others, and finishes the English documentation.
 
 ### Security
@@ -208,6 +208,8 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #548 | **Clearer first steps in the README and docs**. The README and the docs site open with the same sentence; the install chapter says what the installer asks on Linux and Windows, that the apps and passkeys need HTTPS, and what a minimal Debian needs first. Requirements are measured on v0.9.7 instead of estimated. New chapter *Uninstalling* for Docker and for Debian without Docker. The guide for Debian without Docker makes Authentik optional and gets a last step for the first administrator, the nightly backup and one-click updates. *Getting started* in the vault links to the guide, and fields use 16px text on touch screens so phones do not zoom in | - | nothing |
+| #547 | **The browser's language, and the last Dutch texts on English screens**. Without a choice of your own VaultX follows the language of your browser, then the default of the installation. The login page has a language picker; what you pick there becomes your choice after signing in if you had none. Translated: the Tasks view and *Restore* in Notes and the Configs vault, *Not enough rights*, *Imported bookmarks*, plugin names on *System status* and in the audit log, states of Authentik and NPM; English shows a decimal point. A vault item may also use the field `vx:expires` for its expiry date, next to `vx:verloopt` | - | nothing |
 | #546 | **Shorter first start**. On a new installation the plugins for Authentik, Nginx Proxy Manager and media (`authentik`, `npm`, `ldap`, `sso-migratie`, `sso-beheer`, `sso-plugins`, `config-backup`, `media-sync`) start by themselves once that connection is set up under *Integrations*, so the menu is not full of pages that cannot work yet. An installation that already has accounts keeps all of them on. The dashboard of someone who is not an administrator starts with their vault (items, connected devices, last change, *Getting started*). A login page without any account shows the command that creates the first administrator | 0085 | nothing |
 | #533 | **Sign-in hardening**. Password and master-password sign-in answer uniformly while sign-in is temporarily blocked, failed attempts keep counting, and the account owner sees a notice in My vault | - | nothing |
 | #532 | **Invuller: unlock screen at once, Authentik never signs in by itself**. After the vault locks (idle, browser restart) the popup could stay blank for up to a minute while the extension tried a silent Authentik sign-in in a hidden tab, for example when Authentik was not signed in or unreachable. The popup now shows the unlock screen at once and tries Authentik below it with only an existing VaultX session (5 seconds at most). Without one it offers *Click here to sign in to Authentik yourself*, which opens VaultX's sign-in page and opens the vault once you are back. The extension never starts an Authentik sign-in by itself; the master password always works (Invuller 0.9.20) | - | install Invuller 0.9.20 (Browser extensions) |
