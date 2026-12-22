@@ -261,3 +261,23 @@ async def test_a_fetch_is_cut_off_and_remembered_as_a_miss(monkeypatch):
     assert await cache.get("gone.example", lambda h: False) is None
     assert await cache.get("gone.example", lambda h: False) is None
     assert calls == ["gone.example"]
+
+
+async def test_fetching_pauses_after_a_row_of_slow_failures(monkeypatch):
+    """Without outbound internet every fetch waits for its timeout. After a row of
+    slow failures the cache stops fetching for a while and answers at once."""
+    from app.services import icons as svc
+
+    monkeypatch.setattr(svc, "SLOW_FAILURE_SECONDS", 0.0)
+    calls = []
+
+    async def fetcher(domain, allow):
+        calls.append(domain)
+        return None
+
+    cache = svc.IconCache(fetcher)
+    for i in range(svc.PAUSE_AFTER_FAILURES):
+        await cache.lookup(f"site{i}.example", lambda _h: False)
+    assert cache.paused and len(calls) == svc.PAUSE_AFTER_FAILURES
+    assert await cache.lookup("other.example", lambda _h: False, wait=5) == (None, True)
+    assert len(calls) == svc.PAUSE_AFTER_FAILURES  # nothing fetched while paused

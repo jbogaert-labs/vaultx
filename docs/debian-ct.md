@@ -148,6 +148,7 @@ in front. With Nginx Proxy Manager, a new Proxy Host:
 - Scheme `http`, Forward Hostname = IP of the container, port `80`
 - SSL: Let's Encrypt certificate, Force SSL and HSTS on
 - **Websockets Support** on: live sync for the Bitwarden apps
+- **HTTP/2 Support** on: website icons never hold up the rest of the page
 
 Do **not** put Authentik forward auth (outpost) in front of VaultX itself: VaultX does the OIDC
 sign-in itself, and forward auth would also block Authentik's back-channel logout to

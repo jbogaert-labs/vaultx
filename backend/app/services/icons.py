@@ -56,6 +56,12 @@ CACHE_SECONDS = 7 * 24 * 3600
 MISS_SECONDS = 6 * 3600
 # At most this many fetches at the same time per process.
 PARALLEL = 8
+# A server without outbound internet (or behind a firewall that drops the traffic) makes every fetch
+# wait for its timeout. After this many slow failures in a row, no fetching for a while: pages get the
+# neutral icon at once instead of waiting.
+SLOW_FAILURE_SECONDS = 2.5
+PAUSE_AFTER_FAILURES = 5
+PAUSE_SECONDS = 600
 USER_AGENT = "Mozilla/5.0 (compatible; VaultX icon fetcher)"
 
 
@@ -357,18 +363,42 @@ class IconCache:
         self._misses: OrderedDict[str, tuple[float, Icon | None]] = OrderedDict()
         self._inflight: dict[str, asyncio.Task[Icon | None]] = {}
         self._limit = asyncio.Semaphore(PARALLEL)
+        self._slow_failures = 0
+        self._paused_until = 0.0
+
+    @property
+    def paused(self) -> bool:
+        """True while fetching is paused after a row of slow failures (no outbound internet?)."""
+        return self._paused_until > time.monotonic()
+
+    def _note(self, icon: Icon | None, seconds: float) -> None:
+        if icon is not None or seconds < SLOW_FAILURE_SECONDS:
+            self._slow_failures = 0
+            return
+        self._slow_failures += 1
+        if self._slow_failures >= PAUSE_AFTER_FAILURES and not self.paused:
+            self._paused_until = time.monotonic() + PAUSE_SECONDS
+            log.warning(
+                "Icons: %d fetches in a row got no answer in time; no fetching for %d minutes "
+                "(no outbound internet? set VAULTX_VAULT_ICONS=false to turn icons off)",
+                self._slow_failures,
+                PAUSE_SECONDS // 60,
+            )
 
     async def _fetch(
         self, domain: str, allow_private: Callable[[str], bool], upstreams: tuple[str, ...]
     ) -> Icon | None:
         icon: Icon | None = None
+        started = time.monotonic()
         try:
             async with self._limit, asyncio.timeout(TOTAL_SECONDS):
+                started = time.monotonic()  # waiting for a free slot is not a slow answer
                 extra = {"upstreams": upstreams} if upstreams else {}
                 icon = await self._fetcher(domain, allow_private, **extra)
         except Exception:  # noqa: BLE001 - een pictogram is nooit belangrijk genoeg voor een 500
             log.debug("Fetching icon for %s failed", domain, exc_info=True)
         finally:
+            self._note(icon, time.monotonic() - started)
             self._inflight.pop(domain, None)
             self._entries.pop(domain, None)
             self._misses.pop(domain, None)
@@ -393,6 +423,8 @@ class IconCache:
                 store.move_to_end(domain)
                 return hit[1], True
         task = self._inflight.get(domain)
+        if task is None and self.paused:
+            return None, True
         if task is None:
             task = asyncio.create_task(self._fetch(domain, allow_private, upstreams))
             self._inflight[domain] = task

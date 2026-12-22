@@ -24,4 +24,7 @@ Enkel wat nodig is om te starten:
 | `VAULTX_DEFAULT_LOCALE` | `en` of `nl` |
 | `VAULTX_OIDC_ISSUER`, `VAULTX_OIDC_CLIENT_ID`, `VAULTX_OIDC_CLIENT_SECRET` | Optioneel: inloggen via Authentik |
 
+Kan de server niet naar internet? Zet `VAULTX_VAULT_ICONS=false`. Achter Nginx Proxy Manager: vink
+**HTTP/2 Support** aan bij de proxy host.
+
 De volledige lijst met uitleg staat in `deploy/debian/vaultx.env.example` en `docker/env.example`.
