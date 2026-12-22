@@ -68,7 +68,8 @@ PYEOF
   APP_GROUP=$(id -gn "$SERVICE" 2>/dev/null || true)
   : >"$LOG"
   if [ -n "$APP_GROUP" ]; then chgrp "$APP_GROUP" "$LOG"; chmod 640 "$LOG"; else chmod 600 "$LOG"; fi
-  exec > >(tee -a "$LOG") 2>&1
+  # tee stays when systemd stops the service (TERM goes to every process), so a rollback can still log.
+  exec > >(trap '' TERM INT HUP; exec tee -a "$LOG") 2>&1
 
   OLD_SHA=""
   NEW_SHA=""
@@ -76,10 +77,15 @@ PYEOF
   DUMP=""
   RESTARTED=0
   REQS_CHANGED=0
+  LAST_STATE=""
+  LAST_STEP=""
 
   status() { # status <state> <step> [bericht]
+    LAST_STATE=$1
+    LAST_STEP=$2
     STATE_FILE=$STATE_DIR/status.json APP_GROUP=$APP_GROUP "$PY" -I - "$1" "$2" "${3:-}" "$OLD_SHA" "$TAG" "$STARTED" "$DUMP" "$LOG" <<'PYEOF' || true
 import json, os, sys, datetime
+os.umask(0o077)
 state, step, msg, old, tag, started, dump, log = sys.argv[1:9]
 try:
     with open(log, encoding="utf-8", errors="replace") as f:
@@ -107,6 +113,20 @@ PYEOF
     status mislukt "$1" "$1 Er is niets veranderd."
     exit 1
   }
+  # Nooit "bezig" achterlaten: dan weigert VaultX elke volgende update.
+  # shellcheck disable=SC2317,SC2329  # via trap
+  finish() {
+    local code=$?
+    trap - EXIT
+    if [ "$LAST_STATE" = bezig ]; then
+      local note="Er is niets veranderd."
+      [ "$RESTARTED" = 0 ] || note="Kijk of VaultX draait en bekijk het logboek."
+      status mislukt "$LAST_STEP" "De update naar $TAG is afgebroken bij: $LAST_STEP. $note"
+    fi
+    exit "$code"
+  }
+  trap finish EXIT
+  trap 'exit 143' TERM INT HUP
   alembic() { # alembic met de omgeving van de service, als gebruiker vaultx (runuser -u houdt de omgeving)
     (
       cd "$APP_DIR/backend"
@@ -179,7 +199,7 @@ PYEOF
   [ -z "$AGE_RCP" ] || command -v age >/dev/null || fail "VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)."
   log "Back-up naar $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
-  runuser -u postgres -- pg_dump -Fc "$DB_NAME" >"$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump.part" ||
+  (umask 077 && runuser -u postgres -- pg_dump -Fc "$DB_NAME" >"$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump.part") ||
     fail "pg_dump mislukt."
   mv "$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump.part" "$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump"
   DUMP=$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump
@@ -193,6 +213,7 @@ PYEOF
   # shellcheck disable=SC2317,SC2329  # via trap ERR
   rollback() {
     trap - ERR
+    trap '' TERM INT HUP
     set +e
     printf '\nFOUT bij het updaten: terug naar %s.\n' "$(git rev-parse --short "$OLD_SHA")" >&2
     status bezig "terugzetten"
@@ -232,6 +253,10 @@ PYEOF
     exit 1
   }
   trap rollback ERR
+  trap rollback TERM INT HUP
+  # De unit zet umask 077 (voor back-up en logboek). Code, pakketten en frontend moeten leesbaar zijn
+  # voor de service en nginx, ook wat rollback terugzet.
+  umask 022
 
   log "Code naar $TAG"
   git checkout -q --detach "$NEW_SHA"
@@ -267,6 +292,7 @@ PYEOF
   healthy "$NEW_SHA" || false
 
   trap - ERR
+  trap '' TERM INT HUP
   rm -rf frontend/dist.prev
   for f in "$UNIT" "$NGINX_SITE"; do rm -f "$f.bak-$STAMP"; done
   seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"

@@ -353,6 +353,10 @@ def _summarise(r: str, data: list[Any], out: dict[str, Any]) -> dict[str, Any]:
 # --- Zelfupdate ------------------------------------------------------------------------------
 
 
+# TimeoutStartSec + TimeoutStopSec of vaultx-selfupdate.service, and some margin.
+SELFUPDATE_MAX = timedelta(minutes=60)
+
+
 def status(settings: Settings) -> dict[str, Any] | None:
     """De laatste of lopende zelfupdate (``status.json`` van de helper), of None."""
     data = _read_json(Path(settings.selfupdate_state_dir) / "status.json")
@@ -367,7 +371,23 @@ def status(settings: Settings) -> dict[str, Any] | None:
         out["log"] = live
     if isinstance(out.get("log"), str):
         out["log"] = out["log"][-8000:]
+    if out.get("state") == "bezig" and _stale(out.get("started_at")):
+        out["state"] = "mislukt"
+        out["message"] = _(
+            "The update stopped halfway (at: {step}). Check the log.", step=out.get("step") or "?"
+        )
     return out
+
+
+def _stale(started_at: Any) -> bool:
+    """Langer bezig dan de helper mag duren (45 minuten, plus terugzetten): die is er niet meer."""
+    try:
+        started = datetime.fromisoformat(str(started_at))
+    except ValueError:
+        return False
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=UTC)
+    return datetime.now(UTC) - started > SELFUPDATE_MAX
 
 
 def _read_log(path: Path, limit: int = 8000) -> str | None:

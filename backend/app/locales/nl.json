@@ -1570,6 +1570,7 @@
   "The target port must be between 1 and 65535.": "De doelpoort moet tussen 1 en 65535 liggen.",
   "The temporary password must be filled in again.": "Het tijdelijke wachtwoord moet opnieuw ingevuld worden.",
   "The text may have at most {MAX_TEXT} characters.": "De tekst mag hoogstens {MAX_TEXT} tekens hebben.",
+  "The update stopped halfway (at: {step}). Check the log.": "De update stopte halverwege (bij: {step}). Bekijk het logboek.",
   "The validity must be between 5 minutes and 7 days": "De geldigheid moet tussen 5 minuten en 7 dagen liggen",
   "The vault clients use the master password.": "De kluisclients gebruiken het master password.",
   "The vault is off: no live sync for the Bitwarden apps": "De kluis staat uit: geen live sync voor de Bitwarden-apps",

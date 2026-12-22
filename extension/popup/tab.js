@@ -49,7 +49,7 @@
     const err = errorBox();
     const next = async () => {
       try {
-        if (add) return VXP.go({ view: "edit", type: 1, prefill: await call("vx-proposal-draft", { tabId: tab.id }) });
+        if (add) return VXP.go({ view: "edit", type: 1, prefill: await call("vx-proposal-draft", { tabId: tab.id, id: p.id }) });
         return VXP.go({ view: "item", id: p.itemId });
       } catch (ex) {
         return showError(err, ex);
@@ -97,19 +97,19 @@
       }
     };
     const save = act(async () => {
-      let r = await call("vx-proposal-save", { tabId: tab.id });
+      let r = await call("vx-proposal-save", { tabId: tab.id, id: p.id });
       if (r?.needPassword) {
-        r = await askMasterPassword({ onPassword: (password) => call("vx-proposal-save", { tabId: tab.id, password }) });
+        r = await askMasterPassword({ onPassword: (password) => call("vx-proposal-save", { tabId: tab.id, id: p.id, password }) });
         if (!r) return;
       }
       await done(p.kind === "add" ? t("Login opgeslagen") : t("Wachtwoord bijgewerkt"));
     });
     const edit = act(async () => {
-      const d = await call("vx-proposal-draft", { tabId: tab.id });
+      const d = await call("vx-proposal-draft", { tabId: tab.id, id: p.id });
       VXP.go({ view: "edit", type: 1, prefill: d });
     });
     const never = act(async () => {
-      await call("vx-proposal-never", { tabId: tab.id });
+      await call("vx-proposal-never", { tabId: tab.id, id: p.id });
       await done(t("Hier vraagt Vault-X het niet meer"));
     });
     const later = act(async () => {
@@ -122,6 +122,7 @@
         p.kind === "add"
           ? t("Je meldde je aan op {host} als {user}. Bewaren in je kluis?", { host: p.host, user: p.username || t("(geen gebruikersnaam)") })
           : t("Je gebruikte een ander wachtwoord voor \"{name}\" ({user}). Het item bijwerken?", { name: p.itemName || p.host, user: p.username || t("(geen gebruikersnaam)") })),
+      VXP.whatIsSaved([[t("Naam"), p.name], [t("Adres"), p.address]]),
       err,
       h("div", { class: "row" },
         h("button", { type: "button", class: "primary", onclick: save }, p.kind === "add" ? t("Opslaan") : t("Bijwerken")),
@@ -203,7 +204,7 @@
           ? h("div", { class: "pad-x tab-actions" }, h("button", {
               type: "button",
               class: "small-btn",
-              onclick: () => VXP.go({ view: "edit", type: 1, prefill: { name: page.hostname, uri: page.origin } }),
+              onclick: () => VXP.go({ view: "edit", type: 1, prefill: { name: VXSave.loginName(page, vault.items.map((i) => i.name)), uri: page.origin } }),
             }, icon("plus", 16), " ", t("Login toevoegen voor deze site")),
             // Plugin links aan in VaultX: deze pagina bewaren in Links (popup/links.js).
             VXP.linksButton ? VXP.linksButton(tab) : null)

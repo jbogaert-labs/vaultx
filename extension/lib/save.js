@@ -63,6 +63,15 @@
     });
   }
 
+  /**
+   * De naam die een nieuwe login voorstelt: de host van de pagina zelf. Heet er al een item zo (een
+   * andere app op dezelfde host), dan met de poort erbij, zodat je ze uit elkaar houdt.
+   */
+  function loginName(page, names = []) {
+    const taken = new Set((Array.isArray(names) ? names : []).map(norm));
+    return page.host && taken.has(norm(page.hostname)) ? page.host : page.hostname;
+  }
+
   // Zo lang blijft het wachtwoord van een voorstel in het geheugen van de browser.
   const PROPOSAL_TTL_MS = 10 * 60_000;
 
@@ -101,20 +110,24 @@
 
   /**
    * Wat de pagina te zien krijgt (nooit het wachtwoord). Op een andere site dan die van de login
-   * (bv. terug in de app na Authentik) enkel de host: geen gebruikersnaam of itemnaam.
+   * (bv. terug in de app na Authentik) enkel de host: geen gebruikersnaam of itemnaam. De naam en het
+   * adres waaronder een nieuwe login bewaard wordt staan er altijd bij: die komen van de host zelf.
    */
   function promptView(p, pageOrigin) {
     const same = Boolean(pageOrigin) && pageOrigin === p.origin;
+    const add = p.kind !== "update";
     return {
       id: String(p.id || p.at),
-      kind: p.kind === "update" ? "update" : "add",
+      kind: add ? "add" : "update",
+      name: add ? String(p.name || p.hostname || "") : same ? String(p.itemName || "") : "",
+      address: String(p.origin || ""),
       host: String(p.host || ""),
       username: same ? String(p.username || "") : "",
       itemName: same ? String(p.itemName || "") : "",
     };
   }
 
-  const api = { propose, isNever, settle, promptState, promptView, PROMPT_WINDOW_MS, PROPOSAL_TTL_MS };
+  const api = { propose, isNever, loginName, settle, promptState, promptView, PROMPT_WINDOW_MS, PROPOSAL_TTL_MS };
   root.VXSave = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : self);

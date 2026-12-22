@@ -1012,6 +1012,9 @@
     .x:focus-visible{outline:2px solid #fff}
     .body{padding:10px 12px 12px}
     .who{margin:0 0 10px;overflow-wrap:anywhere}
+    .as{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;overflow-wrap:anywhere}
+    .as dt{color:#5b657a}
+    .as dd{margin:0;font-weight:600}
     .msg{margin:0 0 10px;color:#8a4b00}
     .msg.ok{color:#05603a;font-weight:600}
     .msg.bad{color:#a4161a;font-weight:600}
@@ -1103,7 +1106,12 @@
       e.preventDefault();
       answer("later");
     });
-    body.append(make("p", "who", promptText(view)), msg, row);
+    // Onder welke naam en welk adres het bewaard wordt: na te kijken voor je klikt.
+    const as = make("dl", "as");
+    for (const [label, value] of [[t("Naam"), view.name], [t("Adres"), view.address]]) {
+      if (value) as.append(make("dt", "", label), make("dd", "", value));
+    }
+    body.append(make("p", "who", promptText(view)), as, msg, row);
     box.append(head, body);
     ui.shadow.append(box);
 

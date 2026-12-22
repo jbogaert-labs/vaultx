@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -311,3 +312,21 @@ async def test_live_log_from_update_log(admin, isolated):
     (state / "update.log").symlink_to(state / "status.json")
     st = (await admin.get("/api/v1/about/selfupdate")).json()["selfupdate"]
     assert st["log"] == "oud"
+
+
+async def test_update_that_died_does_not_block_the_next_one(admin, isolated):
+    helper_installed(isolated)
+    status_file = isolated / "state" / "status.json"
+    now = datetime.now(UTC)
+
+    async def shown(started: datetime) -> dict:
+        status_file.write_text(
+            json.dumps({"state": "bezig", "step": "Frontend bouwen", "started_at": started.isoformat()})
+        )
+        return (await admin.get("/api/v1/about/selfupdate")).json()["selfupdate"]
+
+    assert (await shown(now - timedelta(minutes=40)))["state"] == "bezig"
+    st = await shown(now - timedelta(minutes=61))
+    assert st["state"] == "mislukt" and "Frontend bouwen" in st["message"]
+    about.request(get_settings(), "v99.0.0")  # does not refuse any more
+    assert (isolated / "req" / "request").read_text() == "v99.0.0\n"

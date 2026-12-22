@@ -45,6 +45,16 @@ A shorter first start, better on a phone, and clearer guides. The name is now wr
 - Vault-X Invuller says so when *Save in Vault-X?* expired without an answer or when saving failed. Before,
   the question disappeared without a word.
 - A blocked sign-in also shows a notice to an account without a vault.
+- **One-click update on Debian**: the new files were readable for root only, so Vault-X did not start again. The
+  update from an older version repairs this by itself. An update that was stopped halfway no longer blocks
+  the button.
+- **Obsidian**: turning off *Also sync settings and plugins* deleted `.obsidian` in Vault-X and on your other
+  devices. It now only stops syncing. When a lot is suddenly gone, such as with an empty or unmounted folder, the
+  sync stops and asks first.
+- **Publishing an app with a new Let's Encrypt certificate** always rolled back, because the check looked at
+  `http` instead of `https`.
+- **Saving a login in Vault-X Invuller** always shows the name and address to check first. In its own window the
+  extension never takes them from another tab.
 
 ### Security
 
@@ -270,6 +280,10 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #560 | **Check the name and address when saving a login** in Vault-X Invuller: in the question on the page, on the card in the popup, for a new passkey, and before a new login is saved from the form. In its own window the extension only uses the tab that is open, never the name and address of another tab. A second app on the same host gets its port in the name, and a question that was replaced by a newer one saves nothing | - | nothing |
+| #559 | **Obsidian sync never deletes what it no longer sees**. Turning off *Also sync settings and plugins* (`--no-config`) leaves `.obsidian` where it is, instead of deleting it in Vault-X and on other devices. When most notes are suddenly gone on one side (an empty or unmounted folder), Vault-X Sync and vaultx-notes stop before anything changes and ask: put back or delete (`--restore`, `--allow-deletions`) | - | nothing |
+| #558 | **Publish an app with a new Let's Encrypt certificate**. The check and the Authentik provider used `http`, so with *Force SSL* every publication rolled back and the new certificate was thrown away. Both now use `https` | - | nothing |
+| #557 | **One-click update on Debian keeps the installation readable**. The helper wrote new files for root only, so the service could not start, also not after the automatic rollback. The files are now readable, `vaultx.service` repairs the permissions left by an older helper before it starts, and an update that is stopped halfway rolls back and no longer blocks the button | - | nothing |
 | #556 | **Earlier versions of an item in the web vault**. Vault-X already kept the last 50 versions of every item, but only an administrator could reach them on the server. *Earlier versions…* in an item now lists them with what changed, shows the content with secrets covered, and restores one. Restoring makes a version again, and everything is decrypted in the browser. In a shared vault only for members who may edit and see passwords | - | nothing |
 | #555 | **No login or code lost without a word**. The web vault and Vault-X Invuller ask before an existing verification code (TOTP) is replaced or deleted. Vault-X Invuller warns when a login has no web address and offers the address of the open page, says when *Save in Vault-X?* expired after 10 minutes or saving failed, and keeps the suggestion until an edited login is saved. Both can list the items added last first | - | nothing |
 | #554 | **Vault-X, written the same everywhere**. The app, Vault-X Invuller, Vault-X Sync, the README and the docs now say Vault-X: other products are called VaultX. Technical names stay as they are: repository, images, paths, settings, API, extension IDs, and what Vault-X created earlier in Authentik and Nginx Proxy Manager. *Sync with media* is now called *Sync with HomeCloud-X*, and the SSO pages use the names LabBeacon, LabStrike and LookForge | - | nothing. The menu entry of an installed web app or an authenticator app keeps the old name until you add it again |

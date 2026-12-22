@@ -80,6 +80,20 @@ does the rest:
 
 By hand works too: `sudo /opt/vaultx/deploy/debian/selfupdate.sh v1.2.3`.
 
+An update that is stopped halfway (a reboot, `systemctl stop`, or longer than 45 minutes) rolls back and
+ends as *failed* or *rolled back*. If even that was not possible, Vault-X treats the update as failed after
+an hour, and the button works again.
+
+**Permission denied after a self-update to 0.9.7 or older.** Those versions wrote the new files readable for
+root only, so the service did not start again. From 0.9.8 on this does not happen, and `vaultx.service`
+repairs it before it starts (`deploy/debian/repair-permissions.sh`). If your installation is down because of it:
+
+```bash
+cd /opt/vaultx
+sudo chmod -R go+rX backend frontend deploy docs extension obsidian-plugin venv CHANGELOG.md
+sudo systemctl restart vaultx
+```
+
 ### Trusting the tag
 
 The helper checks that the tag exists on the origin and is newer, but whoever can push a tag to the

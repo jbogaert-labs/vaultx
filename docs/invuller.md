@@ -248,6 +248,16 @@ Rules:
 - *Settings > Filling in*: both questions can be turned off separately, and the list *Never ask to
   save* (a site also covers its subdomains).
 
+Every question shows the **name and address** the login is saved under, so you can check them first:
+
+- the name is the host of the page itself. If an item already has that name (another app on the same host), the
+  port is added;
+- a new login in the popup asks *Is this right?* with name, address and username before it is saved, and says so
+  when your vault already has an item with that name;
+- in its own window, the extension only uses the tab that is open in the browser, never another one. If that is
+  not a web page, there is no suggestion;
+- if you signed in somewhere else in the meantime, the button of the old question saves nothing.
+
 When you save a login in the popup:
 
 - **without a web address**, the extension warns and offers the address of the open page. Such a login
@@ -382,7 +392,7 @@ None new. The two passkey scripts run on the same sites as filling in.
 ## Save in Vault-X? in the page (0.9.0)
 
 Like the Bitwarden extension: when you sign in with something that is not in the vault yet, the
-page asks at the top right after the login **Save in Vault-X?** with the username and the site,
+page asks at the top right after the login **Save in Vault-X?** with the username, the name and the address,
 and the buttons **Save**, **Not now** and **Never for this site**. Used a different password than
 the one in the item: **Update password in Vault-X?** with **Update** and **Not now**. Chrome, Edge
 and Firefox. The suggestion itself is the same as the orange **+** on the icon (above): if you

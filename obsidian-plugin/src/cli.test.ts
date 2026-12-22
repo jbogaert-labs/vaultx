@@ -8,6 +8,10 @@ describe("vaultx-notes: argumenten", () => {
     expect(parseCli(["sync", "x", "--config"]).config).toBe(true);
     expect(parseCli(["sync", "x"]).config).toBeUndefined();
     expect(parseCli(["sync", "x"]).maxMb).toBe(25);
+    expect(parseCli(["sync", "x"]).deletions).toBeUndefined();
+    expect(parseCli(["sync", "x", "--restore"]).deletions).toBe("restore");
+    expect(parseCli(["sync", "x", "--allow-deletions"]).deletions).toBe("allow");
+    expect(() => parseCli(["sync", "x", "--restore", "--allow-deletions"])).toThrow();
   });
 
   it("help, versie en fouten", () => {

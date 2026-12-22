@@ -8,4 +8,6 @@ After=network-online.target postgresql.service
 Type=oneshot
 ExecStart=/opt/vaultx/deploy/debian/selfupdate.sh
 TimeoutStartSec=45min
+# Time to roll back when the update is stopped halfway.
+TimeoutStopSec=10min
 UMask=0077

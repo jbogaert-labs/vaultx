@@ -80,7 +80,28 @@ export interface SyncOptions {
   maxFileBytes: number;
   /** Map van deze plugin zelf (nooit synchroniseren: daar staan tokens en de syncstand). */
   pluginDir: string;
+  /** Wat te doen als deze ronde het grootste deel van de notities zou weggooien (massDeletion):
+   *  standaard stoppen met een MassDeletionError; "allow" gooit weg, "restore" zet alles terug. */
+  deletions?: "allow" | "restore";
   now?: () => Date;
+}
+
+/** De ronde stopte voor er iets veranderde: ze zou te veel weggooien. */
+export class MassDeletionError extends Error {
+  constructor(
+    /** Hier verdwenen, dus weg uit VaultX. */
+    readonly remote: number,
+    /** Verdwenen uit VaultX, dus hier weg. */
+    readonly local: number,
+    readonly total: number,
+  ) {
+    super(`sync would delete ${remote + local} of ${total}`);
+  }
+}
+
+/** Een lege of niet-gekoppelde map, of een andere account in VaultX, lijkt op "alles weggegooid". */
+export function massDeletion(gone: number, total: number): boolean {
+  return (gone >= 10 && gone * 2 > total) || (gone >= 3 && gone === total);
 }
 
 export interface SyncReport {
@@ -172,9 +193,37 @@ export async function syncOnce(
     report.deletedLocal++;
   };
 
-  // ------------------------------------------------------------------ notities
   const remoteNotes = await remote.listNotes();
   const byId = new Map(remoteNotes.map((n) => [n.id, n]));
+  const remoteFiles = await remote.listFiles();
+  const fileById = new Map(remoteFiles.map((f) => [f.id, f]));
+
+  // Wat niet (meer) meesynchroniseert, zoals .obsidian na het uitzetten van "Ook instellingen", is niet
+  // weggegooid: uit de stand, en aan beide kanten blijven staan.
+  let oldNotes = Object.entries(state.notes).filter(([path]) => syncable(path, opt));
+  let oldFiles = Object.entries(state.files).filter(([path]) => syncable(path, opt));
+
+  // De rem: eerst tellen wat aan één kant verdwenen is, voor er iets verandert.
+  const noteAlive = (st: NoteState) => byId.get(st.id)?.deleted === false;
+  const goneRemote = [
+    ...oldNotes.filter(([path, st]) => !present.has(path) && noteAlive(st)),
+    ...oldFiles.filter(([path, st]) => !present.has(path) && fileById.has(st.id)),
+  ].length;
+  const goneLocal = [
+    ...oldNotes.filter(([path, st]) => present.has(path) && !noteAlive(st)),
+    ...oldFiles.filter(([path, st]) => present.has(path) && !fileById.has(st.id)),
+  ].length;
+  const total = oldNotes.length + oldFiles.length;
+  if (opt.deletions === "restore") {
+    // Vergeten dat het er was: wat nog aan één kant staat, is dan nieuw voor de andere.
+    oldNotes = oldNotes.filter(([path, st]) => present.has(path) && noteAlive(st));
+    oldFiles = oldFiles.filter(([path, st]) => present.has(path) && fileById.has(st.id));
+  } else if (opt.deletions !== "allow" && massDeletion(goneRemote + goneLocal, total)) {
+    throw new MassDeletionError(goneRemote, goneLocal, total);
+  }
+  const known = new Set([...oldNotes, ...oldFiles].map(([path]) => path));
+
+  // ------------------------------------------------------------------ notities
   const handled = new Set<string>();
 
   const track = async (path: string, id: string, revision: number, body: string, rpath = path) => {
@@ -197,7 +246,7 @@ export async function syncOnce(
     report.pulled++;
   };
 
-  for (const [path, st] of Object.entries(state.notes)) {
+  for (const [path, st] of oldNotes) {
     const r = byId.get(st.id);
     handled.add(st.id);
     const alive = r !== undefined && !r.deleted;
@@ -272,7 +321,7 @@ export async function syncOnce(
     let path = docPath(r.doc);
     if (!syncable(path, opt)) continue;
     if (path in next.notes || path in next.files) path = conflictPath(path, taken, now());
-    if (present.has(path) && !(path in state.notes)) {
+    if (present.has(path) && !known.has(path)) {
       // Bestaat lokaal al, nog nooit gesynchroniseerd (bv. eerste keer koppelen).
       const localText = await fs.readText(path);
       if (localText === r.doc.body) await track(path, r.id, r.revision, localText);
@@ -286,13 +335,11 @@ export async function syncOnce(
 
   // Nieuw in Obsidian.
   for (const path of all) {
-    if (!isNotePath(path) || path in next.notes || path in state.notes || !present.has(path)) continue;
+    if (!isNotePath(path) || path in next.notes || known.has(path) || !present.has(path)) continue;
     await pushNew(path, await fs.readText(path));
   }
 
   // ------------------------------------------------------------------ bijlagen
-  const remoteFiles = await remote.listFiles();
-  const fileById = new Map(remoteFiles.map((f) => [f.id, f]));
   const fileHandled = new Set<string>();
   const upload = async (path: string, data: Uint8Array): Promise<boolean> => {
     if (data.byteLength > opt.maxFileBytes) {
@@ -306,7 +353,7 @@ export async function syncOnce(
     return true;
   };
 
-  for (const [path, st] of Object.entries(state.files)) {
+  for (const [path, st] of oldFiles) {
     const rf = fileById.get(st.id);
     fileHandled.add(st.id);
     const hasLocal = present.has(path) && !isNotePath(path);
@@ -342,7 +389,7 @@ export async function syncOnce(
     if (path in next.files || path in next.notes) path = conflictPath(path, taken, now());
     const data = await remote.downloadFile(rf.id);
     const hash = await sha256(data);
-    if (present.has(path) && !(path in state.files)) {
+    if (present.has(path) && !known.has(path)) {
       const local = await fs.readBytes(path);
       if ((await sha256(local)) !== hash) {
         const copy = conflictPath(path, taken, now());
@@ -359,7 +406,7 @@ export async function syncOnce(
   }
 
   for (const path of all) {
-    if (isNotePath(path) || path in next.files || path in state.files || !present.has(path)) continue;
+    if (isNotePath(path) || path in next.files || known.has(path) || !present.has(path)) continue;
     await upload(path, await fs.readBytes(path));
   }
 

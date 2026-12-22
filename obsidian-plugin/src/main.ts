@@ -18,7 +18,7 @@ import {
   requestUrl,
 } from "obsidian";
 import { type Http, NeedsTwoFactor, RemoteCache, type Session, VaultXRemote, login, lowerHeaders, refreshSession } from "./api";
-import { type LocalFs, type SyncState, emptyState, renameInState, syncOnce, syncable } from "./engine";
+import { type LocalFs, MassDeletionError, type SyncState, emptyState, renameInState, syncOnce, syncable } from "./engine";
 import { chooseLanguage, pt } from "./texts";
 
 interface Settings {
@@ -148,6 +148,8 @@ export default class VaultXSync extends Plugin {
   /** Wat de vorige sync zag (backlog 224): enkel in het geheugen, weg bij vergrendelen. */
   private cache = new RemoteCache();
   private running = false;
+  /** De sync wacht op een keuze: ze zou het grootste deel van de notities weggooien. */
+  private held = false;
   private timer: number | null = null;
   private status!: HTMLElement;
 
@@ -237,7 +239,7 @@ export default class VaultXSync extends Plugin {
     await this.syncNow();
   }
 
-  async syncNow(quiet = false) {
+  async syncNow(quiet = false, deletions?: "allow" | "restore") {
     if (!this.session) {
       if (!quiet) this.askUnlock();
       return;
@@ -271,7 +273,9 @@ export default class VaultXSync extends Plugin {
         syncConfig: this.settings.syncConfig,
         maxFileBytes: MAX_FILE_BYTES,
         pluginDir,
+        deletions,
       });
+      this.held = false;
       this.settings.state = state;
       this.settings.lastSync = new Date().toISOString();
       await this.save();
@@ -280,6 +284,13 @@ export default class VaultXSync extends Plugin {
       if (report.skipped.length) new Notice(pt("main.vaultxTooLargeNotSynced", { v: report.skipped.join(", ") }));
       if (!quiet) new Notice(pt("main.vaultxPulledInPushedSent", { pulled: report.pulled, pushed: report.pushed, v: report.deletedLocal + report.deletedRemote }));
     } catch (err) {
+      if (err instanceof MassDeletionError) {
+        this.setStatus(pt("main.vaultxPaused"));
+        // Op de achtergrond één keer vragen; daarna bij "Nu synchroniseren".
+        if (!quiet || !this.held) new DeletionsModal(this.app, this, err).open();
+        this.held = true;
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       this.setStatus(pt("main.vaultxError"));
       new Notice(`Vault-X: ${msg}`);
@@ -295,6 +306,39 @@ export default class VaultXSync extends Plugin {
 
   syncablePath(path: string) {
     return syncable(path, { syncConfig: this.settings.syncConfig, pluginDir: `${this.app.vault.configDir}/plugins/${this.manifest.id}` });
+  }
+}
+
+/** De rem: de sync zou het grootste deel weggooien. Sluiten = niets doen, de sync blijft wachten. */
+class DeletionsModal extends Modal {
+  constructor(
+    app: App,
+    private plugin: VaultXSync,
+    private held: MassDeletionError,
+  ) {
+    super(app);
+  }
+
+  onOpen() {
+    const { contentEl } = this;
+    const { remote, local, total } = this.held;
+    contentEl.createEl("h3", { text: pt("main.syncPaused") });
+    contentEl.createEl("p", {
+      text: pt(remote >= local ? "main.manyGoneHere" : "main.manyGoneThere", { n: remote + local, total }),
+    });
+    contentEl.createEl("p", { text: pt("main.nothingChangedYet") });
+    const choose = (deletions: "allow" | "restore") => {
+      this.close();
+      void this.plugin.syncNow(false, deletions);
+    };
+    new Setting(contentEl)
+      .addButton((b) => b.setButtonText(pt("main.putBack")).setCta().onClick(() => choose("restore")))
+      .addButton((b) => b.setButtonText(pt("main.deleteThem")).setWarning().onClick(() => choose("allow")))
+      .addButton((b) => b.setButtonText(pt("main.notNow")).onClick(() => this.close()));
+  }
+
+  onClose() {
+    this.contentEl.empty();
   }
 }
 

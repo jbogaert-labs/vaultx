@@ -16,7 +16,7 @@ import { resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import manifest from "../manifest.json";
 import { NeedsTwoFactor, RATE_RETRIES, type Session, VaultXError, VaultXRemote, login, refreshSession } from "./api";
-import { type SyncOptions, renamesByContent, syncOnce, syncable } from "./engine";
+import { MassDeletionError, type SyncOptions, renamesByContent, syncOnce, syncable } from "./engine";
 import {
   type FolderConfig,
   NodeFs,
@@ -50,6 +50,8 @@ export interface CliOptions {
   passwordEnv?: string;
   passwordFile?: string;
   maxMb: number;
+  /** Enkel voor de eerste ronde: wat te doen als de sync het grootste deel zou weggooien. */
+  deletions?: "allow" | "restore";
 }
 
 const OPTIONS = {
@@ -62,6 +64,8 @@ const OPTIONS = {
   passwordenv: { type: "string" },
   passwordfile: { type: "string" },
   "max-mb": { type: "string" },
+  "allow-deletions": { type: "boolean" },
+  restore: { type: "boolean" },
   help: { type: "boolean", short: "h" },
   version: { type: "boolean", short: "v" },
 } as const;
@@ -80,7 +84,9 @@ export function parseCli(argv: string[]): CliOptions {
     if (!Number.isFinite(n) || n <= 0) throw new VaultXError(pt("cli.nameMustBeANumber", { name }));
     return n;
   };
+  if (values["allow-deletions"] && values.restore) throw new VaultXError(pt("cli.chooseOneOfDeletions"));
   const base = {
+    deletions: values["allow-deletions"] ? ("allow" as const) : values.restore ? ("restore" as const) : undefined,
     watch: values.watch === true,
     interval: number(values.interval, 5, "interval"),
     maxMb: number(values["max-mb"], 25, "max-mb"),
@@ -175,6 +181,7 @@ async function syncFolder(folder: string, cfg: FolderConfig, o: CliOptions, rele
     syncConfig: cfg.syncConfig,
     maxFileBytes: Math.round(o.maxMb * 1024 * 1024),
     pluginDir: ".obsidian/plugins/vaultx-sync",
+    deletions: o.deletions,
   };
 
   // Client-apps 14/12, punt 3: een nieuwere vaultx-notes op deze server melden (nooit een fout).
@@ -196,7 +203,19 @@ async function syncFolder(folder: string, cfg: FolderConfig, o: CliOptions, rele
     const fs = new NodeFs(folder, cfg.syncConfig);
     const paths = (await fs.list()).filter((p) => syncable(p, opt));
     const moved = await renamesByContent(cfg.state, paths, (p) => fs.readText(p));
-    const { state, report } = await syncOnce(fs, remote, moved.state, opt);
+    // Een keuze geldt voor één ronde: met --watch staat de rem daarna weer aan.
+    const deletions = opt.deletions;
+    opt.deletions = undefined;
+    const { state, report } = await syncOnce(fs, remote, moved.state, { ...opt, deletions }).catch((err: unknown) => {
+      if (!(err instanceof MassDeletionError)) throw err;
+      throw new VaultXError(
+        pt(err.remote >= err.local ? "cli.stoppedManyGoneHere" : "cli.stoppedManyGoneThere", {
+          n: err.remote + err.local,
+          total: err.total,
+          folder,
+        }),
+      );
+    });
     cfg.state = state;
     cfg.lastSync = new Date().toISOString();
     await saveConfig(cfg);

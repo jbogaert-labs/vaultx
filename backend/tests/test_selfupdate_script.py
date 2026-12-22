@@ -13,6 +13,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -253,3 +254,95 @@ def test_with_backup_encryption_the_update_backup_ends_up_encrypted(setup):
     names = sorted(p.name.split("-", 2)[-1] for p in (setup["tmp"] / "backups").iterdir())
     assert all(n.endswith(".age") for n in names), names
     assert st["backup"].endswith(".dump.age") and Path(st["backup"]).read_text().startswith("age-encrypted")
+
+
+def _mode(path: Path) -> int:
+    return stat.S_IMODE(path.stat().st_mode)
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_code_stays_readable_under_the_umask_of_the_unit(setup, broken):
+    """vaultx-selfupdate.service sets UMask=0077: code and frontend still have to be readable for the
+    service and nginx (also after a rollback), and the backup for root only."""
+    extra = {"FAKE_BROKEN": setup["v2"]} if broken else {}
+    proc = subprocess.run(
+        ["bash", "-c", 'umask 077; exec bash "$0" v0.2.0', str(SCRIPT)],
+        env={**setup["env"], **extra},
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert proc.returncode == (1 if broken else 0), proc.stdout + proc.stderr
+    app = setup["app"]
+    for rel in ("backend/rev", "backend/requirements.txt", ".git/HEAD"):
+        assert _mode(app / rel) & 0o044 == 0o044, rel
+    if not broken:
+        assert _mode(app / "frontend" / "dist") & 0o055 == 0o055
+        assert _mode(app / "frontend" / "dist" / "index.html") & 0o044 == 0o044
+    backups = setup["tmp"] / "backups"
+    assert _mode(backups) == 0o700
+    assert [_mode(f) for f in backups.iterdir()] == [0o600, 0o600]
+
+
+def _stop_during(s, stub: str) -> tuple[subprocess.CompletedProcess, dict]:
+    """Stops the helper like systemd does (TERM) while the given command runs."""
+    _exe(s["tmp"] / "bin" / stub, 'kill -TERM "$(cat "$FAKE/helper.pid")"; sleep 0.2\n')
+    proc = subprocess.run(
+        ["bash", "-c", 'echo $$ >"$FAKE/helper.pid"; exec bash "$0" v0.2.0', str(SCRIPT)],
+        env=s["env"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    return proc, json.loads((s["tmp"] / "state" / "status.json").read_text())
+
+
+def test_stopped_before_the_change_does_not_stay_busy(setup):
+    proc, st = _stop_during(setup, "pg_dump")
+    assert proc.returncode != 0
+    assert st["state"] == "mislukt" and st["finished_at"], proc.stdout + proc.stderr
+    assert head(setup) == setup["v1"]
+
+
+def test_stopped_halfway_rolls_back(setup):
+    proc, st = _stop_during(setup, "npm")
+    assert proc.returncode != 0
+    assert st["state"] == "teruggezet", proc.stdout + proc.stderr
+    assert head(setup) == setup["v1"]
+    assert (setup["app"] / "frontend" / "dist" / "index.html").read_text().strip() == setup["v1"]
+
+
+@pytest.mark.skipif(os.geteuid() != 0 or shutil.which("runuser") is None, reason="needs root and runuser")
+def test_repair_permissions_before_the_start(tmp_path):
+    """An update by an older helper left the new files readable for root only; vaultx.service repairs
+    that before it starts."""
+    script = SCRIPT.with_name("repair-permissions.sh")
+    base = Path(tempfile.mkdtemp(dir="/tmp"))
+    base.chmod(0o755)
+    try:
+        for rel in (
+            "backend/app/__init__.py",
+            "backend/app/main.py",
+            "frontend/dist/index.html",
+            ".git/HEAD",
+        ):
+            (base / rel).parent.mkdir(parents=True, exist_ok=True)
+            (base / rel).write_text("x")
+            (base / rel).chmod(0o600)
+            if not rel.startswith(".git"):
+                (base / rel).parent.chmod(0o700)
+        secret = base / "other.env"
+        secret.write_text("x")
+        secret.chmod(0o600)
+        env = {**os.environ, "VAULTX_APP_DIR": str(base), "VAULTX_SERVICE_USER": "nobody"}
+        first = subprocess.run(["sh", str(script)], env=env, capture_output=True, text=True, check=True)
+        assert "restoring the permissions" in first.stdout
+        assert _mode(base / "backend/app/main.py") == 0o644 and _mode(base / "backend/app") == 0o755
+        assert _mode(base / "frontend/dist/index.html") == 0o644
+        assert _mode(secret) == 0o600
+        again = subprocess.run(["sh", str(script)], env=env, capture_output=True, text=True, check=True)
+        assert again.stdout == ""
+    finally:
+        shutil.rmtree(base)
+    unit = SCRIPT.with_name("vaultx.service").read_text()
+    assert unit.index("repair-permissions.sh") < unit.index("alembic upgrade head")

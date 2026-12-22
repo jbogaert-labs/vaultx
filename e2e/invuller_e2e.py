@@ -697,7 +697,19 @@ def vault_steps(ctx, sites: Sites, api: str, account, headers: dict, open_popup,
     popup.get_by_label("Gebruikersnaam", exact=True).fill("created-user")
     popup.get_by_label("Wachtwoord", exact=True).fill(GOOD["created"])
     shot(popup, "10-nieuw-item")
+    # Naam en adres nakijken voor er iets bewaard wordt.
     popup.get_by_role("button", name="Opslaan").click()
+    dialog = popup.get_by_role("dialog", name="Klopt dit?")
+    expect(dialog).to_contain_text("created.localhost")
+    expect(dialog).to_contain_text(f"http://created.localhost:{sites.port}")
+    expect(dialog).to_contain_text("created-user")
+    shot(popup, "10-nakijken")
+    dialog.get_by_role("button", name="Aanpassen").click()
+    sync = httpx.get(f"{api}/api/sync", headers=headers).json()
+    names = [decrypt_cipher(c, account.user_key)["name"] for c in sync["ciphers"]]
+    assert "created.localhost" not in names, names
+    popup.get_by_role("button", name="Opslaan").click()
+    dialog.get_by_role("button", name="Bewaren").click()
     expect(popup.get_by_role("heading", name="Item bekijken")).to_be_visible(timeout=15000)
     expect(popup.get_by_text("created-user", exact=True)).to_be_visible()
     # Een nieuw tabblad: het oude kan nog laat invullen (timers in een tabblad op de achtergrond),
@@ -1031,6 +1043,9 @@ def page_steps(
     assert info and "Opslaan in Vault-X?" in info["text"], info
     assert f"new-user op newsite.localhost:{sites.port}" in info["text"], info
     assert set(info["buttons"]) == {"×", "Opslaan", "Niet nu", "Nooit voor deze site"}, info
+    # Onder welke naam en welk adres het bewaard wordt.
+    assert "newsite.localhost" in info["text"].replace(f"newsite.localhost:{sites.port}", ""), info
+    assert f"http://newsite.localhost:{sites.port}" in info["text"], info
     assert GOOD["newsite"] not in info["text"]
     assert site.evaluate("document.activeElement === document.body"), "de vraag neemt de focus niet"
     shot(site, "13-opslaan-in-de-pagina")
@@ -1040,6 +1055,7 @@ def page_steps(
     card = popup.get_by_role("region", name="Login opslaan?")
     expect(card).to_be_visible(timeout=15000)
     expect(card).to_contain_text("als new-user")
+    expect(card).to_contain_text(f"http://newsite.localhost:{sites.port}")
     assert GOOD["newsite"] not in popup.content()
     shot(popup, "13-login-opslaan")
     popup.close()
@@ -1245,6 +1261,27 @@ def page_steps(
     saved = [c for c in mine(api, headers, account) if c["name"] == "later.localhost"]
     assert [c["uri"] for c in saved] == [f"http://later.localhost:{sites.port}"], saved
     wait_until(lambda: badge(sites.url("later")) == "1", "melding weg na het bewaren")
+
+    step("Eigen venster: nooit de naam en het adres van een ander tabblad dan het open tabblad")
+    with ctx.expect_page() as pop:
+        worker.evaluate(
+            "chrome.windows.create({ url: chrome.runtime.getURL('popup.html?popout=1'), type: 'popup', width: 420 })"
+        )
+    own = pop.value
+    blank = ctx.new_page()  # geen webpagina, met de site nog open in een ander tabblad
+    blank.bring_to_front()
+    opened = own.evaluate(
+        """async () => {
+            const win = await chrome.windows.getLastFocused({ windowTypes: ['normal'] });
+            const [tab] = await chrome.tabs.query({ active: true, windowId: win.id });
+            return { url: tab.url, found: await window.VXP.activeTab() };
+        }"""
+    )
+    assert opened == {"url": "about:blank", "found": None}, opened
+    site.bring_to_front()
+    assert own.evaluate("window.VXP.activeTab().then((tab) => tab.url)").startswith(sites.url("later"))
+    blank.close()
+    own.close()
 
     step("Een bestaande verificatiecode vervangen: eerst een vraag, Enter annuleert")
     totp_field = popup.get_by_label("Verificatiecode (TOTP)")
