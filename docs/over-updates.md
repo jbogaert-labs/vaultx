@@ -90,7 +90,8 @@ repairs it before it starts (`deploy/debian/repair-permissions.sh`). If your ins
 
 ```bash
 cd /opt/vaultx
-sudo chmod -R go+rX backend frontend deploy docs extension obsidian-plugin venv CHANGELOG.md
+sudo chmod -R go+rX backend frontend deploy docs extension obsidian-plugin venv CHANGELOG.md .git/HEAD .git/refs
+sudo systemctl reset-failed vaultx
 sudo systemctl restart vaultx
 ```
 
