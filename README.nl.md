@@ -21,7 +21,7 @@
 
 <p align="center">
   <a href="https://docs.jbogaert.be/vaultx/nl/"><b>📖 Documentatie</b></a> ·
-  <a href="https://github.com/orgs/jbogaert-labs/discussions">💬 Vragen &amp; ideeën</a> ·
+  <a href="https://github.com/jbogaert-labs/vaultx/issues">💬 Vragen &amp; ideeën</a> ·
   <a href="https://github.com/sponsors/Jonasz1996">💖 Sponsor</a> ·
   <a href="https://buymeacoffee.com/jbogaertlabs">☕ Buy me a coffee</a>
 </p>

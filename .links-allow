@@ -1,0 +1,2 @@
+# Badge that stays in a comment until the project is registered there.
+README(\.nl)?\.md:\d+:.*bestpractices\.dev/projects/PROJECT_ID
