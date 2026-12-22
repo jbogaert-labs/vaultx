@@ -2696,11 +2696,11 @@ function PasswordInput({ value, onChange }: { value: string; onChange: (v: strin
     saveChoice(next);
     void generate(next, true);
   };
-  const setPw = (patch: Partial<GeneratorOptions>) => update({ ...choice, password: { ...choice.password, ...patch } });
+  const setPw = (patch: Partial<GeneratorOptions>) => update({ ...choice, chars: { ...choice.chars, ...patch } });
   const setPp = (patch: Partial<PassphraseOptions>) =>
-    update({ ...choice, passphrase: { ...choice.passphrase, ...patch } });
-  const pw = choice.password;
-  const pp = choice.passphrase;
+    update({ ...choice, words: { ...choice.words, ...patch } });
+  const pw = choice.chars;
+  const pp = choice.words;
   return (
     <div className="field">
       <span>{t("items.passwordInput.password")}</span>

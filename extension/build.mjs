@@ -28,7 +28,7 @@
 //
 // Geen npm-pakketten nodig: de zip schrijven we zelf (zlib), met vaste datums, zodat dezelfde
 // bron altijd dezelfde bestanden (en sha256) geeft.
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,10 +42,11 @@ const SKIP = new Set(["test", "build.mjs", "dist", "node_modules", "web-ext-arti
 export function sourceFiles(src = SRC) {
   const out = [];
   const walk = (dir) => {
-    for (const name of readdirSync(dir).sort()) {
-      if (SKIP.has(name)) continue;
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) walk(full);
+    const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const entry of entries) {
+      if (SKIP.has(entry.name)) continue;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
       else out.push([relative(src, full).split(sep).join("/"), readFileSync(full)]);
     }
   };
