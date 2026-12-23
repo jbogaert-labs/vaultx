@@ -9,7 +9,10 @@ Vault-X only connects to other services that you use or switch on. All of them c
 |------------|------|--------------|-----|
 | GitHub (releases) | Only when an admin clicks *Check for updates* on *About & updates* | A plain request for the release list; no version, user or token | Don't click; or plugin `over-updates` off |
 | Have I Been Pwned | Password health and new passwords in the web vault | The first 5 characters of the SHA-1 hash (k-anonymity); never a password | *Settings > Integrations > Have I Been Pwned* |
-| Website icons | When a vault item shows an icon | A request to that website (from the server, not from your browser) | `VAULTX_VAULT_ICONS=false` |
+| Website icons | When a vault item or a link in *Links* shows an icon | A request to that website (from the server, not from your browser) | `VAULTX_VAULT_ICONS=false` |
+| Pages, feeds and link checks in *Links* | Only with the plugins `links-archief`, `links-rss` or `links-controle` on (off by default) | A request to those websites, from the server | Plugin off |
+| 2FA Directory | Only with the plugin `tweestap-mogelijk` on (off by default) | A request for the whole list; not which sites you use | Plugin off |
+| GitHub (versions) | Only with the plugin `updates` on (off by default), when an admin opens *System status* | A plain request for the newest version of Vault-X, Authentik and Nginx Proxy Manager | Plugin off |
 | Your own services | Authentik, Nginx Proxy Manager, ntfy, HomeCloud-X, the Bitwarden push relay | Only when you configure them | Leave empty / plugin off |
 
 Notifications never contain secrets, passwords or vault content.

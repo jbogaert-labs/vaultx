@@ -37,7 +37,7 @@ from app import __version__
 from app.core.build import ROOT
 from app.core.config import Settings
 from app.core.errors import InvalidOperationError
-from app.core.i18n import _
+from app.core.i18n import N_, _
 from app.models import VaultxReleaseCheck
 
 TIMEOUT = 5.0
@@ -183,8 +183,9 @@ def management(settings: Settings, active_nodes: int) -> dict[str, Any]:
             "mode": "docker",
             "label": "Docker",
             "how": _(
-                "Update with a new image: set the version in docker-compose.yml and run docker "
-                "compose pull && docker compose up -d (the migrations run at startup)."
+                "Run the install command again, or in the install directory: docker compose pull && "
+                "docker compose up -d. If VAULTX_VERSION in .env names a release, change it first "
+                "(the migrations run at startup)."
             ),
             "url": url,
             "selfupdate": False,
@@ -377,6 +378,59 @@ def _summarise(r: str, data: list[Any], out: dict[str, Any]) -> dict[str, Any]:
 SELFUPDATE_MAX = timedelta(minutes=60)
 
 
+# What deploy/debian/selfupdate.sh writes as step and message, in English. The first one that fits
+# wins; text in braces is filled in, and translated again when it is one of these texts itself.
+HELPER_TEXTS = (
+    N_("checking"),
+    N_("done"),
+    N_("rolling back"),
+    N_("Fetching releases from {origin}"),
+    N_("Copying the config to {folder}"),
+    N_("Moving the code to {tag}"),
+    N_("Python packages"),
+    N_("Building the web interface"),
+    N_("systemd unit and nginx config"),
+    N_("Stopping and backing up the database to {folder}"),
+    N_("Starting (migrations run at start-up)"),
+    N_("Health check"),
+    N_("{tag} already runs."),
+    N_("Vault-X now runs on {tag}. Backup from before: {file}"),
+    N_("The update to {tag} was cut off at: {step}. Nothing was changed."),
+    N_("The update to {tag} was cut off at: {step}. Check whether Vault-X runs and look at the log."),
+    N_("The update to {tag} failed; Vault-X runs on {commit} again. See the log."),
+    N_(
+        "The update to {tag} failed and the previous version does not come up either. Restore the "
+        "backup as in docs/backup.md: {file}"
+    ),
+    N_("The update to {tag} failed before the restart; nothing was changed. See the log."),
+    N_("{reason} Nothing was changed."),
+    N_("Not a valid release tag: '{tag}'."),
+    N_("Local changes in {folder} (git status)."),
+    N_("git fetch failed."),
+    N_("Tag {tag} does not exist on the origin."),
+    N_("The signature of {tag} is wrong or missing (VAULTX_UPDATE_ALLOWED_SIGNERS)."),
+    N_("The GPG signature of {tag} is wrong or missing."),
+    N_("{tag} is not newer than what runs here; going back to an older version is only possible by hand."),
+    N_("Cannot read the current migration (alembic current)."),
+)
+
+
+@lru_cache(maxsize=1)
+def _helper_patterns() -> list[tuple[re.Pattern[str], str]]:
+    return [
+        (re.compile(re.sub(r"\\{(\w+)\\}", r"(?P<\1>.+)", re.escape(text)), re.DOTALL), text)
+        for text in HELPER_TEXTS
+    ]
+
+
+def helper_text(text: str) -> str:
+    """A step or message of the helper in the language of the request; unknown text as it is."""
+    for pattern, template in _helper_patterns():
+        if m := pattern.fullmatch(text):
+            return _(template, **{k: helper_text(v) for k, v in m.groupdict().items()})
+    return text
+
+
 def status(settings: Settings) -> dict[str, Any] | None:
     """De laatste of lopende zelfupdate (``status.json`` van de helper), of None."""
     data = _read_json(Path(settings.selfupdate_state_dir) / "status.json")
@@ -391,6 +445,9 @@ def status(settings: Settings) -> dict[str, Any] | None:
         out["log"] = live
     if isinstance(out.get("log"), str):
         out["log"] = out["log"][-8000:]
+    for key in ("step", "message"):
+        if isinstance(out.get(key), str):
+            out[key] = helper_text(out[key])
     if out.get("state") == "bezig" and _stale(out.get("started_at")):
         out["state"] = "mislukt"
         out["message"] = _(

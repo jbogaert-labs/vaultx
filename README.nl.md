@@ -73,6 +73,7 @@ De installer biedt HTTPS aan met een zelfondertekend certificaat; de Bitwarden-a
 Het script controleert je systeem, biedt aan om Docker te installeren, maakt een `.env` met willekeurige geheimen en start Vault-X.
 Dezelfde opdracht opnieuw uitvoeren werkt bij; je `.env` wordt nooit overschreven.
 Op Linux vraagt het script daarna het eerste beheerdersaccount en toont het het adres om te openen. Op Windows toont het de opdracht om het account aan te maken.
+Op een domeinnaam of een publieke server log je eerst één keer in op het lokale adres, om de tweede stap in te stellen: zie [Eerste keer inloggen](https://docs.jbogaert.be/vaultx/nl/install/#eerste-keer-inloggen-op-een-domeinnaam-of-een-publieke-server).
 
 Gebruik op een gsm de officiële Bitwarden-app. De webinterface is gemaakt voor een computerscherm.
 

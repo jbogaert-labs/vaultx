@@ -146,7 +146,7 @@ export function DashboardPage() {
           )}
         </Card>
       )}
-      <div className="grid-2">
+      <div className="grid-2 grid-wide-right">
         <Card title={t("dashboard.memberships")}>
           {orgs.length === 0 ? (
             <Empty>{t("dashboard.noMemberships")}</Empty>

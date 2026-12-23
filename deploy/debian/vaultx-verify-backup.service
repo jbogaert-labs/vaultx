@@ -1,6 +1,6 @@
 # /etc/systemd/system/vaultx-verify-backup.service — zie docs/backup.md
 [Unit]
-Description=VaultX back-up controleren (terugzetten in vaultx_verify)
+Description=Check the Vault-X backup (restore into vaultx_verify)
 After=postgresql.service vaultx-backup.service
 
 [Service]

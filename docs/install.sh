@@ -298,6 +298,45 @@ host_address() {
   printf '%s' "${host:-localhost}"
 }
 
+# Does Vault-X see this address as the home network (app/core/network.py: lan_host)? On any other one a
+# password login always needs a second step, which a new account does not have yet.
+lan_url() {
+  local host=${1#*://}
+  host=${host%%/*}
+  case "$host" in
+    \[*) host=${host#\[}; host=${host%%\]*} ;;
+    *) host=${host%%:*} ;;
+  esac
+  if [[ $host =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+    case "$host" in
+      10.* | 127.* | 192.168.* | 169.254.* | 172.1[6-9].* | 172.2[0-9].* | 172.3[01].*) return 0 ;;
+    esac
+    return 1
+  fi
+  case "$host" in
+    ::1 | [fF][cCdD]*:* | [fF][eE]80:*) return 0 ;;
+    *.lan | *.local | *.home.arpa | *.internal | *.localdomain) return 0 ;;
+    *.* | *:*) return 1 ;;
+  esac
+  return 0
+}
+
+# How to sign in the first time when Vault-X is opened on a domain name or a public address.
+first_login_hint() {
+  local url=$1 http_port=$2 https_port=$3 port scheme=http
+  ! lan_url "$url" || return 0
+  port=$http_port
+  if [ -n "$https_port" ]; then
+    port=$https_port
+    scheme=https
+  fi
+  printf '\n  First sign-in: on %s Vault-X always asks for a second step, and a new\n' "$url"
+  printf '  account has none yet ("Username or password is incorrect"). So sign in once from your own\n'
+  printf '  network on the local IP address, or from anywhere through an SSH tunnel:\n\n'
+  printf '    ssh -L %s:localhost:%s <user>@<this server>\n    then open %s://localhost:%s\n\n' "$port" "$port" "$scheme" "$port"
+  printf '  Choose "Set up now" there for the second step. After that the address above works too.\n'
+}
+
 # Set KEY=VALUE in an existing .env: replace the line, or add it at the end.
 env_set() {
   local file=$1 key=$2 value=$3 tmp
@@ -434,8 +473,13 @@ server {
     # The web interface sets the limits per path; this proxy passes everything on.
     client_max_body_size 0;
 
+    # Look the web container up again while running (Docker's own DNS): after an update or a restart it
+    # can have another address, and a fixed one would answer 502 until this container restarts.
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    set $vaultx_web web:8080;
+
     location / {
-        proxy_pass http://web:8080;
+        proxy_pass http://$vaultx_web;
         proxy_http_version 1.1;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $remote_addr;
@@ -737,8 +781,8 @@ main() {
   fi
   say "Starting Vault-X (database, migrations, backend, web interface${https_port:+, https})"
   (cd "$dir" && as_root docker compose up -d --remove-orphans </dev/null)
-  # A new certificate: the running proxy reads it only after a restart.
-  [ "$renew_cert" != 1 ] || [ -z "$https_port" ] || (cd "$dir" && as_root docker compose restart tls >/dev/null 2>&1) || true
+  # The running proxy reads a new certificate or a new tls/nginx.conf only after a restart.
+  [ -z "$https_port" ] || (cd "$dir" && as_root docker compose restart tls >/dev/null 2>&1) || true
   # Images of an earlier build that nothing uses any more: only those of Vault-X, nothing else of Docker.
   as_root docker image prune -f --filter label=com.docker.compose.project=vaultx >/dev/null 2>&1 || true
 
@@ -750,8 +794,9 @@ main() {
   fi
 
   printf '\n  Open Vault-X:    %s\n' "$url"
-  [ -z "$https_port" ] || printf '                  (also http://%s:%s; the browser warns once about the self-signed certificate)\n' "$host" "$port"
+  [ -z "$https_port" ] || printf '                  (the browser warns once about the self-signed certificate; plain http is on port %s)\n' "$port"
   printf '  Documentation:  %s\n  Files:          %s (compose.yaml, .env%s)\n' "$DOCS_URL" "$dir" "${https_port:+, compose.override.yaml, tls/}"
+  [ "$new_install" != 1 ] || first_login_hint "$url" "$port" "$https_port"
   [ -n "$https_port" ] || printf '\nFor the Bitwarden apps and passkeys, Vault-X needs HTTPS: run the command again with\n"bash -s -- --https", or put it behind your own reverse proxy (see the documentation).\n'
   printf '\nTo update later, run the same install command again. Admin account: add "bash -s -- --reset-admin".\n'
 }

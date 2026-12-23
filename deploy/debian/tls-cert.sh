@@ -19,7 +19,7 @@ CRT="$TLS_DIR/vaultx.crt"
 KEY="$TLS_DIR/vaultx.key"
 SNIPPET="$TLS_DIR/nginx-tls.conf"
 
-die() { printf 'FOUT: %s\n' "$*" >&2; exit 1; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 renew=false
 case "${1:-}" in
@@ -52,9 +52,9 @@ if $renew || [ ! -s "$CRT" ] || [ ! -s "$KEY" ]; then
   mv -f "$tmp_key" "$KEY"
   mv -f "$tmp_crt" "$CRT"
   trap - EXIT
-  echo "certificaat aangemaakt: $CRT ($DAYS dagen, $san)"
+  echo "certificate created: $CRT ($DAYS days, $san)"
 else
-  echo "certificaat bestaat al: $CRT (opnieuw aanmaken: $0 --renew)"
+  echo "the certificate already exists: $CRT (make a new one: $0 --renew)"
 fi
 openssl x509 -in "$CRT" -noout -enddate -fingerprint -sha256
 
@@ -87,9 +87,9 @@ mv -f "$SNIPPET.new" "$SNIPPET"
 if [ "${VAULTX_TLS_NO_RELOAD:-}" != "1" ] && command -v nginx >/dev/null && systemctl is-active --quiet nginx; then
   if nginx -t 2>/dev/null; then
     systemctl reload nginx
-    echo "nginx herladen: VaultX luistert nu ook op https (poort 443)"
+    echo "nginx reloaded: Vault-X now also listens on https (port 443)"
   else
     nginx -t || true
-    die "nginx weigert de config met TLS; zie de fout hierboven"
+    die "nginx refuses the config with TLS; see the error above"
   fi
 fi

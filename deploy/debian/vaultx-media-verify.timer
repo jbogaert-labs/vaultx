@@ -1,6 +1,6 @@
 # /etc/systemd/system/vaultx-media-verify.timer — elke dag, zie docs/media-sync.md
 [Unit]
-Description=Dagelijkse controle van de snapshot op media
+Description=Daily check of the Vault-X snapshot on HomeCloud-X
 
 [Timer]
 OnCalendar=*-*-* 05:15
