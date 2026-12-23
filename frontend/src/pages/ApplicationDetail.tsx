@@ -209,7 +209,8 @@ export function ApplicationDetailPage() {
       <AutoLoginCard orgId={orgId} app={a} manage={manage} />
       {manage && (
         <Card title={tx("ui.applicationDetail.history")}>
-          {audit.data?.items.length ? <AuditTable items={audit.data.items} /> : <Empty>{tx("ui.applicationDetail.noEvents")}</Empty>}
+          <ErrorBox error={audit.error} />
+          {audit.error && !audit.data ? null : audit.data?.items.length ? <AuditTable items={audit.data.items} /> : <Empty>{tx("ui.applicationDetail.noEvents")}</Empty>}
         </Card>
       )}
       {maintain && (

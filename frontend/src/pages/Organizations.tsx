@@ -44,7 +44,7 @@ export function OrganizationsPage() {
         <ErrorBox error={error} />
         {isLoading ? (
           <Loading />
-        ) : !data?.items.length ? (
+        ) : error && !data ? null : !data?.items.length ? (
           <Empty>{me?.is_admin ? t("ui.organizations.noOrganizationsYetCreateOne") : t("ui.organizations.youArenTAMember")}</Empty>
         ) : (
           <div className="table-wrap">

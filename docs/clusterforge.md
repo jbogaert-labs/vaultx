@@ -368,6 +368,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<VIP>/health/ready      # 200, n
 | `verify-backup`: **secret key ERROR** | the dump belongs to another `VAULTX_SECRET_KEY` | keep the `.env` of the same night with the dump |
 | `verify-backup`: **dump ATTENTION, older than 48 hours** | the nightly backup did not run | `systemctl status vaultx-backup.timer` on node 157 |
 | *413* on an attachment or file Send | the node's nginx config does not allow such a large upload | in the nginx template the same `client_max_body_size 110m` for `/api/ciphers/.../attachment` and `/api/sends/<id>/file/` as in `deploy/debian/nginx-vaultx.conf` |
+| *413* when the Invuller syncs a large bookmarks bar, or *504* on a new certificate | the node's nginx template is older than 0.9.9 | take over `location ~ ^/api/vaultx/(links/bar\|profile)(/\|$)`, `proxy_read_timeout 330s` of the general API location, the `error_log … crit` lines and `gzip_comp_level` from `deploy/debian/nginx-vaultx.conf` |
 | Apps ask to sign in again after a restore | sessions from after the dump no longer exist | just sign in again |
 
 ## Apps from ClusterForge in your vault

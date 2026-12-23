@@ -3,7 +3,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useState } from "react";
-import { api, mutationHeaders } from "../api/client";
+import { api, mutationHeaders, reach, statusMessage } from "../api/client";
 import { Card, ErrorBox, PageHeader } from "../components/ui";
 import { useMe } from "../api/hooks";
 import { HOUSE_STYLE_KEY, type HouseStyle, applyHouseStyle, useHouseStyle } from "../houseStyle";
@@ -21,13 +21,13 @@ const rgb = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i
 async function uploadImage(kind: Kind, file: File): Promise<HouseStyle> {
   let out: HouseStyle | null = null;
   for (let start = 0; start < file.size; start += CHUNK) {
-    const res = await fetch(`${URL_}/${kind}?offset=${start}&total=${file.size}`, {
+    const res = await reach(`${URL_}/${kind}?offset=${start}&total=${file.size}`, {
       method: "PUT",
       headers: { ...mutationHeaders(), "Content-Type": "application/octet-stream" },
       body: file.slice(start, start + CHUNK),
     });
     const body = (await res.json().catch(() => null)) as (HouseStyle & { detail?: unknown }) | null;
-    if (!res.ok || !body) throw new Error(typeof body?.detail === "string" ? body.detail : `HTTP ${res.status}`);
+    if (!res.ok || !body) throw new Error(typeof body?.detail === "string" ? body.detail : statusMessage(res.status));
     out = body;
   }
   return out!;

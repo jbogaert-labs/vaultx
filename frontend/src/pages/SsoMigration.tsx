@@ -732,7 +732,7 @@ export function SsoMigrationPage() {
         <ErrorBox error={data.error} />
         {data.isLoading ? (
           <Loading />
-        ) : !all.length ? (
+        ) : data.error && !data.data ? null : !all.length ? (
           <>
           <Empty>
             {me?.is_admin

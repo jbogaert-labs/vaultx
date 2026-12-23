@@ -45,8 +45,8 @@ export function chunk<T>(list: T[], size: number): T[][] {
 
 /** De reden in mensentaal: "HTTP 500: Internal Server Error", "geen antwoord binnen 60 s", ... */
 export function reason(err: unknown): string {
+  if (err instanceof TypeError || (err instanceof ApiError && err.code === "no_connection")) return t("sso.check.network");
   if (err instanceof ApiError) return err.message ? `HTTP ${err.status}: ${err.message}` : `HTTP ${err.status}`;
-  if (err instanceof TypeError) return t("sso.check.network");
   return err instanceof Error && err.message ? err.message : String(err);
 }
 

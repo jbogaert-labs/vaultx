@@ -11,6 +11,7 @@ from app import __version__, plugins
 from app.api import auth, bitwarden, health, linkwarden
 from app.api import docs as api_docs
 from app.api.v1 import api_router
+from app.core.body_gate import BodyGateMiddleware
 from app.core.compression import VaultGZipMiddleware
 from app.core.config import get_settings
 from app.core.context import RequestIdMiddleware
@@ -144,6 +145,8 @@ def create_app() -> FastAPI:
         redoc_url=None,
         openapi_url=None,
     )
+    # Innermost: right before the route reads the body.
+    app.add_middleware(BodyGateMiddleware)
     app.add_middleware(IntegrationRefreshMiddleware)
     app.add_middleware(SchemaGuardMiddleware)
     app.add_middleware(VaultGZipMiddleware)

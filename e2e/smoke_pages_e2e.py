@@ -36,6 +36,7 @@ from psycopg.types.json import Jsonb
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "e2e"))
 
+from a11y import looks as a11y_looks  # noqa: E402
 from a11y import problems as a11y_problems  # noqa: E402
 from integrations import enable_integrations  # noqa: E402
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http  # noqa: E402
@@ -226,6 +227,7 @@ def main() -> None:
                 if shots:
                     name = route.strip("/").replace("/", "_")[:60] or "dashboard"
                     page.screenshot(path=str(shots / f"{name}.png"))
+                a11y += a11y_looks(page, route)
                 # On a phone nothing may be wider than the screen (tables scroll inside .table-wrap).
                 desktop = page.viewport_size
                 page.set_viewport_size({"width": 390, "height": 844})

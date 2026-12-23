@@ -2,7 +2,7 @@
 // gaat eerst door encryptText met de user key van de ontgrendelde kluis.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, mutationHeaders } from "../api/client";
+import { ApiError, api, mutationHeaders, reach, statusMessage } from "../api/client";
 import type { EncryptedNote, EncryptedNoteVersion } from "../api/types";
 import { decryptText, encryptText, type UserKey } from "../vault/crypto";
 import { docOf, parseDoc, type Note, type NoteDoc } from "./model";
@@ -227,7 +227,12 @@ export function useNotesStore(key: UserKey) {
     [key],
   );
 
-  return { notes, loadError, unreadable, reload, create, save, update, trash, restore, remove, importMany, versions };
+  // For the copy of a text that could not be saved (notes/unsaved.ts).
+  const sealDoc = useCallback((doc: NoteDoc, id: string) => seal(doc, id, key), [key]);
+  const unsealDoc = useCallback((content: string, id: string) => openDoc(content, id, key), [key]);
+  const revisionOf = useCallback((id: string) => ref.current.get(id)?.revision, []);
+
+  return { notes, loadError, unreadable, reload, sealDoc, unsealDoc, revisionOf, create, save, update, trash, restore, remove, importMany, versions };
 }
 
 export type NotesStore = ReturnType<typeof useNotesStore>;
@@ -240,7 +245,7 @@ class ConflictError extends Error {
 
 /** PUT met de 409-body erbij (de gewone client geeft enkel de foutmelding door). */
 async function fetchPut(path: string, body: unknown): Promise<EncryptedNote> {
-  const res = await fetch(path, {
+  const res = await reach(path, {
     method: "PUT",
     headers: { Accept: "application/json", "Content-Type": "application/json", ...mutationHeaders() },
     credentials: "same-origin",
@@ -248,6 +253,6 @@ async function fetchPut(path: string, body: unknown): Promise<EncryptedNote> {
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 409 && data.current) throw new ConflictError(data.current as EncryptedNote);
-  if (!res.ok) throw new ApiError(res.status, data.error ?? "error", typeof data.detail === "string" ? data.detail : res.statusText);
+  if (!res.ok) throw new ApiError(res.status, data.error ?? "error", typeof data.detail === "string" ? data.detail : statusMessage(res.status));
   return data as EncryptedNote;
 }

@@ -325,7 +325,7 @@ function tasksHtml(r: QueryResult): string {
   const groups = r.groups
     .map((g) => `${g.name ? `<div class="task-group">${esc(g.name)}</div>` : ""}<ul class="task-list">${g.tasks.map(item).join("")}</ul>`)
     .join("");
-  const count = `<div class="small muted">${r.total} ${r.total === 1 ? tx("notesUi.markdown.task") : "taken"}</div>`;
+  const count = `<div class="small muted">${r.total} ${r.total === 1 ? tx("notesUi.markdown.task") : tx("notesUi.markdown.tasks")}</div>`;
   return `<div class="task-query">${errors}${groups}${count}</div>`;
 }
 
@@ -358,7 +358,7 @@ function dataviewHtml(r: DvResult, ctx: RenderContext): string {
     const body = groups
       .map((g) => `<div class="dv-task-note">${link(g.note.id, g.note.title)}<ul class="contains-task-list">${g.tasks.map(item).join("")}</ul></div>`)
       .join("");
-    return `<div class="dataview">${body}<div class="small muted">${n} ${n === 1 ? tx("notesUi.markdown.task") : "taken"}</div></div>`;
+    return `<div class="dataview">${body}<div class="small muted">${n} ${n === 1 ? tx("notesUi.markdown.task") : tx("notesUi.markdown.tasks")}</div></div>`;
   }
   const count = `<div class="small muted">${r.rows.length} ${r.rows.length === 1 ? tx("notesUi.markdown.result") : tx("notesUi.markdown.results")}</div>`;
   if (r.kind === "list") {
@@ -423,9 +423,9 @@ function codeHtml(text: string, lang: string | undefined, ctx: RenderContext): s
     const d = ctx.diagrams.get(text);
     if (!d) {
       ctx.diagrams.request(text);
-      return `<div class="diagram diagram-loading">Diagram tekenen…</div>`;
+      return `<div class="diagram diagram-loading">${tx("notesUi.markdown.drawingDiagram")}</div>`;
     }
-    if ("url" in d) return `<div class="diagram"><img src="${esc(d.url)}" alt="Mermaid-diagram"></div>`;
+    if ("url" in d) return `<div class="diagram"><img src="${esc(d.url)}" alt="${tx("notesUi.markdown.mermaidDiagram")}"></div>`;
     return `<div class="diagram diagram-error"><div class="small">Mermaid: ${esc(d.error)}</div><pre><code>${esc(text)}</code></pre></div>`;
   }
   if (l.toLowerCase() === "tasks" && ctx.tasks) return tasksHtml(ctx.tasks(text));
@@ -628,7 +628,7 @@ function inlineFootnotes(content: string): string {
 function taskStatuses(html: string): string {
   return html.replace(/<li>(\s*<p>)?\[([/-])\]\s/g, (_all, p: string | undefined, mark: string) => {
     const cancelled = mark === "-";
-    const label = cancelled ? "geannuleerd" : tx("notesUi.markdown.working");
+    const label = cancelled ? tx("notesUi.markdown.cancelled") : tx("notesUi.markdown.working");
     return (
       `<li class="task-status ${cancelled ? "task-cancelled" : "task-progress"}">${p ?? ""}` +
       `<input type="checkbox" disabled${cancelled ? " checked" : ""} aria-label="${label}" title="${label}"> `

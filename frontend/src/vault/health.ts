@@ -3,7 +3,7 @@
 // SHA-1-hash naar VaultX, die bij Have I Been Pwned de lijst met dat begin ophaalt (k-anonimiteit).
 // Dit is enkel een overzicht: VaultX weigert nooit een wachtwoord bij het opslaan.
 
-import { ApiError } from "../api/client";
+import { ApiError, reach } from "../api/client";
 import { formatNumber } from "../format";
 import { t } from "../i18n";
 import type { ItemView } from "./items";
@@ -97,7 +97,7 @@ export async function pwnedCount(pw: string, range: (prefix: string) => Promise<
 }
 
 export async function fetchRange(prefix: string): Promise<string> {
-  const res = await fetch(`/api/v1/password-health/pwned/${prefix}`, { credentials: "same-origin" });
+  const res = await reach(`/api/v1/password-health/pwned/${prefix}`, { credentials: "same-origin" });
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { detail?: string; error?: string };
     throw new ApiError(res.status, data.error ?? "error", data.detail ?? t("vault.health.hibpError", { status: res.status }));

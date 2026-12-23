@@ -33,7 +33,10 @@
   --border: #2a303c;
   --text: #e6e8ec;
   --muted: #98a2b3;
-  --primary: #5b80f5;
+  /* Links and icons: readable on the coloured boxes too. Buttons have white text, so a darker blue. */
+  --primary: #7391f8;
+  --accent: #3d63e6;
+  --danger: #f28b82;
   --good-bg: #12301f; --good-fg: #6fd59a;
   --warn-bg: #33270b; --warn-fg: #f1c35b;
   --bad-bg: #3a1513;  --bad-fg: #f59a92;
@@ -61,7 +64,7 @@ pre { font-size: 12px; background: var(--surface-2); padding: 8px; border-radius
 .row.wrap { flex-wrap: wrap; }
 
 /* Shell */
-.shell { display: grid; grid-template-columns: 228px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
 .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 18px 14px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; padding: 0 6px; }
 .brand small { color: var(--muted); font-weight: 500; font-size: 12px; }
@@ -137,7 +140,7 @@ input:disabled { background: var(--surface-2); color: var(--muted); }
 .btn-ghost { border-color: transparent; background: transparent; padding: 6px 8px; }
 .btn-danger-text { color: var(--danger); }
 .btn-wide { width: 100%; }
-.btn-icon { border: none; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); }
+.btn-icon { min-width: 24px; min-height: 24px; border: none; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); }
 .form { display: flex; flex-direction: column; gap: 12px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
 .form-actions { display: flex; justify-content: flex-end; }
