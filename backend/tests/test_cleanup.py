@@ -1,13 +1,15 @@
-"""The hourly clean-up: old rows go, also of users who never come back; everything still in use stays."""
+"""The hourly clean-up: off without a period; with one, old rows go, also of
+users who never come back, and everything still in use stays."""
 
 from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from sqlalchemy import select
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.db import get_sessionmaker
 from app.models import (
     LinkUploadPart,
@@ -22,7 +24,7 @@ from app.models import (
     VaultFillEvent,
     VaultSend,
 )
-from app.services import cleanup
+from app.services import cleanup, job_runs
 from tests.test_vault_org_ciphers import _item, _setup
 
 NOW = datetime.now(UTC)
@@ -59,6 +61,11 @@ def _version(cipher_id, user_id, days: int) -> VaultCipherVersion:
     )
 
 
+def _on(**periods: int):
+    """The settings of an administrator who chose periods; without them everything is off."""
+    return get_settings().model_copy(update=periods)
+
+
 async def _left(db, column) -> set:
     return set(await db.scalars(select(column)))
 
@@ -79,17 +86,17 @@ async def test_old_rows_go_and_the_rest_stays(admin, make_client, monkeypatch):
         existing = await _left(db, UserSession.token_hash)
         devices = await _left(db, VaultDevice.identifier)
         db.add_all(
-            [_session(user_id, f"old{i}", expires_at=_ago(days=31)) for i in range(5)]
+            [_session(user_id, f"old{i}", expires_at=_ago(days=181)) for i in range(5)]
             + [
-                _session(user_id, "revoked", revoked_at=_ago(days=31)),
+                _session(user_id, "revoked", revoked_at=_ago(days=181)),
                 _session(user_id, "recent", expires_at=_ago(days=29)),
                 _device(uid, "gone", revoked_at=_ago(days=181)),
                 _device(uid, "signed-out", revoked_at=_ago(days=10)),
                 _device(uid, "quiet", last_seen_at=_ago(days=900)),
                 _send(uid, "past", deletion_date=_ago(minutes=1)),
                 _send(uid, "open"),
-                NtfyState(key="old", updated_at=_ago(days=91)),
-                NtfyState(key="open", open=True, updated_at=_ago(days=91)),
+                NtfyState(key="old", updated_at=_ago(days=181)),
+                NtfyState(key="open", open=True, updated_at=_ago(days=181)),
                 NtfyState(key="new", updated_at=_ago(days=1)),
                 VaultFillEvent(
                     user_id=uid, cipher_id=alive, host="old", kind="fill", occurred_at=_ago(days=31)
@@ -121,7 +128,9 @@ async def test_old_rows_go_and_the_rest_stays(admin, make_client, monkeypatch):
         )
         await db.commit()
 
-        done = await cleanup.clean_up(db, get_settings(), NOW)
+        assert await cleanup.clean_up(db, get_settings(), NOW) == {}
+        settings = _on(cleanup_days=180, vault_deleted_versions_days=180)
+        done = await cleanup.clean_up(db, settings, NOW)
         assert done == {
             "vault_sends": 1,
             "user_sessions": 6,
@@ -143,15 +152,32 @@ async def test_old_rows_go_and_the_rest_stays(admin, make_client, monkeypatch):
         kept = list(await db.scalars(select(VaultCipherVersion.cipher_id)))
         assert sorted(map(str, kept)) == sorted(map(str, [alive, gone_recent, gone_recent]))
         assert await _left(db, VaultCipher.id) == {alive}
-        assert await cleanup.clean_up(db, get_settings(), NOW) == {}
+        assert await cleanup.clean_up(db, settings, NOW) == {}
 
 
-async def test_versions_of_deleted_items_can_stay_for_ever(admin, make_client):
+async def test_each_period_works_on_its_own(admin, make_client):
     await _setup(admin, make_client)
     async with get_sessionmaker()() as db:
         uid = await db.scalar(select(VaultAccount.user_id).limit(1))
-        db.add(_version(uuid.uuid4(), uid, 900))
+        db.add_all([_version(uuid.uuid4(), uid, 900), NtfyState(key="old", updated_at=_ago(days=900))])
         await db.commit()
-        settings = get_settings().model_copy(update={"vault_deleted_versions_days": 0})
-        assert await cleanup.clean_up(db, settings, NOW) == {}
-        assert await cleanup.clean_up(db, get_settings(), NOW) == {"vault_cipher_versions": 1}
+        assert await cleanup.clean_up(db, _on(cleanup_days=365), NOW) == {"ntfy_states": 1}
+        versions = _on(vault_deleted_versions_days=180)
+        assert await cleanup.clean_up(db, versions, NOW) == {"vault_cipher_versions": 1}
+
+
+async def test_off_until_an_administrator_sets_a_period():
+    settings = Settings()
+    assert (settings.cleanup_days, settings.vault_deleted_versions_days) == (0, 0)
+    assert cleanup.start_scheduler(settings) is None
+    await cleanup.stop_scheduler(None)
+    job = job_runs.BY_KEY["opruimen"]
+    assert job.period(settings) is None
+    for name in ("cleanup_days", "vault_deleted_versions_days"):
+        chosen = _on(**{name: 180})
+        assert job.period(chosen) == 3600
+        task = cleanup.start_scheduler(chosen)
+        assert task is not None
+        await cleanup.stop_scheduler(task)
+    with pytest.raises(ValueError, match="30"):
+        Settings(cleanup_days=7)

@@ -1,8 +1,9 @@
-"""One index extra, fourteen fewer, and equal crash reports only once
+"""One index extra, fourteen fewer, and a unique fingerprint per crash report
 
 ``access_requests.user_id`` gets an index: deleting a user read the whole table. The fourteen indexes in
 ``REDUNDANT`` are the start of a longer index on the same table, which PostgreSQL uses just as well. The same
-crash at the same moment on two nodes gave two rows: they are merged, and the fingerprint is now unique.
+crash at the same moment on two nodes could give two rows. The fingerprint is now unique: the newest row keeps
+it and counts on, an older one gets a fingerprint of its own. No row is removed.
 
 Revision ID: 0091
 Revises: 0090
@@ -41,16 +42,9 @@ def upgrade() -> None:
     for table, column in REDUNDANT:
         op.drop_index(f"ix_{table}_{column}", table_name=table)
     op.execute("LOCK TABLE crash_reports IN SHARE ROW EXCLUSIVE MODE")
-    # The newest row of each fingerprint stays, with the total and the first time.
     op.execute(
-        "UPDATE crash_reports r SET count = s.total, first_seen = s.first FROM ("
-        "SELECT fingerprint, sum(count) AS total, min(first_seen) AS first, "
-        "(array_agg(id ORDER BY last_seen DESC, id DESC))[1] AS keep "
-        "FROM crash_reports GROUP BY fingerprint HAVING count(*) > 1) s WHERE r.id = s.keep"
-    )
-    op.execute(
-        "DELETE FROM crash_reports r USING crash_reports n WHERE n.fingerprint = r.fingerprint "
-        "AND (n.last_seen, n.id) > (r.last_seen, r.id)"
+        "UPDATE crash_reports r SET fingerprint = left(r.fingerprint, 43) || '-' || r.id "
+        "FROM crash_reports n WHERE n.fingerprint = r.fingerprint AND (n.last_seen, n.id) > (r.last_seen, r.id)"
     )
     op.drop_index("ix_crash_reports_fingerprint", table_name="crash_reports")
     op.create_index("ix_crash_reports_fingerprint", "crash_reports", ["fingerprint"], unique=True)

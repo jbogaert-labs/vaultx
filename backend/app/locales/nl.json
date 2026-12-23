@@ -88,6 +88,7 @@
   ". Rolling out again restores the bundle.": ". Opnieuw uitrollen zet de bundel terug.",
   "... and {value} more notices": "... en nog {value} meldingen",
   "/auth/providers returned HTTP {status_code}": "/auth/providers gaf HTTP {status_code}",
+  "0 (clean up nothing) or at least {days} days": "0 (niets opruimen) of minstens {days} dagen",
   "0 (keep everything) or at least {AUDIT_MIN_RETENTION_DAYS} days": "0 (alles bewaren) of minstens {AUDIT_MIN_RETENTION_DAYS} dagen",
   "1 day": "1 dag",
   "1 hour": "1 uur",

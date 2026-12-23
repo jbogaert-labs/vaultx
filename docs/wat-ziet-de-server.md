@@ -134,9 +134,9 @@ By default Vault-X keeps everything; with `VAULTX_AUDIT_RETENTION_DAYS` (at leas
   only stored as an Argon2id hash. With an LDAP login Vault-X passes the password on to LDAP (a
   bind) and does not store it.
 - **Sessions** of the web interface: a hash of the token, the IP address, the browser and whether Authentik
-  saw a second step. Removed 30 days after the session ended.
+  saw a second step.
 - **Bitwarden apps and the Invuller**: device name, type, version and last seen; refresh
-  tokens only as SHA-256. A signed-out device is removed after 180 days.
+  tokens only as SHA-256.
 - **Log in with device** (plugin): the IP address of the request, to show it to the device
   that approves. The user key goes encrypted for the new device.
 - **Security keys and passkeys**: the public key, the name and when they were last used
@@ -145,12 +145,19 @@ By default Vault-X keeps everything; with `VAULTX_AUDIT_RETENTION_DAYS` (at leas
 
 ### Clean-up
 
-Every hour Vault-X removes what is no longer needed: Sends past their deletion date, sessions that ended more
-than 30 days ago, signed-out devices after 180 days, the filling history after 30 days, notification states
-after 90 days, and decided access requests and old NPM changes after a year (protecting and publishing a host
-stay in the journal). Versions of permanently deleted vault items go after 180 days
-([bitwarden.md](bitwarden.md#previous-versions-of-items-nothing-is-silently-lost)). A backup still holds
-what was there when it was made.
+**An update never removes anything by itself.** The hourly clean-up is off until an administrator sets a
+period in the env file, on a new installation too, because an old backup may be restored there. What is
+removed is gone for good; a backup still holds what was there when it was made. Two settings, each `0`
+(off) by default and independent of the other:
+
+| Setting | Removes |
+|---|---|
+| `VAULTX_CLEANUP_DAYS=365` (at least 30) | sessions that ended, signed-out devices, closed notification states, decided access requests and old NPM changes older than this many days (protecting and publishing a host stay in the journal). Also Sends past their deletion date, the filling history after 30 days, old *log in with device* requests and unfinished uploads |
+| `VAULTX_VAULT_DELETED_VERSIONS_DAYS=180` | the versions of vault items that were permanently deleted this many days ago ([bitwarden.md](bitwarden.md#previous-versions-of-items-nothing-is-silently-lost)) |
+
+Restart Vault-X after a change, and set the same values on every node. The first round starts five minutes
+later. With the clean-up off, a user's own expired Sends and unfinished uploads are still removed when that
+user uses them, as before.
 
 ### Homelab
 

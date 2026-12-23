@@ -24,6 +24,7 @@ def _origin(url: str) -> str | None:
 
 # Ook de databasetrigger op audit_logs weigert jongere regels te verwijderen (migratie 0035).
 AUDIT_MIN_RETENTION_DAYS = 90
+CLEANUP_MIN_DAYS = 30
 
 
 # De publieke repo van VaultX (releases, images, documentatie).
@@ -250,6 +251,9 @@ class Settings(BaseSettings):
     # Auditregels ouder dan zoveel dagen opruimen (elke nacht); 0 = alles bewaren. Minstens 90:
     # de database weigert jongere regels te verwijderen.
     audit_retention_days: int = Field(0, ge=0)
+    # Oude sessies, afgemelde toestellen, meldingstoestanden, besliste aanvragen en NPM-wijzigingen na
+    # zoveel dagen opruimen (elk uur, app/services/cleanup.py); 0 = niets opruimen, anders minstens 30.
+    cleanup_days: int = Field(0, ge=0, le=3650)
     npm_http_timeout_seconds: float = 15.0
 
     # Authentik-API (fase 4): VaultX maakt bij "Beschermen met Authentik" zelf de proxy provider,
@@ -307,8 +311,9 @@ class Settings(BaseSettings):
     # versleutelde versie blijft bewaard). 0 = uit; Bitwarden doet het na 30 dagen.
     vault_trash_days: int = Field(0, ge=0, le=3650)
     # Versies van items die definitief verwijderd zijn: zoveel dagen na het verwijderen ook weg.
-    # 0 = altijd bewaren. Versies van items die nog bestaan, blijven.
-    vault_deleted_versions_days: int = Field(180, ge=0, le=3650)
+    # 0 = altijd bewaren (standaard: een update wist nooit iets uit zichzelf). Versies van items die
+    # nog bestaan, blijven.
+    vault_deleted_versions_days: int = Field(0, ge=0, le=3650)
     # Bijlagen in notities (fase 7): maximale grootte per bestand en totaal per gebruiker.
     # Hou client_max_body_size in nginx voor /api/v1/me/notes minstens even groot.
     vault_note_file_max_mb: int = Field(25, ge=1, le=512)
@@ -347,6 +352,13 @@ class Settings(BaseSettings):
                     AUDIT_MIN_RETENTION_DAYS=AUDIT_MIN_RETENTION_DAYS,
                 )
             )
+        return v
+
+    @field_validator("cleanup_days")
+    @classmethod
+    def _cleanup_floor(cls, v: int) -> int:
+        if 0 < v < CLEANUP_MIN_DAYS:
+            raise ValueError(_("0 (clean up nothing) or at least {days} days", days=CLEANUP_MIN_DAYS))
         return v
 
     @field_validator("public_url")
