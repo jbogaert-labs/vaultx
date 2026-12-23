@@ -27,7 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import psycopg
@@ -41,6 +41,8 @@ from app.services.doctor import BACKEND_DIR, FAIL, INFO, OK, WARN, Finding, know
 
 PREFIX = "vaultx_verify"
 DEFAULT_MAX_AGE_HOURS = 48
+# An audit entry becomes visible at the commit of its transaction, a little after its own time.
+SOURCE_MARGIN = timedelta(minutes=15)
 # Ook items in de prullenbak en versies: alles wat de server bewaart moet versleuteld zijn. Een
 # EncString begint met zijn type ("2." AES-CBC-HMAC, "4." RSA, "7." COSE, ...).
 ENC_STRING = r"^[0-9]+\."
@@ -262,6 +264,41 @@ class BackupVerifier:
             self._add("inhoud", FAIL, _("Not a single user in the dump"))
         self._check_encryption(conn)
 
+    def _check_source(self, conn: psycopg.Connection, created: datetime | None) -> None:
+        """Is this a dump of the database Vault-X uses now? After a failover the backup could keep copying the
+        old server: a fresh file with old data. The live audit log then has rows from before the dump that
+        the dump does not have. Nothing to compare (live database empty or gone): no finding."""
+        if created is None:
+            return
+        try:
+            newest = conn.execute("SELECT max(occurred_at) FROM audit_logs").fetchone()[0]  # type: ignore[index]
+            with psycopg.connect(_conninfo(self.live), connect_timeout=10) as live:
+                expected = live.execute(
+                    "SELECT max(occurred_at) FROM audit_logs WHERE occurred_at < %s",
+                    (created - SOURCE_MARGIN,),
+                ).fetchone()[0]  # type: ignore[index]
+        except psycopg.Error:
+            conn.rollback()
+            return
+        if expected is None:
+            return
+        if newest is None or newest < expected:
+            self._add(
+                "bron",
+                FAIL,
+                _(
+                    (
+                        "The dump is not from the database Vault-X uses now: its last audit entry is from "
+                        "{newest}, the live database has one from {expected}, before the dump was made. Is "
+                        "the backup still copying an old database server?"
+                    ),
+                    newest=f"{newest.astimezone(UTC):%d/%m/%Y %H:%M} UTC" if newest else _("never"),
+                    expected=f"{expected.astimezone(UTC):%d/%m/%Y %H:%M} UTC",
+                ),
+            )
+        else:
+            self._add("bron", OK, _("The data in the dump is as recent as the dump itself"))
+
     def _count(self, conn: psycopg.Connection, query: str, params: tuple = ()) -> int | None:
         """Aantal, of None als de tabel of kolom (nog) niet bestaat in een oudere dump."""
         try:
@@ -448,6 +485,7 @@ class BackupVerifier:
             with psycopg.connect(_conninfo(self.admin, name)) as conn:
                 self._check_schema(conn)
                 self._check_content(conn)
+                self._check_source(conn, created)
                 self._check_secret_key(conn)
             if upgrade:
                 self._upgrade(name)

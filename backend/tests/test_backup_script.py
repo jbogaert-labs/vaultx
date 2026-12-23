@@ -55,3 +55,48 @@ def test_rotation_counts_backups_of_every_kind_together(tmp_path):
 def test_first_backup_in_an_empty_folder(tmp_path):
     names = _run(tmp_path)
     assert [n.rsplit(".", 1)[1] for n in names] == ["dump", "env"]
+
+
+def _database(tmp_path: Path, url: str, recovery: str = "f") -> tuple[int, str]:
+    """(exit code, which pg_dump ran) for a Vault-X with this address of the database."""
+    stubs = tmp_path / "bin"
+    stubs.mkdir(exist_ok=True)
+    calls = tmp_path / "calls"
+    calls.unlink(missing_ok=True)
+    log = f'echo "$0 $PGUSER:$PGPASSWORD@$PGHOST:$PGPORT/$PGDATABASE $PGSSLMODE" >> {calls}\n'
+    for name, body in (
+        ("runuser", log + "echo dump"),
+        ("pg_dump", log + "echo dump"),
+        ("psql", f"echo {recovery}"),
+    ):
+        (stubs / name).write_text(f"#!/bin/sh\n{body}\n")
+        (stubs / name).chmod(0o755)
+    (tmp_path / "vaultx.env").write_text(f"VAULTX_DATABASE_URL={url}\nX=$(touch {tmp_path}/ran)\n")
+    res = subprocess.run(
+        ["bash", str(SCRIPT)],
+        check=False,
+        capture_output=True,
+        env={
+            "PATH": f"{stubs}:{os.environ['PATH']}",
+            "VAULTX_BACKUP_DIR": str(tmp_path / "backups"),
+            "VAULTX_ENV_FILE": str(tmp_path / "vaultx.env"),
+        },
+    )
+    assert not (tmp_path / "ran").exists()
+    return res.returncode, calls.read_text().replace(f"{stubs}/", "").strip() if calls.exists() else ""
+
+
+def test_backup_follows_the_database_of_vaultx(tmp_path):
+    local = "postgresql+psycopg://vaultx:pw@127.0.0.1:5432/vaultx"
+    assert _database(tmp_path, local) == (0, "runuser :@:/")
+    shared = "postgresql+psycopg://vaultx:p%40w%20d@192.168.1.161:5433/kluis?sslmode=require"
+    assert _database(tmp_path, shared) == (0, "pg_dump vaultx:p@w d@192.168.1.161:5433/kluis require")
+    several = "postgresql+psycopg://vaultx:pw@/vaultx?host=10.0.0.1:5432&host=10.0.0.2:5432"
+    assert _database(tmp_path, several) == (0, "pg_dump vaultx:pw@10.0.0.1,10.0.0.2:5432,5432/vaultx")
+
+
+def test_no_backup_of_a_server_that_is_not_the_primary(tmp_path):
+    shared = "postgresql+psycopg://vaultx:pw@192.168.1.161/vaultx"
+    code, calls = _database(tmp_path, shared, recovery="t")
+    assert code != 0 and calls == ""
+    assert not list((tmp_path / "backups").glob("*.dump"))

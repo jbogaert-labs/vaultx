@@ -2,6 +2,10 @@
 # Nachtelijke back-up van VaultX (database + config), gestart door vaultx-backup.timer.
 # Bewaart de laatste VAULTX_BACKUP_KEEP (standaard 14) back-ups. Zie docs/backup.md.
 #
+# Which database: the one Vault-X itself uses (VAULTX_DATABASE_URL). If that is another machine or a shared
+# address (cluster), pg_dump connects to it, so after a failover the backup follows the active database
+# instead of copying an old one on this machine.
+#
 # VAULTX_BACKUP_AGE_RECIPIENTS: een publieke age-sleutel (age1...) of een bestand met zulke
 # sleutels. Dan versleutelt dit script de dump en de kopie van vaultx.env met age (.age); de
 # privésleutel hoort NIET op deze server. Zonder die variabele staan dump en env onversleuteld naast
@@ -20,15 +24,33 @@ if [ -n "$RECIPIENTS" ]; then
   if [ -f "$RECIPIENTS" ]; then age_args=(-R "$RECIPIENTS"); else age_args=(-r "$RECIPIENTS"); fi
 fi
 
+here=$(dirname "$(readlink -f "$0")")
+db_env=$(python3 -I "$here/db-env.py" "$ENV_FILE")
+dump() {
+  if [ -z "$db_env" ]; then
+    runuser -u postgres -- pg_dump -Fc "$DB_NAME"
+    return
+  fi
+  (
+    while IFS= read -r line; do export "${line?}"; done <<<"$db_env"
+    # A standby can be behind, and a server that is no longer the primary stands still.
+    if [ "$(psql -XAtc 'SELECT pg_is_in_recovery()')" != f ]; then
+      echo "FOUT: $PGHOST is not the primary database server (or does not answer); no backup made." >&2
+      exit 1
+    fi
+    pg_dump -Fc
+  )
+}
+
 install -d -m 700 "$BACKUP_DIR"
 umask 077
 if [ ${#age_args[@]} -gt 0 ]; then
-  runuser -u postgres -- pg_dump -Fc "$DB_NAME" | age "${age_args[@]}" > "$BACKUP_DIR/vaultx-$STAMP.dump.age.part"
+  dump | age "${age_args[@]}" > "$BACKUP_DIR/vaultx-$STAMP.dump.age.part"
   mv "$BACKUP_DIR/vaultx-$STAMP.dump.age.part" "$BACKUP_DIR/vaultx-$STAMP.dump.age"
   age "${age_args[@]}" < "$ENV_FILE" > "$BACKUP_DIR/vaultx-$STAMP.env.age"
   out="$BACKUP_DIR/vaultx-$STAMP.dump.age"
 else
-  runuser -u postgres -- pg_dump -Fc "$DB_NAME" > "$BACKUP_DIR/vaultx-$STAMP.dump.part"
+  dump > "$BACKUP_DIR/vaultx-$STAMP.dump.part"
   mv "$BACKUP_DIR/vaultx-$STAMP.dump.part" "$BACKUP_DIR/vaultx-$STAMP.dump"
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
   out="$BACKUP_DIR/vaultx-$STAMP.dump"

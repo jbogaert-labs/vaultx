@@ -37,6 +37,10 @@ ls -l /var/backups/vaultx
 `VAULTX_BACKUP_DIR` or `VAULTX_BACKUP_KEEP` with `systemctl edit vaultx-backup.service`
 (`[Service]` + `Environment=VAULTX_BACKUP_KEEP=30`).
 
+The script dumps the database Vault-X itself uses. With PostgreSQL on this machine it connects as the
+`postgres` user; with another address in `VAULTX_DATABASE_URL` (a cluster, a separate database server) it
+connects there with the account of Vault-X, and refuses a server that is not the primary.
+
 `deploy/debian/update.sh` also makes a backup in the same folder before every update.
 
 ### Encrypting the backups
@@ -131,6 +135,8 @@ OK      migraties        Migraties van deze code lopen zonder fout op de terugge
   profile, emergency access, organization keys, collections, unlock with Authentik and log in with
   device. Every value must be an EncString, and a file must start with the Bitwarden type; the
   message names per part how many rows are wrong, never a value.
+- **ERROR** `bron`: the dump is recent but its data is not, compared with the audit log of the live
+  database: the backup copies a server that Vault-X no longer uses.
 - **ATTENTION**: the dump is older than 48 hours (`--max-age-hours`), or newer than this code; or part
   of the secrets does not open with the current key (they then do not open on the server either:
   see [A different `VAULTX_SECRET_KEY`](#a-different-vaultx_secret_key)).
