@@ -597,6 +597,21 @@ async def test_restore_brings_back_links_accounts_and_archive(admin, make_client
                 "SELECT id, user_id, now() FROM vault_ciphers"
             )
         )
+        # A pdf saved as a link (no address) exists nowhere else; the copy of a web page can be made again.
+        await conn.execute(
+            text(
+                "INSERT INTO links (id, user_id, collection_id, url, name, description, pinned, source, "
+                "created_at, updated_at) SELECT gen_random_uuid(), user_id, collection_id, '', "
+                "'handleiding.pdf', '', false, 'file', now(), now() FROM links"
+            )
+        )
+        await conn.execute(
+            text(
+                "INSERT INTO link_archives (id, link_id, kind, media_type, size, data, created_at) "
+                "SELECT gen_random_uuid(), id, 'pdf', 'application/pdf', 4, convert_to('%PDF', 'UTF8'), "
+                "now() FROM links"
+            )
+        )
     r = await admin.post_json("/api/v1/media-sync/push", {})
     assert r.status_code == 200, r.text
 
@@ -621,7 +636,8 @@ async def test_restore_brings_back_links_accounts_and_archive(admin, make_client
         "browser_profile_versions",
     ):
         assert done[name] == 1, name
-    assert done["links"] == 1 and done["link_tag_map"] == 1 and done["link_collections"] == 1
+    assert done["links"] == 2 and done["link_tag_map"] == 1 and done["link_collections"] == 1
+    assert done["link_archives"] == 1, "only the file, not the copy of the web page"
     async with get_engine().connect() as conn:
         rows = (
             await conn.execute(
@@ -632,6 +648,10 @@ async def test_restore_brings_back_links_accounts_and_archive(admin, make_client
                 )
             )
         ).all()
+        [file] = await conn.execute(
+            text("SELECT l.name, a.data FROM link_archives a JOIN links l ON l.id = a.link_id")
+        )
+        assert (file.name, bytes(file.data)) == ("handleiding.pdf", b"%PDF")
     assert [tuple(r) for r in rows] == [
         ("https://example.org/a", "Netwerk", again["id"], "wifi"),
         ("https://example.org/nieuw", "Thuis", None, "wifi"),

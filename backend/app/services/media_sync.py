@@ -97,6 +97,7 @@ TABLES: tuple[str, ...] = (
     "link_collection_members",
     "link_tags",
     "links",
+    "link_archives",  # only files saved as a link, see _rows
     "link_tag_map",
     "link_highlights",
     "link_feeds",
@@ -138,8 +139,7 @@ NOT_INCLUDED: frozenset[str] = frozenset(
         "sso_plugin_targets",
         "browser_extension_packages",
         "link_archive_settings",
-        # Gearchiveerde pagina's (groot) en hun wachtrij: opnieuw te archiveren.
-        "link_archives",
+        # Wachtrij en tussenstappen van archieven.
         "link_archive_jobs",
         "link_upload_parts",
         "link_checks",
@@ -248,6 +248,16 @@ async def _reuse_by_name(
     return out
 
 
+def _rows(name: str) -> Any:
+    """What goes into the snapshot of this table. Archived copies of web pages are large and can be made
+    again; a file saved as a link (a link without an address) exists nowhere else."""
+    table = Base.metadata.tables[name]
+    if name != "link_archives":
+        return select(table)
+    links = Base.metadata.tables["links"]
+    return select(table).join(links, links.c.id == table.c.link_id).where(links.c.url == "")
+
+
 def _schema_head() -> str:
     from app.services.doctor import migration_heads
 
@@ -270,8 +280,7 @@ async def read_payload(settings: Settings) -> dict[str, Any]:
 async def build_payload(db: AsyncSession, settings: Settings) -> dict[str, Any]:
     tables: dict[str, list[dict[str, Any]]] = {}
     for name in TABLES:
-        table = Base.metadata.tables[name]
-        rows = (await db.execute(select(table))).mappings().all()
+        rows = (await db.execute(_rows(name))).mappings().all()
         tables[name] = [{k: _encode(v) for k, v in row.items()} for row in rows]
     return {
         "format": FORMAT,
@@ -581,8 +590,16 @@ async def push(db: AsyncSession, settings: Settings, actor, transport=None) -> d
     from app.services.audit import AuditService
 
     client = client_from(settings, transport)
+    # No connection to the database stays in use during the packing and the sending, and the packing runs
+    # beside the event loop: with many attachments it takes seconds, and the server would not answer.
+    await db.commit()
     payload = await read_payload(settings)
-    blob, header = seal(payload, settings.media_sync_passphrase.get_secret_value())  # type: ignore[union-attr]
+    blob, header = await asyncio.to_thread(
+        seal,
+        payload,
+        settings.media_sync_passphrase.get_secret_value(),  # type: ignore[union-attr]
+    )
+    del payload
     result = await client.put_snapshot(snapshot_id(), blob, header)
     try:
         await client.put_viewer(viewer_html())
