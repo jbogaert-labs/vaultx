@@ -388,6 +388,7 @@
   "Choose a collection to save an item in an organization": "Kies een collectie om een item in een organisatie te bewaren",
   "Choose a deletion date in the future": "Kies een verwijderdatum in de toekomst",
   "Choose a group that is bound to the app ({names}). If the app has no group binding, first bind a group in Authentik or through Teams to Authentik.": "Kies een groep die aan de app gebonden is ({names}). Heeft de app geen groepsbinding, bind dan eerst een groep in Authentik of via Teams naar Authentik.",
+  "Only an instance administrator can approve access to {group}: that group grants instance-administrator rights. Choose another group.": "Alleen een instantiebeheerder kan toegang tot {group} goedkeuren: die groep geeft beheerrechten over de hele installatie. Kies een andere groep.",
   "Choose a login item (username and password)": "Kies een login-item (gebruikersnaam en wachtwoord)",
   "Choose a password other than the temporary one": "Kies een ander wachtwoord dan het tijdelijke",
   "Choose a password other than your current one": "Kies een ander wachtwoord dan je huidige",
