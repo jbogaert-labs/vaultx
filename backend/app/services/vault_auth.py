@@ -47,7 +47,7 @@ from app.models import User, VaultAccount, VaultDevice, VaultSsoCode
 from app.repositories import UserRepository, VaultAccountRepository, VaultDeviceRepository
 from app.services import ntfy, totp
 from app.services.audit import AuditService
-from app.services.lockout import count_failure
+from app.services.lockout import count_failure, second_step_passed
 from app.services.principal import Actor
 from app.services.webauthn import SCOPE_VAULT, WebAuthnError, WebAuthnService
 
@@ -124,6 +124,7 @@ async def clear_vault_two_factor(db: AsyncSession, settings: Settings, account: 
     """Alles uit: authenticator-app, herstelcode, de beveiligingssleutels van de kluis en de
     onthouden toestellen. Geeft het aantal toestellen dat de tweede stap onthield."""
     clear_two_factor(account)
+    await second_step_passed(db, account)
     await WebAuthnService(db, settings).delete_all(account.user_id, SCOPE_VAULT)
     return await forget_remembered_devices(db, account.user_id)
 
@@ -390,13 +391,16 @@ class VaultAuthService:
     client_version: str | None = None
     client_name: str | None = None
 
-    async def _count_failure(self, account: VaultAccount, now: datetime) -> bool:
+    async def _count_failure(
+        self, account: VaultAccount, now: datetime, *, second_step: bool = False
+    ) -> bool:
         return await count_failure(
             self.db,
             account,
             max_failed=self.settings.vault_max_failed_logins,
             lockout_minutes=self.settings.vault_lockout_minutes,
             now=now,
+            second_step=second_step,
         )
 
     def __init__(self, db: AsyncSession, settings: Settings) -> None:
@@ -797,7 +801,7 @@ class VaultAuthService:
                 method = "herstelcode"
         if method is None:
             details = {"reason": _("wrong code (two-step login)"), "client": device_type_name(device_type)}
-            if await self._count_failure(account, now):
+            if await self._count_failure(account, now, second_step=True):
                 details["locked_until"] = account.locked_until.isoformat()
             await self.audit.record(
                 "vault.login",
@@ -809,6 +813,7 @@ class VaultAuthService:
             )
             await self.db.commit()
             raise IdentityError("invalid_grant", _("The code is invalid. Try again."), "invalid_two_factor")
+        await second_step_passed(self.db, account)
         new_remember = new_token() if two_factor.remember and account.two_factor_enabled else None
         return method, new_remember
 

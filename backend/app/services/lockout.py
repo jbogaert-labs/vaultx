@@ -11,9 +11,17 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import case, update
+from sqlalchemy import case, literal, or_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
+
+from app.services.login_attempts import SECOND_STEP, SECOND_STEP_WINDOW
+
+
+def _second_step_keys(obj: Any) -> list[str]:
+    table = type(obj).__table__
+    [pk] = table.primary_key.columns
+    return [f"{table.name}:{getattr(obj, pk.key)}"]
 
 
 async def count_failure(
@@ -23,12 +31,23 @@ async def count_failure(
     max_failed: int,
     lockout_minutes: int,
     now: datetime | None = None,
+    second_step: bool = False,
 ) -> bool:
-    """Eén foute poging erbij voor ``obj`` (User of VaultAccount). True als het nu vergrendeld is."""
+    """Eén foute poging erbij voor ``obj`` (User of VaultAccount). True als het nu vergrendeld is.
+
+    ``second_step``: a wrong code, recovery code or key after a right (master) password. Those also count
+    apart, because the right password alone puts ``failed_logins`` back to 0 in several places. Only a right
+    second step puts that count back to 0, see :func:`second_step_passed`."""
     table = type(obj).__table__
     until = (now or datetime.now(UTC)) + timedelta(minutes=lockout_minutes)
     [pk] = table.primary_key.columns  # users.id, vault_accounts.user_id
-    hit = table.c.failed_logins + 1 >= max_failed
+    too_many = False
+    if second_step:
+        await SECOND_STEP.add(db, _second_step_keys(obj))
+        too_many = await SECOND_STEP.blocked(db, _second_step_keys(obj), max_failed, SECOND_STEP_WINDOW)
+        if too_many:  # locked below; after the lock the count starts again, like failed_logins
+            await SECOND_STEP.forget(db, _second_step_keys(obj))
+    hit = or_(literal(too_many), table.c.failed_logins + 1 >= max_failed)
     stmt = (
         update(table)
         .where(pk == getattr(obj, pk.key))
@@ -45,6 +64,11 @@ async def count_failure(
     if locked:
         _notify(table.name, getattr(obj, pk.key), max_failed, lockout_minutes)
     return locked
+
+
+async def second_step_passed(db: AsyncSession, obj: Any) -> None:
+    """A right second step for ``obj``, or none left to guess: the wrong ones before it no longer count."""
+    await SECOND_STEP.forget(db, _second_step_keys(obj))
 
 
 def _notify(table: str, pk: Any, max_failed: int, lockout_minutes: int) -> None:

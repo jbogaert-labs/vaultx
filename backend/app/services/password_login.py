@@ -43,7 +43,7 @@ from app.models import User, WebAuthnCredential
 from app.repositories import UserRepository
 from app.services import totp
 from app.services.audit import AuditService
-from app.services.lockout import count_failure
+from app.services.lockout import count_failure, second_step_passed
 from app.services.principal import Actor, Principal
 from app.services.webauthn import SCOPE_LOGIN, WebAuthnError, WebAuthnService
 
@@ -168,13 +168,14 @@ def set_temporary_password(user: User, password: str, minutes: int = TEMPORARY_P
 
 
 class PasswordLoginService:
-    async def _count_failure(self, user: User, now: datetime) -> bool:
+    async def _count_failure(self, user: User, now: datetime, *, second_step: bool = False) -> bool:
         return await count_failure(
             self.db,
             user,
             max_failed=self.settings.local_login_max_failed,
             lockout_minutes=self.settings.local_login_lockout_minutes,
             now=now,
+            second_step=second_step,
         )
 
     def __init__(self, db: AsyncSession, settings: Settings) -> None:
@@ -304,7 +305,9 @@ class PasswordLoginService:
                 )
                 via = "herstelcode"
         if via is None:
-            locked = await self._count_failure(user, now)
+            locked = await self._count_failure(
+                user, now, second_step=bool(security_key or code or recovery_code)
+            )
             await self._deny(user, actor, "failure", _("second step is wrong"), locked=locked)
             raise AuthenticationError(
                 _("The security key was not accepted")
@@ -313,6 +316,7 @@ class PasswordLoginService:
                 if code
                 else _("The recovery code is wrong")
             )
+        await second_step_passed(self.db, user)
         await self._finish(user, actor, None, second_step=via, external=external)
         return user
 
@@ -479,13 +483,14 @@ class LoginSecurityKeyService:
             raise InvalidOperationError(_("Your password is incorrect"))
         return user
 
-    async def _count_failure(self, user: User, now: datetime) -> bool:
+    async def _count_failure(self, user: User, now: datetime, *, second_step: bool = False) -> bool:
         return await count_failure(
             self.db,
             user,
             max_failed=self.settings.local_login_max_failed,
             lockout_minutes=self.settings.local_login_lockout_minutes,
             now=now,
+            second_step=second_step,
         )
 
     async def options(
@@ -555,7 +560,9 @@ class LoginSecurityKeyService:
         else:
             via = self._code_or_recovery(user, code, recovery_code)
         if via is None:
-            await self._count_failure(user, datetime.now(UTC))
+            await self._count_failure(
+                user, datetime.now(UTC), second_step=bool(security_key or code or recovery_code)
+            )
             await self.audit.record(
                 "auth.2fa.enable",
                 p.actor,
@@ -569,6 +576,7 @@ class LoginSecurityKeyService:
                 _("Confirm with your current second step (key, code or recovery code)")
             )
         user.failed_logins = 0
+        await second_step_passed(self.db, user)
 
     async def add(self, p: Principal, name: str, credential: str) -> tuple[WebAuthnCredential, str | None]:
         user = await self.db.get(User, p.user.id, with_for_update=True)
@@ -624,7 +632,9 @@ class LoginSecurityKeyService:
         else:
             via = self._code_or_recovery(user, code, recovery_code)
         if via is None:
-            await self._count_failure(user, datetime.now(UTC))
+            await self._count_failure(
+                user, datetime.now(UTC), second_step=bool(security_key or code or recovery_code)
+            )
             await self.audit.record(
                 action,
                 p.actor,
@@ -642,6 +652,7 @@ class LoginSecurityKeyService:
                 else _("The recovery code is wrong")
             )
         user.failed_logins = 0
+        await second_step_passed(self.db, user)
         name = cred.name
         await self.db.delete(cred)
         await self.db.flush()
@@ -737,7 +748,7 @@ class LoginSecurityKeyService:
             raise NotFoundError(_("No authenticator app is linked"))
         via = self._code_or_recovery(user, code, recovery_code)
         if via is None:
-            await self._count_failure(user, datetime.now(UTC))
+            await self._count_failure(user, datetime.now(UTC), second_step=bool(code or recovery_code))
             await self.audit.record(
                 action,
                 p.actor,
@@ -749,6 +760,7 @@ class LoginSecurityKeyService:
             await self.db.commit()
             raise InvalidOperationError(_("The code or recovery code is wrong"))
         user.failed_logins = 0
+        await second_step_passed(self.db, user)
         clear_login_totp(user)
         off = not await self.keys(user.id)
         if off:
@@ -766,6 +778,7 @@ class LoginSecurityKeyService:
         """Beheerder of CLI: alle sleutels voor het wachtwoordlogin weg (sleutel en code kwijt)."""
         count = len(await self.keys(user.id))
         await self.webauthn.delete_all(user.id, SCOPE_LOGIN)
+        await second_step_passed(self.db, user)
         app = clear_login_totp(user)
         user.login_recovery_code_hash = None
         await self.audit.record(

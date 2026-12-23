@@ -40,6 +40,7 @@ from app.core.i18n import _
 from app.models import User
 from app.repositories import UserRepository
 from app.services.audit import AuditService
+from app.services.lockout import second_step_passed
 from app.services.password_login import (
     TEMPORARY_PASSWORD_MINUTES,
     check_password_policy,
@@ -270,6 +271,7 @@ async def reset_account(
         login_keys = len(await webauthn.credentials(user.id, SCOPE_LOGIN))
         await webauthn.delete_all(user.id, SCOPE_LOGIN)
         clear_login_totp(user)
+        await second_step_passed(db, user)
         user.login_recovery_code_hash = None
         vault_2fa = False
         account = await db.get(VaultAccount, user.id, with_for_update=True)
