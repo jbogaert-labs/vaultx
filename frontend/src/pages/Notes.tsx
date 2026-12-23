@@ -367,8 +367,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   const flush = useCallback(async (): Promise<boolean> => {
     window.clearTimeout(timer.current);
     const d = draftRef.current;
-    if (!d) return true;
-    if (!d.dirty) return true;
+    if (!d?.dirty) return true;
     d.dirty = false;
     const doc = d.doc;
     const isOpen = () => draftRef.current?.id === d.id;
