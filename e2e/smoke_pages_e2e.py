@@ -492,13 +492,17 @@ def main() -> None:
             r = page.request.get(f"{ui}/api/v1/system/jobs")
             assert r.status == 200, r.text()
             jobs_api = r.json()
-            assert jobs_api["table"] is True and len(jobs_api["jobs"]) == 16, jobs_api
+            assert jobs_api["table"] is True and len(jobs_api["jobs"]) == 17, jobs_api
             page.goto(f"{ui}/systeem")
             jobs = page.locator("#achtergrondtaken")
             expect(jobs.get_by_role("heading", name="Achtergrondtaken")).to_be_visible(timeout=30_000)
             expect(jobs.locator("tr", has_text="Controle van de auditketen")).to_contain_text("elk uur")
             # Standaard leegt VaultX de prullenbak niet vanzelf (VAULTX_VAULT_TRASH_DAYS=0).
             expect(jobs.locator("tr", has_text="Prullenbak van de kluis legen")).to_contain_text(
+                "uitgezet in de instellingen"
+            )
+            # Oude gegevens blijven tot een beheerder een termijn kiest (VAULTX_CLEANUP_DAYS=0).
+            expect(jobs.locator("tr", has_text="Oude gegevens opruimen")).to_contain_text(
                 "uitgezet in de instellingen"
             )
             jobs.scroll_into_view_if_needed()
