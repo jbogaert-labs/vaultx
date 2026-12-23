@@ -5,8 +5,8 @@ zoveel dagen in de prullenbak liggen, zoals Bitwarden na 30 dagen doet. Bijlagen
 
 Net als bij zelf definitief verwijderen bewaart VaultX eerst de versleutelde stand als versie
 (``python -m app.cli item-history`` / ``item-restore``): niets verdwijnt stil. Per eigenaar (een
-gebruiker of een gedeelde kluis) één transactie onder het slot van die kluis, met een auditregel
-per item en een live melding naar de apps.
+gebruiker of een gedeelde kluis) in groepjes van BATCH, elk in een transactie onder het slot van die
+kluis, met een auditregel per item en een live melding naar de apps.
 """
 
 from __future__ import annotations
@@ -18,13 +18,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.db import get_sessionmaker
 from app.core.i18n import N_, _
-from app.models import VaultAccount, VaultCipher, VaultCipherVersion, VaultOrg, VaultOrgKey
+from app.models import VaultAccount, VaultCipher, VaultOrg, VaultOrgKey
 from app.repositories import VaultAccountRepository, VaultCipherVersionRepository
 from app.services import job_runs
 from app.services.audit import AuditService
@@ -35,6 +35,8 @@ from app.services.vault_push import PushType, publish
 log = logging.getLogger(__name__)
 
 MAX_PER_ROUND = 5000
+# Per transaction: the vault and the audit log are free again in between.
+BATCH = 200
 LABEL = N_("trash (automatic)")
 
 
@@ -80,42 +82,34 @@ class VaultTrash:
     def _old(self, cutoff: datetime):
         return select(VaultCipher).where(VaultCipher.deleted_at.is_not(None), VaultCipher.deleted_at < cutoff)
 
-    async def _keep(self, cipher: VaultCipher, now: datetime) -> None:
-        self.versions.add(
-            VaultCipherVersion(
-                cipher_id=cipher.id,
-                user_id=cipher.user_id,
-                organization_id=cipher.organization_id,
-                type=cipher.type,
-                data=cipher.data,
-                folder_id=cipher.folder_id if cipher.user_id else None,
-                favorite=cipher.favorite if cipher.user_id else False,
-                revision_date=cipher.revision_date,
-                deleted_at=cipher.deleted_at,
-                archived_at=cipher.archived_at,
-                replaced_at=now,
-                reason="trash_purge",
-                replaced_by=_(LABEL),
+    async def _remove(self, ciphers: list[VaultCipher], actor: Actor, days: int) -> None:
+        """Keep the encrypted state as a version, delete the items and write the audit entries, as the last
+        thing in the transaction."""
+        ids = [cipher.id for cipher in ciphers]
+        targets = [
+            (
+                cipher.id,
+                {
+                    "owner": str(cipher.user_id or cipher.organization_id),
+                    "organization": cipher.organization_id is not None,
+                    "in_trash_since": cipher.deleted_at.isoformat() if cipher.deleted_at else None,
+                    "days": days,
+                },
             )
+            for cipher in ciphers
+        ]
+        await self.versions.keep_many(
+            ids, reason="trash_purge", replaced_by=_(LABEL), keep=CIPHER_VERSIONS_KEPT
         )
-        await self.db.flush()
-        await self.versions.prune(cipher.id, CIPHER_VERSIONS_KEPT)
+        await self.db.execute(delete(VaultCipher).where(VaultCipher.id.in_(ids)))
+        await self.audit.record_many("vault.item.purge", actor, targets, target_type="vault_item")
 
-    async def _remove(self, cipher: VaultCipher, actor: Actor, now: datetime, days: int) -> None:
-        await self._keep(cipher, now)
-        await self.audit.record(
-            "vault.item.purge",
-            actor,
-            target_type="vault_item",
-            target_id=cipher.id,
-            details={
-                "owner": str(cipher.user_id or cipher.organization_id),
-                "organization": cipher.organization_id is not None,
-                "in_trash_since": cipher.deleted_at.isoformat() if cipher.deleted_at else None,
-                "days": days,
-            },
-        )
-        await self.db.delete(cipher)
+    async def _publish(self, users: list[UUID], ciphers: list[VaultCipher], now: datetime) -> None:
+        for uid in users:
+            if len(ciphers) == 1:
+                await publish(self.db, uid, PushType.SYNC_LOGIN_DELETE, item_id=ciphers[0].id, revision=now)
+            else:
+                await publish(self.db, uid, PushType.SYNC_CIPHERS, revision=now)
 
     async def _purge_user(self, user_id: UUID, cutoff: datetime, actor: Actor, days: int, limit: int) -> int:
         account = await self.accounts.lock(user_id)
@@ -133,9 +127,8 @@ class VaultTrash:
             return 0
         now = next_revision(account.revision_date)
         account.revision_date = now
-        for cipher in ciphers:
-            await self._remove(cipher, actor, now, days)
-            await publish(self.db, user_id, PushType.SYNC_LOGIN_DELETE, item_id=cipher.id, revision=now)
+        await self._publish([user_id], ciphers, now)
+        await self._remove(ciphers, actor, days)
         return len(ciphers)
 
     async def _purge_org(self, org_id: UUID, cutoff: datetime, actor: Actor, days: int, limit: int) -> int:
@@ -160,20 +153,24 @@ class VaultTrash:
         )
         if members:
             await self.db.execute(
+                select(VaultAccount.user_id)
+                .where(VaultAccount.user_id.in_(members))
+                .order_by(VaultAccount.user_id)
+                .with_for_update()
+            )
+            await self.db.execute(
                 update(VaultAccount)
                 .where(VaultAccount.user_id.in_(members), VaultAccount.revision_date < now)
                 .values(revision_date=now)
             )
-        for cipher in ciphers:
-            await self._remove(cipher, actor, now, days)
-            for uid in members:
-                await publish(self.db, uid, PushType.SYNC_LOGIN_DELETE, item_id=cipher.id, revision=now)
+        await self._publish(members, ciphers, now)
+        await self._remove(ciphers, actor, days)
         return len(ciphers)
 
     async def purge(
         self, days: int, actor: Actor, now: datetime | None = None, limit: int = MAX_PER_ROUND
     ) -> TrashResult:
-        """Alles wat te lang in de prullenbak ligt; elke eigenaar in een eigen transactie."""
+        """Alles wat te lang in de prullenbak ligt; per eigenaar in groepjes, elk een eigen transactie."""
         cutoff = self.cutoff(days, now)
         result = TrashResult()
         users = list(
@@ -194,20 +191,28 @@ class VaultTrash:
         )
         await self.db.rollback()
         for uid in users:
-            if result.total >= limit:
-                break
-            n = await self._purge_user(uid, cutoff, actor, days, limit - result.total)
-            await self.db.commit()
-            if n:
+            removed = 0
+            while result.total < limit:
+                size = min(BATCH, limit - result.total)
+                n = await self._purge_user(uid, cutoff, actor, days, size)
+                await self.db.commit()
+                removed += n
                 result.personal += n
+                if n < size:
+                    break
+            if removed:
                 result.owners.append(str(uid))
         for oid in orgs:
-            if result.total >= limit:
-                break
-            n = await self._purge_org(oid, cutoff, actor, days, limit - result.total)
-            await self.db.commit()
-            if n:
+            removed = 0
+            while result.total < limit:
+                size = min(BATCH, limit - result.total)
+                n = await self._purge_org(oid, cutoff, actor, days, size)
+                await self.db.commit()
+                removed += n
                 result.organization += n
+                if n < size:
+                    break
+            if removed:
                 result.owners.append(str(oid))
         if result.total:
             log.info("Trash: %d items permanently deleted", result.total)

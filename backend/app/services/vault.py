@@ -1158,12 +1158,15 @@ class VaultService:
         if not ciphers:
             raise NotFoundError(_("Item not found"))
         now = await self._touch(c)
-        for cipher in ciphers:
-            if cipher.deleted_at is None:
-                cipher.deleted_at = now
-                cipher.revision_date = now
-                await self._record(c, "vault.item.trash", "vault_item", cipher.id)
+        changed = [cipher for cipher in ciphers if cipher.deleted_at is None]
+        for cipher in changed:
+            cipher.deleted_at = now
+            cipher.revision_date = now
         await self._push_many(c, ciphers, PushType.SYNC_CIPHER_UPDATE, now)
+        details = {"client": c.client_label}
+        await self.audit.record_many(
+            "vault.item.trash", c.actor, [(x.id, details) for x in changed], target_type="vault_item"
+        )
         if commit:
             await self.db.commit()
 
@@ -1174,12 +1177,15 @@ class VaultService:
         if not ciphers:
             raise NotFoundError(_("Item not found"))
         now = await self._touch(c)
-        for cipher in ciphers:
-            if cipher.deleted_at is not None:
-                cipher.deleted_at = None
-                cipher.revision_date = now
-                await self._record(c, "vault.item.restore", "vault_item", cipher.id)
+        changed = [cipher for cipher in ciphers if cipher.deleted_at is not None]
+        for cipher in changed:
+            cipher.deleted_at = None
+            cipher.revision_date = now
         await self._push_many(c, ciphers, PushType.SYNC_CIPHER_UPDATE, now)
+        details = {"client": c.client_label}
+        await self.audit.record_many(
+            "vault.item.restore", c.actor, [(x.id, details) for x in changed], target_type="vault_item"
+        )
         if commit:
             await self.db.commit()
         return ciphers
@@ -1245,10 +1251,17 @@ class VaultService:
             raise NotFoundError(_("Item not found"))
         now = await self._touch(c)
         await self._push_many(c, ciphers, PushType.SYNC_LOGIN_DELETE, now)
-        for cipher in ciphers:
-            version = await self._keep_version(c, cipher, "delete")
-            await self._record(c, "vault.item.delete", "vault_item", cipher.id, versie=version.id)
-            await self.ciphers.delete(cipher)
+        ids = [cipher.id for cipher in ciphers]
+        versions = await self.versions.keep_many(
+            ids, reason="delete", replaced_by=c.client_label, keep=CIPHER_VERSIONS_KEPT
+        )
+        await self.db.execute(delete(VaultCipher).where(VaultCipher.id.in_(ids)))
+        await self.audit.record_many(
+            "vault.item.delete",
+            c.actor,
+            [(i, {"client": c.client_label, "versie": versions.get(i)}) for i in ids],
+            target_type="vault_item",
+        )
         if commit:
             await self.db.commit()
 

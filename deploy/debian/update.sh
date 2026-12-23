@@ -6,9 +6,9 @@
 #   VAULTX_UPDATE_ALLOWED_SIGNERS=/etc/vaultx/allowed_signers ...  # enkel ondertekende commits
 #
 # Stappen: kopie van de config, code ophalen, Python- en frontend-build, VaultX stoppen, back-up van
-# de database (zo mist ze niets van wat intussen bewaard is), systemd-unit en nginx-config vernieuwen (oude versie blijft als .bak), eenmalig een
-# zelfondertekend certificaat voor https op de container zelf (tls-cert.sh), herstarten
-# (de service migreert zelf) en controleren of /health/ready antwoordt.
+# de database (zo mist ze niets van wat intussen bewaard is), systemd-unit en nginx-config vernieuwen
+# (oude versie blijft als .bak), eenmalig een zelfondertekend certificaat voor https op de container
+# zelf (tls-cert.sh), starten (de service migreert zelf) en controleren of /health/ready antwoordt.
 #
 # Faalt er iets vóór het herstarten (pip, frontend-build, nginx -t), dan zet het script de
 # vorige code en Python-pakketten terug. De draaiende VaultX en de vorige UI blijven werken.

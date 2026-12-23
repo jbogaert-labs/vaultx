@@ -116,6 +116,12 @@ class OrgCipherService:
         )
         if users:
             await self.db.execute(
+                select(VaultAccount.user_id)
+                .where(VaultAccount.user_id.in_(users))
+                .order_by(VaultAccount.user_id)
+                .with_for_update()
+            )
+            await self.db.execute(
                 update(VaultAccount)
                 .where(VaultAccount.user_id.in_(users), VaultAccount.revision_date < now)
                 .values(revision_date=now)
@@ -392,41 +398,120 @@ class OrgCipherService:
         await self.db.commit()
         return cipher
 
-    async def trash(
-        self, c: VaultCaller, cipher_ids: list[UUID], *, restore: bool = False
-    ) -> list[VaultCipher]:
-        out = []
-        for cid in cipher_ids:
-            found = await self.find(c, cid)
-            if found is None:
-                continue
-            cipher, perm, _unused = found
+    async def _selection(
+        self, c: VaultCaller, cipher_ids: list[UUID]
+    ) -> tuple[list[VaultCipher], dict[UUID, datetime]]:
+        """The items of shared vaults in a selection, checked for the right to edit, and the new revision per
+        shared vault. Locks the vaults in a fixed order, and only then the accounts of all their members (with
+        the own account), also in a fixed order: two selections over the same vaults never wait for each
+        other. A personal part of the selection comes after this."""
+        mine = [VaultCipher.id.in_(cipher_ids), VaultCipher.organization_id.is_not(None)]
+        orgs = await self.db.scalars(select(VaultCipher.organization_id).where(*mine).distinct())
+        revisions = {org_id: await self._lock_org(org_id) for org_id in sorted(filter(None, orgs))}
+        if not revisions:
+            return [], {}
+        # Read after the lock: someone else may just have changed or removed an item.
+        rows = await self.db.scalars(
+            select(VaultCipher).where(*mine).execution_options(populate_existing=True)
+        )
+        found = {cipher.id: cipher for cipher in rows}
+        collections: dict[UUID, list[UUID]] = {}
+        for cipher_id, collection_id in await self.db.execute(
+            select(VaultCipherCollection.cipher_id, VaultCipherCollection.collection_id).where(
+                VaultCipherCollection.cipher_id.in_(found)
+            )
+        ):
+            collections.setdefault(cipher_id, []).append(collection_id)
+        access = await self.access(c)
+        ciphers = [found[i] for i in dict.fromkeys(cipher_ids) if i in found]
+        for cipher in ciphers:
+            perm = access.cipher_perm(cipher, collections.get(cipher.id, []))
+            if perm is None:
+                raise NotFoundError(_("Item not found"))
             self._need_edit(perm)
+        return ciphers, revisions
+
+    async def _notify_selection(
+        self, c: VaultCaller, ciphers: list[VaultCipher], type_: PushType, revisions: dict[UUID, datetime]
+    ) -> None:
+        """One item of a shared vault: a message about that item. More: one message to sync all items, like
+        Bitwarden (and like a personal selection)."""
+        members: dict[UUID, list[UUID]] = {}
+        for org_id, user_id in await self.db.execute(
+            select(VaultOrgKey.organization_id, VaultOrgKey.user_id)
+            .where(VaultOrgKey.organization_id.in_(revisions))
+            .order_by(VaultOrgKey.organization_id, VaultOrgKey.user_id)
+        ):
+            members.setdefault(user_id, []).append(org_id)
+        await self.db.execute(
+            select(VaultAccount.user_id)
+            .where(VaultAccount.user_id.in_({*members, c.account.user_id}))
+            .order_by(VaultAccount.user_id)
+            .with_for_update()
+        )
+        per_org: dict[UUID | None, list[UUID]] = {}
+        for cipher in ciphers:
+            per_org.setdefault(cipher.organization_id, []).append(cipher.id)
+        for user_id, org_ids in members.items():
+            now = max(revisions[o] for o in org_ids)
+            await self.db.execute(
+                update(VaultAccount)
+                .where(VaultAccount.user_id == user_id, VaultAccount.revision_date < now)
+                .values(revision_date=now)
+            )
+            ids = [i for o in org_ids for i in per_org.get(o, [])]
+            await publish(
+                self.db,
+                user_id,
+                type_ if len(ids) == 1 else PushType.SYNC_CIPHERS,
+                item_id=ids[0] if len(ids) == 1 else None,
+                revision=now,
+                context=c.device.identifier if user_id == c.user.id else None,
+            )
+
+    async def _record_selection(
+        self, c: VaultCaller, action: str, items: list[tuple[UUID, UUID | None]]
+    ) -> None:
+        """One audit entry per item, in the audit log of its own organization."""
+        for org_id in sorted({o for _unused, o in items if o is not None}):
+            await self.audit.record_many(
+                action,
+                c.actor,
+                [(i, {"client": c.client_label}) for i, o in items if o == org_id],
+                organization_id=org_id,
+                target_type="vault_item",
+            )
+
+    async def trash(
+        self, c: VaultCaller, cipher_ids: list[UUID], *, restore: bool = False, commit: bool = True
+    ) -> list[VaultCipher]:
+        ciphers, revisions = await self._selection(c, cipher_ids)
+        for cipher in ciphers:
             assert cipher.organization_id is not None
-            now = await self._lock_org(cipher.organization_id)
+            now = revisions[cipher.organization_id]
             cipher.deleted_at = None if restore else now
             cipher.revision_date = now
-            await self._record(c, "vault.item.restore" if restore else "vault.item.trash", cipher)
-            await self._notify(cipher.organization_id, PushType.SYNC_CIPHER_UPDATE, cipher.id, now, c)
-            out.append(cipher)
-        await self.db.commit()
-        return out
+        if ciphers:
+            await self._notify_selection(c, ciphers, PushType.SYNC_CIPHER_UPDATE, revisions)
+        items = [(x.id, x.organization_id) for x in ciphers]
+        await self._record_selection(c, "vault.item.restore" if restore else "vault.item.trash", items)
+        if commit:
+            await self.db.commit()
+        return ciphers
 
-    async def delete(self, c: VaultCaller, cipher_ids: list[UUID]) -> None:
-        for cid in cipher_ids:
-            found = await self.find(c, cid)
-            if found is None:
-                continue
-            cipher, perm, _unused = found
-            self._need_edit(perm)
-            assert cipher.organization_id is not None
-            org_id = cipher.organization_id
-            now = await self._lock_org(org_id)
-            await self._keep_version(c, cipher, "delete")
-            await self._record(c, "vault.item.delete", cipher)
-            await self.db.delete(cipher)
-            await self._notify(org_id, PushType.SYNC_LOGIN_DELETE, cid, now, c)
-        await self.db.commit()
+    async def delete(self, c: VaultCaller, cipher_ids: list[UUID], *, commit: bool = True) -> None:
+        ciphers, revisions = await self._selection(c, cipher_ids)
+        if ciphers:
+            items = [(x.id, x.organization_id) for x in ciphers]
+            ids = [i for i, _unused in items]
+            await self._notify_selection(c, ciphers, PushType.SYNC_LOGIN_DELETE, revisions)
+            await self.versions.keep_many(
+                ids, reason="delete", replaced_by=c.client_label, keep=CIPHER_VERSIONS_KEPT
+            )
+            await self.db.execute(delete(VaultCipher).where(VaultCipher.id.in_(ids)))
+            await self._record_selection(c, "vault.item.delete", items)
+        if commit:
+            await self.db.commit()
 
     async def split(self, c: VaultCaller, cipher_ids: list[UUID]) -> tuple[list[UUID], list[UUID]]:
         """(persoonlijk, organisatie) voor de bulkroutes."""

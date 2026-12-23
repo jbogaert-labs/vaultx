@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -86,8 +87,51 @@ class AuditService:
         details: dict[str, Any] | None = None,
     ) -> AuditLog:
         """Voegt een regel toe binnen de lopende transactie (commit doet de caller)."""
+        prev_hash = await self._last(organization_id)
+        entry = self._entry(
+            prev_hash, action, actor, outcome, organization_id, target_type, target_id, details
+        )
+        self.repo.add(entry)
+        await self.db.flush()
+        return entry
+
+    async def record_many(
+        self,
+        action: str,
+        actor: Actor,
+        targets: Sequence[tuple[UUID | str, dict[str, Any] | None]],
+        *,
+        organization_id: UUID | None = None,
+        target_type: str | None = None,
+    ) -> None:
+        """One entry per target ``(id, details)`` of the same action, written in one go. The chain is locked
+        until the end of the transaction and every sign-in waits for it, so call this last."""
+        if not targets:
+            return
+        prev_hash = await self._last(organization_id)
+        for target_id, details in targets:
+            entry = self._entry(
+                prev_hash, action, actor, "success", organization_id, target_type, target_id, details
+            )
+            prev_hash = entry.hash
+            self.repo.add(entry)
+        await self.db.flush()
+
+    async def _last(self, organization_id: UUID | None) -> str:
         await self.repo.lock_chain(_chain_lock_key(organization_id))
-        prev_hash = await self.repo.last_hash(organization_id) or GENESIS_HASH
+        return await self.repo.last_hash(organization_id) or GENESIS_HASH
+
+    @staticmethod
+    def _entry(
+        prev_hash: str,
+        action: str,
+        actor: Actor,
+        outcome: str,
+        organization_id: UUID | None,
+        target_type: str | None,
+        target_id: UUID | str | None,
+        details: dict[str, Any] | None,
+    ) -> AuditLog:
         ua = actor.meta.user_agent
         entry = AuditLog(
             occurred_at=datetime.now(UTC),
@@ -106,8 +150,6 @@ class AuditService:
             prev_hash=prev_hash,
         )
         entry.hash = compute_hash(prev_hash, entry)
-        self.repo.add(entry)
-        await self.db.flush()
         return entry
 
     async def deny(
