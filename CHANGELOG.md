@@ -35,9 +35,17 @@ can be checked, and an administrator can give Vault-X its own look.
   The Debian and Docker configurations now follow the same rules.
 - Sign-in limits and backup rotation follow one rule on every node of a cluster.
 - Faster deletes and smaller indexes: one index added, fourteen redundant ones removed.
+- On Debian, `update.sh`, the one-click update and the backup scripts report in English; *About & updates*
+  shows the update in your own language and gives the right update steps for Docker.
 
 ### Fixed
 
+- **HTTPS after an update with Docker**: the HTTPS address set up by the installer could answer `502` after
+  an update or a restart, until its container was restarted. The installer now restarts it, and after an
+  update the dashboard no longer says for a quarter of an hour that a node is behind.
+- **The first sign-in on a domain name or a public server**: from outside the home network a second step is
+  required, which a new account does not have yet. The login page, the installer and the guides now explain
+  how to sign in the first time. A page opens in the language of the browser at once.
 - **A bad connection no longer takes your page away**: the open page and the unlocked vault stay, and a page
   that cannot load keeps the menu and offers *Try again*. Errors are explained in your language.
 - **Notes keep text that could not be saved** and keep trying, also after opening another note, locking or
@@ -70,6 +78,9 @@ can be checked, and an administrator can give Vault-X its own look.
 indexes and locks the crash report table for a moment; no row is removed. On Debian, `vaultx.service` now
 allows 30 minutes to start, so a long migration is not stopped halfway. No new Python packages, and no new
 required settings: the clean-up stays off on existing and new installations.
+
+**Docker with HTTPS from the installer: run the install command again** (not only `docker compose pull`), or
+run `docker compose restart tls` once after the update. Otherwise the HTTPS address can answer `502`.
 
 The nginx configuration changed. Docker and Debian (`update.sh` renews the site) take it over by themselves.
 With your own nginx template, such as ClusterForge, take over the changes in `deploy/debian/nginx-vaultx.conf`:
