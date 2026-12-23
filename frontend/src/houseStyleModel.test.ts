@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BOXES, MIN_CONTRAST, type Mode, THEME, backgrounds, contrast, isHex, luminance, mix, textOn, variables } from "./houseStyleModel";
+import { BOXES, MIN_CONTRAST, type Mode, THEME, backgrounds, contrast, isHex, luminance, mix, readable, textOn, variables } from "./houseStyleModel";
 
 const MODES: Mode[] = ["light", "dark"];
 const ACCENTS = ["#000000", "#ffffff", "#ffff00", "#00ff00", "#0000ff", "#ff0000", "#2f5bea", "#808080", "#ff8800", "#0f1218", "#7fffd4", "#5a005a"];
@@ -40,9 +40,24 @@ describe("house style", () => {
     for (const bad of ["#fff", "red", "#12345g", "#1122334", "#112233;x"]) expect(isHex(bad)).toBe(false);
   });
 
+  const css = readFileSync(resolve(__dirname, "styles.css"), "utf-8");
+  const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
+
+  it("has readable standard colours: links, warnings in red and the text on a button", () => {
+    for (const m of MODES) {
+      const block = (m === "light" ? css : dark).split("}")[0];
+      const value = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(block)?.[1];
+      for (const b of [...backgrounds(m, false), ...BOXES[m]]) {
+        expect(contrast(value("primary")!, b)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+        expect(contrast(value("danger")!, b)).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      }
+      expect(contrast(value("accent") ?? value("primary")!, "#ffffff")).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      // An image behind the page starts from the same colour.
+      expect(readable(value("primary")!, backgrounds(m, true), m)).toBe(variables(m, null, true)["--primary"]);
+    }
+  });
+
   it("uses the colours of styles.css", () => {
-    const css = readFileSync(resolve(__dirname, "styles.css"), "utf-8");
-    const dark = css.slice(css.indexOf(':root[data-theme="dark"]'));
     for (const m of MODES) {
       const block = (m === "light" ? css : dark).split("}")[0];
       const value = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`).exec(block)?.[1];

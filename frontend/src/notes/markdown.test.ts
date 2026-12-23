@@ -320,3 +320,20 @@ describe("markdown: Excalidraw-tekeningen (plugin excalidraw, backlog 196)", () 
     expect(renderBody("![[Gewoon]]", c)).not.toContain("excalidraw");
   });
 });
+
+describe("texts in the language of the reader", () => {
+  it("translates diagrams, task states and counts", () => {
+    const diagram = (d: { url: string } | undefined) =>
+      renderBody("```mermaid\ngraph TD\n```", { ...ctx, diagrams: { get: () => d, request: () => {} } } as unknown as RenderContext);
+    const all = () => [diagram(undefined), diagram({ url: "data:image/svg+xml,x" }), renderBody("- [-] x", ctx)];
+    const dutch = ["Diagram tekenen…", 'alt="Mermaid-diagram"', 'title="geannuleerd"'];
+    const english = ["Drawing the diagram…", 'alt="Mermaid diagram"', 'title="cancelled"'];
+    all().forEach((html, i) => expect(html).toContain(dutch[i]));
+    setLocale("en");
+    try {
+      all().forEach((html, i) => expect(html).toContain(english[i]));
+    } finally {
+      setLocale("nl");
+    }
+  });
+});
