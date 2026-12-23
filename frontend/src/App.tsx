@@ -1,8 +1,9 @@
 import { useEffect } from "react";
-import { Link, Navigate, Outlet, createBrowserRouter } from "react-router";
+import { Link, Navigate, Outlet, createBrowserRouter, type RouteObject } from "react-router";
 import { ApiError, loginUrl } from "./api/client";
 import { useMe } from "./api/hooks";
 import { Layout } from "./components/Layout";
+import { PageError } from "./components/PageError";
 import { ErrorBox, Loading } from "./components/ui";
 import { t, useT } from "./i18n";
 import { page } from "./lazyPage";
@@ -52,7 +53,7 @@ const NewIdentityPage = page(() => import("./pages/NewIdentity"), "NewIdentityPa
 
 /** Laat enkel ingelogde gebruikers door; anders naar de loginpagina. */
 function RequireAuth() {
-  const { data, error, isLoading } = useMe();
+  const { data, error, isLoading, refetch } = useMe();
   const unauthenticated = error instanceof ApiError && error.status === 401;
   useEffect(() => {
     if (unauthenticated) {
@@ -60,11 +61,18 @@ function RequireAuth() {
     }
   }, [unauthenticated]);
   if (isLoading || unauthenticated) return <Loading />;
-  if (error || !data)
+  // Only without data: a later check that fails (no connection, server restarting) must not take away
+  // the page with an open editor or an unlocked vault.
+  if (!data)
     return (
       <div className="content">
         <ErrorBox error={error} />
-        <a href={loginUrl()}>{t("ui.app.logInAgain")}</a>
+        <div className="row wrap">
+          <button className="btn btn-primary" onClick={() => void refetch()}>
+            {t("shell.pageError.retry")}
+          </button>
+          <a href={loginUrl()}>{t("ui.app.logInAgain")}</a>
+        </div>
       </div>
     );
   return <Outlet />;
@@ -89,7 +97,62 @@ function NotFoundPage() {
   );
 }
 
-export const router = createBrowserRouter([
+/** The pages with the menu next to them. */
+const pages: RouteObject[] = [
+  { index: true, element: <DashboardPage /> },
+  { path: "vault", element: <VaultPage tab="items" /> },
+  { path: "vault/settings", element: <VaultPage tab="settings" /> },
+  {
+    path: "notes",
+    element: <NotesPage />,
+  },
+  {
+    path: "links",
+    element: <LinksPage />,
+  },
+  // Delen > VaultX op je telefoon (manifest, plugin app-installeren): Link toevoegen ingevuld.
+  { path: "links/delen", element: <ShareToLinksPage /> },
+  { path: "configs", element: <ConfigsPage /> },
+  { path: "users", element: <UsersPage /> },
+  { path: "kluizen", element: <VaultsPage /> },
+  { path: "users/:userId", element: <UserDetailPage /> },
+  { path: "organizations", element: <OrganizationsPage /> },
+  { path: "organizations/:orgId", element: <OrganizationDetailPage /> },
+  { path: "organizations/:orgId/teams/:teamId", element: <TeamDetailPage /> },
+  { path: "teams", element: <TeamsPage /> },
+  { path: "catalog", element: <CatalogPage /> },
+  { path: "catalog/:orgId/:appId", element: <ApplicationDetailPage /> },
+  {
+    path: "sso",
+    element: <SsoTabsLayout />,
+    children: [
+      { index: true, element: <SsoBeheerPage /> },
+      { path: "migratie", element: <SsoMigrationPage /> },
+      { path: "plugins", element: <SsoPluginsPage /> },
+    ],
+  },
+  { path: "npm", element: <NpmConnectionsPage /> },
+  { path: "npm/:orgId/:connId", element: <NpmConnectionDetailPage /> },
+  { path: "npm/:orgId/:connId/beheer", element: <NpmManagePage /> },
+  { path: "audit", element: <AuditPageView /> },
+  { path: "config-exports", element: <ConfigExportsPage /> },
+  { path: "verloop", element: <VerloopPage /> },
+  { path: "systeem", element: <SysteemPage /> },
+  { path: "over", element: <AboutPage /> },
+  { path: "browserextensies", element: <BrowserExtensionsPage /> },
+  { path: "instellingen/integraties", element: <IntegrationsPage /> },
+  { path: "instellingen/huisstijl", element: <HouseStylePage /> },
+  { path: "instellingen/plugins", element: <PluginsPage /> },
+  // Oude adressen (bladwijzers) van voor het menu SSO met tabs.
+  { path: "sso-plugins", element: <Navigate to="/sso/plugins" replace /> },
+  { path: "sso-beheer", element: <Navigate to="/sso" replace /> },
+  { path: "toegang", element: <AccessPage /> },
+  { path: "mijn-apps", element: <MyAppsPage /> },
+  // Any other address: a page that says so, with the menu still there.
+  { path: "*", element: <NotFoundPage /> },
+];
+
+const routes: RouteObject[] = [
   { path: "/login", element: <LoginPage /> },
   // Een onbekende Authentik-identiteit: koppelen aan je account of bewust een nieuw account.
   { path: "/login/nieuw", element: <NewIdentityPage /> },
@@ -105,59 +168,12 @@ export const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
-          { index: true, element: <DashboardPage /> },
-          { path: "vault", element: <VaultPage tab="items" /> },
-          { path: "vault/settings", element: <VaultPage tab="settings" /> },
-          {
-            path: "notes",
-            element: <NotesPage />,
-          },
-          {
-            path: "links",
-            element: <LinksPage />,
-          },
-          // Delen > VaultX op je telefoon (manifest, plugin app-installeren): Link toevoegen ingevuld.
-          { path: "links/delen", element: <ShareToLinksPage /> },
-          { path: "configs", element: <ConfigsPage /> },
-          { path: "users", element: <UsersPage /> },
-          { path: "kluizen", element: <VaultsPage /> },
-          { path: "users/:userId", element: <UserDetailPage /> },
-          { path: "organizations", element: <OrganizationsPage /> },
-          { path: "organizations/:orgId", element: <OrganizationDetailPage /> },
-          { path: "organizations/:orgId/teams/:teamId", element: <TeamDetailPage /> },
-          { path: "teams", element: <TeamsPage /> },
-          { path: "catalog", element: <CatalogPage /> },
-          { path: "catalog/:orgId/:appId", element: <ApplicationDetailPage /> },
-          {
-            path: "sso",
-            element: <SsoTabsLayout />,
-            children: [
-              { index: true, element: <SsoBeheerPage /> },
-              { path: "migratie", element: <SsoMigrationPage /> },
-              { path: "plugins", element: <SsoPluginsPage /> },
-            ],
-          },
-          { path: "npm", element: <NpmConnectionsPage /> },
-          { path: "npm/:orgId/:connId", element: <NpmConnectionDetailPage /> },
-          { path: "npm/:orgId/:connId/beheer", element: <NpmManagePage /> },
-          { path: "audit", element: <AuditPageView /> },
-          { path: "config-exports", element: <ConfigExportsPage /> },
-          { path: "verloop", element: <VerloopPage /> },
-          { path: "systeem", element: <SysteemPage /> },
-          { path: "over", element: <AboutPage /> },
-          { path: "browserextensies", element: <BrowserExtensionsPage /> },
-          { path: "instellingen/integraties", element: <IntegrationsPage /> },
-          { path: "instellingen/huisstijl", element: <HouseStylePage /> },
-          { path: "instellingen/plugins", element: <PluginsPage /> },
-          // Oude adressen (bladwijzers) van voor het menu SSO met tabs.
-          { path: "sso-plugins", element: <Navigate to="/sso/plugins" replace /> },
-          { path: "sso-beheer", element: <Navigate to="/sso" replace /> },
-          { path: "toegang", element: <AccessPage /> },
-          { path: "mijn-apps", element: <MyAppsPage /> },
-          // Any other address: a page that says so, with the menu still there.
-          { path: "*", element: <NotFoundPage /> },
+          // A page that fails: the menu and the unlocked vault stay.
+          { errorElement: <PageError />, children: pages },
         ],
       },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter([{ errorElement: <PageError />, children: routes }]);

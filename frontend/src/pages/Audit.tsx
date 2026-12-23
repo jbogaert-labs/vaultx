@@ -149,7 +149,7 @@ export function AuditPageView() {
         <ErrorBox error={feed.error ?? verify.error} />
         {feed.isLoading ? (
           <Loading />
-        ) : items.length === 0 ? (
+        ) : feed.error && !feed.data ? null : items.length === 0 ? (
           <Empty>{t("audit.page.empty")}</Empty>
         ) : (
           <AuditTable items={items} />

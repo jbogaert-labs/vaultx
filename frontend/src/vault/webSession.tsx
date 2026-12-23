@@ -6,6 +6,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { ApiError, reach, statusMessage } from "../api/client";
 import type { VaultStatus } from "../api/types";
 import { deriveLogin, openUserKey, openUserKeyWithPrf, wrapUserKeyFor, type UnlockParams, type UserKey } from "./crypto";
 import { t } from "../i18n";
@@ -172,15 +173,21 @@ async function tokenRequest(form: Record<string, string>): Promise<Record<string
       redirect: "manual",
     });
   } catch {
-    throw new Error(t("vault.session.unreachable"));
+    throw new VaultApiError(0, t("vault.session.unreachable"));
   }
-  if (res.type === "opaqueredirect") throw new Error(t("vault.session.unreachable"));
+  if (res.type === "opaqueredirect") throw new VaultApiError(0, t("vault.session.unreachable"));
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.ok) return data;
   const providers = (data.TwoFactorProviders2 ?? data.twoFactorProviders2) as Record<string, unknown> | undefined;
   if (providers)
     throw new TwoFactorRequired("0" in providers, (providers["7"] as Record<string, unknown> | null) ?? null);
-  throw new VaultApiError(res.status, errorMessage(data, res.statusText));
+  throw new VaultApiError(res.status, errorMessage(data, statusMessage(res.status)));
+}
+
+/** Does this answer of /identity/connect/token end the session? Not when the server was not reached, is
+    busy or is being updated: then the tokens are still good. */
+export function sessionEnded(err: unknown): boolean {
+  return err instanceof TwoFactorRequired || (err instanceof VaultApiError && [400, 401, 403].includes(err.status));
 }
 
 export function WebVaultProvider({ children }: { children: ReactNode }) {
@@ -195,9 +202,12 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
   sessionRef.current = session;
   // Counts the locks: an unlock that was still under way when the vault was locked must not open it again.
   const locks = useRef(0);
+  // Requests that find out at the same time that the access token expired share one refresh.
+  const refreshing = useRef<Promise<string | null> | null>(null);
 
   const lock = useCallback((reason?: string) => {
     locks.current += 1;
+    refreshing.current = null;
     sessionRef.current = null;
     setSession(null);
     setLockReason(reason ?? null);
@@ -332,35 +342,56 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
     return (await deriveLogin(s.params, masterPassword)).loginHash;
   }, []);
 
-  const refreshAccess = useCallback(async (): Promise<string | null> => {
+  /** A new access token; null when the session is over. Throws when the server could not be asked. */
+  const refreshAccess = useCallback((): Promise<string | null> => {
     const s = sessionRef.current;
-    if (!s?.refresh) return null;
-    try {
-      const data = await tokenRequest({ grant_type: "refresh_token", refresh_token: s.refresh, client_id: "web" });
-      const next = { ...s, access: String(data.access_token) };
-      sessionRef.current = next;
-      setSession(next);
-      return next.access;
-    } catch {
-      return null;
-    }
+    if (!s?.refresh) return Promise.resolve(null);
+    if (refreshing.current) return refreshing.current;
+    const locksBefore = locks.current;
+    const run = (async () => {
+      try {
+        const data = await tokenRequest({ grant_type: "refresh_token", refresh_token: s.refresh!, client_id: "web" });
+        const now = sessionRef.current;
+        if (locks.current !== locksBefore || !now) throw new VaultApiError(401, t("vault.session.locked"));
+        const next = { ...now, access: String(data.access_token) };
+        sessionRef.current = next;
+        setSession(next);
+        return next.access;
+      } catch (err) {
+        if (locks.current === locksBefore && sessionEnded(err)) return null;
+        throw err;
+      }
+    })();
+    refreshing.current = run;
+    const done = () => {
+      if (refreshing.current === run) refreshing.current = null;
+    };
+    run.then(done, done);
+    return run;
   }, []);
 
   const fetchRaw = useCallback(
     async (path: string, init: RequestInit = {}) => {
       const s = sessionRef.current;
       if (!s) throw new VaultApiError(401, t("vault.session.locked"));
-      const send = (token: string) =>
-        fetch(path, {
-          ...init,
-          credentials: "omit",
-          headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
-        });
+      const locksBefore = locks.current;
+      const send = async (token: string) => {
+        try {
+          return await reach(path, {
+            ...init,
+            credentials: "omit",
+            headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
+          });
+        } catch (err) {
+          throw err instanceof ApiError ? new VaultApiError(err.status, err.message) : err;
+        }
+      };
       let res = await send(s.access);
       if (res.status === 401) {
         const token = await refreshAccess();
         if (!token) {
-          lock(t("vault.session.expired"));
+          // Locked (and perhaps unlocked again) meanwhile: this answer is about the previous session.
+          if (locks.current === locksBefore) lock(t("vault.session.expired"));
           throw new VaultApiError(401, t("vault.session.locked"));
         }
         res = await send(token);
@@ -380,9 +411,15 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
       const text = await res.text();
-      const data = text ? (JSON.parse(text) as unknown) : undefined;
+      let data: unknown;
+      try {
+        data = text ? JSON.parse(text) : undefined;
+      } catch {
+        // The error page of a proxy, not an answer of Vault-X.
+        throw new VaultApiError(res.ok ? 502 : res.status, statusMessage(res.ok ? 502 : res.status));
+      }
       if (!res.ok)
-        throw new VaultApiError(res.status, errorMessage((data ?? {}) as Record<string, unknown>, res.statusText));
+        throw new VaultApiError(res.status, errorMessage((data ?? {}) as Record<string, unknown>, statusMessage(res.status)));
       return data as T;
     },
     [fetchRaw],

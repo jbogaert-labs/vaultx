@@ -19,12 +19,13 @@ export function TeamsPage() {
   });
   if (orgs.isLoading) return <Loading />;
   const rows = (orgs.data?.items ?? []).flatMap((o, i) => (teamQueries[i]?.data ?? []).map((t) => ({ org: o, team: t })));
+  const failed = orgs.error ?? teamQueries.find((q) => q.error)?.error;
   return (
     <>
       <PageHeader title="Teams" subtitle={tx("ui.teams.teamsGroupMembersWithinAn")} />
       <Card>
-        <ErrorBox error={orgs.error} />
-        {rows.length === 0 ? (
+        <ErrorBox error={failed} />
+        {failed && !rows.length ? null : rows.length === 0 ? (
           <Empty>{tx("ui.teams.noTeamsYet")}</Empty>
         ) : (
           <div className="table-wrap">

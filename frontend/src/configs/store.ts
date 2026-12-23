@@ -3,7 +3,7 @@
 // mee in de versleutelde inhoud, zodat de server twee bestanden niet ongemerkt kan omwisselen.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, mutationHeaders } from "../api/client";
+import { ApiError, api, mutationHeaders, reach, statusMessage } from "../api/client";
 import { decryptText, encryptText, type UserKey } from "../vault/crypto";
 import { MAX_CONTENT, parseConfigDoc, type ConfigDoc, type ConfigFile } from "./model";
 import { t } from "../i18n";
@@ -59,7 +59,7 @@ class ConflictError extends Error {
 
 /** PUT met de 409-body erbij (de gewone client geeft enkel de foutmelding door). */
 async function fetchPut(path: string, body: unknown): Promise<EncryptedConfig> {
-  const res = await fetch(path, {
+  const res = await reach(path, {
     method: "PUT",
     headers: { Accept: "application/json", "Content-Type": "application/json", ...mutationHeaders() },
     credentials: "same-origin",
@@ -67,7 +67,7 @@ async function fetchPut(path: string, body: unknown): Promise<EncryptedConfig> {
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 409 && data.current) throw new ConflictError(data.current as EncryptedConfig);
-  if (!res.ok) throw new ApiError(res.status, data.error ?? "error", typeof data.detail === "string" ? data.detail : res.statusText);
+  if (!res.ok) throw new ApiError(res.status, data.error ?? "error", typeof data.detail === "string" ? data.detail : statusMessage(res.status));
   return data as EncryptedConfig;
 }
 

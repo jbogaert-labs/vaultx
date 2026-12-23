@@ -156,7 +156,7 @@ export function NpmConnectionsPage() {
       />
       {orgs.isLoading && <Loading />}
       <ErrorBox error={orgs.error ?? sync.error} />
-      {!orgs.isLoading && orgList.length === 0 && (
+      {orgs.data && orgList.length === 0 && (
         <Card>
           <Empty>
             {t("npmUi.npmConnections.youArenTAMember")}
@@ -170,6 +170,8 @@ export function NpmConnectionsPage() {
           <Card key={o.id} title={o.name}>
             {conns[i]?.isLoading ? (
               <Loading />
+            ) : conns[i]?.error && !conns[i]?.data ? (
+              <ErrorBox error={conns[i].error} />
             ) : !list.length ? (
               <Empty>{t("npmUi.npmConnections.noNpmConnectionForThis")}</Empty>
             ) : (

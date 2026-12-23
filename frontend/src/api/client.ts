@@ -15,6 +15,31 @@ export class ApiError extends Error {
   }
 }
 
+/** Can the same request work later? Not reached (0), too busy, or a proxy without the server behind it. */
+export function canRetry(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status === 0 || error.status === 429 || error.status >= 500;
+}
+
+/** What to tell when the answer has no text of Vault-X itself, such as the error page of a proxy. */
+export function statusMessage(status: number): string {
+  if (status === 0) return t("common.noConnection");
+  if (status === 413) return t("common.tooLarge");
+  if (status === 429) return t("common.tooMany");
+  if (status === 504) return t("common.tookTooLong");
+  if (status === 502 || status === 503) return t("common.serverUnavailable");
+  return t("common.serverError", { status });
+}
+
+/** fetch, with a readable ApiError (status 0) when the server was not reached. */
+export async function reach(input: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ApiError(0, "no_connection", statusMessage(0));
+  }
+}
+
 const TEST_TIMEOUT_MS = 15_000;
 
 // Sleutelgeneratie van de kluis die dit tabblad ontgrendelde (backlog 203). Na een sleutelrotatie
@@ -64,7 +89,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   const timer = controller ? setTimeout(() => controller.abort(), TEST_TIMEOUT_MS) : null;
   let res: Response;
   try {
-    res = await fetch(withQuery(path, query), {
+    res = await reach(withQuery(path, query), {
       method,
       headers,
       credentials: "same-origin",
@@ -79,14 +104,21 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
     if (timer) clearTimeout(timer);
   }
   if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => ({}));
+  const text = await res.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    // Not from Vault-X: a page of a proxy in front of it, possibly with status 200.
+    throw new ApiError(res.ok ? 502 : res.status, "no_json", statusMessage(res.ok ? 502 : res.status));
+  }
   if (!res.ok) {
     const detail =
       typeof data.detail === "string"
         ? data.detail
         : Array.isArray(data.detail) && data.detail[0]?.msg
           ? t("common.invalidInput", { field: data.detail[0].loc?.slice(-1)[0] ?? t("common.field"), message: data.detail[0].msg })
-          : res.statusText;
+          : statusMessage(res.status);
     throw new ApiError(res.status, data.error ?? "error", serverText(detail));
   }
   return data as T;

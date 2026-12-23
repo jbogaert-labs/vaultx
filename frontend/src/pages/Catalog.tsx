@@ -77,7 +77,7 @@ export function CatalogPage() {
           </>
         }
       />
-      {!catalog.isLoading && !orgFilter && !q && !(catalog.data ?? []).length && <QuickNpmSetup />}
+      {catalog.data?.length === 0 && !orgFilter && !q && <QuickNpmSetup />}
       <div className="stats">
         <Stat label={tx("ui.catalog.applications")} value={all.length} />
         {STATUS_ORDER.filter((s) => counts[s] > 0 || s === "protected" || s === "unknown").map((s) => (
@@ -120,7 +120,7 @@ export function CatalogPage() {
         <ErrorBox error={catalog.error} />
         {catalog.isLoading ? (
           <Loading />
-        ) : !shown.length ? (
+        ) : catalog.error && !catalog.data ? null : !shown.length ? (
           <Empty>
             {all.length ? tx("ui.catalog.noApplicationsWithThisFilter") : tx("ui.catalog.theCatalogIsStillEmpty")}
           </Empty>

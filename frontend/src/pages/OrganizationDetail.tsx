@@ -104,7 +104,9 @@ export function OrganizationDetailPage() {
             )
           }
         >
-          {!teams.data?.length ? (
+          {teams.error && !teams.data ? (
+            <ErrorBox error={teams.error} />
+          ) : !teams.data?.length ? (
             <Empty>{tx("ui.organizationDetail.noTeamsYet")}</Empty>
           ) : (
             <ul className="plain-list">
@@ -140,7 +142,8 @@ export function OrganizationDetailPage() {
             </div>
           }
         >
-          {audit.data?.items.length ? <AuditTable items={audit.data.items} /> : <Empty>{tx("ui.organizationDetail.noEvents")}</Empty>}
+          <ErrorBox error={audit.error} />
+          {audit.error && !audit.data ? null : audit.data?.items.length ? <AuditTable items={audit.data.items} /> : <Empty>{tx("ui.organizationDetail.noEvents")}</Empty>}
         </Card>
       )}
       <Modal title={tx("ui.organizationDetail.editOrganization")} open={editing} onClose={() => setEditing(false)}>

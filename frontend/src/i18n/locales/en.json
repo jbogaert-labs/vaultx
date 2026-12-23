@@ -23,6 +23,12 @@
       "version": "version {version}"
     },
     "timeout": "No answer from Vault-X within {seconds} s (time-out)",
+    "noConnection": "No connection to Vault-X. Check your network and try again.",
+    "tooLarge": "This is too large for the server (or a proxy in front of it).",
+    "tooMany": "Too many requests in a short time. Wait a moment and try again.",
+    "tookTooLong": "The server needed too long to answer. It may still be busy with this: check the result before you try again.",
+    "serverUnavailable": "Vault-X does not answer right now, perhaps because of an update. Try again in a moment.",
+    "serverError": "The server gave an error ({status}). Try again later.",
     "invalidInput": "Invalid input ({field}): {message}",
     "field": "field"
   },
@@ -41,6 +47,12 @@
       "later": "Later"
     },
     "menu": "Menu",
+    "pageError": {
+      "title": "Something went wrong on this page",
+      "text": "The rest of Vault-X still works. Try again, or go to another page.",
+      "retry": "Try again",
+      "home": "To the dashboard"
+    },
     "notFound": {
       "title": "Page not found",
       "text": "This address does not exist in Vault-X (anymore). Pick a page in the menu.",

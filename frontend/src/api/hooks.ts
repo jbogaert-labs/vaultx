@@ -3,7 +3,7 @@ import { api } from "./client";
 import type { Me } from "./types";
 
 export function useMe() {
-  return useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/api/v1/me"), retry: false });
+  return useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/api/v1/me") });
 }
 
 /** Rol van de ingelogde gebruiker in een organisatie (instantiebeheerders mogen alles). */

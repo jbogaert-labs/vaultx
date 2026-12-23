@@ -280,6 +280,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #569 | **A bad connection no longer takes your page away**. When the server is away for a moment, the open page and the unlocked vault stay. A page that cannot load, or that fails, keeps the menu and offers *Try again*. Errors are explained in your language, and an action says at once that there is no connection | - | nothing |
 | #568 | **Large uploads check the sign-in first**. The server looks at the sign-in before it reads a request above 1 MB | - | nothing |
 | #564 | **Sign-in limits and backup rotation** follow one rule on every node of a cluster and for every kind of backup file. Your settings stay as they are | 0090 | nothing |
 | #563 | **Smaller fixes and English texts**. Several items move to the trash, come back or are deleted all together or not at all. Attachments and files in Send share one limit, also when you share an item. *About & updates* shows the last check on every node, a container that stops leaves the list of nodes, and a nightly export that was interrupted runs again the same day. The browser extension also counts what it fills from a shared vault. Texts that stayed Dutch on English pages (tokens, bookmarks, *Manage NPM*, publishing an app, SSO, backup check) are translated | 0089 | nothing |
