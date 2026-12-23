@@ -74,7 +74,7 @@ their next round.
 | Env | Default | What |
 |-----|-----------|-----|
 | `VAULTX_PROFILE_KEEP` | 20 | This many versions per part are kept |
-| `VAULTX_PROFILE_MAX_KB` | 900 | Maximum size of one encrypted version; keep it under nginx's `client_max_body_size` (1 MB). Compressed, well over 10,000 bookmarks fit in it |
+| `VAULTX_PROFILE_MAX_KB` | 900 | Maximum size of one encrypted version; at most 16384; the supplied nginx configs allow that size for this address. Compressed, well over 10,000 bookmarks fit in it |
 
 API (with the extension's vault token, like the Bitwarden API): `GET /api/vaultx/profile`,
 `PUT /api/vaultx/profile/{bladwijzers|instellingen}` with `{ data, base_revision }`,

@@ -280,6 +280,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #571 | **nginx limits that fit the server**. A large bookmarks bar or browser profile from the Invuller goes through, and an action that waits for a certificate is not cut off after 30 or 60 seconds. The web app downloads about 15% less | - | nothing; with your own nginx template (ClusterForge), take over the changes in `deploy/debian/nginx-vaultx.conf` |
 | #570 | **Notes keep text that could not be saved**. Vault-X keeps trying, also when you open another note, lock the vault or reload the tab, and shows which notes are not on the server yet. A double click on *New* makes one note | - | nothing |
 | #569 | **A bad connection no longer takes your page away**. When the server is away for a moment, the open page and the unlocked vault stay. A page that cannot load, or that fails, keeps the menu and offers *Try again*. Errors are explained in your language, and an action says at once that there is no connection | - | nothing |
 | #568 | **Large uploads check the sign-in first**. The server looks at the sign-in before it reads a request above 1 MB | - | nothing |
