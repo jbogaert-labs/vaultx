@@ -247,7 +247,7 @@ def check(provider: dict[str, Any], mappings: list[dict[str, Any]] | None, setti
         "nee": "email_verified: false",
         "mapping": _("email_verified from the mapping"),
     }
-    uris = "redirect-URI's" if len(places) > 1 else "redirect-URI"
+    uris = _("redirect URIs") if len(places) > 1 else _("redirect URI")
     parts = [
         _("{uris} for {value}", uris=uris, value=", ".join(places)),
         f"scopes {' '.join(scopes)}" if mappings is not None else "",

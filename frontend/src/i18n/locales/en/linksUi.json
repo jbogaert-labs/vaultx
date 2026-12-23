@@ -105,7 +105,7 @@
     "opmlFile": "OPML file",
     "skippedFeeds": "Skipped feeds",
     "skippedcountSkippedSeeBelow": " {skippedCount} skipped (see below).",
-    "theOpmlFileIsBigger": "The OPML file is bigger than 1 MB.",
+    "theOpmlFileIsBigger": "The OPML file is bigger than 800 kB.",
     "unfollow": "Unfollow",
     "vaultxFetchesEveryFeedEvery": "Vault-X fetches every feed every hour and adds new items as a link with tag",
     "working": "Working…",

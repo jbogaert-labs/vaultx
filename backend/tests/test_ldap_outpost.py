@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from sqlalchemy import text
+from sqlalchemy import delete, text
 
-from app.core.db import get_engine
+from app.core.db import get_engine, get_sessionmaker
+from app.models import FailedAttempt
 from app.services.ldap_outpost import suggested_base_dn
-from app.services.login_attempts import LDAP_TEST
 from tests.fake_authentik import FakeAuthentik
 from tests.fake_ldap import FakeLdap
 from tests.test_sso_migration import _breakglass, _manual_app, _vault
@@ -140,7 +140,9 @@ async def test_bind_test_button(admin, fake_authentik, fake_ldap):
         await admin.post_json(f"{base}/test", {"username": "jordan", "password": "fout"})
     r = await admin.post_json(f"{base}/test", {"username": "jordan", "password": "authentik-wachtwoord"})
     assert r.status_code == 429, r.text
-    LDAP_TEST.reset()
+    async with get_sessionmaker()() as db:
+        await db.execute(delete(FailedAttempt))
+        await db.commit()
 
     fake_ldap.up = False
     res = (await admin.post_json(f"{base}/test", {})).json()

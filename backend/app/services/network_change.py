@@ -114,7 +114,7 @@ def scan_inventory(
         target = remap(host.get("forward_host"), old, new)
         if target:
             move.data["forward_host"] = target
-            move.changes.append({"where": "doelhost", "from": host["forward_host"], "to": target})
+            move.changes.append({"where": _("target host"), "from": host["forward_host"], "to": target})
         locations = host.get("locations") or []
         new_locs = []
         changed = False
@@ -175,7 +175,7 @@ def scan_inventory(
                     _label(stream, "stream"),
                     stream.get("modified_on"),
                     {"forwarding_host": target},
-                    [{"where": "doelhost", "from": stream["forwarding_host"], "to": target}],
+                    [{"where": _("target host"), "from": stream["forwarding_host"], "to": target}],
                 )
             )
     for redirect in objects.get("redirection_host") or []:
@@ -188,7 +188,7 @@ def scan_inventory(
                     _label(redirect, "redirection_host"),
                     redirect.get("modified_on"),
                     {"forward_domain_name": target},
-                    [{"where": "doeldomein", "from": redirect["forward_domain_name"], "to": target}],
+                    [{"where": _("target domain"), "from": redirect["forward_domain_name"], "to": target}],
                 )
             )
     return moves, hints

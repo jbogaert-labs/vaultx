@@ -106,6 +106,7 @@ NOT_INCLUDED: frozenset[str] = frozenset(
     {
         # Sessies, toestellen en wat daaraan hangt: opnieuw aanmelden.
         "user_sessions",
+        "failed_attempts",
         "vault_devices",
         "vault_device_unlock",
         "vault_auth_requests",
@@ -161,6 +162,7 @@ NOT_INCLUDED: frozenset[str] = frozenset(
         "vault_note_tombstones",
         "vaultx_nodes",
         "vaultx_releases",
+        "vaultx_release_checks",
         "vaultx_release_seen",
         # Een sleutelrotatie die bezig is, of haar tijdelijke back-up.
         "vault_key_rotations",

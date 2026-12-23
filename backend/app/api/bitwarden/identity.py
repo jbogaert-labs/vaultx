@@ -72,7 +72,7 @@ async def token(request: Request, db: DbSession, settings: SettingsDep, meta: Me
     if (
         ip
         and grant_type != "refresh_token"
-        and IDENTITY_IP.blocked(ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW)
+        and await IDENTITY_IP.blocked(db, ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW)
     ):
         raise IdentityError(
             "invalid_grant",
@@ -91,8 +91,9 @@ async def token(request: Request, db: DbSession, settings: SettingsDep, meta: Me
         )
     except IdentityError as exc:
         if ip and _counts_as_failure(exc, grant_type):
-            IDENTITY_IP.fail(ip)
-            if IDENTITY_IP.blocked(ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW):
+            await db.rollback()  # wat de mislukte aanmelding zelf niet bewaarde, gaat weg
+            await IDENTITY_IP.fail(db, ip)
+            if await IDENTITY_IP.blocked(db, ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW):
                 ntfy.later(
                     settings,
                     f"kluis-ip-limiet:{ntfy.hashed(meta.ip_address)}",

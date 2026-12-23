@@ -233,7 +233,8 @@
     "tokensThatNeverExpire": "Tokens that never expire",
     "vaultxServiceAccount": "Vault-X service account",
     "working": "Working…",
-    "and": "and"
+    "and": "and",
+    "expiresColumn": "Expires"
   },
   "headerLogin": {
     "forAppsThatAcceptA": "For apps that accept a header as login behind a trusted proxy. NPM sets the header to the user from Authentik and refuses a request that sends the same header itself.",

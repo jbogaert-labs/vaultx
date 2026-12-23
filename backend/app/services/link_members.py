@@ -39,6 +39,7 @@ from app.models import (
     User,
 )
 from app.repositories import LinkRepository
+from app.repositories.search import contains
 from app.schemas.link_members import MemberIn, SharedLinkIn, SharedLinkUpdate
 from app.services import link_archive, link_check
 from app.services.audit import AuditService
@@ -61,10 +62,6 @@ def _wider(a: str, b: str | None) -> str:
 
 def user_label(u: User) -> str:
     return u.display_name or u.username or u.email or str(u.id)
-
-
-def _like(q: str) -> str:
-    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
 
 
 class LinkMembersService:
@@ -164,9 +161,9 @@ class LinkMembersService:
         if q:
             stmt = stmt.where(
                 or_(
-                    User.display_name.ilike(_like(q)),
-                    User.username.ilike(_like(q)),
-                    User.email.ilike(_like(q)),
+                    User.display_name.ilike(contains(q)),
+                    User.username.ilike(contains(q)),
+                    User.email.ilike(contains(q)),
                 )
             )
         out: list[dict[str, Any]] = [
@@ -182,7 +179,7 @@ class LinkMembersService:
             .limit(CANDIDATES_MAX + len(teams_in))
         )
         if q:
-            tstmt = tstmt.where(or_(Team.name.ilike(_like(q)), Team.slug.ilike(_like(q))))
+            tstmt = tstmt.where(or_(Team.name.ilike(contains(q)), Team.slug.ilike(contains(q))))
         out += [
             {"kind": "team", "id": t.id, "label": t.name, "detail": org}
             for t, org in (await self.db.execute(tstmt)).all()
@@ -418,7 +415,11 @@ class LinkMembersService:
         q = q.strip()[:200]
         if q:
             cond.append(
-                or_(Link.name.ilike(_like(q)), Link.url.ilike(_like(q)), Link.description.ilike(_like(q)))
+                or_(
+                    Link.name.ilike(contains(q)),
+                    Link.url.ilike(contains(q)),
+                    Link.description.ilike(contains(q)),
+                )
             )
         total = await self.db.scalar(select(func.count()).select_from(Link).where(*cond)) or 0
         items = (

@@ -495,7 +495,7 @@ async def import_linkwarden(args: argparse.Namespace) -> int:
 def _print_account_reset(res: AccountReset) -> None:
     u = res.user
     until = res.valid_until.astimezone().strftime("%d-%m-%Y %H:%M")
-    print(f"Account {u.username or u.email} ({u.email or '-'}) is gereset.")
+    print(_("Account {name} ({email}) was reset.", name=u.username or u.email, email=u.email or "-"))
     if res.requested_at is not None:
         when = res.requested_at.astimezone().strftime("%d-%m-%Y %H:%M")
         print(

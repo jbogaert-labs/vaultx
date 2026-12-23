@@ -119,7 +119,11 @@ def check_key(key: str, public_key: str) -> None:
     één RSA-blok van die sleutel. Wat VaultX niet kan openen, kan het zo toch nakijken."""
     if len(key) > KEY_MAX or not _ENC_TYPE_4.fullmatch(key):
         raise VaultXError(_("key must be an EncString of type 4 (RSA-OAEP with the public key)."))
-    if len(base64.b64decode(key[2:])) != public_key_bytes(public_key):
+    try:
+        size = len(base64.b64decode(key[2:], validate=True))
+    except ValueError:  # verkeerde opvulling
+        raise VaultXError(_("key must be an EncString of type 4 (RSA-OAEP with the public key).")) from None
+    if size != public_key_bytes(public_key):
         raise VaultXError(_("key is not encrypted with the public key of this request."))
 
 

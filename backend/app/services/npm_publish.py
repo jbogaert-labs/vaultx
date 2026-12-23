@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from app.core.i18n import _
+from app.core.i18n import _, and_join
 from app.services.npm_client import parse_npm_time
 from app.services.npm_protect import Check, plan_protect, sanitize_location
 
@@ -339,7 +339,7 @@ def plan_publish(
         )
         + (
             _(", with {cert_label}", cert_label=cert_label)
-            + (", TLS afgedwongen, HSTS" if data.ssl_forced else "")
+            + (_(", TLS forced, HSTS") if data.ssl_forced else "")
             if https
             else _(", without certificate (http only)")
         )
@@ -357,8 +357,10 @@ def plan_publish(
         host["advanced_config"] = protect.after["advanced_config"]
         host["locations"] = protect.after["locations"]
         plan.steps.append(
-            "NPM: Authentik forward auth in Advanced (outpost-location, aanmeldredirect) en in de custom "
-            "location '/' (auth_request en X-authentik-*-headers)."
+            _(
+                "NPM: Authentik forward auth in Advanced (outpost location, sign-in redirect) and in the "
+                "custom location '/' (auth_request and X-authentik-* headers)."
+            )
         )
     elif extra:
         host["locations"] = [
@@ -373,12 +375,12 @@ def plan_publish(
     if extra:
         root = host["locations"][-1]
         root["advanced_config"] = (root.get("advanced_config") or "") + extra
-        what = [
-            x
-            for x, on in (("CSS-thema", data.theme_css_url), ("beveiligingsheaders", data.security_headers))
-            if on
-        ]
-        plan.steps.append(_("NPM: {value} in the custom location '/'.", value=" en ".join(what)))
+        what = []
+        if data.theme_css_url:
+            what.append(_("CSS theme"))
+        if data.security_headers:
+            what.append(_("security headers"))
+        plan.steps.append(_("NPM: {value} in the custom location '/'.", value=and_join(what)))
     if not https and not data.protect:
         plan.warn("no_tls", _("Without a certificate the app is only reachable over http."))
     plan.steps.append(_("Vault-X: put the app in the catalog."))

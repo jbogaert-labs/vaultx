@@ -45,6 +45,18 @@ class OIDCError(AuthenticationError):
     code = "oidc_error"
 
 
+def _json(resp: httpx.Response) -> dict[str, Any]:
+    """Een proxy in onderhoud antwoordt soms 200 met een HTML-pagina."""
+    try:
+        data = resp.json()
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        log.warning("OIDC provider gave no JSON: %s", resp.url)
+        raise OIDCError(_("The identity provider gave an unreadable answer"))
+    return data
+
+
 class OIDCProvider:
     def __init__(self, settings: Settings, http: httpx.AsyncClient | None = None) -> None:
         self.settings = settings
@@ -70,7 +82,7 @@ class OIDCProvider:
             async with self._lock:
                 if self._metadata is None or now - self._metadata_fetched_at > METADATA_TTL_SECONDS:
                     resp = await self._get(self.settings.discovery_url)
-                    data = resp.json()
+                    data = _json(resp)
                     for field in ("issuer", "authorization_endpoint", "token_endpoint", "jwks_uri"):
                         if field not in data:
                             raise OIDCError(_("Discovery document is missing '{field}'", field=field))
@@ -98,7 +110,7 @@ class OIDCProvider:
         if stale or (force and may_refresh):
             meta = await self.metadata()
             resp = await self._get(meta["jwks_uri"])
-            self._jwks = KeySet.import_key_set(resp.json())
+            self._jwks = KeySet.import_key_set(_json(resp))
             self._jwks_fetched_at = time.monotonic()
         assert self._jwks is not None
         return self._jwks
@@ -159,7 +171,7 @@ class OIDCProvider:
         if resp.status_code != 200:
             log.warning("Token exchange refused: %s %s", resp.status_code, resp.text[:300])
             raise OIDCError(_("Sign-in code was refused by the identity provider"))
-        tokens = resp.json()
+        tokens = _json(resp)
         if "id_token" not in tokens:
             raise OIDCError(_("No id_token received (scope 'openid' missing?)"))
         return tokens
@@ -174,7 +186,7 @@ class OIDCProvider:
             resp.raise_for_status()
         except httpx.HTTPError as exc:
             raise OIDCError(_("Userinfo could not be fetched")) from exc
-        return resp.json()
+        return _json(resp)
 
     async def end_session_url(
         self, *, id_token_hint: str | None, post_logout_redirect_uri: str

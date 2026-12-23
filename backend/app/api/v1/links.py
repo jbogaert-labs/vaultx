@@ -258,7 +258,7 @@ async def get_link(link_id: UUID, p: CurrentPrincipal, db: DbSession) -> LinkOut
     return (await _links_out(db, [await LinksService(db).get(p, link_id)]))[0]
 
 
-@router.patch("/{link_id}", response_model=LinkOut, summary="Link wijzigen")
+@router.patch("/{link_id}", response_model=LinkOut, summary="Change link")
 async def update_link(link_id: UUID, body: LinkUpdate, p: CurrentPrincipal, db: DbSession) -> LinkOut:
     return (await _links_out(db, [await LinksService(db).update(p, link_id, body)]))[0]
 

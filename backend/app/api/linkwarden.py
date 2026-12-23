@@ -112,7 +112,7 @@ async def create_link(body: LinkBody, p: KeyPrincipal, db: DbSession) -> dict[st
     return {"response": await LinkwardenApi(db).create(p, body)}
 
 
-@router.put("/links/{link_id}", summary="Link wijzigen")
+@router.put("/links/{link_id}", summary="Change link")
 async def update_link(link_id: int, body: LinkBody, p: KeyPrincipal, db: DbSession) -> dict[str, Any]:
     return {"response": await LinkwardenApi(db).update(p, link_id, body)}
 

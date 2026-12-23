@@ -72,7 +72,8 @@
     "alsoN": "Ook {count}",
     "detected": "Gedetecteerd",
     "ignore": "Negeren",
-    "npmVersion": "NPM-versie"
+    "npmVersion": "NPM-versie",
+    "changeInNpm": "Wijzigen in NPM"
   },
   "npmConnections": {
     "actions": "Acties",

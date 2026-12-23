@@ -32,7 +32,8 @@ from app.services.audit import AuditService
 from app.services.link_feeds import MAX_FEEDS_PER_USER
 from app.services.principal import Principal
 
-MAX_OPML_BYTES = 1024 * 1024
+# Met de aanhalingstekens in JSON blijft dit onder de 1 MB per verzoek die nginx toelaat.
+MAX_OPML_BYTES = 800 * 1000
 MAX_OUTLINES = 2000
 MAX_DEPTH = 5
 _ENTITY = re.compile(r"<!entity", re.IGNORECASE)
@@ -61,7 +62,7 @@ def _local(tag: str) -> str:
 def parse_opml(text: str) -> list[OpmlFeed]:
     """De feeds uit een OPML-bestand, met de mappen erboven (hoogstens 5 diep, 2000 regels)."""
     if len(text.encode()) > MAX_OPML_BYTES:
-        raise InvalidOperationError(_("The OPML file is bigger than 1 MB"))
+        raise InvalidOperationError(_("The OPML file is bigger than 800 kB"))
     if _ENTITY.search(text):
         raise InvalidOperationError(
             _("This OPML file uses its own XML entities; Vault-X doesn't accept that")

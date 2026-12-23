@@ -2,22 +2,13 @@
 
 from __future__ import annotations
 
-import pytest
-
 from app.core.config import get_settings
-from app.services.ldap_login import ATTEMPTS, groups_from_member_of
+from app.services.ldap_login import groups_from_member_of
 from tests.fake_authentik import FakeAuthentik
 from tests.fake_ldap import FakeLdap
 from tests.test_ldap_outpost import _setup
 
 CSRF = {"X-VaultX-CSRF": "1"}
-
-
-@pytest.fixture(autouse=True)
-def _clear_attempts():
-    ATTEMPTS.reset()
-    yield
-    ATTEMPTS.reset()
 
 
 async def _ready(admin, fake_authentik: FakeAuthentik, fake_ldap: FakeLdap) -> dict:

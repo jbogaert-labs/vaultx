@@ -23,6 +23,7 @@ from uuid import UUID
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.errors import InvalidOperationError, NotFoundError, PermissionDeniedError
 from app.core.i18n import _
 from app.models import (
@@ -48,6 +49,7 @@ from app.services.vault import (
 from app.services.vault_auth import VaultCaller
 from app.services.vault_orgs import Access, Perm, access_for, visible_org_ciphers
 from app.services.vault_push import PushType, publish
+from app.services.vault_storage import org_storage_used
 
 
 class OrgCipherService:
@@ -279,6 +281,12 @@ class OrgCipherService:
             check_enc_name(keys[str(a.id)][0])
             if keys[str(a.id)][1] is not None:
                 check_enc_name(keys[str(a.id)][1])
+        moved = sum(a.size for a in attachments if a.uploaded_at is not None)
+        quota = get_settings().vault_attachment_storage_mb * 1024 * 1024
+        if moved and await org_storage_used(self.db, oid) + moved > quota:
+            raise InvalidOperationError(
+                _("The attachment storage of this shared vault is full; delete other attachments first")
+            )
         user_id = c.account.user_id
         # De persoonlijke stand blijft als versie bij de gebruiker.
         self.versions.add(

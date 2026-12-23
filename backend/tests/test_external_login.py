@@ -9,7 +9,6 @@ import pytest
 
 from app.core.config import get_settings
 from app.services import totp
-from app.services.ldap_login import ATTEMPTS
 from tests.test_ldap_login import _ldap, _ready
 from tests.test_login_totp import _next_code
 from tests.test_password_login import PW, create, pw_login
@@ -21,7 +20,6 @@ LAN = "https://192.168.1.160"
 @pytest.fixture(autouse=True)
 def _public(admin, monkeypatch):
     monkeypatch.setattr(get_settings(), "public_url", OUTSIDE)
-    ATTEMPTS.reset()
 
 
 async def _with_totp(make_client) -> str:

@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import re
 import socket
 import time
 from dataclasses import dataclass
@@ -31,7 +32,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
 from app.core.build import commit
-from app.core.i18n import _, current_locale
+from app.core.db import get_sessionmaker
+from app.core.i18n import _, and_join, current_locale
 from app.models import VaultxNode
 
 log = logging.getLogger(__name__)
@@ -48,6 +50,8 @@ CLOCK_BREAKS_MS = 30_000
 """Vanaf hier mislukken codes van tweestapsverificatie (een stap van 30 s) en aanmeldingen van de
 Bitwarden-apps op die node."""
 _INT_MAX = 2**31 - 1
+CONTAINER_NAME = re.compile(r"[0-9a-f]{12}")
+"""De naam die Docker een container zonder eigen hostnaam geeft (het begin van zijn id)."""
 
 
 def node_name() -> str:
@@ -137,7 +141,7 @@ class NodeState:
     def describe(self) -> str:
         """``vaultx-1 en vaultx-2: abc1234; vaultx-3: def5678``, de grootste groep eerst."""
         groups = sorted(self.commits.items(), key=lambda kv: (-len(kv[1]), short(kv[0])))
-        return "; ".join(f"{' en '.join(names)}: {short(sha)}" for sha, names in groups)
+        return "; ".join(f"{and_join(names)}: {short(sha)}" for sha, names in groups)
 
 
 async def state(db: AsyncSession, now: datetime | None = None) -> NodeState:
@@ -202,3 +206,15 @@ async def stop_heartbeat(task: asyncio.Task | None) -> None:
     task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await task
+    # Een container krijgt bij elke update een nieuwe naam: de oude komt nooit terug en zou nog een
+    # kwartier als node met een andere versie meetellen. Een gewone server blijft staan, zodat je ziet
+    # dat hij stil ligt.
+    name = node_name()
+    if not CONTAINER_NAME.fullmatch(name):
+        return
+    try:
+        async with asyncio.timeout(5), get_sessionmaker()() as db:
+            await db.execute(delete(VaultxNode).where(VaultxNode.name == name))
+            await db.commit()
+    except Exception:
+        log.warning("Could not remove node %s at shutdown", name, exc_info=True)

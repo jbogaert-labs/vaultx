@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import undefer
 
@@ -36,6 +36,7 @@ from app.services.vault import VaultService
 from app.services.vault_auth import VaultCaller
 from app.services.vault_org_ciphers import OrgCipherService
 from app.services.vault_push import PushType
+from app.services.vault_storage import org_storage_used, storage_used
 
 # Geldigheid van een download-URL: kort in het antwoord op "geef me de bijlage",
 # langer in de sync (de clients vallen daarop terug).
@@ -134,10 +135,9 @@ class AttachmentService:
             await self.vault.push(c, PushType.SYNC_CIPHER_UPDATE, cipher.id, now)
 
     async def _usage(self, c: VaultCaller, cipher: VaultCipher) -> int:
-        total = await self.db.scalar(
-            select(func.coalesce(func.sum(VaultAttachment.size), 0)).where(self._owner(c, cipher))
-        )
-        return int(total or 0)
+        if cipher.organization_id is not None:
+            return await org_storage_used(self.db, cipher.organization_id)
+        return await storage_used(self.db, c.account.user_id)
 
     async def _owned(
         self, c: VaultCaller, cipher_id: UUID, attachment_id: UUID, *, edit: bool

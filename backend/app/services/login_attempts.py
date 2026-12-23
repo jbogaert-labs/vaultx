@@ -1,18 +1,27 @@
-"""Foute aanmeldpogingen (of aanvragen) tellen per sleutel, in het geheugen van deze node.
+"""Foute aanmeldpogingen (of aanvragen) tellen per sleutel.
 
-Voor de LDAP-paden (testknop met een gebruiker, inloggen via LDAP): zonder deze rem is VaultX
-een manier om wachtwoorden in Authentik te raden. Authentik telt zelf ook mee. Ook het token-endpoint
-van de kluis (per IP) en, als snelheidsgrens, de prelogin van de Bitwarden-apps (backlog 148).
+:class:`SharedAttempts` telt mislukte aanmeldingen in de database, voor alle nodes samen en ook na een
+herstart: de LDAP-paden (testknop met een gebruiker, inloggen via LDAP; zonder deze rem is VaultX een
+manier om wachtwoorden in Authentik te raden, Authentik telt zelf ook mee) en het token-endpoint van de
+kluis (per IP).
 
-Een sleutel zonder poging in het grootste venster dat ooit gevraagd werd (minstens een uur)
-verdwijnt bij een opruimbeurt, zodat het geheugen niet groeit met elk nieuw IP-adres.
+:class:`Attempts` is een snelheidsgrens in het geheugen van deze node, zoals voor de prelogin van de
+Bitwarden-apps (backlog 148). Een sleutel zonder poging in het grootste venster dat ooit gevraagd werd
+(minstens een uur) verdwijnt bij een opruimbeurt, zodat het geheugen niet groeit met elk nieuw IP-adres.
 """
 
 from __future__ import annotations
 
+import hashlib
 import time
 from collections import deque
+from datetime import timedelta
 from threading import Lock
+
+from sqlalchemy import delete, func, insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import FailedAttempt
 
 
 class Attempts:
@@ -81,15 +90,62 @@ class Attempts:
             self._fails.clear()
 
 
+class SharedAttempts:
+    KEEP = timedelta(days=7)
+    """Zo lang blijft een poging staan; een langer venster telt dus maar een week terug."""
+
+    def __init__(self, scope: str) -> None:
+        self.scope = scope
+
+    @staticmethod
+    def _hash(key: str) -> str:
+        return hashlib.sha256(key.encode()).hexdigest()
+
+    async def blocked(self, db: AsyncSession, keys: list[str], limit: int, window: float) -> bool:
+        since = func.clock_timestamp() - timedelta(seconds=window)
+        for key in keys:
+            n = await db.scalar(
+                select(func.count()).where(
+                    FailedAttempt.scope == self.scope,
+                    FailedAttempt.key == self._hash(key),
+                    FailedAttempt.at > since,
+                )
+            )
+            if (n or 0) >= limit:
+                return True
+        return False
+
+    async def fail(self, db: AsyncSession, keys: list[str]) -> None:
+        """Telt de poging en bewaart meteen: de aanroeper gooit daarna een fout, en die mag de teller
+        niet mee terugdraaien."""
+        if not keys:
+            return
+        await db.execute(delete(FailedAttempt).where(FailedAttempt.at < func.clock_timestamp() - self.KEEP))
+        await db.execute(insert(FailedAttempt), [{"scope": self.scope, "key": self._hash(k)} for k in keys])
+        await db.commit()
+
+    async def clear(self, db: AsyncSession, keys: list[str]) -> None:
+        await db.execute(
+            delete(FailedAttempt).where(
+                FailedAttempt.scope == self.scope, FailedAttempt.key.in_([self._hash(k) for k in keys])
+            )
+        )
+        await db.commit()
+
+
+# Inloggen via LDAP: per gebruiker en per IP-adres; grens en venster staan in de instellingen.
+LDAP_LOGIN = SharedAttempts("ldap_login")
+
+
 # Testknop van de LDAP-outpost met een gewone gebruiker: 5 fouten per gebruiker per kwartier.
-LDAP_TEST = Attempts()
+LDAP_TEST = SharedAttempts("ldap_test")
 LDAP_TEST_LIMIT = 5
 LDAP_TEST_WINDOW = 15 * 60
 
 
 # Token-endpoint van de kluis (wachtwoord, API-sleutel, Send): naast de blokkering per account ook
 # een grens per IP-adres, tegen raden over veel accounts of Sends heen.
-IDENTITY_IP = Attempts()
+IDENTITY_IP = SharedAttempts("identity_ip")
 IDENTITY_IP_LIMIT = 30
 IDENTITY_IP_WINDOW = 15 * 60
 

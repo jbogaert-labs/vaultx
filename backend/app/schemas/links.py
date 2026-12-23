@@ -406,7 +406,7 @@ class FeedCreated(BaseModel):
 class OpmlImportIn(BaseModel):
     """Backlog 272: feeds uit een OPML-bestand van een andere lezer."""
 
-    opml: str = Field(min_length=1, max_length=1_100_000, description="The content of the OPML file")
+    opml: str = Field(min_length=1, max_length=900_000, description="The content of the OPML file")
     collection_id: UUID = Field(description="The feeds go in here (and the folders as subcollections)")
     folders: bool = Field(True, description="Folders from the file as subcollections")
 

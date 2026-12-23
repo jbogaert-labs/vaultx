@@ -49,16 +49,19 @@ async def about_overview(p: CurrentPrincipal, db: DbSession, settings: SettingsD
 @router.get("/releases", summary="Releases on GitHub compared to the version here")
 async def about_releases(
     p: CurrentPrincipal,
+    db: DbSession,
     settings: SettingsDep,
     vernieuwen: Annotated[bool, Query(description="Ask GitHub now (at most once per minute)")] = False,
 ) -> dict[str, Any]:
     _admin(p)
     if not vernieuwen:
-        cached = about._cache.get(about.repo(settings) or "")
-        if cached is None:
+        known = await about.last_check(db, settings)
+        if known is None:
             return {"status": "niet-gecontroleerd", "repo": about.repo(settings), "running": __version__}
-        return {**cached[1], "cached": True}
-    return await about.releases(settings, refresh=True)
+        return {**known, "cached": True}
+    result = await about.releases(settings, refresh=True)
+    await about.remember_check(db, result)
+    return result
 
 
 class SelfUpdateIn(BaseModel):

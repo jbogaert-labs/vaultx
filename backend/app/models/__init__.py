@@ -21,6 +21,7 @@ from app.models.config_export import ConfigExport
 from app.models.configs import VaultConfigFile, VaultConfigVersion
 from app.models.crash_report import CrashReport
 from app.models.device_unlock import VaultDeviceUnlock
+from app.models.failed_attempt import FailedAttempt
 from app.models.fill_event import VaultFillEvent
 from app.models.house_style import HouseStyle, HouseStyleImage
 from app.models.integration import IntegrationSetting
@@ -55,7 +56,7 @@ from app.models.ntfy import NtfyOutbox, NtfyState
 from app.models.organization import Organization, Team
 from app.models.plugin import PluginState
 from app.models.recovery_key import VaultRecoveryKey
-from app.models.release import VaultxRelease, VaultxReleaseSeen
+from app.models.release import VaultxRelease, VaultxReleaseCheck, VaultxReleaseSeen
 from app.models.session import OidcLogoutToken, UserSession
 from app.models.sso_beheer import SsoAppSetting, SsoAutofillAccount
 from app.models.sso_migration import SsoMethod, SsoMigration, SsoStatus
@@ -99,8 +100,10 @@ __all__ = [
     "VaultLeakMark",
     "NtfyOutbox",
     "NtfyState",
+    "FailedAttempt",
     "VaultxNode",
     "VaultxRelease",
+    "VaultxReleaseCheck",
     "VaultxReleaseSeen",
     "PluginState",
     "HouseStyle",

@@ -28,6 +28,16 @@ class VaultxRelease(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class VaultxReleaseCheck(Base):
+    """Het laatste antwoord van GitHub bij *Controleren*, voor elke node gelijk (Over & updates)."""
+
+    __tablename__ = "vaultx_release_checks"
+
+    repo: Mapped[str] = mapped_column(String(200), primary_key=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    result: Mapped[dict] = mapped_column(JSONB)
+
+
 class VaultxReleaseSeen(Base):
     """Tot en met welke release een beheerder *Gezien* koos."""
 

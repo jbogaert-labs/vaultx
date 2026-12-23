@@ -5,8 +5,11 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+from sqlalchemy import update
+
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker
+from app.models.config_export import ConfigExport
 from app.services.config_export import claim_nightly, scrub
 from tests.test_sso_migration import _npm_setup
 
@@ -117,7 +120,12 @@ async def test_nightly_claim_once_per_day_after_the_hour(clean_db):
     async with get_sessionmaker()() as db:
         assert await claim_nightly(db, settings, today.replace(hour=1)) is None, "voor 3 uur niet"
     async with get_sessionmaker()() as db:
-        assert await claim_nightly(db, settings, today.replace(hour=4)) is not None
+        export_id = await claim_nightly(db, settings, today.replace(hour=4))
+        assert export_id is not None
+    async with get_sessionmaker()() as db:
+        # Finished: one that still runs after an hour counts as interrupted (these times are not real).
+        await db.execute(update(ConfigExport).where(ConfigExport.id == export_id).values(status="ok"))
+        await db.commit()
     async with get_sessionmaker()() as db:
         assert await claim_nightly(db, settings, today.replace(hour=5)) is None, "vandaag al gedaan"
 

@@ -177,7 +177,7 @@ export function NpmConnectionDetailPage() {
           <dd>{c.verify_tls ? tx("npmUi.npmConnectionDetail.yes") : <Badge tone="warn">{tx("npmUi.npmConnectionDetail.no")}</Badge>}</dd>
           <dt>{tx("npmUi.npmConnectionDetail.automatic")}</dt>
           <dd>{c.enabled ? tx("npmUi.npmConnectionDetail.yesPeriodically") : tx("npmUi.npmConnectionDetail.noOnlyByHand")}</dd>
-          <dt>Wijzigen in NPM</dt>
+          <dt>{tx("npmUi.npmConnectionDetail.changeInNpm")}</dt>
           <dd>
             {c.write_enabled ? (
               <Badge tone="info">{tx("npmUi.npmConnectionDetail.on")}</Badge>

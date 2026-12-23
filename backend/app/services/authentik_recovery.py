@@ -226,7 +226,7 @@ class AuthentikRecoveryService:
             reason, error = _("no recovery flow"), InvalidOperationError(no_flow(domain))
         elif exc.status == 400:
             text = "; ".join(str(m) for m in exc.fields.get("non_field_errors") or []) or exc.message
-            reason = "weigert"
+            reason = _("refused")
             error = InvalidOperationError(
                 _(
                     "Authentik creates no recovery link for {username}: {value}",

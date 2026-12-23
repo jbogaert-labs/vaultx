@@ -635,7 +635,11 @@ class LoginSecurityKeyService:
             )
             await self.db.commit()
             raise InvalidOperationError(
-                _("The security key was not accepted") if security_key else _("The recovery code is wrong")
+                _("The security key was not accepted")
+                if security_key
+                else _("The code is wrong")
+                if code
+                else _("The recovery code is wrong")
             )
         user.failed_logins = 0
         name = cred.name

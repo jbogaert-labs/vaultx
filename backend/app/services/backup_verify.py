@@ -57,15 +57,15 @@ E2E_TEXT: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     (N_("vault keys"), "vault_accounts", ("user_key",), ("private_key",)),
     (N_("folders"), "vault_folders", (), ("name",)),
     (N_("attachments"), "vault_attachments", (), ("file_name", "key")),
-    ("notities", "vault_notes", (), ("content",)),
+    (N_("notes"), "vault_notes", (), ("content",)),
     (N_("note versions"), "vault_note_versions", (), ("content",)),
     (N_("note attachments"), "vault_note_files", (), ("name",)),
     (N_("Configs vault"), "vault_config_files", (), ("content",)),
     (N_("versions in the Configs vault"), "vault_config_versions", (), ("content",)),
     ("Sends", "vault_sends", (), ("name", "key", "text", "notes", "file_name")),
-    ("VaultX-profiel", "browser_profile_versions", (), ("data",)),
-    ("noodtoegang", "vault_emergency_access", (), ("key_encrypted",)),
-    ("organisatiesleutels", "vault_org_keys", (), ("key",)),
+    (N_("Vault-X profile"), "browser_profile_versions", (), ("data",)),
+    (N_("emergency access"), "vault_emergency_access", (), ("key_encrypted",)),
+    (N_("organization keys"), "vault_org_keys", (), ("key",)),
     (N_("collections"), "vault_collections", (), ("name",)),
     (N_("unlock with Authentik"), "vault_device_unlock", (), ("blob",)),
     (N_("log in with device"), "vault_auth_requests", (), ("key",)),
@@ -84,7 +84,7 @@ COUNTS = [
     (N_("vault items"), "SELECT count(*) FROM vault_ciphers WHERE deleted_at IS NULL"),
     (N_("attachments"), "SELECT count(*) FROM vault_attachments"),
     ("Sends", "SELECT count(*) FROM vault_sends"),
-    ("notities", "SELECT count(*) FROM vault_notes"),
+    (N_("notes"), "SELECT count(*) FROM vault_notes"),
     # Bestanden en mappen samen: wat wat is, staat in de versleutelde inhoud.
     ("configs", "SELECT count(*) FROM vault_config_files WHERE deleted_at IS NULL"),
     ("links", "SELECT count(*) FROM links"),
@@ -123,9 +123,11 @@ def read_archive(dump: Path) -> tuple[datetime | None, str | None]:
     if not dump.is_file():
         raise VerifyError(_("{dump}: file not found", dump=dump))
     cmd = [_tool("pg_restore"), "--list", str(dump)]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)  # noqa: S603
+    # pg_restore toont de tijd in de tijdzone van de machine; in UTC is ze zeker te lezen.
+    env = {**os.environ, "TZ": "UTC"}
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False, env=env)  # noqa: S603
     if res.returncode != 0:
-        msg = (res.stderr.strip().splitlines() or ["onleesbaar"])[-1]
+        msg = (res.stderr.strip().splitlines() or [_("unreadable")])[-1]
         raise VerifyError(_("{name} is not a readable pg_dump (-Fc): {msg}", name=dump.name, msg=msg))
     created = source = None
     for line in res.stdout.splitlines():

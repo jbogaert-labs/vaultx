@@ -122,7 +122,7 @@ async def test_explains_what_is_missing(admin, fake_authentik):
     assert r.status_code == 422 and "Recovery flow not applicable" in r.json()["detail"], r.text
     ak.fail.clear()
     failed = [a["details"]["fout"] for a in await _audit(admin, "failure")]
-    assert sorted(failed) == ["geen herstelflow", "geen herstelflow", "geen recht", "weigert"]
+    assert sorted(failed) == ["geen herstelflow", "geen herstelflow", "geen recht", "geweigerd"]
 
     # Geen gewone gebruiker: bestaat niet, serviceaccount, uitgeschakeld.
     assert (await _create(admin, 999)).status_code == 404

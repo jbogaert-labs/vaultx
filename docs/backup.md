@@ -72,8 +72,8 @@ update fails, so it is a plain dump while the update runs. With `VAULTX_BACKUP_A
 (in this environment, on `vaultx-backup.service` as above, or in `vaultx.env`) it is encrypted the
 same way as soon as the update succeeded or was rolled back; only when even the rollback fails does
 it stay plain, for the manual restore. Without `age` installed, the update refuses to start. The
-nightly rotation keeps the newest `VAULTX_BACKUP_KEEP` files of each kind (`.dump`, `.env`,
-`.dump.age`, `.env.age`), so plain files from before you turned encryption on rotate out too.
+nightly rotation keeps the newest `VAULTX_BACKUP_KEEP` backups, encrypted and plain together, so
+plain files from before you turned encryption on are gone after that many nights.
 
 ### Restoring
 
