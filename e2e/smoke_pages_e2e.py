@@ -289,7 +289,9 @@ def main() -> None:
             )
             expect(page.locator(".brand .own-logo")).to_be_visible()
             for theme, label in (("dark", "Donker"), ("light", "Licht")):
-                page.locator(".whoami").get_by_label("Weergave").select_option(label=label)
+                # Until it is saved: a page that opens earlier reads the old choice from the account.
+                with page.expect_response(lambda r: r.url.endswith("/api/v1/me/theme") and r.ok):
+                    page.locator(".whoami").get_by_label("Weergave").select_option(label=label)
                 expect(root).to_have_attribute("data-theme", theme)
                 for route in ("/instellingen/huisstijl", "/", "/vault", "/notes", "/links", "/configs", "/systeem", "/audit"):
                     where["url"] = f"{route} ({theme})"
