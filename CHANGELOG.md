@@ -280,6 +280,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #570 | **Notes keep text that could not be saved**. Vault-X keeps trying, also when you open another note, lock the vault or reload the tab, and shows which notes are not on the server yet. A double click on *New* makes one note | - | nothing |
 | #569 | **A bad connection no longer takes your page away**. When the server is away for a moment, the open page and the unlocked vault stay. A page that cannot load, or that fails, keeps the menu and offers *Try again*. Errors are explained in your language, and an action says at once that there is no connection | - | nothing |
 | #568 | **Large uploads check the sign-in first**. The server looks at the sign-in before it reads a request above 1 MB | - | nothing |
 | #564 | **Sign-in limits and backup rotation** follow one rule on every node of a cluster and for every kind of backup file. Your settings stay as they are | 0090 | nothing |

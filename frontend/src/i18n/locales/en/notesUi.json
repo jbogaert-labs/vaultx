@@ -406,6 +406,7 @@
     "newKanbanBoard": "New Kanban board",
     "newNote": "New note",
     "noNotesYet": "No notes yet",
+    "notOnServerYet": "Not saved on the server yet, Vault-X keeps trying:",
     "notSaved": "Not saved",
     "note": "note",
     "noteTitle": "\n> [!note] Title\n> ",

@@ -56,6 +56,7 @@ import {
 import { useVaultKey } from "../notes/session";
 import { pushRecent } from "../notes/recent";
 import { reportNotes, useNotesStore, type NoteVersion } from "../notes/store";
+import { UnsavedNotes, retryLoop, type Unsaved } from "../notes/unsaved";
 import type { BaseOptions, BaseResult } from "../notes/bases";
 import type { DrawingKind, DrawingResult } from "../notes/excalidraw";
 import { runDataview, type LiveBody } from "../notes/dataview";
@@ -348,27 +349,50 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   const storeRef = useRef(store);
   storeRef.current = store;
 
-  const flush = useCallback(async () => {
+  // Texts the server does not have yet, per note: they stay when you open another note.
+  const [unsavedList, setUnsavedList] = useState<Unsaved[]>([]);
+  const [unsaved] = useState(() => {
+    const u: UnsavedNotes = new UnsavedNotes(
+      () => {
+        const s = storeRef.current;
+        return { save: s.save, revision: s.revisionOf, seal: s.sealDoc, unseal: s.unsealDoc };
+      },
+      () => setUnsavedList(u.list()),
+    );
+    return u;
+  });
+  const [restored, setRestored] = useState(false);
+
+  /** Saves the open note; false if that did not work (yet). */
+  const flush = useCallback(async (): Promise<boolean> => {
     window.clearTimeout(timer.current);
     const d = draftRef.current;
-    if (!d || !d.dirty) return;
+    if (!d) return true;
+    if (!d.dirty) return true;
     d.dirty = false;
     const doc = d.doc;
+    const isOpen = () => draftRef.current?.id === d.id;
     setSaveState("saving");
     try {
-      const res = await storeRef.current.save(d.id, doc);
+      const res = await unsaved.save(d.id, doc);
       if (!res.ok) {
-        setConflict({ mine: doc, theirs: res.current });
-        setSaveState("error");
-        return;
+        if (isOpen()) {
+          setConflict({ mine: doc, theirs: res.current });
+          setSaveState("error");
+        }
+        return false;
       }
-      if (draftRef.current?.id === d.id && !draftRef.current.dirty) setSaveState("saved");
+      if (isOpen() && !draftRef.current?.dirty) setSaveState("saved");
+      return true;
     } catch (e) {
-      if (draftRef.current?.id === d.id) draftRef.current.dirty = true;
-      setSaveState("error");
+      if (isOpen()) {
+        draftRef.current!.dirty = true;
+        setSaveState("error");
+      }
       setError(e);
+      return false;
     }
-  }, []);
+  }, [unsaved]);
 
   const edit = useCallback(
     (patch: Partial<NoteDoc>) => {
@@ -388,31 +412,61 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   useEffect(() => {
     const prev = draftRef.current;
     if (prev && prev.id !== currentId && prev.dirty) void flush();
-    if (!current) {
+    if (!current || !restored) {
       draftRef.current = null;
       setDraft(null);
       return;
     }
     if (draftRef.current?.id !== current.id) {
-      draftRef.current = { id: current.id, doc: docOf(current), dirty: false };
-      setDraft(docOf(current));
-      setSaveState("saved");
-      setConflict(null);
+      const kept = unsaved.get(current.id);
+      const doc = kept?.doc ?? docOf(current);
+      draftRef.current = { id: current.id, doc, dirty: kept !== undefined && kept.status !== "saving" && kept.status !== "conflict" };
+      setDraft(doc);
+      setSaveState(!kept ? "saved" : kept.status === "saving" ? "saving" : "error");
+      setConflict(kept?.status === "conflict" && kept.theirs ? { mine: doc, theirs: kept.theirs } : null);
     }
     // `current` als geheel: een nieuw object voor dezelfde notitie (na opslaan of sync) laat alles staan.
-  }, [currentId, current, flush]);
+  }, [currentId, current, flush, restored, unsaved]);
 
   // Bij vergrendelen of weggaan: wat nog niet bewaard is, toch bewaren.
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (draftRef.current?.dirty) e.preventDefault();
+      if (draftRef.current?.dirty || unsaved.list().length > 0) e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => {
       window.removeEventListener("beforeunload", warn);
       void flush();
     };
-  }, [flush]);
+  }, [flush, unsaved]);
+
+  // What an earlier session of this tab could not save, and trying again what failed.
+  const notesLoaded = store.notes !== null;
+  const retry = useRef<ReturnType<typeof retryLoop>>(null);
+  useEffect(() => {
+    if (!notesLoaded) return;
+    const loop = retryLoop(
+      () => unsaved.waiting().length > 0,
+      async () => {
+        for (const u of unsaved.waiting()) {
+          if (draftRef.current?.id === u.id) {
+            draftRef.current.dirty = true;
+            if (await flush()) setError(null);
+          } else {
+            await unsaved.save(u.id, u.doc);
+            setError(null);
+          }
+        }
+      },
+    );
+    retry.current = loop;
+    void unsaved.restore().then(() => {
+      setRestored(true);
+      void loop.now();
+    });
+    return () => loop.stop();
+  }, [notesLoaded, unsaved, flush]);
+  useEffect(() => retry.current?.poke(), [unsavedList]);
 
   // ------------------------------------------------------------ acties
 
@@ -438,8 +492,30 @@ function Workspace({ userKey }: { userKey: UserKey }) {
     [current?.folder, index, openNote, store],
   );
 
-  const newNote = () =>
+  /** Opens a note with unsaved text; one that no longer exists on the server becomes a new note. */
+  const openUnsaved = (u: Unsaved) =>
     run(async () => {
+      if (u.status !== "gone") return openNote(u.id);
+      const n = await store.create({ ...u.doc, title: uniqueTitle(index, u.doc.title, u.doc.folder) });
+      unsaved.forget(u.id);
+      openNote(n.id);
+    });
+
+  // A second click while the first new note is still being made does nothing.
+  const creating = useRef(false);
+  const once = (fn: () => Promise<unknown>) =>
+    run(async () => {
+      if (creating.current) return;
+      creating.current = true;
+      try {
+        await fn();
+      } finally {
+        creating.current = false;
+      }
+    });
+
+  const newNote = () =>
+    once(async () => {
       await createNote(tx("notesUi.notes.untitled"));
       setMode(mode === "read" ? "split" : mode);
       setTimeout(() => {
@@ -450,7 +526,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
     });
 
   const newBoard = () =>
-    run(async () => {
+    once(async () => {
       setMenu(false);
       await createNote(tx("notesUi.notes.untitledBoard"), undefined, tx("notesUi.notes.kanbanNew"));
       setTimeout(() => {
@@ -461,7 +537,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
     });
 
   const newCanvas = () =>
-    run(async () => {
+    once(async () => {
       setMenu(false);
       await createNote(tx("notesUi.notes.untitledCanvas"), undefined, serializeCanvas({ nodes: [], edges: [] }), "canvas");
       setTimeout(() => {
@@ -540,7 +616,6 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   // Obsidian: "Open daily note on startup". Eén keer per bezoek, enkel als er geen notitie open staat.
   const autorunDone = useRef(false);
   const dailyLoaded = dailyCfg.data;
-  const notesLoaded = store.notes !== null;
   useEffect(() => {
     if (autorunDone.current || !dailyOn || !dailyLoaded || !notesLoaded) return;
     autorunDone.current = true;
@@ -565,8 +640,10 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   const trashCurrent = () =>
     current &&
     run(async () => {
-      await flush();
+      // Not saved: then the text would not be in the trash either.
+      if (!(await flush())) return;
       await store.trash(current.id);
+      unsaved.forget(current.id);
       setParams({});
       flash(tx("notesUi.notes.titleIsInTheTrash", { title: current.title }));
     });
@@ -631,6 +708,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
       draftRef.current = { id: conflict.theirs.id, doc: docOf(conflict.theirs), dirty: false };
       setDraft(docOf(conflict.theirs));
       setSaveState("saved");
+      unsaved.forget(conflict.theirs.id);
     } else edit(conflict.mine);
     setConflict(null);
   };
@@ -991,10 +1069,12 @@ function Workspace({ userKey }: { userKey: UserKey }) {
 
   // ------------------------------------------------------------ weergave
 
-  if (store.loadError) return <ErrorBox error={store.loadError} />;
+  if (store.loadError && !store.notes) return <ErrorBox error={store.loadError} />;
   if (!store.notes) return <Loading />;
 
   const pinned = index.notes.filter((n) => n.pinned);
+  // The open note shows its own state; one being saved needs no attention.
+  const waitingElsewhere = unsavedList.filter((u) => u.status !== "saving" && (u.id !== currentId || u.status === "gone"));
   const trashCount = all.filter((n) => n.deleted_at).length;
 
   return (
@@ -1192,6 +1272,16 @@ function Workspace({ userKey }: { userKey: UserKey }) {
       <section className="notes-main">
         {toast && <div className="toast">{toast}</div>}
         <ErrorBox error={error} />
+        {waitingElsewhere.length > 0 && (
+          <div className="warn-box" role="status">
+            {tx("notesUi.notes.notOnServerYet")}{" "}
+            {waitingElsewhere.map((u) => (
+              <button key={u.id} className="btn btn-ghost" onClick={() => void openUnsaved(u)}>
+                {u.doc.title || tx("notesUi.notes.untitled")}
+              </button>
+            ))}
+          </div>
+        )}
         {store.unreadable > 0 && (
           <div className="warn-box small">{store.unreadable} {tx("notesUi.notes.notesCouldNotBeDecrypted")}</div>
         )}
