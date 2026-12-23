@@ -242,3 +242,27 @@ def test_a_migration_that_waits_lets_other_queries_pass(rollback_db):
         out, err = proc.communicate(timeout=60)
     assert proc.returncode == 0, err[-3000:]
     assert "trying again" in out
+
+
+def test_equal_crash_reports_become_one(rollback_db):
+    """0091 makes the fingerprint unique: the newest row stays, with the total and the first time."""
+    url, _engine = rollback_db
+    assert _alembic(url, "upgrade", "0090").returncode == 0
+    dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+    insert_row = (
+        "INSERT INTO crash_reports (source, kind, message, stack, version, fingerprint, count, first_seen, "
+        "last_seen) VALUES ('server', 'E', %s, '', '1', %s, %s, %s, %s)"
+    )
+    day = [datetime(2026, 12, n, tzinfo=UTC) for n in range(1, 6)]
+    with psycopg.connect(dsn) as conn:
+        conn.execute(insert_row, ("old", "same", 2, day[0], day[1]))
+        conn.execute(insert_row, ("new", "same", 3, day[2], day[4]))
+        conn.execute(insert_row, ("tie", "same", 1, day[3], day[3]))
+        conn.execute(insert_row, ("other", "other", 1, day[3], day[3]))
+    up = _alembic(url, "upgrade", "0091")
+    assert up.returncode == 0, up.stderr[-3000:]
+    with psycopg.connect(dsn) as conn:
+        rows = conn.execute(
+            "SELECT message, count, first_seen, last_seen FROM crash_reports ORDER BY message"
+        ).fetchall()
+    assert rows == [("new", 6, day[0], day[4]), ("other", 1, day[3], day[3])]

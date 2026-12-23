@@ -15,7 +15,8 @@ import traceback
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
@@ -110,44 +111,35 @@ async def record(
     where = clean_path(path)
     fp = fingerprint(source, kind, where, st)
     now = utcnow()
-    existing = (
-        await db.execute(select(CrashReport).where(CrashReport.fingerprint == fp).limit(1))
-    ).scalar_one_or_none()
-    if existing is not None:
-        await db.execute(
-            update(CrashReport)
-            .where(CrashReport.id == existing.id)
-            .values(
-                count=CrashReport.count + 1,
-                last_seen=now,
-                message=msg,
-                request_id=request_id,
-                version=(version or __version__)[:32],
-                commit_sha=commit(),
-            )
-        )
-        await db.commit()
-        await db.refresh(existing)
-        return existing
-    row = CrashReport(
+    values = {
+        "message": msg,
+        "request_id": request_id,
+        "version": (version or __version__)[:32],
+        "commit_sha": commit(),
+        "last_seen": now,
+    }
+    # One statement: the same crash at the same moment, also on another node, still is one row.
+    stmt = insert(CrashReport).values(
         source=source,
         kind=kind,
-        message=msg,
         stack=st,
         path=where,
         method=(method or None) and method[:10],
-        request_id=request_id,
-        version=(version or __version__)[:32],
-        commit_sha=commit(),
         node=(node or None) and node[:120],
         user_agent=scrub(user_agent, 300) or None,
         fingerprint=fp,
         count=1,
         first_seen=now,
-        last_seen=now,
+        **values,
     )
-    db.add(row)
-    await db.flush()
+    row = (
+        await db.execute(
+            stmt.on_conflict_do_update(
+                index_elements=["fingerprint"], set_={"count": CrashReport.count + 1} | values
+            ).returning(CrashReport),
+            execution_options={"populate_existing": True},
+        )
+    ).scalar_one()
     await prune(db)
     await db.commit()
     return row

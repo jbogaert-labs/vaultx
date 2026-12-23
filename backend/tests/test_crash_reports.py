@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 
 import pytest
 from fastapi import APIRouter
+from sqlalchemy import select
 
+from app.core.db import get_sessionmaker
+from app.models.crash_report import CrashReport
 from app.services import crash_reports
 
 
@@ -142,3 +146,16 @@ async def test_server_500_is_recorded_only_when_on(admin, boom_route):
     assert rep["source"] == "server" and rep["kind"] == "ValueError" and rep["method"] == "GET"
     assert rep["path"] == "/api/v1/__crash_test" and "jordan@example.com" not in rep["message"]
     assert "boom" in rep["stack"] and rep["request_id"]
+
+
+async def test_the_same_crash_at_the_same_moment_is_one_row():
+    async def one(n: int) -> None:
+        async with get_sessionmaker()() as db:
+            await crash_reports.record(
+                db, source="server", kind="ValueError", message=f"m{n}", stack="File a.py", path="/x"
+            )
+
+    await asyncio.gather(*(one(n) for n in range(8)))
+    async with get_sessionmaker()() as db:
+        [row] = await db.scalars(select(CrashReport))
+        assert row.count == 8

@@ -41,7 +41,7 @@ class VaultConfigVersion(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     file_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("vault_config_files.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("vault_config_files.id", ondelete="CASCADE")
     )
     revision: Mapped[int] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)

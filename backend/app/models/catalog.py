@@ -58,7 +58,7 @@ class NpmConnection(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     organization_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE")
     )
     name: Mapped[str] = mapped_column(String(255))
     base_url: Mapped[str] = mapped_column(String(2048))
@@ -137,7 +137,7 @@ class DiscoveredHost(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     connection_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("npm_connections.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("npm_connections.id", ondelete="CASCADE")
     )
     organization_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
@@ -294,7 +294,7 @@ class AuthentikProtection(TimestampMixin, Base):
         UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
     )
     connection_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("npm_connections.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("npm_connections.id", ondelete="CASCADE")
     )
     npm_id: Mapped[int] = mapped_column(Integer)
     domain: Mapped[str] = mapped_column(String(255))

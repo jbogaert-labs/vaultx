@@ -34,7 +34,9 @@ class AccessRequest(TimestampMixin, Base):
     application_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("applications.id", ondelete="CASCADE"), index=True
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
     reason: Mapped[str | None] = mapped_column(Text)
     # pending, approved, denied, expired (einddatum voorbij), revoked (met de hand ingetrokken)
     status: Mapped[str] = mapped_column(String(20), default="pending", index=True)

@@ -551,6 +551,23 @@ class LinkFeeds:
             raise TooManyAttemptsError(
                 _("This feed was just fetched; try again in a moment"), retry_after=wait
             )
+        # Claim it like poll_round: the same feed at the same moment in the round, or from a second click,
+        # would add the new articles twice.
+        unchanged = LinkFeed.last_checked_at.is_not_distinct_from(feed.last_checked_at)
+        claimed = await self.db.execute(
+            update(LinkFeed)
+            .where(LinkFeed.id == feed.id, unchanged)
+            .values(last_checked_at=now)
+            .returning(LinkFeed.id)
+            .execution_options(synchronize_session=False)
+        )
+        if claimed.first() is None:
+            await self.db.rollback()
+            raise TooManyAttemptsError(
+                _("This feed was just fetched; try again in a moment"),
+                retry_after=int(MANUAL_GAP.total_seconds()),
+            )
+        await self.db.commit()
         await self.poll(feed, p.user, now=now)
         await self.db.commit()
         return feed

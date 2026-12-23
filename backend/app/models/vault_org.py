@@ -83,7 +83,7 @@ class VaultCollectionAccess(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     collection_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("vault_collections.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("vault_collections.id", ondelete="CASCADE")
     )
     team_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("teams.id", ondelete="CASCADE"), index=True

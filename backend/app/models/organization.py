@@ -32,7 +32,7 @@ class Team(TimestampMixin, Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     organization_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE")
     )
     slug: Mapped[str] = mapped_column(String(63))
     name: Mapped[str] = mapped_column(String(255))

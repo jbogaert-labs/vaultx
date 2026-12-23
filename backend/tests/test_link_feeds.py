@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from sqlalchemy import update
 
 from app.core.config import get_settings
+from app.core.db import get_sessionmaker
+from app.models import LinkFeed
 from app.services import icons, link_feeds
 from app.services.link_feeds import FeedError, feed_links, parse_feed, plain_text
 from tests.fake_lan import LAN_IP, route_lan_to_loopback
@@ -278,3 +282,26 @@ async def test_fetch_uses_the_protected_fetch(lan_site):
         await link_feeds.fetch_feed("http://feeds.example.com/groot", lambda host: True)
     with pytest.raises(FeedError, match="http- of https"):
         await link_feeds.fetch_feed("file:///etc/passwd", lambda host: True)
+
+
+async def test_refreshing_during_the_round_adds_nothing_twice(app, admin, make_client):
+    """Someone clicks *Refresh now* while the round fetches the same feed: one of both fetches it."""
+    await _plugin(admin, True)
+    url = "https://blog.example.com/feed"
+    fake = FakeFeeds()
+    fake.bodies[url] = _rss(("https://blog.example.com/1", "Bericht 1"))
+    app.state.feed_fetcher = fake
+    c = await make_client()
+    await c.login("jordan")
+    col = (await c.post_json("/api/v1/links/collections", {"name": "Blogs"})).json()
+    r = await c.post_json("/api/v1/links/feeds", {"url": url, "collection_id": col["id"]})
+    feed = r.json()["feed"]
+    async with get_sessionmaker()() as db:
+        await db.execute(update(LinkFeed).values(last_checked_at=datetime.now(UTC) - timedelta(hours=3)))
+        await db.commit()
+    before = len(fake.calls)
+    answers = await asyncio.gather(
+        *(c.post_json(f"/api/v1/links/feeds/{feed['id']}/refresh", {}) for _unused in range(4))
+    )
+    assert sorted(r.status_code for r in answers) == [200, 429, 429, 429]
+    assert len(fake.calls) == before + 1
