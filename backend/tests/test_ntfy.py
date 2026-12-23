@@ -372,3 +372,44 @@ async def test_infra_is_clusterforge_domain(ntfy_box, admin, monkeypatch):
     assert ntfy.is_infra("host_unreachable") and ntfy.is_infra("ldap_outpost")
     assert not ntfy.is_infra("host_drift") and not ntfy.is_infra("host_unprotected")
     assert not ntfy.is_infra("media_sync") and not ntfy.is_infra("access_request")
+
+
+async def test_a_node_that_stops_while_sending_loses_nothing(ntfy_box, monkeypatch):
+    """The state says the problem was reported, so the message itself must not depend on this node."""
+    s = get_settings()
+
+    async def stopped(*_args, **_kwargs) -> None:
+        raise asyncio.CancelledError
+
+    with monkeypatch.context() as m:
+        m.setattr(ntfy, "send", stopped)
+        with pytest.raises(asyncio.CancelledError):
+            await ntfy.problem(s, "p9", "Outpost plat", "x", priority=4)
+    assert await ntfy.flush_outbox(s) == 0, "still being sent for the first time"
+    async with get_sessionmaker()() as db:
+        await db.execute(update(NtfyOutbox).values(next_attempt_at=datetime.now(UTC)))
+        await db.commit()
+    assert await ntfy.flush_outbox(s) == 1
+    assert ntfy_box.titles() == ["Outpost plat"]
+
+
+async def test_what_was_sent_from_the_queue_is_not_sent_again(ntfy_box, monkeypatch):
+    s = get_settings()
+    async with get_sessionmaker()() as db:
+        db.add_all(NtfyOutbox(payload=ntfy.Message(f"m{n}", "x").as_dict()) for n in range(4))
+        await db.commit()
+    real, count = ntfy.send, 0
+
+    async def stops_at_the_third(*args, **kwargs) -> None:
+        nonlocal count
+        count += 1
+        if count == 3:
+            raise asyncio.CancelledError
+        await real(*args, **kwargs)
+
+    with monkeypatch.context() as m:
+        m.setattr(ntfy, "send", stops_at_the_third)
+        with pytest.raises(asyncio.CancelledError):
+            await ntfy.flush_outbox(s)
+    assert await ntfy.flush_outbox(s) == 2
+    assert ntfy_box.titles() == ["m0", "m1", "m2", "m3"]
