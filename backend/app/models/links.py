@@ -79,9 +79,7 @@ class LinkTag(Base):
     __table_args__ = (UniqueConstraint("user_id", "name", name="uq_link_tags_user_name"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     name: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -139,9 +137,7 @@ class LinkArchive(Base):
     __table_args__ = (UniqueConstraint("link_id", "kind", name="uq_link_archives_link_kind"),)
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
-    link_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("links.id", ondelete="CASCADE"), index=True
-    )
+    link_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("links.id", ondelete="CASCADE"))
     # screenshot | pdf | readable | page | preview. Een bestand dat als link bewaard is (een link zonder
     # adres, plugin links-bestanden) staat als pdf of, voor een afbeelding, als screenshot.
     kind: Mapped[str] = mapped_column(String(16))
@@ -161,9 +157,7 @@ class LinkFeed(TimestampMixin, Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
-    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"))
     # Een collectie verwijderen haalt ook haar feeds weg.
     collection_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("link_collections.id", ondelete="CASCADE"), index=True

@@ -511,7 +511,8 @@ class IntegrationRefreshMiddleware:
         self.app = app
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
-        if scope["type"] == "http":
+        # The health checks answer quickly, also when the database gives no answer at all.
+        if scope["type"] == "http" and scope.get("path") not in ("/health", "/health/ready"):
             from app import plugins
             from app.core.config import get_settings
 

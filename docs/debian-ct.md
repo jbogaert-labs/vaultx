@@ -179,10 +179,10 @@ After running `update.sh` once, it also works with one click: Admin > **About & 
 /opt/vaultx/deploy/debian/update.sh main                     # or: switch from another branch to main
 ```
 
-The script first backs up the database and `/etc/vaultx/vaultx.env` in `/var/backups/vaultx`,
-fetches the code, installs the Python packages, builds the frontend, refreshes the systemd unit and
+The script copies `/etc/vaultx/vaultx.env` to `/var/backups/vaultx`, fetches the code, installs the
+Python packages, builds the frontend, stops Vault-X, backs up the database in the same folder, refreshes the systemd unit and
 the nginx site (the previous version stays next to the file as `.bak-<time>`; if `nginx -t` refuses
-the new one, it restores the old one), restarts Vault-X (which migrates the database) and waits until
+the new one, it restores the old one), starts Vault-X (which migrates the database) and waits until
 `/health/ready` answers. If that fails, it shows the log and how to roll back (see
 [backup.md](backup.md)).
 

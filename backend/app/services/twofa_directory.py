@@ -144,6 +144,10 @@ async def refresh(db: AsyncSession, *, force: bool = False) -> tuple[TwofaDirect
     if row is None:
         row = TwofaDirectory(source=SOURCE, sites={}, site_count=0)
         db.add(row)
+    # Claimed: the lock and the connection are free again while the list comes in. Another node sees this
+    # attempt and waits an hour.
+    row.attempted_at = datetime.now(UTC)
+    await db.commit()
     outcome: Outcome
     try:
         sites = await fetch()

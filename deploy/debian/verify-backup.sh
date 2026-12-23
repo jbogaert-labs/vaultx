@@ -22,6 +22,9 @@ if [ "${name%.age}" != "$name" ]; then
   if [ -z "$identity" ] || [ ! -r "$identity" ]; then
     echo "OVERGESLAGEN: $name is versleuteld; controleer hem op een machine met de age-sleutel" \
       "(of zet VAULTX_BACKUP_AGE_IDENTITY). Zie docs/backup.md."
+    # Not the same as a check that succeeded: System status says so.
+    (cd "$APP_DIR/backend" && timeout 60 "$APP_DIR/venv/bin/python" -m app.cli backup-report verify skipped \
+      --env-file "$ENV_FILE" --file "$name") >/dev/null 2>&1 || true
     exit 0
   fi
   plain=$(mktemp "$BACKUP_DIR/.verify-XXXXXX.dump")

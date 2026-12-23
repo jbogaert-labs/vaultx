@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from app.api.deps import CurrentPrincipal, DbSession, SettingsDep
+from app.core.db import release
 from app.core.deadline import within
 from app.core.errors import InvalidOperationError, PermissionDeniedError
 from app.core.i18n import _
@@ -65,6 +66,7 @@ async def status(p: CurrentPrincipal, db: DbSession, settings: SettingsDep, remo
         "snapshot_count": None,
     }
     if out["configured"] and remote:
+        await release(db)
         try:
             client = media_sync.client_from(settings)
             snaps = await within(client.list_snapshots(), client.url)
@@ -153,6 +155,7 @@ async def restore(body: RestoreIn, p: CurrentPrincipal, db: DbSession, settings:
     _admin(p)
     if body.confirm != "TERUGZETTEN":
         raise InvalidOperationError(_("Type TERUGZETTEN to confirm"))
+    await release(db)
     blob = await media_sync.client_from(settings).get_snapshot(body.snapshot)
     # Deriving the key takes a while: off the event loop (VX-24).
     payload = await asyncio.to_thread(

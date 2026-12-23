@@ -221,3 +221,23 @@ async def test_verify_backup_secret_key_counts_every_kind(admin, make_client, tm
     # Met een heel andere sleutel gaat niets open: de dump hoort bij een andere .env.
     found = next(f for f in BackupVerifier(_url(), "x" * 48).run(dump) if f.check == "geheime sleutel")
     assert found.level == "fail" and "Geen van de 2" in found.message
+
+
+async def test_verify_backup_notices_a_dump_of_an_old_database(admin, make_client, tmp_path):
+    """A fresh dump of a server Vault-X no longer uses: the live audit log has newer entries from before the
+    dump was made."""
+    await _data(admin, make_client)
+    async with get_sessionmaker()() as db:
+        await db.execute(text("SET LOCAL session_replication_role = replica"))
+        await db.execute(text("UPDATE audit_logs SET occurred_at = occurred_at - interval '3 days'"))
+        await db.commit()
+    dump = _dump(tmp_path)
+    same = BackupVerifier(_url(), SECRET).run(dump)
+    assert _levels(same)["bron"] == "ok"
+    async with get_sessionmaker()() as db:
+        await db.execute(text("SET LOCAL session_replication_role = replica"))
+        await db.execute(text("UPDATE audit_logs SET occurred_at = occurred_at + interval '2 days'"))
+        await db.commit()
+    findings = BackupVerifier(_url(), SECRET).run(dump)
+    assert _levels(findings)["bron"] == "fail", findings
+    assert _levels(findings)["terugzetten"] == "ok"

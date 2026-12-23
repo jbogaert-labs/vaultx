@@ -32,6 +32,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.db import release
 from app.core.deadline import TestTimeout, within
 from app.core.errors import (
     ConflictError,
@@ -256,6 +257,7 @@ class LdapOutpostService:
             "service_connections": [],
         }
         if self.settings.authentik_api_enabled and setup is None:
+            await release(self.db)
             try:
                 async with self.authentik_factory() as client:
                     out["service_connections"] = [
@@ -341,6 +343,7 @@ class LdapOutpostService:
             plan.flows[key] = pk or ""
 
         teams = await TeamRepository(self.db).list_for_org(org.id)
+        await release(self.db)
         if req.access == "all":
             plan.warn(
                 "ak_access_all",
@@ -461,6 +464,7 @@ class LdapOutpostService:
         actor = p.actor
         user_id = p.user.id
         state: dict[str, Any] = {}
+        await release(self.db)
         try:
             async with self.authentik_factory() as client:
                 try:
@@ -649,6 +653,7 @@ class LdapOutpostService:
         """Hoe de outpost draait: gezondheid, en voor handmatig uitrollen het compose-fragment (met token)."""
         setup = await self._get(p, org_id, "deployment_viewed")
         out: dict[str, Any] = {"service_connection": setup.service_connection, "health": [], "compose": None}
+        await release(self.db)
         try:
             async with self.authentik_factory() as client:
                 if setup.outpost_pk:
@@ -808,6 +813,7 @@ class LdapOutpostService:
             "role_pk": setup.bind_role_pk,
             "user_pk": setup.bind_user_pk,
         }
+        await release(self.db)
         try:
             async with self.authentik_factory() as client:
                 errors = await self._undo(client, state)

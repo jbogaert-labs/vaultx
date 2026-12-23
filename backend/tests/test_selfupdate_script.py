@@ -28,8 +28,11 @@ pytestmark = pytest.mark.skipif(
 STUBS = {
     "id": 'if [ "${1:-}" = "-u" ]; then echo 0; else /usr/bin/id "$@"; fi\n',
     "runuser": 'while [ "$1" != "--" ]; do shift; done; shift; exec "$@"\n',
-    "pg_dump": 'echo "dump van $FAKE/db_rev"\n',
-    "dropdb": 'echo dropdb >>"$FAKE/calls"\n',
+    "pg_dump": """echo pg_dump >>"$FAKE/calls"
+[ ! -f "$FAKE/dump_fails" ] || exit 1
+echo "dump van $(cat "$FAKE/db_rev")"
+""",
+    "dropdb": 'echo "dropdb $*" >>"$FAKE/calls"\n',
     "createdb": 'echo createdb >>"$FAKE/calls"\n',
     "pg_restore": 'echo pg_restore >>"$FAKE/calls"; echo 0001 >"$FAKE/db_rev"\n',
     "nginx": "exit 0\n",
@@ -172,6 +175,14 @@ def test_update_to_a_newer_release(setup):
     calls = (setup["fake"] / "calls").read_text()
     assert "pip install --quiet -r backend/requirements.txt" in calls  # requirements veranderden
     assert "# 0002" in setup["unit"].read_text()
+    # The dump is made after the slow steps, while Vault-X is stopped: nothing saved meanwhile is missing.
+    order = [c for c in calls.splitlines() if c.startswith(("pip", "pg_dump", "systemctl st"))]
+    assert [c.split()[0] if "systemctl" not in c else c for c in order] == [
+        "pip",
+        "systemctl stop vaultx",
+        "pg_dump",
+        "systemctl start vaultx",
+    ]
 
 
 def test_unhealthy_update_rolls_back_migrations_code_and_ui(setup):
@@ -191,8 +202,21 @@ def test_failed_downgrade_restores_the_dump(setup):
     proc, st = run(setup, "v0.2.0", FAKE_BROKEN=setup["v2"], FAKE_DOWNGRADE_FAIL="1")
     assert st["state"] == "teruggezet", proc.stdout + proc.stderr
     calls = (setup["fake"] / "calls").read_text()
-    assert "dropdb" in calls and "pg_restore" in calls
+    assert "dropdb --force" in calls and "pg_restore" in calls
     assert head(setup) == setup["v1"]
+    # What was saved after the update stays in a dump of its own.
+    kept = list((setup["tmp"] / "backups").glob("*-na-v0.2.0.dump"))
+    assert len(kept) == 1 and kept[0].read_text() == "dump van 0002\n"
+
+
+def test_without_a_dump_the_update_goes_back_and_vaultx_starts_again(setup):
+    (setup["fake"] / "dump_fails").touch()
+    proc, st = run(setup, "v0.2.0")
+    assert st["state"] == "teruggezet", proc.stdout + proc.stderr
+    assert head(setup) == setup["v1"]
+    calls = (setup["fake"] / "calls").read_text()
+    assert "dropdb" not in calls and calls.strip().endswith("systemctl start vaultx")
+    assert not list((setup["tmp"] / "backups").glob("*.dump*"))
 
 
 def test_refuses_downgrades_branches_and_unknown_tags(setup):
@@ -298,10 +322,18 @@ def _stop_during(s, stub: str) -> tuple[subprocess.CompletedProcess, dict]:
 
 
 def test_stopped_before_the_change_does_not_stay_busy(setup):
-    proc, st = _stop_during(setup, "pg_dump")
+    proc, st = _stop_during(setup, "runuser")
     assert proc.returncode != 0
     assert st["state"] == "mislukt" and st["finished_at"], proc.stdout + proc.stderr
     assert head(setup) == setup["v1"]
+
+
+def test_stopped_during_the_dump_starts_vaultx_again(setup):
+    proc, st = _stop_during(setup, "pg_dump")
+    assert proc.returncode != 0
+    assert st["state"] == "teruggezet", proc.stdout + proc.stderr
+    assert head(setup) == setup["v1"]
+    assert (setup["fake"] / "calls").read_text().strip().endswith("systemctl start vaultx")
 
 
 def test_stopped_halfway_rolls_back(setup):

@@ -60,6 +60,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import __version__
 from app.core.config import Settings
+from app.core.db import release
 from app.core.deadline import TestTimeout, within
 from app.core.i18n import N_, _, and_join, current_locale
 from app.core.security import open_secret
@@ -208,7 +209,7 @@ def _size(n: float) -> str:
     return _decimal(f"{n:.1f} TB")
 
 
-async def _database_size(db: AsyncSession) -> list[Finding]:
+async def _database_size(db: AsyncSession, settings: Settings) -> list[Finding]:
     """Backlog 245: hoe groot is de database en welke tabellen (met hun indexen en TOAST) nemen de meeste
     ruimte? Zo zie je waar de ruimte en de nachtelijke dump naartoe gaan, bv. na een Linkwarden-import met
     archieven. Enkel lezen; info, nooit een fout."""
@@ -225,6 +226,7 @@ async def _database_size(db: AsyncSession) -> list[Finding]:
                 {"top": TOP_TABLES},
             )
         ).all()
+        audit_size = int(await db.scalar(text("SELECT pg_total_relation_size('audit_logs')")) or 0)
         kinds: list[Any] = []
         if any(name == "link_archives" for name, _unused in rows):
             kinds = list(
@@ -258,7 +260,14 @@ async def _database_size(db: AsyncSession) -> list[Finding]:
             "databasegrootte",
             INFO,
             _("{value} in total", value=_size(total))
-            + (_(". Largest tables: {biggest}", biggest=biggest) if biggest else ""),
+            + (_(". Largest tables: {biggest}", biggest=biggest) if biggest else "")
+            + (
+                _(". Audit log {size}, kept for {days} days", size=_size(audit_size), days=retention)
+                if (retention := settings.audit_retention_days)
+                else _(
+                    ". Audit log {size}, kept for ever (VAULTX_AUDIT_RETENTION_DAYS)", size=_size(audit_size)
+                )
+            ),
         )
     ]
 
@@ -418,6 +427,7 @@ async def _ldap(
             )
         ]
     setup = await _ldap_setup(db) if source.origin == "sso-migratie" else None
+    await release(db)
     factory = ldap_factory or ldap_probe.default_connection
     down = _(
         (
@@ -807,6 +817,7 @@ async def _npm(
     conns = (await db.execute(select(NpmConnection).order_by(NpmConnection.name))).scalars().all()
     if not conns:
         return [Finding("npm", INFO, _("No NPM connections"))]
+    await release(db)
     factory = factory or default_client_factory(settings)
     out = []
     for conn in conns:
@@ -1324,6 +1335,7 @@ async def _ntfy(db: AsyncSession, settings: Settings) -> list[Finding]:
         await db.rollback()
     if not plugins.is_enabled("ntfy", settings):
         return []
+    await release(db)
     t = ntfy.target(settings)
     if t is None:
         return [
@@ -2171,6 +2183,7 @@ CHECKS = (
     "klok",
     "passkeys",
     "achtergrondtaken",
+    "back-up",
 )
 """Namen voor ``doctor --only`` en ``/health/details?only=``; ``npm`` dekt alle ``npm <koppeling>``."""
 
@@ -2214,14 +2227,16 @@ async def run_checks(
         return base + (_settings(settings) if want("instellingen") else [])
     findings = [f for f in base if want(f.check)]
     if want("databasegrootte"):
-        findings += await _database_size(db)
+        findings += await _database_size(db, settings)
     await _integrations(db, settings)
+    await release(db)  # what follows asks other servers
     if want("instellingen"):
         findings += _settings(settings)
     if want("pakketten"):
         findings += _packages()
     if want("geheime-sleutel"):
         findings += await _secret_key(db, settings)
+        await release(db)
     if want("authentik"):
         findings += await _authentik(settings, authentik_factory)
     if want("authentik-provider"):
@@ -2229,6 +2244,7 @@ async def run_checks(
     if want("ldap"):
         findings += await _ldap(db, settings, authentik_factory, ldap_factory)
     if want("outposts"):
+        await release(db)
         findings += await _outposts(settings, authentik_factory)
     npm_gaps: list[str | None] | None = None
     if want("npm"):
@@ -2262,6 +2278,10 @@ async def run_checks(
         findings += await _passkeys(db, settings)
     if want("achtergrondtaken"):
         findings += await _jobs(db, settings)
+    if want("back-up"):
+        from app.services import backup_status
+
+        findings += await backup_status.findings(db)
     return findings
 
 

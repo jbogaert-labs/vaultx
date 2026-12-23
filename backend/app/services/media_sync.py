@@ -97,6 +97,7 @@ TABLES: tuple[str, ...] = (
     "link_collection_members",
     "link_tags",
     "links",
+    "link_archives",  # only files saved as a link, see _rows
     "link_tag_map",
     "link_highlights",
     "link_feeds",
@@ -138,8 +139,7 @@ NOT_INCLUDED: frozenset[str] = frozenset(
         "sso_plugin_targets",
         "browser_extension_packages",
         "link_archive_settings",
-        # Gearchiveerde pagina's (groot) en hun wachtrij: opnieuw te archiveren.
-        "link_archives",
+        # Wachtrij en tussenstappen van archieven.
         "link_archive_jobs",
         "link_upload_parts",
         "link_checks",
@@ -248,17 +248,39 @@ async def _reuse_by_name(
     return out
 
 
+def _rows(name: str) -> Any:
+    """What goes into the snapshot of this table. Archived copies of web pages are large and can be made
+    again; a file saved as a link (a link without an address) exists nowhere else."""
+    table = Base.metadata.tables[name]
+    if name != "link_archives":
+        return select(table)
+    links = Base.metadata.tables["links"]
+    return select(table).join(links, links.c.id == table.c.link_id).where(links.c.url == "")
+
+
 def _schema_head() -> str:
     from app.services.doctor import migration_heads
 
     return ",".join(sorted(migration_heads()))
 
 
+async def read_payload(settings: Settings) -> dict[str, Any]:
+    """The payload in one fixed view of the database, in a transaction of its own that is closed before the
+    slow work (packing, sending) starts. Table by table in the default isolation, a change halfway could
+    leave an attachment in the snapshot without its item, and then nothing can be restored."""
+    from app.core.db import get_sessionmaker
+
+    async with get_sessionmaker()() as db:
+        await db.connection(
+            execution_options={"isolation_level": "REPEATABLE READ", "postgresql_readonly": True}
+        )
+        return await build_payload(db, settings)
+
+
 async def build_payload(db: AsyncSession, settings: Settings) -> dict[str, Any]:
     tables: dict[str, list[dict[str, Any]]] = {}
     for name in TABLES:
-        table = Base.metadata.tables[name]
-        rows = (await db.execute(select(table))).mappings().all()
+        rows = (await db.execute(_rows(name))).mappings().all()
         tables[name] = [{k: _encode(v) for k, v in row.items()} for row in rows]
     return {
         "format": FORMAT,
@@ -269,6 +291,26 @@ async def build_payload(db: AsyncSession, settings: Settings) -> dict[str, Any]:
         "schema": _schema_head(),
         "tables": tables,
     }
+
+
+def broken_references(tables: dict[str, list[dict[str, Any]]]) -> dict[str, int]:
+    """Rows that point to a row that is not in the snapshot, counted per ``table.column``. The database
+    refuses those on a restore. Tables and columns an older snapshot does not have are skipped."""
+    ids: dict[tuple[str, str], set[Any]] = {}
+    out: dict[str, int] = {}
+    for name in TABLES:
+        rows = tables.get(name) or []
+        for fk in Base.metadata.tables[name].foreign_keys:
+            target, column = fk.column.table.name, fk.column.name
+            if target not in TABLES or target not in tables:
+                continue
+            if (target, column) not in ids:
+                ids[target, column] = {row.get(column) for row in tables[target]}
+            known = ids[target, column]
+            missing = sum(1 for row in rows if (v := row.get(fk.parent.name)) is not None and v not in known)
+            if missing:
+                out[f"{name}.{fk.parent.name}"] = missing
+    return dict(sorted(out.items()))
 
 
 # --------------------------------------------------------------------------- envelop
@@ -548,8 +590,16 @@ async def push(db: AsyncSession, settings: Settings, actor, transport=None) -> d
     from app.services.audit import AuditService
 
     client = client_from(settings, transport)
-    payload = await build_payload(db, settings)
-    blob, header = seal(payload, settings.media_sync_passphrase.get_secret_value())  # type: ignore[union-attr]
+    # No connection to the database stays in use during the packing and the sending, and the packing runs
+    # beside the event loop: with many attachments it takes seconds, and the server would not answer.
+    await db.commit()
+    payload = await read_payload(settings)
+    blob, header = await asyncio.to_thread(
+        seal,
+        payload,
+        settings.media_sync_passphrase.get_secret_value(),  # type: ignore[union-attr]
+    )
+    del payload
     result = await client.put_snapshot(snapshot_id(), blob, header)
     try:
         await client.put_viewer(viewer_html())
@@ -703,6 +753,7 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
     try:
         if not configured(settings):
             raise MediaSyncError(_("Sync with HomeCloud-X is not set up (URL, token and passphrase)"))
+        await db.commit()  # no connection in use while the snapshot comes in
         blob = await client_from(settings).get_snapshot(snap_id)
         header, _unused, _unused = read_header(blob)
         details.update(created_at=header.get("created_at"), size=len(blob))
@@ -732,6 +783,16 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
             raise MediaSyncError(
                 _("Header and content differ ({value}): snapshot damaged", value=", ".join(wrong))
             )
+        broken = await asyncio.to_thread(broken_references, tables)
+        if broken:
+            details["broken_references"] = broken
+            raise MediaSyncError(
+                _(
+                    "The snapshot is not complete and can not be restored: rows point to something that is "
+                    "missing ({value}). Send a new snapshot to HomeCloud-X.",
+                    value=", ".join(f"{k}: {n}" for k, n in broken.items()),
+                )
+            )
         head = _schema_head()
         if payload.get("schema") == head:
             findings.append(Finding(name, OK, _("Database schema {head}, like this Vault-X", head=head)))
@@ -753,7 +814,7 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
             for t in counts
         }
         details["live"] = live
-        label = {"vault_accounts": "kluizen", "vault_ciphers": "items", "vault_notes": "notities"}
+        label = {"vault_accounts": _("vaults"), "vault_ciphers": _("items"), "vault_notes": _("notes")}
         summary = ", ".join(f"{label[t]} {counts[t]} (live {live[t]})" for t in counts)
         # Een snapshot met (veel) minder dan nu live staat: iets ging verloren of hij is oud.
         lost = [t for t in counts if live[t] and counts[t] < live[t] * 0.5]

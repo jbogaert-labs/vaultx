@@ -111,7 +111,8 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
 - **databasegrootte** (INFO): how big the database is and the five largest tables, with their indexes,
   e.g. `1.8 GB in total. Largest tables: link_archives (copies and archives of Links) 1.5 GB of which
   pdf 900.0 MB, full page 450.0 MB, ...`. That way you see where the space and the nightly dump
-  go (a Linkwarden import with `--files` brings all archives along). Never a warning or error.
+  go (a Linkwarden import with `--files` brings all archives along). It also shows the size of the audit log
+  and how long it is kept ([audit.md](audit.md#retention)). Never a warning or error.
 - **pakketten**: do the Python packages in this node's venv match `backend/requirements.txt`?
   After an update with new versions (preflight: `pip_install: true`) every node must
   run `pip install -r backend/requirements.txt`. **OK**: how many packages match. **ATTENTION**: which
@@ -219,6 +220,10 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   in a row. Of an error Vault-X only keeps the kind (e.g. `TimeoutError`); the explanation is in the node's
   log (`journalctl -u cf-vaultx.service`). **INFO** as long as migration 0081 has not run. Never an
   error.
+- **back-up**: when the last nightly backup succeeded and when it was last checked. `backup.sh` and
+  `verify-backup` report that themselves. **ATTENTION**: the last one failed, there was none in two days, or
+  the check could not restore it. **INFO**: nothing ever reported (another tool makes the backup, e.g. the
+  Vault-X template of ClusterForge), or the check was skipped because the backup is encrypted. Never an error.
 - **live-sync ATTENTION**: a WebSocket handshake through `VAULTX_PUBLIC_URL` to `/notifications/hub`
   does not reach Vault-X, e.g. `a 404 instead of the hub`. Then the Bitwarden apps get no
   live sync and Vault-X's log shows `GET /notifications/hub 404`: a proxy on the way dropped the
@@ -258,7 +263,7 @@ never appear in the output.
 **Running one check** (for a timer, a monitor or ClusterForge): `doctor --only media-sync`,
 or several with commas or a repeated `--only` (`--only npm,authentik`). Names: `database`,
 `migraties`, `databasegrootte`, `instellingen`, `pakketten`, `geheime-sleutel`, `authentik`, `authentik-provider`, `ldap`, `outposts`, `npm` (all connections), `live-sync`, `proxy`, `api-sleutels`,
-`audit`, `plugins`, `media-sync`, `ntfy`, `push`, `bitwarden`, `bitwarden-sso`, `nodes`, `klok`, `passkeys`, `achtergrondtaken`; the same as `x-vaultx-checks` in the contract. The exit code then only counts those
+`audit`, `plugins`, `media-sync`, `ntfy`, `push`, `bitwarden`, `bitwarden-sso`, `nodes`, `klok`, `passkeys`, `achtergrondtaken`, `back-up`; the same as `x-vaultx-checks` in the contract. The exit code then only counts those
 checks, except an unreachable database (which is always included). An unknown name gives
 exit code 2. Through the API: `GET /api/v1/health/details?only=media-sync` (unknown: 422).
 
@@ -420,7 +425,13 @@ Example alerts: `vaultx_migrations_ok == 0` (a node still runs old code),
 | `200`, `"migrations": "ok"` | database reachable and at this code's migration |
 | `200`, `"migrations": "ahead"` | the database is already newer (another node has been updated); this node still runs the old code, normal during a rolling update |
 | `503`, `"migrations": "behind"` | the code expects a newer migration; `expected` and `schema` show which |
-| `503`, `"database": "down"` | database unreachable |
+| `503`, `"writable": false` | the database answers but only allows reading: a replica, or a server that is no longer the primary |
+| `503`, `"database": "down"` | database unreachable, or no answer within 3 seconds |
+
+When the database server disappears without an answer (power, network), Vault-X gives up on a new connection
+after 5 seconds and on an existing one after 8. Other values can be set in the address, for example
+`VAULTX_DATABASE_URL=...?connect_timeout=10&tcp_user_timeout=20000`. With several addresses in the URL, add
+`target_session_attrs=read-write` so Vault-X only connects to the primary.
 
 After an update in ClusterForge a node may only rejoin the VIP once it returns `200`. `update.sh`
 already waits for this.

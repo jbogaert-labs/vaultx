@@ -216,7 +216,8 @@ website icons. Only public addresses or your own apps from NPM and the catalogue
 **administrator** also has links on the LAN checked. Vault-X reads at most 16 kB of the answer and
 sends no cookies or credentials. The site sees your Vault-X server's IP address (and the
 User-Agent *Vault-X link check*), not your browser. At most 20 links per minute and 2 per site per
-round; with several nodes one node checks a link each time. Checking again by hand is in
+round; with several nodes one node checks a link each time. A new link gets its first check within ten
+minutes. Checking again by hand is in
 the audit log (`links.check`) with only the host and the outcome; the weekly round is not. Turning the plugin
 off stops the rounds and hides *Broken*; the state is kept until you turn it on again.
 

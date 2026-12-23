@@ -511,18 +511,19 @@ async def import_ciphers(body: ImportIn, c: Caller, db: DbSession) -> None:
 @router.put("/ciphers/delete", status_code=200)
 async def trash_many(body: IdsIn, c: Caller, db: DbSession) -> None:
     personal, org = await OrgCipherService(db).split(c, body.ids)
-    # Eén geheel: weigert één van beide, dan verandert er niets. OrgCipherService bewaart als laatste.
-    if personal:
-        await VaultService(db).trash_ciphers(c, personal, commit=not org)
+    # Eén geheel: weigert één van beide, dan verandert er niets. Eerst de gedeelde kluis, dan het eigen
+    # account, zoals bij elke wijziging van een gedeeld item: andersom kunnen twee mensen op elkaar wachten.
     if org:
-        await OrgCipherService(db).trash(c, org)
+        await OrgCipherService(db).trash(c, org, commit=not personal)
+    if personal:
+        await VaultService(db).trash_ciphers(c, personal)
 
 
 @router.put("/ciphers/restore")
 async def restore_many(body: IdsIn, c: Caller, db: DbSession, settings: SettingsDep) -> dict[str, Any]:
     personal, org = await OrgCipherService(db).split(c, body.ids)
-    own = await VaultService(db).restore_ciphers(c, personal, commit=not org) if personal else []
-    shared = await OrgCipherService(db).trash(c, org, restore=True) if org else []
+    shared = await OrgCipherService(db).trash(c, org, restore=True, commit=not personal) if org else []
+    own = await VaultService(db).restore_ciphers(c, personal) if personal else []
     out = [await _org_cipher_out(c, db, settings, x) for x in shared]
     if own:
         out += await _ciphers_out(c, db, settings, own)
@@ -553,10 +554,10 @@ async def unarchive_many(body: IdsIn, c: Caller, db: DbSession, settings: Settin
 @router.post("/ciphers/delete", status_code=200)
 async def delete_many(body: IdsIn, c: Caller, db: DbSession) -> None:
     personal, org = await OrgCipherService(db).split(c, body.ids)
-    if personal:
-        await VaultService(db).delete_ciphers(c, personal, commit=not org)
     if org:
-        await OrgCipherService(db).delete(c, org)
+        await OrgCipherService(db).delete(c, org, commit=not personal)
+    if personal:
+        await VaultService(db).delete_ciphers(c, personal)
 
 
 @router.put("/ciphers/move", status_code=200)

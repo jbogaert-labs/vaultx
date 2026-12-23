@@ -1287,7 +1287,8 @@
         "audit-opruimen": "Auditlog opruimen",
         "audit-controle": "Controle van de auditketen",
         "prullenbak": "Prullenbak van de kluis legen",
-        "sleutelrotatie": "Oude sleutelrotaties opruimen"
+        "sleutelrotatie": "Oude sleutelrotaties opruimen",
+        "opruimen": "Oude gegevens opruimen"
       }
     },
     "levels": {

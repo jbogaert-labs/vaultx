@@ -597,6 +597,21 @@ async def test_restore_brings_back_links_accounts_and_archive(admin, make_client
                 "SELECT id, user_id, now() FROM vault_ciphers"
             )
         )
+        # A pdf saved as a link (no address) exists nowhere else; the copy of a web page can be made again.
+        await conn.execute(
+            text(
+                "INSERT INTO links (id, user_id, collection_id, url, name, description, pinned, source, "
+                "created_at, updated_at) SELECT gen_random_uuid(), user_id, collection_id, '', "
+                "'handleiding.pdf', '', false, 'file', now(), now() FROM links"
+            )
+        )
+        await conn.execute(
+            text(
+                "INSERT INTO link_archives (id, link_id, kind, media_type, size, data, created_at) "
+                "SELECT gen_random_uuid(), id, 'pdf', 'application/pdf', 4, convert_to('%PDF', 'UTF8'), "
+                "now() FROM links"
+            )
+        )
     r = await admin.post_json("/api/v1/media-sync/push", {})
     assert r.status_code == 200, r.text
 
@@ -621,7 +636,8 @@ async def test_restore_brings_back_links_accounts_and_archive(admin, make_client
         "browser_profile_versions",
     ):
         assert done[name] == 1, name
-    assert done["links"] == 1 and done["link_tag_map"] == 1 and done["link_collections"] == 1
+    assert done["links"] == 2 and done["link_tag_map"] == 1 and done["link_collections"] == 1
+    assert done["link_archives"] == 1, "only the file, not the copy of the web page"
     async with get_engine().connect() as conn:
         rows = (
             await conn.execute(
@@ -632,7 +648,69 @@ async def test_restore_brings_back_links_accounts_and_archive(admin, make_client
                 )
             )
         ).all()
+        [file] = await conn.execute(
+            text("SELECT l.name, a.data FROM link_archives a JOIN links l ON l.id = a.link_id")
+        )
+        assert (file.name, bytes(file.data)) == ("handleiding.pdf", b"%PDF")
     assert [tuple(r) for r in rows] == [
         ("https://example.org/a", "Netwerk", again["id"], "wifi"),
         ("https://example.org/nieuw", "Thuis", None, "wifi"),
     ]
+
+
+async def test_snapshot_is_one_view_of_the_database(admin, make_client, media, monkeypatch):
+    """An item with an attachment saved while the tables are read is in the snapshot completely or not at
+    all: an attachment without its item makes the whole snapshot impossible to restore."""
+    import psycopg
+
+    from app.core.config import get_settings
+
+    c = await make_client()
+    account = await enroll(c, "tussendoor")
+    headers = await bearer(c, account)
+    r = await c.post("/api/ciphers", json=login_item(account, "Grafana", "admin", "x"), headers=headers)
+    assert r.status_code == 200, r.text
+
+    class SaveHalfway(tuple):
+        def __iter__(self):
+            for name in tuple.__iter__(self):
+                if name == "vault_attachments":
+                    url = get_settings().database_url.replace("+psycopg", "")
+                    with psycopg.connect(url) as conn:
+                        cols = [
+                            x.name for x in Base.metadata.tables["vault_ciphers"].columns if x.name != "id"
+                        ]
+                        new = conn.execute(
+                            f"INSERT INTO vault_ciphers (id, {', '.join(cols)}) "
+                            f"SELECT gen_random_uuid(), {', '.join(cols)} FROM vault_ciphers "
+                            "RETURNING id, user_id"
+                        ).fetchone()
+                        conn.execute(
+                            "INSERT INTO vault_attachments (id, cipher_id, user_id, file_name, key, size, "
+                            "data, created_at) "
+                            "VALUES (gen_random_uuid(), %s, %s, '2.a', '2.b', 1, '\\x02', now())",
+                            new,
+                        )
+                yield name
+
+    monkeypatch.setattr(media_sync, "TABLES", SaveHalfway(media_sync.TABLES))
+    payload = await media_sync.read_payload(get_settings())
+    assert len(payload["tables"]["vault_ciphers"]) == 1
+    assert payload["tables"]["vault_attachments"] == []
+    assert media_sync.broken_references(payload["tables"]) == {}
+
+
+async def test_media_verify_finds_a_snapshot_that_can_not_be_restored(admin, make_client, media):
+    c = await make_client()
+    account = await enroll(c, "onvolledig")
+    headers = await bearer(c, account)
+    r = await c.post("/api/ciphers", json=login_item(account, "Grafana", "admin", "x"), headers=headers)
+    assert r.status_code == 200, r.text
+    assert (await admin.post_json("/api/v1/media-sync/push", {})).status_code == 200
+    sid = max(media.snapshots)
+    payload = media_sync.open_blob(media.snapshots[sid], PASSPHRASE)
+    payload["tables"]["vault_ciphers"][0]["user_id"] = "00000000-0000-0000-0000-000000000001"
+    media.snapshots[sid], _header = media_sync.seal(payload, PASSPHRASE)
+    report = (await admin.post_json("/api/v1/media-sync/verify", {})).json()
+    assert report["status"] == "fail"
+    assert any("vault_ciphers.user_id: 1" in f["message"] for f in report["findings"]), report

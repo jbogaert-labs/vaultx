@@ -1,6 +1,7 @@
+from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import DateTime, String, case, delete, func, insert, literal, select
 
 from app.models import VaultAccount, VaultCipher, VaultCipherVersion, VaultDevice, VaultFolder
 from app.repositories.base import Repository
@@ -127,6 +128,69 @@ class VaultCipherVersionRepository(Repository[VaultCipherVersion]):
                 VaultCipherVersion.id == version_id, VaultCipherVersion.user_id == user_id
             )
         )
+
+    async def keep_many(
+        self, cipher_ids: list[UUID], *, reason: str, replaced_by: str, keep: int
+    ) -> dict[UUID, int]:
+        """The current state of these items as a version, copied inside the database, and then only the
+        ``keep`` newest versions per item. Folder and favourite belong to a personal item only. Returns the
+        id of the new version per item."""
+        await self.db.flush()
+        personal = VaultCipher.user_id.is_not(None)
+        source = (
+            select(
+                VaultCipher.id,
+                VaultCipher.user_id,
+                VaultCipher.organization_id,
+                VaultCipher.type,
+                VaultCipher.data,
+                case((personal, VaultCipher.folder_id)),
+                case((personal, VaultCipher.favorite), else_=False),
+                VaultCipher.revision_date,
+                VaultCipher.deleted_at,
+                VaultCipher.archived_at,
+                literal(datetime.now(UTC), DateTime(timezone=True)),
+                literal(reason, String),
+                literal(replaced_by[:320], String),
+            )
+            .where(VaultCipher.id.in_(cipher_ids))
+            .order_by(VaultCipher.id)
+        )
+        columns = [
+            "cipher_id",
+            "user_id",
+            "organization_id",
+            "type",
+            "data",
+            "folder_id",
+            "favorite",
+            "revision_date",
+            "deleted_at",
+            "archived_at",
+            "replaced_at",
+            "reason",
+            "replaced_by",
+        ]
+        rows = await self.db.execute(
+            insert(VaultCipherVersion)
+            .from_select(columns, source)
+            .returning(VaultCipherVersion.cipher_id, VaultCipherVersion.id)
+        )
+        made = {cipher_id: version_id for cipher_id, version_id in rows}
+        rank = func.row_number().over(
+            partition_by=VaultCipherVersion.cipher_id, order_by=VaultCipherVersion.id.desc()
+        )
+        ranked = (
+            select(VaultCipherVersion.id, rank.label("nr"))
+            .where(VaultCipherVersion.cipher_id.in_(cipher_ids))
+            .subquery()
+        )
+        await self.db.execute(
+            delete(VaultCipherVersion)
+            .where(VaultCipherVersion.id.in_(select(ranked.c.id).where(ranked.c.nr > keep)))
+            .execution_options(synchronize_session=False)
+        )
+        return made
 
     async def prune(self, cipher_id: UUID, keep: int) -> None:
         """Houdt per item enkel de `keep` jongste versies."""

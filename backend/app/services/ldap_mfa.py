@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import UUID
 
+from app.core.db import release
 from app.core.errors import InvalidOperationError, UpstreamError
 from app.core.i18n import _
 from app.models import LdapSetup
@@ -135,6 +136,7 @@ class LdapMfaService:
 
     async def status(self, p: Principal, org_id: UUID) -> dict[str, Any]:
         setup = await self.outpost._get(p, org_id, "mfa_view")
+        await release(self.db)
         try:
             async with self.outpost.authentik_factory() as client:
                 st = await read_status(client, setup)
@@ -166,6 +168,7 @@ class LdapMfaService:
         org = await self.outpost.orgs.get(org_id)
         slug = flow_slug(org.slug)
         made: dict[str, Any] = {"flow_slug": slug, "stages": [], "policy": None}
+        await release(self.db)
         try:
             async with self.outpost.authentik_factory() as client:
                 if setup.provider_pk is None:
@@ -288,6 +291,7 @@ class LdapMfaService:
         setup = await self.outpost._get(p, org_id, "mfa_relax")
         if not setup.mfa_flow_pk:
             raise InvalidOperationError(_("MFA is not required through Vault-X."))
+        await release(self.db)
         try:
             async with self.outpost.authentik_factory() as client:
                 current = None

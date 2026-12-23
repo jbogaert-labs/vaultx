@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time as clock
 import uuid
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
@@ -24,8 +25,11 @@ from sqlalchemy import Column, create_engine, func, insert, inspect, select
 from sqlalchemy import types as sa
 from sqlalchemy.dialects import postgresql as pg
 from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.core.config import Settings
 from app.models import Base
+from app.services import cleanup
 from app.services.doctor import _script
 from tests.conftest import BACKEND, TEST_DB
 
@@ -210,3 +214,118 @@ def test_last_migrations_go_down_and_up_with_data(rollback_db):
     }
     check = _alembic(url, "check")
     assert check.returncode == 0, check.stdout[-2000:] + check.stderr[-2000:]
+
+
+def test_a_migration_that_waits_lets_other_queries_pass(rollback_db):
+    """A long read on ``users`` (the nightly dump) and a migration that changes the table: the migration gives
+    up quickly and tries again, so another node can still read the table."""
+    url, _engine = rollback_db
+    target = "0087"  # 0088 adds a column to users
+    assert _alembic(url, "upgrade", target).returncode == 0
+    dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+    waiting = "SELECT count(*) FROM pg_locks WHERE relation = 'users'::regclass AND NOT granted"
+    with psycopg.connect(dsn) as dump, psycopg.connect(dsn, autocommit=True) as other:
+        dump.execute("SELECT count(*) FROM users")
+        proc = subprocess.Popen(
+            [sys.executable, "-m", "alembic", "upgrade", "0088"],
+            cwd=BACKEND,
+            env={**os.environ, "VAULTX_DATABASE_URL": url, "VAULTX_MIGRATION_LOCK_TIMEOUT": "1s"},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        deadline = clock.monotonic() + 60
+        while not other.execute(waiting).fetchone()[0]:
+            assert clock.monotonic() < deadline and proc.poll() is None
+            clock.sleep(0.05)
+        started = clock.monotonic()
+        other.execute("SELECT count(*) FROM users")
+        assert clock.monotonic() - started < 3
+        dump.rollback()
+        out, err = proc.communicate(timeout=60)
+    assert proc.returncode == 0, err[-3000:]
+    assert "trying again" in out
+
+
+CRASH = (
+    "INSERT INTO crash_reports (source, kind, message, stack, version, fingerprint, count, first_seen, "
+    "last_seen) VALUES ('server', 'E', %s, '', '1', %s, %s, %s, %s)"
+)
+
+
+def test_equal_crash_reports_all_stay(rollback_db):
+    """0091 makes the fingerprint unique: the newest row keeps it, the older ones stay under their own."""
+    url, _engine = rollback_db
+    assert _alembic(url, "upgrade", "0090").returncode == 0
+    dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+    day = [datetime(2026, 12, n, tzinfo=UTC) for n in range(1, 6)]
+    same = "a" * 64
+    with psycopg.connect(dsn) as conn:
+        conn.execute(CRASH, ("old", same, 2, day[0], day[1]))
+        conn.execute(CRASH, ("new", same, 3, day[2], day[4]))
+        conn.execute(CRASH, ("tie", same, 1, day[3], day[3]))
+        conn.execute(CRASH, ("other", "other", 1, day[3], day[3]))
+    up = _alembic(url, "upgrade", "0091")
+    assert up.returncode == 0, up.stderr[-3000:]
+    with psycopg.connect(dsn) as conn:
+        rows = conn.execute(
+            "SELECT message, count, first_seen, last_seen, fingerprint FROM crash_reports ORDER BY message"
+        ).fetchall()
+    assert [r[:4] for r in rows] == [
+        ("new", 3, day[2], day[4]),
+        ("old", 2, day[0], day[1]),
+        ("other", 1, day[3], day[3]),
+        ("tie", 1, day[3], day[3]),
+    ]
+    assert {r[0] for r in rows if r[4] == same} == {"new"}
+
+
+# Makes the row of _fill old enough for every rule of the clean-up.
+AGED = {
+    "user_sessions": "expires_at = %(old)s",
+    "access_requests": "status = 'denied', created_at = %(old)s, decided_at = %(old)s, ended_at = %(old)s",
+    "npm_changes": "action = 'create', created_at = %(old)s",
+    "ntfy_states": "open = false, updated_at = %(old)s",
+    "vault_devices": "revoked_at = %(old)s",
+    "vault_auth_requests": "created_at = %(old)s",
+    "vault_fill_events": "occurred_at = %(old)s",
+    "vault_attachments": "uploaded_at = NULL, created_at = %(old)s",
+    "link_upload_parts": "created_at = %(old)s",
+    "vault_sends": "deletion_date = %(old)s",
+    "vault_cipher_versions": "replaced_at = %(old)s",
+}
+
+
+async def test_an_update_removes_nothing(rollback_db):
+    """An existing installation with old data in every table: after the update and a clean-up round with the
+    settings it had, every row is still there. Only a period of the administrator removes them."""
+    url, engine = rollback_db
+    assert _alembic(url, "upgrade", "head").returncode == 0
+    filled = set(_fill(engine))
+    assert set(AGED) >= {rule.model.__tablename__ for rule in cleanup.RULES}
+    down = _alembic(url, "downgrade", "0090")
+    assert down.returncode == 0, down.stderr[-3000:]
+    old = datetime.now(UTC) - timedelta(days=1000)
+    dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+    with psycopg.connect(dsn) as conn:
+        for table, values in AGED.items():
+            assert conn.execute(f"UPDATE {table} SET {values}", {"old": old}).rowcount == 1, table
+        for message in ("first", "second"):
+            conn.execute(CRASH, (message, "same", 1, old, old))
+    before = _counts(engine, filled)
+
+    up = _alembic(url, "upgrade", "head")
+    assert up.returncode == 0, up.stderr[-3000:]
+    settings = Settings()
+    assert cleanup.start_scheduler(settings) is None
+    async_engine = create_async_engine(url)
+    try:
+        async with async_sessionmaker(async_engine, expire_on_commit=False)() as db:
+            assert await cleanup.clean_up(db, settings) == {}
+            after = _counts(engine, filled)
+            assert {name: after[name] for name in before} == before
+
+            chosen = settings.model_copy(update={"cleanup_days": 365, "vault_deleted_versions_days": 180})
+            assert await cleanup.clean_up(db, chosen) == dict.fromkeys(AGED, 1)
+    finally:
+        await async_engine.dispose()

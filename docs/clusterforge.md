@@ -11,7 +11,20 @@ checking a backup and restoring it. The details are in the linked documents.
 | VIP (upstream in NPM) | 192.168.1.160, port 80 |
 | PostgreSQL (shared) | 192.168.1.161:5432, on node 157 |
 | Service on every node | `cf-vaultx.service` (`vaultx.service` is disabled, that is normal) |
-| Nightly backup | node 157, `/var/backups/vaultx` (around 03:15) |
+| Nightly backup | around 03:15, see below |
+
+**Which node makes the nightly backup?** That depends on how the cluster was installed:
+
+- **The Vault-X template of ClusterForge**: `cf-vaultx-backup.timer` runs on every node, and only the node that
+  holds the database VIP at that moment makes the dump, in `/var/backups/cf-vaultx`. After a database
+  failover the backup moves along by itself. Look on every node: older dumps stay where they were made.
+- **The timer of Vault-X itself** (`vaultx-backup.timer`, here on node 157, in `/var/backups/vaultx`): the script
+  dumps the database in `VAULTX_DATABASE_URL`, so also over the VIP when the database has moved to another
+  node. It refuses a server that is not the primary. If node 157 itself is gone there is no backup: enable
+  the timer on a second node if you want one there too.
+
+Check with `systemctl list-timers '*backup*'` on every node, and leave one of the two on. The paths below are
+those of the second kind; with the template, read `/var/backups/cf-vaultx`.
 
 The commands below use the paths of the Vault-X template: code in `/opt/vaultx`, venv in
 `/opt/vaultx/venv`, settings in `/etc/vaultx/vaultx.env`. If they differ on a node,
@@ -223,7 +236,7 @@ By hand:
 vx verify-backup --into vaultx_verify --upgrade "$(ls -1 /var/backups/vaultx/vaultx-*.dump | tail -n 1)"
 ```
 
-The live database is never touched (only the ntfy notification state). With the
+The live database is never touched (only the ntfy notification state and an audit entry, `backup.verify`). With the
 *Notifications (ntfy)* plugin you get a notification when the check fails, and *Resolved* when it
 succeeds again.
 
@@ -241,8 +254,8 @@ Empty token = notifications off. After the update: `vx ntfy-test` on one node, a
 
 ## Restoring a backup
 
-Only when the live database is really broken or gone. Everything after the dump is lost; the
-Bitwarden apps simply sync afterwards (items you created after the dump are gone).
+Only when the live database is really broken or gone. Everything after the dump is lost, also items you
+created since then. The Bitwarden apps only follow after step 6.
 
 1. **Check the dump first** with `vx verify-backup ...` (above): everything `OK`?
 2. **Stop Vault-X on all three nodes** (in ClusterForge, or on every node
@@ -262,6 +275,8 @@ Bitwarden apps simply sync afterwards (items you created after the dump are gone
    is next to it in `/var/backups/vaultx`). `verify-backup` says whether it fits.
 5. **Start the nodes one by one** and check with `vx doctor` and `/health/ready`. A dump of an
    older version migrates further by itself on start.
+6. **On one node: `vx vault-resync`**. The apps only fetch a vault that is newer than what they have, and after
+   a restore it is older: without this step they can keep showing the state from before it.
 
 ## Directly on the VIP: https and headers (security bundle 13/12)
 

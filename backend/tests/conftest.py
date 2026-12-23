@@ -148,6 +148,15 @@ def github_offline():
 
 
 @pytest.fixture(autouse=True)
+def new_links_are_found_at_once(monkeypatch) -> None:
+    """links-controle looks for new links every ten minutes; in a test in every round."""
+    from app.services import link_check
+
+    monkeypatch.setattr(link_check, "SCAN_EVERY", 0.0)
+    monkeypatch.setattr(link_check, "_next_scan", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def push_relay_offline():
     """De pushrelay van Bitwarden (backlog 176) wordt in tests nooit echt aangesproken: zonder eigen
     transport antwoordt "Bitwarden" met 503. Een test die meer wil, zet zelf push_relay.TRANSPORT."""

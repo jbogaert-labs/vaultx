@@ -23,7 +23,7 @@ def app_login_service(request: Request, db: DbSession, settings: SettingsDep) ->
         db,
         settings,
         getattr(request.app.state, "authentik_client_factory", None),
-        icon_for=icon_resolver(request, db, settings),
+        icon_for=icon_resolver(request, settings),
     )
 
 

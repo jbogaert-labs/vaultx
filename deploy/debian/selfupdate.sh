@@ -6,9 +6,10 @@
 #
 #   1. de tag moet bestaan op de git-origin van $APP_DIR en nieuwer zijn dan wat er draait
 #      (geen downgrade, geen willekeurige commit of branch);
-#   2. back-up: pg_dump van de database + vaultx.env, nginx-site en systemd-unit;
+#   2. kopie van vaultx.env, nginx-site en systemd-unit;
 #   3. update: code naar de tag, pip enkel als backend/requirements.txt verandert, frontend bouwen
-#      (de vorige build blijft bewaard), herstarten (de service migreert zelf);
+#      (de vorige build blijft bewaard); dan de service stoppen, pg_dump van de database (zo mist de
+#      back-up niets van wat intussen bewaard is) en starten (de service migreert zelf);
 #   4. healthcheck: /health/ready antwoordt 200 met de commit van de tag;
 #   5. lukt dat niet: automatisch terug. Eerst `alembic downgrade` naar de revisie van vóór de update
 #      (met de nieuwe code, die de downgrade kent); lukt dat niet, dan de dump terugzetten. Daarna
@@ -197,17 +198,17 @@ PYEOF
     done
   }
   [ -z "$AGE_RCP" ] || command -v age >/dev/null || fail "VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)."
-  log "Back-up naar $BACKUP_DIR"
+  dump_to() { # dump_to <file>: complete or not there at all
+    if (umask 077 && runuser -u postgres -- pg_dump -Fc "$DB_NAME" >"$1.part") && mv "$1.part" "$1"; then return 0; fi
+    rm -f "$1.part"
+    return 1
+  }
+  log "Kopie van de config naar $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
-  (umask 077 && runuser -u postgres -- pg_dump -Fc "$DB_NAME" >"$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump.part") ||
-    fail "pg_dump mislukt."
-  mv "$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump.part" "$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump"
-  DUMP=$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
   for f in "$UNIT" "$NGINX_SITE"; do
     if [ -e "$f" ]; then cp -a "$f" "$f.bak-$STAMP"; fi
   done
-  echo "database: $DUMP"
 
   # Vanaf hier: bij elke fout automatisch terug.
   # shellcheck disable=SC2317,SC2329  # via trap ERR
@@ -224,8 +225,12 @@ PYEOF
       if [ -n "$now_rev" ] && [ "$now_rev" != "$OLD_REV" ]; then
         echo "migraties terugdraaien: $now_rev -> $OLD_REV"
         if ! alembic downgrade "$OLD_REV"; then
-          echo "downgrade mislukt: de back-up terugzetten ($DUMP)" >&2
-          runuser -u postgres -- dropdb --if-exists "$DB_NAME" &&
+          # First keep the database as it is now: what was saved after the restart is only in there.
+          # Without that copy nothing is dropped. --force: one open connection would stop the restore.
+          local now_dump=$BACKUP_DIR/vaultx-$STAMP-na-$TAG.dump
+          echo "downgrade mislukt: de back-up terugzetten ($DUMP); de stand van nu blijft in $now_dump" >&2
+          [ -s "$DUMP" ] && dump_to "$now_dump" &&
+            runuser -u postgres -- dropdb --force --if-exists "$DB_NAME" &&
             runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 "$DB_NAME" &&
             runuser -u postgres -- pg_restore -d "$DB_NAME" "$DUMP"
         fi
@@ -241,7 +246,7 @@ PYEOF
     if [ "$RESTARTED" = 1 ]; then
       systemctl start "$SERVICE"
       if healthy "$OLD_SHA"; then
-        seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"
+        seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP-na-$TAG.dump" "$BACKUP_DIR/vaultx-$STAMP.env"
         status teruggezet "klaar" "De update naar $TAG lukte niet; VaultX draait weer op $(git rev-parse --short "$OLD_SHA"). Zie het logboek."
       else
         status mislukt "terugzetten" "De update naar $TAG lukte niet en de vorige versie komt ook niet op. Zet de back-up terug volgens docs/backup.md: $DUMP"
@@ -285,9 +290,15 @@ PYEOF
   nginx -t
   systemctl reload nginx
 
-  log "Herstarten (de migraties lopen bij het starten)"
+  log "Stoppen en back-up van de database naar $BACKUP_DIR"
   RESTARTED=1
-  systemctl restart "$SERVICE"
+  systemctl stop "$SERVICE"
+  dump_to "$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump"
+  DUMP=$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump
+  echo "database: $DUMP"
+
+  log "Starten (de migraties lopen bij het starten)"
+  systemctl start "$SERVICE"
   log "Healthcheck"
   healthy "$NEW_SHA" || false
 

@@ -152,7 +152,7 @@ class Resolver:
         self._params: dict[tuple[int, str], set[str]] = {}
 
     def audit_calls(self) -> Iterable[tuple[Module, ast.Call, ast.expr]]:
-        """Elke record/deny op een AuditService, met de uitdrukking voor de actie."""
+        """Elke record/record_many/deny op een AuditService, met de uitdrukking voor de actie."""
         for mod in self.modules.values():
             if mod.rel in SKIP:
                 continue
@@ -160,7 +160,7 @@ class Resolver:
                 if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
                     continue
                 if (
-                    node.func.attr not in ("record", "deny")
+                    node.func.attr not in ("record", "record_many", "deny")
                     or "audit" not in ast.unparse(node.func.value).lower()
                 ):
                     continue

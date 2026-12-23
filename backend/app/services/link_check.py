@@ -17,7 +17,8 @@ Elk ander antwoord telt als bereikbaar, ook 401, 403 of 429: de site is er nog. 
 VaultX elke week opnieuw na; antwoordt ze weer, dan is ze niet meer kapot. Een adres dat VaultX niet
 ophaalt (het LAN voor een gewone gebruiker, geen http of https) is *overgeslagen*, nooit kapot.
 
-Niets wordt vanzelf verwijderd. Elke minuut kijkt VaultX hoogstens 20 links na, hoogstens 2 per host.
+Niets wordt vanzelf verwijderd. Elke minuut kijkt VaultX hoogstens 20 links na, hoogstens 2 per host;
+een nieuwe link komt binnen tien minuten voor het eerst aan de beurt.
 Met meerdere nodes claimt elke node een link met een atomaire UPDATE (lease van 15 minuten). Antwoordt
 in een ronde geen enkele van minstens 3 links die de vorige keer wel antwoordden (het netwerk of de DNS
 van VaultX zelf ligt plat), dan telt ze niet en komen die links een uur later terug, hoogstens een dag
@@ -31,6 +32,7 @@ import contextlib
 import logging
 import socket
 import ssl
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -39,7 +41,7 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 import httpx
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -58,6 +60,8 @@ log = logging.getLogger(__name__)
 
 PLUGIN = "links-controle"
 WEEK = timedelta(days=7)
+SCAN_EVERY = 600.0  # seconds between two searches for links without a check
+_next_scan = 0.0
 RETRY = timedelta(days=1)
 OFFLINE_RETRY = timedelta(hours=1)
 OFFLINE_LIMIT = timedelta(days=1)  # zo lang hoogstens uitstellen omdat er niets antwoordde
@@ -245,6 +249,24 @@ async def states(db: AsyncSession, link_ids: list[UUID]) -> dict[UUID, tuple[str
     return {link_id: (reason, since) for link_id, reason, since in rows}
 
 
+async def _add_new_links(db: AsyncSession, now: datetime) -> None:
+    """Give links without a check one, so that a round only reads what is due through the index on
+    ``due_at``. This reads all links, so not in every round (:data:`SCAN_EVERY`)."""
+    global _next_scan
+    if time.monotonic() < _next_scan:
+        return
+    known = exists().where(LinkCheck.link_id == Link.id)
+    # A saved file (a link without an address) has nothing to check.
+    missing = select(Link.id, func.least(Link.created_at, now)).where(Link.url != "", ~known)
+    await db.execute(
+        insert(LinkCheck)
+        .from_select(["link_id", "due_at"], missing)
+        .on_conflict_do_nothing(index_elements=["link_id"])
+    )
+    await db.commit()
+    _next_scan = time.monotonic() + SCAN_EVERY
+
+
 async def check_round(settings: Settings, prober: Prober | None = None, now: datetime | None = None) -> int:
     """Kijkt de links na die aan de beurt zijn; geeft het aantal nagekeken links."""
     if await plugins.skip_round(PLUGIN, settings):
@@ -252,17 +274,14 @@ async def check_round(settings: Settings, prober: Prober | None = None, now: dat
     prober = prober or probe
     now = now or datetime.now(UTC)
     async with get_sessionmaker()() as db:
+        await _add_new_links(db, now)
         rows = (
             await db.execute(
                 select(Link.id, Link.url, Link.user_id, Link.url_set_by)
                 .join(User, User.id == Link.user_id)
-                .outerjoin(LinkCheck, LinkCheck.link_id == Link.id)
-                .where(
-                    User.is_active.is_(True),
-                    Link.url != "",  # een bewaard bestand (backlog 253) heeft geen adres om na te kijken
-                    or_(LinkCheck.link_id.is_(None), LinkCheck.due_at <= now),
-                )
-                .order_by(func.coalesce(LinkCheck.due_at, Link.created_at), Link.id)
+                .join(LinkCheck, LinkCheck.link_id == Link.id)
+                .where(User.is_active.is_(True), Link.url != "", LinkCheck.due_at <= now)
+                .order_by(LinkCheck.due_at, Link.created_at, Link.id)
                 .limit(CANDIDATES)
             )
         ).all()
@@ -270,11 +289,6 @@ async def check_round(settings: Settings, prober: Prober | None = None, now: dat
         if not picked:
             return 0
         ids = [r.id for r in picked]
-        await db.execute(
-            insert(LinkCheck)
-            .values([{"link_id": i, "due_at": now} for i in ids])
-            .on_conflict_do_nothing(index_elements=["link_id"])
-        )
         claimed = set(
             (
                 await db.execute(

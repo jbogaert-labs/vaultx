@@ -143,6 +143,22 @@ By default Vault-X keeps everything; with `VAULTX_AUDIT_RETENTION_DAYS` (at leas
   (for a passkey to unlock also the wrapped user key above). **API keys**:
   only a hash, with the IP address of the last use.
 
+### Clean-up
+
+**An update never removes anything by itself.** The hourly clean-up is off until an administrator sets a
+period in the env file, on a new installation too, because an old backup may be restored there. What is
+removed is gone for good; a backup still holds what was there when it was made. Two settings, each `0`
+(off) by default and independent of the other:
+
+| Setting | Removes |
+|---|---|
+| `VAULTX_CLEANUP_DAYS=365` (at least 30) | sessions that ended, signed-out devices, closed notification states, decided access requests and old NPM changes older than this many days (protecting and publishing a host stay in the journal). Also Sends past their deletion date, the filling history after 30 days, old *log in with device* requests and unfinished uploads |
+| `VAULTX_VAULT_DELETED_VERSIONS_DAYS=180` | the versions of vault items that were permanently deleted this many days ago ([bitwarden.md](bitwarden.md#previous-versions-of-items-nothing-is-silently-lost)) |
+
+Restart Vault-X after a change, and set the same values on every node. The first round starts five minutes
+later. With the clean-up off, a user's own expired Sends and unfinished uploads are still removed when that
+user uses them, as before.
+
 ### Homelab
 
 Catalogue, NPM connections and hosts (with their Advanced config), the journal of changes in NPM,

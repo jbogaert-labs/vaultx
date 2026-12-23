@@ -191,3 +191,27 @@ async def test_approval_after_someone_else_denied_leaves_no_access(
     r = await admin.post_json(url + "/decide", {"approve": True, "group": "admins", "days": 7})
     assert r.status_code == 422, r.text
     assert "gast" not in await _members(fake_authentik, "admins")
+
+
+async def test_two_admins_approving_at_once_still_ends_the_access(
+    admin, make_client, fake_npm, fake_authentik, monkeypatch
+):
+    """The second admin sees the membership the first one just added. It must not count as a membership from
+    before the request: then the user stayed in the group after the end date."""
+    _, url = await _request(admin, make_client, fake_npm, fake_authentik)
+    original = AuthentikClient.add_user_to_group
+    body = {"approve": True, "group": "admins", "days": 7}
+    second = []
+
+    async def add(self, group, user):
+        await original(self, group, user)
+        second.append(await admin.post_json(url + "/decide", body))
+
+    monkeypatch.setattr(AuthentikClient, "add_user_to_group", add)
+    r = await admin.post_json(url + "/decide", body)
+    assert (r.status_code, [x.status_code for x in second]) == (422, [200]), r.text
+    assert "zat al in" in str(second[0].json()), "the race was not reached"
+    assert "gast" in await _members(fake_authentik, "admins")
+    await _sql("UPDATE access_requests SET expires_at = now()")
+    assert await expire_due(get_settings(), _factory(fake_authentik)) == 1
+    assert "gast" not in await _members(fake_authentik, "admins")

@@ -382,6 +382,7 @@ async def test_doctor_database_size_names_the_biggest_tables(make_client, fake_n
     assert " in totaal. Grootste tabellen: link_archives (kopieën en archieven van Links) " in size.message
     assert "waarvan pdf 2,9 MB, volledige pagina 976,6 kB" in size.message
     assert size.message.count(";") <= 4  # de vijf grootste
+    assert "Auditlog " in size.message and "altijd bewaard" in size.message
 
     # Zonder rechten op de catalogus van PostgreSQL: info, en de rest van doctor draait verder.
     from app.services import doctor
@@ -393,4 +394,5 @@ async def test_doctor_database_size_names_the_biggest_tables(make_client, fake_n
         async def rollback(self):
             pass
 
-    assert [(f.check, f.level) for f in await doctor._database_size(Broken())] == [("databasegrootte", INFO)]
+    found = await doctor._database_size(Broken(), get_settings())
+    assert [(f.check, f.level) for f in found] == [("databasegrootte", INFO)]

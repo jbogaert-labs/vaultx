@@ -63,14 +63,16 @@ does the rest:
 - that runs `deploy/debian/selfupdate.sh` as root:
   1. the tag must be a version number (`v1.2.3`), exist on the git origin of `/opt/vaultx` and be
      newer than what runs (no downgrade, no branch or loose commit);
-  2. **backup**: `pg_dump` to `/var/backups/vaultx/vaultx-<time>-voor-<tag>.dump`, plus `vaultx.env`,
-     the systemd unit and the nginx site;
+  2. **copy of the config**: `vaultx.env`, the systemd unit and the nginx site;
   3. **update**: code to the tag, `pip install` only if `backend/requirements.txt` changes, build the
      frontend (the previous build is kept), renew the unit and nginx config;
-  4. restart (the service runs `alembic upgrade head`) and **health check**: `/health/ready` answers
+     Then Vault-X stops for the **backup**: `pg_dump` to
+     `/var/backups/vaultx/vaultx-<time>-voor-<tag>.dump`. Nothing that was saved during the build is missing;
+  4. start (the service runs `alembic upgrade head`) and **health check**: `/health/ready` answers
      200 with the commit of the tag;
   5. if that fails, **automatically back**: `alembic downgrade` to the revision from before the update
-     (with the new code, which knows the downgrade); if that fails too, restore the dump. Then the
+     (with the new code, which knows the downgrade); if that fails too, restore the dump (the database
+     as it was at that moment stays in `vaultx-<time>-na-<tag>.dump`). Then the
      previous code, packages, web interface and config, restart and the health check again.
 - The state is in `/var/lib/vaultx-selfupdate/status.json` (*running*, *succeeded*, *rolled back*,
   *failed*). Vault-X reads the log from `update.log` in the same folder, which selfupdate.sh writes line

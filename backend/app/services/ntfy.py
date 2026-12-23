@@ -49,6 +49,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.background import Background
 from app.core.config import Settings
@@ -90,6 +91,8 @@ RETRY_AFTER = (
 )
 GIVE_UP = timedelta(hours=24)
 OUTBOX_MAX = 500
+# A new message waits this long in the queue while the node that made it sends it (at most TIMEOUT seconds).
+IN_FLIGHT = timedelta(minutes=2)
 
 # Op de achtergrond (later()): dezelfde key binnen zoveel seconden op deze node meteen overslaan,
 # zodat een golf foute logins geen golf databankwerk wordt. De database ontdubbelt per uur.
@@ -325,20 +328,21 @@ async def send(
         raise NtfyError(_("ntfy answered {status_code}", status_code=r.status_code))
 
 
-async def _deliver(settings: Settings, msg: Message) -> bool:
-    """Versturen; lukt het niet, dan in de wachtrij. Gooit nooit."""
+async def _deliver(settings: Settings, msg: Message, queued: int | None) -> bool:
+    """Send a message that is already in the queue (``queued``, see :func:`_with_state`) and take it out.
+    If that fails it stays there for later. ``queued`` None: the queue was full. Never raises."""
     t = target(settings)
-    if t is None:
-        return False
     try:
-        await send(settings, msg, to=t)
-        return True
+        if t is not None:
+            await send(settings, msg, to=t)
+        await _settle(queued)
+        return t is not None
     except NtfyError as exc:
-        log.warning("ntfy notification '%s' not sent: %s", msg.title[:80], exc.message)
-        await _enqueue(msg, exc.message)
+        error = exc.message
     except Exception as exc:  # noqa: BLE001
-        log.warning("ntfy notification '%s' not sent: %s", msg.title[:80], type(exc).__name__)
-        await _enqueue(msg, type(exc).__name__)
+        error = type(exc).__name__
+    log.warning("ntfy notification '%s' not sent: %s", msg.title[:80], error)
+    await _settle(queued, error)
     return False
 
 
@@ -350,9 +354,14 @@ def hashed(*parts: object) -> str:
     return hashlib.sha256("|".join(str(p) for p in parts).encode()).hexdigest()[:16]
 
 
-async def _with_state(key: str, decide: Callable[[Any, datetime], Any], *, create: bool = True) -> Any:
+async def _with_state(
+    key: str, decide: Callable[[Any, datetime], Message | None], *, create: bool = True
+) -> tuple[Message, int | None] | None:
     """De rij van ``key`` vergrendelen (en aanmaken als ``create``), ``decide(rij, nu)`` laten beslissen
-    en bewaren. Twee nodes tegelijk wachten op elkaar, zodat er maar één verstuurt."""
+    en bewaren. Twee nodes tegelijk wachten op elkaar, zodat er maar één verstuurt.
+
+    The message goes into the queue in the same transaction: if this node stops before it is sent, the next
+    round of the queue sends it. Returns the message and its row in the queue."""
     from sqlalchemy import select
     from sqlalchemy.dialects.postgresql import insert as pg_insert
 
@@ -381,9 +390,10 @@ async def _with_state(key: str, decide: Callable[[Any, datetime], Any], *, creat
             row = await db.scalar(select(NtfyState).where(NtfyState.key == key).with_for_update())
             if row is None:
                 return None
-            result = decide(row, now)
+            msg = decide(row, now)
             row.updated_at = now
-        return result
+            queued = await _enqueue(db, msg, now) if msg is not None else None
+        return (msg, queued) if msg is not None else None
 
 
 def _due(row: Any, now: datetime) -> bool:
@@ -408,21 +418,18 @@ async def event(
         if not wanted(settings, priority):
             return False
 
-        def decide(row: Any, now: datetime) -> int | None:
+        def decide(row: Any, now: datetime) -> Message | None:
             if not _due(row, now):
                 row.suppressed += 1
                 return None
             extra, row.suppressed = row.suppressed, 0
             row.last_sent_at, row.priority, row.title, row.click = now, priority, title[:200], click
-            return extra
+            more = _("\nSince the previous notification this happened {extra}× more.", extra=extra)
+            pid = problem_id(key, bundle=True)
+            return Message(title, text + more if extra else text, priority, (*tags, "melding"), click, pid)
 
-        extra = await _with_state(key, decide)
-        if extra is None:
-            return False
-        if extra:
-            text += _("\nSince the previous notification this happened {extra}× more.", extra=extra)
-        pid = problem_id(key, bundle=True)
-        return await _deliver(settings, Message(title, text, priority, (*tags, "melding"), click, pid))
+        found = await _with_state(key, decide)
+        return False if found is None else await _deliver(settings, *found)
     except Exception as exc:  # noqa: BLE001 - nooit falen op een melding
         log.warning("ntfy notification '%s' skipped: %s", title[:80], type(exc).__name__)
         return False
@@ -448,7 +455,7 @@ async def problem(
         if not wanted(settings, priority):
             return False
 
-        def decide(row: Any, now: datetime) -> tuple[str | None] | None:
+        def decide(row: Any, now: datetime) -> Message | None:
             if row.open and row.notified:
                 if (priority <= row.priority and not renotify) or not _due(row, now):
                     return None  # al gemeld en niet erger
@@ -459,14 +466,12 @@ async def problem(
                     return None
             row.notified, row.last_sent_at = True, now
             row.priority, row.title, row.click = priority, title[:200], click or row.click
-            return (row.click,)
+            pid = problem_id(key)
+            full = _("{text}\nProblem ID: {pid}", text=text, pid=pid)
+            return Message(title, full, priority, (*tags, "probleem"), row.click, pid)
 
         found = await _with_state(key, decide)
-        if found is None:
-            return False
-        pid = problem_id(key)
-        text = _("{text}\nProblem ID: {pid}", text=text, pid=pid)
-        return await _deliver(settings, Message(title, text, priority, (*tags, "probleem"), found[0], pid))
+        return False if found is None else await _deliver(settings, *found)
     except Exception as exc:  # noqa: BLE001
         log.warning("ntfy notification '%s' skipped: %s", title[:80], type(exc).__name__)
         return False
@@ -481,30 +486,27 @@ async def resolved(
         if not active(settings):
             return False
 
-        def decide(row: Any, now: datetime) -> tuple[str, int, str | None] | None:
+        def decide(row: Any, now: datetime) -> Message | None:
             if not row.open:
                 return None
             row.open = False
             if not row.notified:
                 return None
             row.notified, row.last_sent_at = False, now
-            return row.title, row.priority, row.click
+            pid = problem_id(key)
+            return Message(
+                # De titel is bewaard zoals de beller ze gaf (vaak een N_()-constante, Engels): eerst
+                # vertalen.
+                _("Resolved: {title}", title=_(row.title)),
+                _("{value}\nProblem ID: {pid}", value=text or _("The problem is gone."), pid=pid),
+                RESOLVED_PRIORITY,
+                ("white_check_mark", "opgelost"),
+                click or row.click,
+                pid,
+            )
 
         found = await _with_state(key, decide, create=False)
-        if found is None:
-            return False
-        title, _priority, old_click = found
-        pid = problem_id(key)
-        msg = Message(
-            # De titel is bewaard zoals de beller ze gaf (vaak een N_()-constante, Engels): eerst vertalen.
-            _("Resolved: {title}", title=_(title)),
-            _("{value}\nProblem ID: {pid}", value=text or _("The problem is gone."), pid=pid),
-            RESOLVED_PRIORITY,
-            ("white_check_mark", "opgelost"),
-            click or old_click,
-            pid,
-        )
-        return await _deliver(settings, msg)
+        return False if found is None else await _deliver(settings, *found)
     except Exception as exc:  # noqa: BLE001
         log.warning("ntfy notification 'resolved' skipped: %s", type(exc).__name__)
         return False
@@ -611,31 +613,45 @@ def reset() -> None:
 # --- wachtrij (ntfy_outbox) ------------------------------------------------------------------
 
 
-async def _enqueue(msg: Message, error: str) -> None:
+async def _enqueue(db: AsyncSession, msg: Message, now: datetime) -> int | None:
+    """The message in the queue, within the transaction of the caller. None if the queue is full."""
     from sqlalchemy import func, select
+
+    from app.models import NtfyOutbox
+
+    waiting = await db.scalar(select(func.count()).select_from(NtfyOutbox))
+    if (waiting or 0) >= OUTBOX_MAX:
+        log.warning("ntfy queue full (%s): notification '%s' only sent once", waiting, msg.title[:80])
+        return None
+    row = NtfyOutbox(payload=msg.as_dict(), attempts=0, created_at=now, next_attempt_at=now + IN_FLIGHT)
+    db.add(row)
+    await db.flush()
+    return row.id
+
+
+async def _settle(queued: int | None, error: str | None = None) -> None:
+    """After the first attempt: out of the queue, or (``error``) try again later. Never raises: if this
+    fails, the message stays in the queue and may arrive twice."""
+    from sqlalchemy import delete, update
 
     from app.core.db import get_sessionmaker
     from app.models import NtfyOutbox
 
+    if queued is None:
+        return
+    stmt = (
+        delete(NtfyOutbox).where(NtfyOutbox.id == queued)
+        if error is None
+        else update(NtfyOutbox)
+        .where(NtfyOutbox.id == queued)
+        .values(attempts=1, last_error=error[:300], next_attempt_at=datetime.now(UTC) + RETRY_AFTER[0])
+    )
     try:
         async with get_sessionmaker()() as db:
-            waiting = await db.scalar(select(func.count()).select_from(NtfyOutbox))
-            if (waiting or 0) >= OUTBOX_MAX:
-                log.warning("ntfy queue full (%s): notification '%s' dropped", waiting, msg.title[:80])
-                return
-            now = datetime.now(UTC)
-            db.add(
-                NtfyOutbox(
-                    payload=msg.as_dict(),
-                    attempts=1,
-                    created_at=now,
-                    next_attempt_at=now + RETRY_AFTER[0],
-                    last_error=error[:300],
-                )
-            )
+            await db.execute(stmt)
             await db.commit()
     except Exception as exc:  # noqa: BLE001
-        log.warning("ntfy notification not queued: %s", type(exc).__name__)
+        log.warning("ntfy queue not updated: %s", type(exc).__name__)
 
 
 def _delayed(msg: Message, created_at: datetime, now: datetime) -> Message:
@@ -664,22 +680,26 @@ async def flush_outbox(settings: Settings, *, limit: int = 50) -> int:
     if t is None or not active(settings):
         return 0
     sent = 0
-    now = datetime.now(UTC)
+    last = 0
     async with get_sessionmaker()() as db:
-        rows = (
-            await db.scalars(
+        # One message per transaction: if the node stops, only the one it was sending can go twice.
+        for _unused in range(limit):
+            now = datetime.now(UTC)
+            row = await db.scalar(
                 select(NtfyOutbox)
-                .where(NtfyOutbox.next_attempt_at <= now)
+                .where(NtfyOutbox.next_attempt_at <= now, NtfyOutbox.id > last)
                 .order_by(NtfyOutbox.id)
-                .limit(limit)
+                .limit(1)
                 .with_for_update(skip_locked=True)
             )
-        ).all()
-        for row in rows:
+            if row is None:
+                break
+            last = row.id
             msg = Message.from_dict(row.payload)
             if now - row.created_at > GIVE_UP:
                 log.warning("ntfy notification '%s' given up after %s attempts", msg.title[:80], row.attempts)
                 await db.delete(row)
+                await db.commit()
                 continue
             try:
                 await send(settings, _delayed(msg, row.created_at, now), to=t)
@@ -687,23 +707,30 @@ async def flush_outbox(settings: Settings, *, limit: int = 50) -> int:
                 row.attempts += 1
                 row.last_error = exc.message[:300]
                 row.next_attempt_at = now + RETRY_AFTER[min(row.attempts - 1, len(RETRY_AFTER) - 1)]
+                await db.commit()
                 break
             await db.delete(row)
+            await db.commit()
             sent += 1
-        await db.commit()
+        await db.rollback()
     return sent
 
 
 async def outbox_status() -> dict[str, Any]:
     """Voor doctor en Integraties: hoeveel wachten er, sinds wanneer, laatste fout."""
-    from sqlalchemy import func, select
+    from sqlalchemy import func, or_, select
 
     from app.core.db import get_sessionmaker
     from app.models import NtfyOutbox
 
     async with get_sessionmaker()() as db:
         count, oldest = (
-            await db.execute(select(func.count(), func.min(NtfyOutbox.created_at)).select_from(NtfyOutbox))
+            await db.execute(
+                select(func.count(), func.min(NtfyOutbox.created_at)).where(
+                    # Not what is being sent right now for the first time.
+                    or_(NtfyOutbox.attempts > 0, NtfyOutbox.next_attempt_at <= func.now())
+                )
+            )
         ).one()
         last_error = await db.scalar(
             select(NtfyOutbox.last_error).order_by(NtfyOutbox.next_attempt_at.desc()).limit(1)

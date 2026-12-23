@@ -22,7 +22,7 @@ class VaultNote(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     user_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("vault_accounts.user_id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("vault_accounts.user_id", ondelete="CASCADE")
     )
     # EncString van {"v": 1, "title", "folder", "body", "pinned"}.
     content: Mapped[str] = mapped_column(Text)
@@ -57,7 +57,7 @@ class VaultNoteVersion(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=new_uuid)
     note_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("vault_notes.id", ondelete="CASCADE"), index=True
+        UUID(as_uuid=True), ForeignKey("vault_notes.id", ondelete="CASCADE")
     )
     revision: Mapped[int] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)
