@@ -420,7 +420,13 @@ Example alerts: `vaultx_migrations_ok == 0` (a node still runs old code),
 | `200`, `"migrations": "ok"` | database reachable and at this code's migration |
 | `200`, `"migrations": "ahead"` | the database is already newer (another node has been updated); this node still runs the old code, normal during a rolling update |
 | `503`, `"migrations": "behind"` | the code expects a newer migration; `expected` and `schema` show which |
-| `503`, `"database": "down"` | database unreachable |
+| `503`, `"writable": false` | the database answers but only allows reading: a replica, or a server that is no longer the primary |
+| `503`, `"database": "down"` | database unreachable, or no answer within 3 seconds |
+
+When the database server disappears without an answer (power, network), Vault-X gives up on a new connection
+after 5 seconds and on an existing one after 8. Other values can be set in the address, for example
+`VAULTX_DATABASE_URL=...?connect_timeout=10&tcp_user_timeout=20000`. With several addresses in the URL, add
+`target_session_attrs=read-write` so Vault-X only connects to the primary.
 
 After an update in ClusterForge a node may only rejoin the VIP once it returns `200`. `update.sh`
 already waits for this.

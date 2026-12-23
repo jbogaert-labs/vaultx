@@ -8,6 +8,7 @@
   "properties": {
     "status": {"enum": ["ok", "unavailable"]},
     "database": {"enum": ["up", "down"]},
+    "writable": {"type": "boolean", "description": "Enkel als de database wel antwoordt maar alleen leesbaar is (replica of oude primaire): false, met 503."},
     "migrations": {"enum": ["ok", "ahead", "behind", "none"], "description": "ahead = de database is al nieuwer (rollende update, andere node al bijgewerkt): nog 200."},
     "version": {"type": "string", "minLength": 1},
     "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$", "description": "Git-commit die deze node draait (VAULTX_COMMIT of de checkout); ontbreekt als onbekend. ClusterForge vergelijkt het begin met de commit uit *Versie van Vault-X*."},
