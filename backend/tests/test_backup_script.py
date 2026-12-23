@@ -90,14 +90,14 @@ def _database(tmp_path: Path, url: str, recovery: str = "f") -> tuple[int, str]:
 def test_backup_follows_the_database_of_vaultx(tmp_path):
     local = "postgresql+psycopg://vaultx:pw@127.0.0.1:5432/vaultx"
     assert _database(tmp_path, local) == (0, "runuser :@:/")
-    shared = "postgresql+psycopg://vaultx:p%40w%20d@192.168.1.161:5433/kluis?sslmode=require"
-    assert _database(tmp_path, shared) == (0, "pg_dump vaultx:p@w d@192.168.1.161:5433/kluis require")
+    shared = "postgresql+psycopg://vaultx:p%40w%20d@192.168.1.10:5433/kluis?sslmode=require"
+    assert _database(tmp_path, shared) == (0, "pg_dump vaultx:p@w d@192.168.1.10:5433/kluis require")
     several = "postgresql+psycopg://vaultx:pw@/vaultx?host=10.0.0.1:5432&host=10.0.0.2:5432"
     assert _database(tmp_path, several) == (0, "pg_dump vaultx:pw@10.0.0.1,10.0.0.2:5432,5432/vaultx")
 
 
 def test_no_backup_of_a_server_that_is_not_the_primary(tmp_path):
-    shared = "postgresql+psycopg://vaultx:pw@192.168.1.161/vaultx"
+    shared = "postgresql+psycopg://vaultx:pw@192.168.1.10/vaultx"
     code, calls = _database(tmp_path, shared, recovery="t")
     assert code != 0 and calls == ""
     assert not list((tmp_path / "backups").glob("*.dump"))
