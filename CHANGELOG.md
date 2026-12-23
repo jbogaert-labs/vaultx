@@ -3,6 +3,81 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which Vault-X itself reads for *What's new* and the update check.
 
+## [0.9.9] - 2026-12-23
+
+A reliability release: Vault-X keeps your work when the connection or the database has a bad moment, backups
+can be checked, and an administrator can give Vault-X its own look.
+
+### Added
+
+- **House style** for administrators: an accent colour, a background and a logo for everyone, also on the
+  login page. Accent colours are adjusted so links and borders keep a contrast of at least 4.5:1.
+- **Dark, light or system** per person, under your name in the menu. Without a choice nothing changes.
+- **Backup you can check**: *System status* shows when the last nightly backup succeeded and when it was
+  last verified; the result also goes to the audit log and ntfy. A skipped check no longer looks like a
+  success. The guide has an example of a nightly backup with Docker Compose.
+- `python -m app.cli vault-resync` makes the apps fetch their vault again after a database restore.
+- **Optional clean-up of old data, off by default**: `VAULTX_CLEANUP_DAYS` (ended sessions, signed-out
+  devices, old Sends, decided requests, old NPM changes, unfinished uploads) and
+  `VAULTX_VAULT_DELETED_VERSIONS_DAYS` (versions of permanently deleted items). Nothing is removed until
+  an administrator sets a period.
+
+### Changed
+
+- The nightly backup follows the database Vault-X uses, also after a failover, and refuses a server that
+  is not the primary.
+- An update on Debian makes its database backup right before the change, with Vault-X stopped, and keeps the
+  old web app until the new version is in place.
+- `/health/ready` only says ready when the database can write, and a database that stays silent gives an
+  error within seconds instead of hanging.
+- nginx: up to 330 seconds for API calls that wait for another system (such as a new certificate), room for
+  a large bookmarks bar or browser profile from Vault-X Invuller, and better compression of the web app.
+  The Debian and Docker configurations now follow the same rules.
+- Sign-in limits and backup rotation follow one rule on every node of a cluster.
+- Faster deletes and smaller indexes: one index added, fourteen redundant ones removed.
+
+### Fixed
+
+- **A bad connection no longer takes your page away**: the open page and the unlocked vault stay, and a page
+  that cannot load keeps the menu and offers *Try again*. Errors are explained in your language.
+- **Notes keep text that could not be saved** and keep trying, also after opening another note, locking or
+  reloading. A double click on *New* makes one note.
+- Moving many items to the trash, restoring or deleting them happens for all of them or for none, and no
+  longer holds up other sign-ins.
+- *Expiry* opens again in English. Temporary access always ends, also when a node stopped halfway or two
+  administrators decided at once.
+- Redirect URIs that are an app link or a regular expression stay as they are when an application is edited
+  in Authentik.
+- A change in Nginx Proxy Manager that cannot be checked afterwards is undone instead of reported as refused.
+- Live sync recovers when the database connection goes silent; notifications are not lost when a node stops.
+- A note or config saved while the vault key is being replaced is refused instead of becoming unreadable.
+- Attachments and files in Send share one storage limit. An interrupted nightly export runs again the same day.
+- The snapshot for HomeCloud-X also holds Links, recovery keys, linked Authentik accounts, archived items, the
+  browser profile and files saved as a link, and is read in one consistent view.
+- More contrast in dark mode, wide tables scroll inside their card, larger icon buttons, and the last Dutch
+  texts on English pages are translated.
+
+### Security
+
+- The server checks the sign-in before it reads a request larger than 1 MB.
+- House style images are checked on their first bytes; SVG is refused because it can contain script.
+- Failed sign-in counters are shared by all nodes of a cluster, so a limit cannot be avoided by switching node.
+- nginx no longer writes full sign-in and live-sync requests, query string included, to its error log.
+
+### Upgrading
+
+**Make a database backup first.** Four migrations, `0088` to `0091`, run by themselves. `0091` rewrites
+indexes and locks the crash report table for a moment; no row is removed. On Debian, `vaultx.service` now
+allows 30 minutes to start, so a long migration is not stopped halfway. No new Python packages, and no new
+required settings: the clean-up stays off on existing and new installations.
+
+The nginx configuration changed. Docker and Debian (`update.sh` renews the site) take it over by themselves.
+With your own nginx template, such as ClusterForge, take over the changes in `deploy/debian/nginx-vaultx.conf`:
+the new `location` for `/api/vaultx/(links/bar|profile)`, `proxy_read_timeout 330s` on the API, the error log
+lines and the gzip settings.
+
+Vault-X Invuller stays at 0.9.21 and Vault-X Sync for Obsidian at 0.2.6: no browser extension update is needed.
+
 ## [0.9.8] - 2026-12-22
 
 A shorter first start, better on a phone, and clearer guides. The name is now written Vault-X everywhere.
