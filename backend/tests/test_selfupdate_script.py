@@ -220,14 +220,14 @@ def test_without_a_dump_the_update_goes_back_and_vaultx_starts_again(setup):
 
 
 def test_refuses_downgrades_branches_and_unknown_tags(setup):
-    for tag, why in [("main", "Geen geldige release-tag"), ("v9.9.9", "bestaat niet")]:
+    for tag, why in [("main", "Not a valid release tag"), ("v9.9.9", "does not exist")]:
         proc, st = run(setup, tag)
         assert proc.returncode == 1
         assert st["state"] == "mislukt" and why in st["message"], st
         assert head(setup) == setup["v1"]
     assert run(setup, "v0.2.0")[1]["state"] == "gelukt"
     proc, st = run(setup, "v0.1.0")
-    assert st["state"] == "mislukt" and "niet nieuwer" in st["message"]
+    assert st["state"] == "mislukt" and "not newer" in st["message"]
     assert head(setup) == setup["v2"]
 
 

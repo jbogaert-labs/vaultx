@@ -1,6 +1,6 @@
 # /etc/systemd/system/vaultx-backup.timer — elke nacht een back-up, zie docs/backup.md
 [Unit]
-Description=Nachtelijke VaultX back-up
+Description=Nightly Vault-X backup
 
 [Timer]
 OnCalendar=*-*-* 03:15

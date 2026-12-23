@@ -1,6 +1,6 @@
 # /etc/systemd/system/vaultx-media-verify.service — zie docs/media-sync.md
 [Unit]
-Description=VaultX snapshot op media controleren (halen, openen, vergelijken)
+Description=Check the Vault-X snapshot on HomeCloud-X (fetch, open, compare)
 After=network-online.target postgresql.service
 Wants=network-online.target
 

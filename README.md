@@ -73,6 +73,7 @@ The installer offers HTTPS with a self-signed certificate; the Bitwarden apps an
 The script checks your system, offers to install Docker, creates a `.env` with random secrets and starts Vault-X.
 Running the same command again updates it; your `.env` is never overwritten.
 On Linux the script then asks for the first admin account and prints the URL to open. On Windows it prints the command to create it.
+On a domain name or a public server, sign in once on the local address first to set up the second step: see [First sign-in](https://docs.jbogaert.be/vaultx/install/#first-sign-in-on-a-domain-name-or-a-public-server).
 
 On a phone, use the official Bitwarden app. The web interface is built for a computer screen.
 

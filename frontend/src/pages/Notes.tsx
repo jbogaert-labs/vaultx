@@ -176,6 +176,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
   const [history, setHistory] = useState(false);
   const [menu, setMenu] = useState(false);
   const [obsidian, setObsidian] = useState(false);
+  const npmOn = usePluginOn("npm"); // the catalog belongs to this plugin
   const obsidianOn = usePluginOn("obsidian-sync");
   const dataviewOn = usePluginOn("dataview");
   const basesOn = usePluginOn("bases");
@@ -231,7 +232,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
     if (openedId) pushRecent(openedId);
   }, [openedId]);
 
-  const catalog = useQuery({ queryKey: ["catalog", "notes"], queryFn: () => api.get<Application[]>("/api/v1/catalog"), staleTime: 60_000 });
+  const catalog = useQuery({ queryKey: ["catalog", "notes"], queryFn: () => api.get<Application[]>("/api/v1/catalog"), staleTime: 60_000, enabled: npmOn });
   const apps: AppRef[] = useMemo(
     () => (catalog.data ?? []).map((a) => ({ name: a.name, url: a.url, href: `/catalog/${a.organization_id}/${a.id}` })),
     [catalog.data],

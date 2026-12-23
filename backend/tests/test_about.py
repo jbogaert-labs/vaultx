@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -330,3 +331,25 @@ async def test_update_that_died_does_not_block_the_next_one(admin, isolated):
     assert st["state"] == "mislukt" and "Frontend bouwen" in st["message"]
     about.request(get_settings(), "v99.0.0")  # does not refuse any more
     assert (isolated / "req" / "request").read_text() == "v99.0.0\n"
+
+
+def test_texts_of_the_update_helper_are_translated():
+    script = (Path(__file__).resolve().parents[2] / "deploy" / "debian" / "selfupdate.sh").read_text()
+    # Every step and message of the script is known here, so none of them stays English in Dutch.
+    calls = re.findall(
+        r'^\s*(?:.*(?:\|\||\{|;|&&) )?(?:log|fail|status \w+(?: "[^"]*")?) "((?:[^"$]|\$\w+|\$\([^)]*\))+)"',
+        script,
+        re.M,
+    )
+    assert len(calls) >= 20
+    for text in calls:
+        filled = re.sub(r"\$\([^)]*\)|\$\w+", "x", text.replace("$note", "Nothing was changed."))
+        if filled in ("x", "x x") or "is set but" in filled:
+            continue
+        assert any(p.fullmatch(filled) for p, _t in about._helper_patterns()), filled
+    # The tests run with Dutch as the default language.
+    cut_off = "The update to v1.2.3 was cut off at: Python packages. Nothing was changed."
+    assert about.helper_text(cut_off) == (
+        "De update naar v1.2.3 is afgebroken bij: Python-pakketten. Er is niets veranderd."
+    )
+    assert about.helper_text("iets anders") == "iets anders"

@@ -168,6 +168,10 @@ cd /opt/vaultx/backend && /opt/vaultx/venv/bin/python -m app.cli create-user --u
 Without this step there is no account to sign in with (unless you use Authentik), no nightly backup
 and no one-click update.
 
+Sign in the first time on `https://<IP>` of the container and set up the second step there. On the
+domain name a password without a second step is refused; see
+[First sign-in](install.md#first-sign-in-on-a-domain-name-or-a-public-server).
+
 ## Updating
 
 After running `update.sh` once, it also works with one click: Admin > **About & updates** >
