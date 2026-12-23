@@ -7,7 +7,7 @@ import sys
 from collections.abc import Callable
 
 
-def run(main: Callable[[], object]) -> None:
+def run_script(main: Callable[[], object]) -> None:
     """Run ``main``; a failure ends the script the normal way, with its traceback.
 
     After the last step a C extension sometimes crashes while the interpreter shuts down (exit code
