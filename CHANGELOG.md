@@ -280,6 +280,7 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #568 | **Large uploads check the sign-in first**. The server looks at the sign-in before it reads a request above 1 MB | - | nothing |
 | #564 | **Sign-in limits and backup rotation** follow one rule on every node of a cluster and for every kind of backup file. Your settings stay as they are | 0090 | nothing |
 | #563 | **Smaller fixes and English texts**. Several items move to the trash, come back or are deleted all together or not at all. Attachments and files in Send share one limit, also when you share an item. *About & updates* shows the last check on every node, a container that stops leaves the list of nodes, and a nightly export that was interrupted runs again the same day. The browser extension also counts what it fills from a shared vault. Texts that stayed Dutch on English pages (tokens, bookmarks, *Manage NPM*, publishing an app, SSO, backup check) are translated | 0089 | nothing |
 | #562 | **House style, and dark or light per person**. *House style* (administrators) sets an accent colour, a background and a logo for everyone, also on the login page. Links and borders in the accent colour keep a contrast of at least 4.5:1 in dark and in light; the background can be switched off without losing the image. PNG, JPEG or WebP; SVG is refused. Under your name in the menu you pick dark, light or follow the system. Without a choice everything looks as before | 0088 | nothing |
