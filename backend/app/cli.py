@@ -840,7 +840,7 @@ async def media_command(args) -> int:  # type: ignore[no-untyped-def]
         ) or getpass.getpass(_("Passphrase of the snapshot: "))
         if args.command == "media-push":
             if args.no_upload:
-                payload = await media_sync.build_payload(db, settings)
+                payload = await media_sync.read_payload(settings)
                 blob, header = media_sync.seal(payload, passphrase)
             else:
                 result = await media_sync.push(db, settings, actor)
@@ -848,7 +848,7 @@ async def media_command(args) -> int:  # type: ignore[no-untyped-def]
                 blob = None
             if args.out:
                 if blob is None:
-                    blob, header = media_sync.seal(await media_sync.build_payload(db, settings), passphrase)
+                    blob, header = media_sync.seal(await media_sync.read_payload(settings), passphrase)
                 await asyncio.to_thread(Path(args.out).write_bytes, blob)
                 print(_("Saved: {out} ({value} bytes)", out=args.out, value=len(blob)))
             return 0

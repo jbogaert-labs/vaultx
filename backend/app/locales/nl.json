@@ -1577,6 +1577,7 @@
   "The shared vault is already on.": "De gedeelde kluis staat al aan.",
   "The sign-in at Authentik didn't come back in the same browser. Try again.": "De aanmelding bij Authentik kwam niet terug in dezelfde browser. Probeer opnieuw.",
   "The size of the file doesn't match what was announced": "De grootte van het bestand komt niet overeen met wat aangekondigd was",
+  "The snapshot is not complete and can not be restored: rows point to something that is missing ({value}). Send a new snapshot to HomeCloud-X.": "De snapshot is niet volledig en kan niet teruggezet worden: rijen verwijzen naar iets dat ontbreekt ({value}). Stuur een nieuwe snapshot naar HomeCloud-X.",
   "The snapshot on HomeCloud-X could not be opened or checked: {last_verify_error}": "De snapshot op HomeCloud-X kon niet geopend of gecontroleerd worden: {last_verify_error}",
   "The snapshot to HomeCloud-X is {mb} MB, bigger than the configured limit. Look for large attachments.": "De snapshot naar HomeCloud-X is {mb} MB, groter dan de ingestelde grens. Kijk naar grote bijlagen.",
   "The stored NPM password can't be decrypted (was VAULTX_SECRET_KEY changed?). Fill in the password again.": "Het opgeslagen NPM-wachtwoord kan niet ontsleuteld worden (is VAULTX_SECRET_KEY gewijzigd?). Vul het wachtwoord opnieuw in.",
