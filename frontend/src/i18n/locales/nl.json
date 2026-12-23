@@ -110,7 +110,7 @@
     },
     "how": {
       "extern": "Deze installatie wordt bijgewerkt door je eigen uitrol (VAULTX_MANAGED_BY). Werk ze daar bij.",
-      "docker": "Bijwerken met een nieuwe image: zet de versie in docker-compose.yml en doe docker compose pull && docker compose up -d. De migraties lopen bij het starten.",
+      "docker": "Voer de installatieopdracht opnieuw uit: ze haalt de nieuwste images en houdt je instellingen. Of in de installatiemap: docker compose pull && docker compose up -d. Staat er in .env een release bij VAULTX_VERSION, pas die dan eerst aan. De migraties lopen bij het starten.",
       "cluster": "Met meer dan één node werkt Vault-X zichzelf niet bij: werk node per node bij met je eigen uitrol, of gebruik ClusterForge.",
       "niet-ingericht": "Draai één keer als root: /opt/vaultx/deploy/debian/update.sh. Dat zet de zelfupdate-helper klaar; daarna is bijwerken één klik op deze pagina.",
       "zelfupdate": "Eén klik: eerst een back-up (database + config), dan de update, en automatisch terug naar deze versie als Vault-X niet gezond opkomt."
@@ -273,7 +273,7 @@
     "withAuthentik": "Inloggen met Authentik",
     "withoutAuthentik": "Inloggen zonder Authentik",
     "orWithout": "of zonder Authentik",
-    "mfaOutside": "Van buitenaf vraagt Vault-X na je wachtwoord altijd een tweede stap (authenticator-app of beveiligingssleutel).",
+    "mfaOutside": "Van buitenaf vraagt Vault-X na je wachtwoord altijd een tweede stap (authenticator-app of beveiligingssleutel). Een nieuw account zonder tweede stap? Log één keer in op het thuisnetwerk (het lokale IP-adres, of via een SSH-tunnel) en stel ze daar in.",
     "how": "Waarmee inloggen",
     "vaultxAccount": "Vault-X-account",
     "usernameAuthentik": "Gebruikersnaam in Authentik",
@@ -1644,7 +1644,7 @@
       "newOrganization": "Nieuwe organisatie",
       "noOrganizationsYetCreateOne": "Nog geen organisaties. Maak er een aan.",
       "organizations": "Organisaties",
-      "tenantsWithinVaultxTeamsAnd": "Tenants binnen Vault-X. Teams, en later kluizen en applicaties, hangen onder een organisatie.",
+      "tenantsWithinVaultxTeamsAnd": "Groepen mensen binnen Vault-X, zoals een gezin of een bedrijf. Teams, gedeelde kluizen en apps horen bij een organisatie.",
       "youArenTAMember": "Je bent nog geen lid van een organisatie."
     },
     "pageToc": {

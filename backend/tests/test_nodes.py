@@ -184,3 +184,18 @@ async def test_dashboard_and_nodes_page_show_a_clock_that_is_off(admin):
     out = (await admin.get("/api/v1/system/nodes")).json()
     assert out["clock_warn_ms"] == nodes.CLOCK_WARN_MS
     assert {n["name"]: n["clock_offset_ms"] for n in out["nodes"]} == {"vaultx-1": 300, "vaultx-2": -31_000}
+
+
+async def test_a_replaced_container_no_longer_counts():
+    old, own, live, server = "68f998d84792", "bc211a02d68d", "0a1b2c3d4e5f", "vaultx-1"
+    await _beat(old, A)
+    await _beat(live, B)
+    await _beat(server, A)
+    async with get_sessionmaker()() as db:
+        # A server that is behind is a real problem: only containers are forgotten.
+        await nodes.forget_replaced_containers(db, server, B)
+        assert await db.scalar(select(VaultxNode.name).where(VaultxNode.name == old)) == old
+        await nodes.forget_replaced_containers(db, own, B)
+        await db.commit()
+        names = (await db.scalars(select(VaultxNode.name).order_by(VaultxNode.name))).all()
+    assert names == [live, server]

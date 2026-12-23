@@ -29,7 +29,7 @@ finish() {
   if [ -x "$APP_DIR/venv/bin/python" ]; then
     (cd "$APP_DIR/backend" && timeout 60 "$APP_DIR/venv/bin/python" -m app.cli backup-report backup "$result" \
       --env-file "$ENV_FILE" --file "$(basename "${out:-}")") >/dev/null 2>&1 ||
-      echo "LET OP: could not tell Vault-X that this backup is: $result" >&2
+      echo "NOTE: could not tell Vault-X that this backup is: $result" >&2
   fi
   exit "$code"
 }
@@ -38,7 +38,7 @@ trap 'exit 143' TERM INT
 
 age_args=()
 if [ -n "$RECIPIENTS" ]; then
-  command -v age >/dev/null || { echo "FOUT: VAULTX_BACKUP_AGE_RECIPIENTS is gezet maar 'age' ontbreekt (apt install age)." >&2; exit 1; }
+  command -v age >/dev/null || { echo "ERROR: VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)." >&2; exit 1; }
   if [ -f "$RECIPIENTS" ]; then age_args=(-R "$RECIPIENTS"); else age_args=(-r "$RECIPIENTS"); fi
 fi
 
@@ -53,7 +53,7 @@ dump() {
     while IFS= read -r line; do export "${line?}"; done <<<"$db_env"
     # A standby can be behind, and a server that is no longer the primary stands still.
     if [ "$(psql -XAtc 'SELECT pg_is_in_recovery()')" != f ]; then
-      echo "FOUT: $PGHOST is not the primary database server (or does not answer); no backup made." >&2
+      echo "ERROR: $PGHOST is not the primary database server (or does not answer); no backup made." >&2
       exit 1
     fi
     pg_dump -Fc
@@ -74,7 +74,7 @@ else
   mv "$BACKUP_DIR/vaultx-$STAMP.dump.part" "$BACKUP_DIR/vaultx-$STAMP.dump"
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
   out="$BACKUP_DIR/vaultx-$STAMP.dump"
-  echo "LET OP: back-up onversleuteld (dump en geheime sleutel samen). Zet VAULTX_BACKUP_AGE_RECIPIENTS, zie docs/backup.md." >&2
+  echo "NOTE: the backup is not encrypted (dump and secret key together). Set VAULTX_BACKUP_AGE_RECIPIENTS, see docs/backup.md." >&2
 fi
 # Bewaar de nieuwste KEEP back-ups, over alle soorten samen: na het aan- of uitzetten van versleuteling
 # verdwijnen de oude bestanden zo ook. De namen bevatten de tijd, dus sorteren op naam volstaat.
@@ -84,4 +84,4 @@ mapfile -t old < <(printf '%s\n' "${files[@]}" | sed -E 's/\.(dump|env)(\.age)?$
 for base in "${old[@]}"; do
   rm -f -- "$base.dump" "$base.env" "$base.dump.age" "$base.env.age"
 done
-echo "back-up klaar: $out"
+echo "backup done: $out"

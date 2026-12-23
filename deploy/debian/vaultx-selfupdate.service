@@ -1,7 +1,7 @@
 # /etc/systemd/system/vaultx-selfupdate.service — zie docs/over-updates.md
 # Back-up, update naar de gevraagde release-tag, healthcheck en automatisch terug als het misgaat.
 [Unit]
-Description=VaultX zelfupdate (back-up, update, healthcheck, rollback)
+Description=Vault-X self-update (backup, update, health check, rollback)
 After=network-online.target postgresql.service
 
 [Service]

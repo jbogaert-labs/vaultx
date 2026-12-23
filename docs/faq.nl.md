@@ -12,6 +12,11 @@ Vault-X-adres (*self-hosted*).
 Nee. Kluisitems worden in de app versleuteld en ontsleuteld met een sleutel uit je master password.
 Zie `docs/wat-ziet-de-server.md` voor wat de server precies bewaart.
 
+**Mijn nieuwe wachtwoord wordt geweigerd op de domeinnaam.**
+Van buiten je thuisnetwerk vraagt Vault-X altijd een tweede stap, en een nieuw account heeft die nog
+niet. Log één keer in op het lokale adres en stel ze in: zie
+[Eerste keer inloggen](install.nl.md#eerste-keer-inloggen-op-een-domeinnaam-of-een-publieke-server).
+
 **Wat kan ik met passkeys en beveiligingssleutels?**
 Vier dingen, elk apart ingesteld: een tweede stap na je Vault-X-wachtwoord, een tweede stap voor je
 kluis (webkluis en Bitwarden-extensie), de webkluis ontgrendelen zonder master password (plugin

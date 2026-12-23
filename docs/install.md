@@ -159,6 +159,25 @@ The Bitwarden apps, passkeys and the web vault need HTTPS. There are two ways:
   (Nginx Proxy Manager: tab SSL, *HSTS Enabled*). Vault-X itself sends the other security headers
   and serves `/.well-known/security.txt`.
 
+## First sign-in on a domain name or a public server
+
+On your home network (a private IP address, `localhost`, or a name ending in `.lan` or `.local`) the
+password alone is enough the first time. On a domain name or a public IP address Vault-X always asks
+for a second step after the password. A new account has none yet, so there the first sign-in says
+*Username or password is incorrect*, also with the right password. Set the second step up first:
+
+1. Sign in once on the local IP address, for example `https://192.168.1.10:8443`. On a rented server
+   (VPS), open an SSH tunnel on your own computer and go to `https://localhost:8443`:
+
+    ```bash
+    ssh -L 8443:localhost:8443 <user>@<server>
+    ```
+
+    Without HTTPS from the installer use port 8080 and `http://localhost:8080`; on Debian without
+    Docker `ssh -L 8443:localhost:443 <user>@<server>`.
+2. Choose **Set up now** in the yellow bar and add an authenticator app.
+3. From then on the domain name works too, with your password and the code.
+
 ## Docker Compose by hand
 
 Download [`compose.yaml`](https://github.com/jbogaert-labs/vaultx/blob/main/compose.yaml) into a

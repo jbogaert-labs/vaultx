@@ -27,21 +27,21 @@ main() {
   STAMP=$(date +%Y%m%d-%H%M%S)
 
   log() { printf '\n==> %s\n' "$*"; }
-  die() { printf 'FOUT: %s\n' "$*" >&2; exit 1; }
+  die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-  [ "$(id -u)" -eq 0 ] || die "start als root (sudo)"
+  [ "$(id -u)" -eq 0 ] || die "run this as root (sudo)"
   cd "$APP_DIR"
-  [ -z "$(git status --porcelain --untracked-files=no)" ] || die "lokale wijzigingen in $APP_DIR; eerst opruimen (git status)"
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || die "local changes in $APP_DIR; clean up first (git status)"
 
   node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
   if [ "$node_major" -lt 22 ]; then
-    echo "LET OP: Node $(node -v 2>/dev/null || echo '?') gevonden; de frontend vraagt Node 22 of nieuwer (zie docs/debian-ct.md)."
+    echo "NOTE: found Node $(node -v 2>/dev/null || echo '?'); the web interface needs Node 22 or newer (see docs/debian-ct.md)."
   fi
 
   OLD_BRANCH=$(git symbolic-ref -q --short HEAD || true)
   OLD_SHA=$(git rev-parse HEAD)
   if [ -z "$REF" ] && [ -z "$OLD_BRANCH" ]; then
-    die "$APP_DIR staat niet op een branch (losse commit); geef de branch mee, bv.: $0 main"
+    die "$APP_DIR is not on a branch (a single commit); name the branch, e.g.: $0 main"
   fi
 
   # With VAULTX_BACKUP_AGE_RECIPIENTS (as in backup.sh) the backup of this update ends up encrypted
@@ -67,56 +67,56 @@ main() {
     done
   }
   [ -z "$AGE_RCP" ] || command -v age >/dev/null || die "VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)."
-  log "Kopie van de config naar $BACKUP_DIR"
+  log "Copying the config to $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
-  echo "code was: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
+  echo "the code was: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
 
   # Vanaf hier: bij een fout de vorige code en pakketten terug, en VaultX weer aan als het al gestopt was.
   # shellcheck disable=SC2317,SC2329  # via trap ERR
   rollback() {
     trap - ERR
-    printf '\nFOUT bij het updaten: de vorige versie (%s) wordt teruggezet.\n' "$(git rev-parse --short "$OLD_SHA")" >&2
+    printf '\nERROR while updating: going back to the previous version (%s).\n' "$(git rev-parse --short "$OLD_SHA")" >&2
     if [ -n "$OLD_BRANCH" ]; then git checkout -q -B "$OLD_BRANCH" "$OLD_SHA"; else git checkout -q "$OLD_SHA"; fi
     "$APP_DIR/venv/bin/pip" install --quiet -r backend/requirements.txt || true
     rm -rf frontend/dist.new
     if [ -d frontend/dist.old ]; then rm -rf frontend/dist && mv frontend/dist.old frontend/dist; fi
     rm -f "$BACKUP_DIR/vaultx-$STAMP.dump.part"
     [ -z "${STOPPED:-}" ] || systemctl start vaultx || true
-    printf 'Teruggezet. VaultX draait verder op de vorige versie; zie de fout hierboven.\n' >&2
+    printf 'Rolled back. Vault-X keeps running on the previous version; see the error above.\n' >&2
     exit 1
   }
   rm -rf frontend/dist.old
   trap rollback ERR
 
-  log "Code ophalen"
+  log "Fetching the code"
   git fetch --prune origin
   if [ -n "$REF" ]; then
     git checkout -B "$REF" "origin/$REF"
   else
     git pull --ff-only
   fi
-  echo "code is nu: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
+  echo "the code is now: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
   # Optional, like the self-update: only run code whose commit carries a valid signature. An ssh
   # allowed_signers file (VAULTX_UPDATE_ALLOWED_SIGNERS) or GPG keys in root's keyring
   # (VAULTX_UPDATE_GPG_VERIFY=1). Without a valid signature the previous code comes back.
   if [ -n "${VAULTX_UPDATE_ALLOWED_SIGNERS:-}" ]; then
     git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$VAULTX_UPDATE_ALLOWED_SIGNERS" verify-commit HEAD ||
-      { echo "FOUT: the signature of $(git rev-parse --short HEAD) is missing or not allowed" >&2; false; }
+      { echo "ERROR: the signature of $(git rev-parse --short HEAD) is missing or not allowed" >&2; false; }
   elif [ "${VAULTX_UPDATE_GPG_VERIFY:-0}" = 1 ]; then
     git verify-commit HEAD ||
-      { echo "FOUT: the GPG signature of $(git rev-parse --short HEAD) is missing or wrong" >&2; false; }
+      { echo "ERROR: the GPG signature of $(git rev-parse --short HEAD) is missing or wrong" >&2; false; }
   fi
 
-  log "Python-afhankelijkheden"
+  log "Python packages"
   "$APP_DIR/venv/bin/pip" install --quiet -r backend/requirements.txt
 
-  log "Frontend bouwen"
+  log "Building the web interface"
   # In een aparte map en daarna omwisselen: nginx serveert de oude UI tot de nieuwe klaar is.
   rm -rf frontend/dist.new
   (cd frontend && npm ci --no-audit --no-fund --ignore-scripts && npm run build -- --outDir dist.new --emptyOutDir)
 
-  log "VaultX stoppen en back-up van de database naar $BACKUP_DIR"
+  log "Stopping Vault-X and backing up the database to $BACKUP_DIR"
   # After the slow steps and with the service stopped: nothing that was saved meanwhile is missing.
   STOPPED=1
   systemctl stop vaultx
@@ -128,12 +128,12 @@ main() {
   if [ -d frontend/dist ]; then mv frontend/dist frontend/dist.old; fi
   mv frontend/dist.new frontend/dist
 
-  log "systemd-unit en nginx-config"
+  log "systemd unit and nginx config"
   replace() { # replace <nieuw> <doel>: kopieert enkel als het verschilt, bewaart het oude als .bak-<tijd>
     if ! cmp -s "$1" "$2"; then
-      [ -e "$2" ] && cp -a "$2" "$2.bak-$STAMP" && echo "oud bewaard: $2.bak-$STAMP"
+      [ -e "$2" ] && cp -a "$2" "$2.bak-$STAMP" && echo "kept the old one: $2.bak-$STAMP"
       install -m 644 "$1" "$2"
-      echo "vernieuwd: $2"
+      echo "renewed: $2"
     fi
   }
   replace deploy/debian/vaultx.service "$UNIT"
@@ -155,7 +155,7 @@ main() {
   # aanpassing (enkel het IP van NPM) een update overleeft. Enkel aangemaakt als het ontbreekt.
   if [ ! -e /etc/vaultx/nginx-realip.conf ]; then
     install -m 644 deploy/debian/nginx-realip.conf /etc/vaultx/nginx-realip.conf
-    echo "aangemaakt: /etc/vaultx/nginx-realip.conf (zet hier het IP van je NPM-host)"
+    echo "created: /etc/vaultx/nginx-realip.conf (put the IP address of your NPM host here)"
   fi
   tls_snippet=/etc/vaultx/tls/nginx-tls.conf
   [ -e "$tls_snippet" ] && cp -a "$tls_snippet" "$tls_snippet.bak-$STAMP"
@@ -164,7 +164,7 @@ main() {
   if ! nginx -t; then
     [ -e "$NGINX_SITE.bak-$STAMP" ] && cp -a "$NGINX_SITE.bak-$STAMP" "$NGINX_SITE"
     [ -e "$tls_snippet.bak-$STAMP" ] && cp -a "$tls_snippet.bak-$STAMP" "$tls_snippet"
-    echo "nieuwe nginx-config geweigerd; de vorige staat terug" >&2
+    echo "nginx refused the new config; the previous one is back" >&2
     false
   fi
   rm -f "$tls_snippet.bak-$STAMP"
@@ -172,12 +172,12 @@ main() {
   trap - ERR
   rm -rf frontend/dist.old
 
-  log "Herstarten (migraties lopen bij het starten)"
+  log "Restarting (migrations run at start-up)"
   systemctl restart vaultx
   for _ in $(seq 1 30); do
     if curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1; then
       seal_backup "$BACKUP_DIR/vaultx-$STAMP.dump" "$BACKUP_DIR/vaultx-$STAMP.env"
-      log "Klaar: VaultX draait op $(git rev-parse --short HEAD)"
+      log "Done: Vault-X runs on $(git rev-parse --short HEAD)"
       exit 0
     fi
     sleep 2
@@ -185,10 +185,10 @@ main() {
   journalctl -u vaultx -n 60 --no-pager || true
   cat >&2 <<MSG
 
-  VaultX komt niet op. Terugzetten (zie docs/backup.md):
+  Vault-X does not come up. To go back (see docs/backup.md):
     systemctl stop vaultx
-    cd $APP_DIR && git checkout <vorige branch of commit hierboven>
-    runuser -u postgres -- pg_dump -Fc $DB_NAME > $BACKUP_DIR/vaultx-$STAMP-na.dump   # de stand van nu
+    cd $APP_DIR && git checkout <the previous branch or commit above>
+    runuser -u postgres -- pg_dump -Fc $DB_NAME > $BACKUP_DIR/vaultx-$STAMP-na.dump   # how it is now
     runuser -u postgres -- dropdb --force $DB_NAME
     runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 $DB_NAME
     runuser -u postgres -- pg_restore -d $DB_NAME $BACKUP_DIR/vaultx-$STAMP.dump

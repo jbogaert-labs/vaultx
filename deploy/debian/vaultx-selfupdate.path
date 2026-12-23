@@ -2,7 +2,7 @@
 # Start de zelfupdate-helper (root) zodra VaultX een verzoek schrijft (Beheer > Over & updates).
 # VaultX zelf schrijft enkel de release-tag; de helper controleert ze en doet de rest.
 [Unit]
-Description=VaultX zelfupdate: wacht op een verzoek
+Description=Vault-X self-update: waits for a request
 
 [Path]
 PathExists=/var/lib/vaultx/selfupdate/request

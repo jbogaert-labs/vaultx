@@ -141,7 +141,9 @@ function stored(): string | null {
   }
 }
 
-setCurrent(stored() ?? SOURCE);
+// Without a choice: the language of the browser, as setLocale() decides later. Otherwise the first
+// requests ask the server for English texts and a Dutch page shows them (the dashboard warnings).
+setCurrent(stored() ?? browserLocale() ?? SOURCE);
 
 let wanted = locale();
 

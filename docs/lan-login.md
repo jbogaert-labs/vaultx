@@ -11,8 +11,9 @@ Authentik or the LDAP cluster is down, and also from outside (remotely, 4G).
   LAN IP) or after an error (e.g. *Authentik cannot be reached right now*) the form is open at once.
 - **From outside** (a domain name like `https://vaultx.example.com`, through NPM):
   - **Second step required**: after your password always a code from your authenticator app or your
-    security key (or the recovery code). Without a second step Vault-X refuses, with an explanation of
-    how to set one up (at home, or after a login through Authentik, on your account page).
+    security key (or the recovery code). Without a second step Vault-X refuses with the same
+    general answer as for a wrong password; the login page says how to set one up (at home, through an SSH
+    tunnel, or after a login through Authentik, on your account page).
   - **Limit per IP**: after 10 failed logins from one IP within 15 minutes, no attempts for a while
     (`VAULTX_EXTERNAL_LOGIN_MAX_FAILED_PER_IP`, `VAULTX_EXTERNAL_LOGIN_WINDOW_MINUTES`), on top of the
     lock per account (5 failures, 15 minutes).

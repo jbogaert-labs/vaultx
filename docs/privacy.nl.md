@@ -9,7 +9,10 @@ Vault-X maakt enkel verbinding met diensten die je zelf gebruikt of aanzet. Alle
 |------------|---------|-----------------|-----|
 | GitHub (releases) | Enkel als een beheerder op *Op updates controleren* klikt bij *Over & updates* | Een gewone vraag naar de lijst met releases; geen versie, gebruiker of token | Niet klikken; of plugin `over-updates` uit |
 | Have I Been Pwned | Wachtwoordgezondheid en nieuwe wachtwoorden in de webkluis | De eerste 5 tekens van de SHA-1-hash (k-anonimiteit); nooit een wachtwoord | *Instellingen > Integraties > Have I Been Pwned* |
-| Pictogrammen van websites | Als een kluisitem een pictogram toont | Een vraag aan die website (vanaf de server, niet vanuit je browser) | `VAULTX_VAULT_ICONS=false` |
+| Pictogrammen van websites | Als een kluisitem of een link in *Links* een pictogram toont | Een vraag aan die website (vanaf de server, niet vanuit je browser) | `VAULTX_VAULT_ICONS=false` |
+| Pagina's, feeds en controle in *Links* | Enkel met de plugins `links-archief`, `links-rss` of `links-controle` aan (standaard uit) | Een vraag aan die websites, vanaf de server | Plugin uit |
+| 2FA Directory | Enkel met de plugin `tweestap-mogelijk` aan (standaard uit) | Een vraag naar de hele lijst; niet welke sites je gebruikt | Plugin uit |
+| GitHub (versies) | Enkel met de plugin `updates` aan (standaard uit), als een beheerder *Systeemstatus* opent | Een gewone vraag naar de nieuwste versie van Vault-X, Authentik en Nginx Proxy Manager | Plugin uit |
 | Je eigen diensten | Authentik, Nginx Proxy Manager, ntfy, HomeCloud-X, de pushrelay van Bitwarden | Enkel als je ze instelt | Leeg laten / plugin uit |
 
 Meldingen bevatten nooit geheimen, wachtwoorden of kluisinhoud.

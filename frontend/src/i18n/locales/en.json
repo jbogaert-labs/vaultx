@@ -110,7 +110,7 @@
     },
     "how": {
       "extern": "This installation is updated by your own deployment (VAULTX_MANAGED_BY). Update it there.",
-      "docker": "Update with a new image: set the version in docker-compose.yml, then run docker compose pull && docker compose up -d. Migrations run at start-up.",
+      "docker": "Run the install command again: it fetches the newest images and keeps your settings. Or in the install directory: docker compose pull && docker compose up -d. If VAULTX_VERSION in .env names a release, change it first. Migrations run at start-up.",
       "cluster": "With more than one node Vault-X does not update itself: update node by node with your own deployment, or use ClusterForge.",
       "niet-ingericht": "Run once as root: /opt/vaultx/deploy/debian/update.sh. That sets up the self-update helper; after that, updating is one click on this page.",
       "zelfupdate": "One click: first a backup (database + config), then the update, and automatically back to this version if Vault-X does not come up healthy."
@@ -273,7 +273,7 @@
     "withAuthentik": "Log in with Authentik",
     "withoutAuthentik": "Log in without Authentik",
     "orWithout": "or without Authentik",
-    "mfaOutside": "From outside, Vault-X always asks for a second step after your password (authenticator app or security key).",
+    "mfaOutside": "From outside, Vault-X always asks for a second step after your password (authenticator app or security key). New account without a second step? Sign in once on the home network (the local IP address, or through an SSH tunnel) and set it up there.",
     "how": "Log in with",
     "vaultxAccount": "Vault-X account",
     "usernameAuthentik": "Username in Authentik",
@@ -1644,7 +1644,7 @@
       "newOrganization": "New organization",
       "noOrganizationsYetCreateOne": "No organizations yet. Create one.",
       "organizations": "Organizations",
-      "tenantsWithinVaultxTeamsAnd": "Tenants within Vault-X. Teams, and later vaults and applications, hang under an organization.",
+      "tenantsWithinVaultxTeamsAnd": "Groups of people within Vault-X, such as a family or a company. Teams, shared vaults and apps belong to an organization.",
       "youArenTAMember": "You aren't a member of an organization yet."
     },
     "pageToc": {

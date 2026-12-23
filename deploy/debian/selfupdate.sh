@@ -36,12 +36,12 @@ main() {
   STAMP=$(date +%Y%m%d-%H%M%S)
   STARTED=$(date -Is)
 
-  [ "$(id -u)" -eq 0 ] || { echo "start als root" >&2; exit 1; }
+  [ "$(id -u)" -eq 0 ] || { echo "run this as root" >&2; exit 1; }
   install -d -m 755 "$STATE_DIR"
   LOG=$STATE_DIR/update.log
 
   exec 9>"$STATE_DIR/lock"
-  flock -n 9 || { echo "er loopt al een update" >&2; exit 0; }
+  flock -n 9 || { echo "an update is already running" >&2; exit 0; }
 
   TAG=${1:-}
   if [ -z "$TAG" ]; then
@@ -110,8 +110,8 @@ PYEOF
   }
   log() { printf '\n==> %s\n' "$*"; status bezig "$*"; }
   fail() { # fout vóór er iets veranderd is
-    printf 'FOUT: %s\n' "$1" >&2
-    status mislukt "$1" "$1 Er is niets veranderd."
+    printf 'ERROR: %s\n' "$1" >&2
+    status mislukt "$1" "$1 Nothing was changed."
     exit 1
   }
   # Nooit "bezig" achterlaten: dan weigert VaultX elke volgende update.
@@ -120,9 +120,9 @@ PYEOF
     local code=$?
     trap - EXIT
     if [ "$LAST_STATE" = bezig ]; then
-      local note="Er is niets veranderd."
-      [ "$RESTARTED" = 0 ] || note="Kijk of VaultX draait en bekijk het logboek."
-      status mislukt "$LAST_STEP" "De update naar $TAG is afgebroken bij: $LAST_STEP. $note"
+      local note="Nothing was changed."
+      [ "$RESTARTED" = 0 ] || note="Check whether Vault-X runs and look at the log."
+      status mislukt "$LAST_STEP" "The update to $TAG was cut off at: $LAST_STEP. $note"
     fi
     exit "$code"
   }
@@ -149,31 +149,31 @@ PYEOF
     return 1
   }
 
-  status bezig "controleren"
-  [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "Geen geldige release-tag: '$TAG'."
+  status bezig "checking"
+  [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "Not a valid release tag: '$TAG'."
   cd "$APP_DIR"
-  [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "Lokale wijzigingen in $APP_DIR (git status)."
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "Local changes in $APP_DIR (git status)."
   OLD_SHA=$(git rev-parse HEAD)
   OLD_BRANCH=$(git symbolic-ref -q --short HEAD || true)
 
-  log "Releases ophalen van $(git remote get-url origin 2>/dev/null || echo origin)"
-  git fetch --prune --tags origin || fail "git fetch mislukt."
-  NEW_SHA=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") || fail "Tag $TAG bestaat niet op de origin."
+  log "Fetching releases from $(git remote get-url origin 2>/dev/null || echo origin)"
+  git fetch --prune --tags origin || fail "git fetch failed."
+  NEW_SHA=$(git rev-parse -q --verify "refs/tags/$TAG^{commit}") || fail "Tag $TAG does not exist on the origin."
   # Optioneel (VX-14): enkel tags met een geldige handtekening van een toegelaten sleutel. Een
   # bestand in het formaat van ssh allowed_signers (zie docs/over-updates.md); GPG-tags kunnen met
   # VAULTX_UPDATE_GPG_VERIFY=1 en de sleutels in de keyring van root.
   if [ -n "${VAULTX_UPDATE_ALLOWED_SIGNERS:-}" ]; then
     git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$VAULTX_UPDATE_ALLOWED_SIGNERS" verify-tag "$TAG" ||
-      fail "De handtekening van $TAG klopt niet of ontbreekt (VAULTX_UPDATE_ALLOWED_SIGNERS)."
+      fail "The signature of $TAG is wrong or missing (VAULTX_UPDATE_ALLOWED_SIGNERS)."
   elif [ "${VAULTX_UPDATE_GPG_VERIFY:-0}" = 1 ]; then
-    git verify-tag "$TAG" || fail "De GPG-handtekening van $TAG klopt niet of ontbreekt."
+    git verify-tag "$TAG" || fail "The GPG signature of $TAG is wrong or missing."
   fi
-  [ "$NEW_SHA" != "$OLD_SHA" ] || { status gelukt "klaar" "$TAG draait al."; exit 0; }
+  [ "$NEW_SHA" != "$OLD_SHA" ] || { status gelukt "done" "$TAG already runs."; exit 0; }
   git merge-base --is-ancestor "$OLD_SHA" "$NEW_SHA" ||
-    fail "$TAG is niet nieuwer dan wat hier draait; terug naar een oudere versie kan enkel met de hand."
+    fail "$TAG is not newer than what runs here; going back to an older version is only possible by hand."
   OLD_REV=$(alembic current 2>/dev/null | awk 'NF{print $1; exit}') || OLD_REV=""
-  [ -n "$OLD_REV" ] || fail "Kan de huidige migratie niet lezen (alembic current)."
-  echo "nu: $(git rev-parse --short "$OLD_SHA") (migratie $OLD_REV), straks: $TAG ($(git rev-parse --short "$NEW_SHA"))"
+  [ -n "$OLD_REV" ] || fail "Cannot read the current migration (alembic current)."
+  echo "now: $(git rev-parse --short "$OLD_SHA") (migration $OLD_REV), next: $TAG ($(git rev-parse --short "$NEW_SHA"))"
 
   # With VAULTX_BACKUP_AGE_RECIPIENTS (as in backup.sh) the backup of this update ends up encrypted
   # with age too. The plain dump is only needed while a rollback is still possible.
@@ -203,7 +203,7 @@ PYEOF
     rm -f "$1.part"
     return 1
   }
-  log "Kopie van de config naar $BACKUP_DIR"
+  log "Copying the config to $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
   for f in "$UNIT" "$NGINX_SITE"; do
@@ -216,19 +216,19 @@ PYEOF
     trap - ERR
     trap '' TERM INT HUP
     set +e
-    printf '\nFOUT bij het updaten: terug naar %s.\n' "$(git rev-parse --short "$OLD_SHA")" >&2
-    status bezig "terugzetten"
+    printf '\nERROR while updating: going back to %s.\n' "$(git rev-parse --short "$OLD_SHA")" >&2
+    status bezig "rolling back"
     if [ "$RESTARTED" = 1 ]; then
       systemctl stop "$SERVICE"
       local now_rev
       now_rev=$(alembic current 2>/dev/null | awk 'NF{print $1; exit}')
       if [ -n "$now_rev" ] && [ "$now_rev" != "$OLD_REV" ]; then
-        echo "migraties terugdraaien: $now_rev -> $OLD_REV"
+        echo "undoing the migrations: $now_rev -> $OLD_REV"
         if ! alembic downgrade "$OLD_REV"; then
           # First keep the database as it is now: what was saved after the restart is only in there.
           # Without that copy nothing is dropped. --force: one open connection would stop the restore.
           local now_dump=$BACKUP_DIR/vaultx-$STAMP-na-$TAG.dump
-          echo "downgrade mislukt: de back-up terugzetten ($DUMP); de stand van nu blijft in $now_dump" >&2
+          echo "downgrade failed: restoring the backup ($DUMP); how it is now stays in $now_dump" >&2
           [ -s "$DUMP" ] && dump_to "$now_dump" &&
             runuser -u postgres -- dropdb --force --if-exists "$DB_NAME" &&
             runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 "$DB_NAME" &&
@@ -247,13 +247,13 @@ PYEOF
       systemctl start "$SERVICE"
       if healthy "$OLD_SHA"; then
         seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP-na-$TAG.dump" "$BACKUP_DIR/vaultx-$STAMP.env"
-        status teruggezet "klaar" "De update naar $TAG lukte niet; VaultX draait weer op $(git rev-parse --short "$OLD_SHA"). Zie het logboek."
+        status teruggezet "done" "The update to $TAG failed; Vault-X runs on $(git rev-parse --short "$OLD_SHA") again. See the log."
       else
-        status mislukt "terugzetten" "De update naar $TAG lukte niet en de vorige versie komt ook niet op. Zet de back-up terug volgens docs/backup.md: $DUMP"
+        status mislukt "rolling back" "The update to $TAG failed and the previous version does not come up either. Restore the backup as in docs/backup.md: $DUMP"
       fi
     else
       seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"
-      status teruggezet "klaar" "De update naar $TAG lukte niet vóór het herstarten; er is niets veranderd. Zie het logboek."
+      status teruggezet "done" "The update to $TAG failed before the restart; nothing was changed. See the log."
     fi
     exit 1
   }
@@ -263,22 +263,22 @@ PYEOF
   # voor de service en nginx, ook wat rollback terugzet.
   umask 022
 
-  log "Code naar $TAG"
+  log "Moving the code to $TAG"
   git checkout -q --detach "$NEW_SHA"
 
   if ! git diff --quiet "$OLD_SHA" "$NEW_SHA" -- backend/requirements.txt; then
     REQS_CHANGED=1
-    log "Python-afhankelijkheden"
+    log "Python packages"
     "$APP_DIR/venv/bin/pip" install --quiet -r backend/requirements.txt
   fi
 
-  log "Frontend bouwen"
+  log "Building the web interface"
   rm -rf frontend/dist.new frontend/dist.prev
   (cd frontend && npm ci --no-audit --no-fund --ignore-scripts && npm run build -- --outDir dist.new --emptyOutDir)
   if [ -d frontend/dist ]; then mv frontend/dist frontend/dist.prev; fi
   mv frontend/dist.new frontend/dist
 
-  log "systemd-unit en nginx-config"
+  log "systemd unit and nginx config"
   if ! cmp -s deploy/debian/vaultx.service "$UNIT"; then install -m 644 deploy/debian/vaultx.service "$UNIT"; fi
   if ! cmp -s deploy/debian/nginx-vaultx.conf "$NGINX_SITE"; then install -m 644 deploy/debian/nginx-vaultx.conf "$NGINX_SITE"; fi
   # De TLS-snippet opnieuw schrijven zoals update.sh (bv. de doorsturing naar https van 13/12),
@@ -290,16 +290,16 @@ PYEOF
   nginx -t
   systemctl reload nginx
 
-  log "Stoppen en back-up van de database naar $BACKUP_DIR"
+  log "Stopping and backing up the database to $BACKUP_DIR"
   RESTARTED=1
   systemctl stop "$SERVICE"
   dump_to "$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump"
   DUMP=$BACKUP_DIR/vaultx-$STAMP-voor-$TAG.dump
   echo "database: $DUMP"
 
-  log "Starten (de migraties lopen bij het starten)"
+  log "Starting (migrations run at start-up)"
   systemctl start "$SERVICE"
-  log "Healthcheck"
+  log "Health check"
   healthy "$NEW_SHA" || false
 
   trap - ERR
@@ -308,8 +308,8 @@ PYEOF
   for f in "$UNIT" "$NGINX_SITE"; do rm -f "$f.bak-$STAMP"; done
   seal_backup "$DUMP" "$BACKUP_DIR/vaultx-$STAMP.env"
   [ -e "$DUMP" ] || DUMP=$DUMP.age
-  status gelukt "klaar" "VaultX draait nu op $TAG. Back-up van ervoor: $DUMP"
-  printf '\n==> Klaar: VaultX draait op %s\n' "$TAG"
+  status gelukt "done" "Vault-X now runs on $TAG. Backup from before: $DUMP"
+  printf '\n==> Done: Vault-X runs on %s\n' "$TAG"
 }
 
 main "$@"

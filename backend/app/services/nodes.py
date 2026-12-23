@@ -168,18 +168,40 @@ async def observe_release() -> None:
         await db.commit()
 
 
+async def forget_replaced_containers(
+    db: AsyncSession, name: str | None = None, sha: str | None = None
+) -> None:
+    """At startup in a container: drop the rows of containers with another commit. An update replaced
+    them, and one that stopped hard (or ran 0.9.8 or older) never removed its own row, so the
+    dashboard said for a quarter of an hour that not every node was updated. A container that does
+    still run reports again within :data:`HEARTBEAT` seconds."""
+    name = name or node_name()
+    if not CONTAINER_NAME.fullmatch(name):
+        return
+    await db.execute(
+        delete(VaultxNode).where(
+            VaultxNode.name != name,
+            VaultxNode.name.regexp_match(f"^{CONTAINER_NAME.pattern}$"),
+            VaultxNode.commit_sha.is_distinct_from(sha if sha is not None else commit()),
+        )
+    )
+
+
 async def run_heartbeat() -> None:
     from app.core.db import get_sessionmaker
 
     started = datetime.now(UTC)
     failed = False
     release_failed = False
+    first = True
     while True:
         try:
             async with get_sessionmaker()() as db:
+                if first:
+                    await forget_replaced_containers(db)
                 await beat(db, started_at=started)
                 await db.commit()
-            failed = False
+            failed = first = False
         except Exception as exc:  # noqa: BLE001
             # Eén keer loggen tot het weer lukt (bv. tijdens een update, vóór migratie 0057).
             if not failed:
