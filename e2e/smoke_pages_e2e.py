@@ -308,8 +308,11 @@ def main() -> None:
                 # A visitor who is not logged in sees the same style; the choice stays in this browser.
                 visitor = browser.new_context(viewport=desktop, locale="nl-BE", color_scheme=theme)
                 login = visitor.new_page()
-                login.goto(f"{ui}/login")
+                # lokaal=1: the login form itself, not the page that sends you on to the identity provider.
+                login.goto(f"{ui}/login?lokaal=1")
+                expect(login.locator(".login-card form").first).to_be_visible(timeout=30_000)
                 expect(login.locator(".login-card .own-logo")).to_be_visible(timeout=30_000)
+                login.wait_for_load_state("networkidle")
                 expect(login.locator("html")).to_have_attribute("data-theme", theme)
                 a11y += a11y_problems(login, f"/login ({theme})")
                 if shots:
