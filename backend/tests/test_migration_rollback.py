@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time as clock
 import uuid
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
@@ -210,3 +211,34 @@ def test_last_migrations_go_down_and_up_with_data(rollback_db):
     }
     check = _alembic(url, "check")
     assert check.returncode == 0, check.stdout[-2000:] + check.stderr[-2000:]
+
+
+def test_a_migration_that_waits_lets_other_queries_pass(rollback_db):
+    """A long read on ``users`` (the nightly dump) and a migration that changes the table: the migration gives
+    up quickly and tries again, so another node can still read the table."""
+    url, _engine = rollback_db
+    target = "0087"  # 0088 adds a column to users
+    assert _alembic(url, "upgrade", target).returncode == 0
+    dsn = make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+    waiting = "SELECT count(*) FROM pg_locks WHERE relation = 'users'::regclass AND NOT granted"
+    with psycopg.connect(dsn) as dump, psycopg.connect(dsn, autocommit=True) as other:
+        dump.execute("SELECT count(*) FROM users")
+        proc = subprocess.Popen(
+            [sys.executable, "-m", "alembic", "upgrade", "0088"],
+            cwd=BACKEND,
+            env={**os.environ, "VAULTX_DATABASE_URL": url, "VAULTX_MIGRATION_LOCK_TIMEOUT": "1s"},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        deadline = clock.monotonic() + 60
+        while not other.execute(waiting).fetchone()[0]:
+            assert clock.monotonic() < deadline and proc.poll() is None
+            clock.sleep(0.05)
+        started = clock.monotonic()
+        other.execute("SELECT count(*) FROM users")
+        assert clock.monotonic() - started < 3
+        dump.rollback()
+        out, err = proc.communicate(timeout=60)
+    assert proc.returncode == 0, err[-3000:]
+    assert "trying again" in out
