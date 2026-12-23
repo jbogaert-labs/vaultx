@@ -5,8 +5,8 @@
 #   sudo /opt/vaultx/deploy/debian/update.sh phase-7/notes-ts9df7   # naar een andere branch
 #   VAULTX_UPDATE_ALLOWED_SIGNERS=/etc/vaultx/allowed_signers ...  # enkel ondertekende commits
 #
-# Stappen: back-up van database en config, code ophalen, Python- en frontend-build,
-# systemd-unit en nginx-config vernieuwen (oude versie blijft als .bak), eenmalig een
+# Stappen: kopie van de config, code ophalen, Python- en frontend-build, VaultX stoppen, back-up van
+# de database (zo mist ze niets van wat intussen bewaard is), systemd-unit en nginx-config vernieuwen (oude versie blijft als .bak), eenmalig een
 # zelfondertekend certificaat voor https op de container zelf (tls-cert.sh), herstarten
 # (de service migreert zelf) en controleren of /health/ready antwoordt.
 #
@@ -67,16 +67,12 @@ main() {
     done
   }
   [ -z "$AGE_RCP" ] || command -v age >/dev/null || die "VAULTX_BACKUP_AGE_RECIPIENTS is set but 'age' is missing (apt install age)."
-  log "Back-up naar $BACKUP_DIR"
+  log "Kopie van de config naar $BACKUP_DIR"
   install -d -m 700 "$BACKUP_DIR"
-  # Eerst als .part: een afgebroken dump telt anders als echte back-up.
-  runuser -u postgres -- pg_dump -Fc "$DB_NAME" > "$BACKUP_DIR/vaultx-$STAMP.dump.part"
-  mv "$BACKUP_DIR/vaultx-$STAMP.dump.part" "$BACKUP_DIR/vaultx-$STAMP.dump"
   install -m 600 "$ENV_FILE" "$BACKUP_DIR/vaultx-$STAMP.env"
-  echo "database: $BACKUP_DIR/vaultx-$STAMP.dump"
   echo "code was: $(git rev-parse --abbrev-ref HEAD) @ $(git rev-parse --short HEAD)"
 
-  # Vanaf hier: bij een fout de vorige code en pakketten terug. VaultX is nog niet herstart.
+  # Vanaf hier: bij een fout de vorige code en pakketten terug, en VaultX weer aan als het al gestopt was.
   # shellcheck disable=SC2317,SC2329  # via trap ERR
   rollback() {
     trap - ERR
@@ -84,9 +80,13 @@ main() {
     if [ -n "$OLD_BRANCH" ]; then git checkout -q -B "$OLD_BRANCH" "$OLD_SHA"; else git checkout -q "$OLD_SHA"; fi
     "$APP_DIR/venv/bin/pip" install --quiet -r backend/requirements.txt || true
     rm -rf frontend/dist.new
+    if [ -d frontend/dist.old ]; then rm -rf frontend/dist && mv frontend/dist.old frontend/dist; fi
+    rm -f "$BACKUP_DIR/vaultx-$STAMP.dump.part"
+    [ -z "${STOPPED:-}" ] || systemctl start vaultx || true
     printf 'Teruggezet. VaultX draait verder op de vorige versie; zie de fout hierboven.\n' >&2
     exit 1
   }
+  rm -rf frontend/dist.old
   trap rollback ERR
 
   log "Code ophalen"
@@ -115,10 +115,18 @@ main() {
   # In een aparte map en daarna omwisselen: nginx serveert de oude UI tot de nieuwe klaar is.
   rm -rf frontend/dist.new
   (cd frontend && npm ci --no-audit --no-fund --ignore-scripts && npm run build -- --outDir dist.new --emptyOutDir)
-  rm -rf frontend/dist.old
-  [ -d frontend/dist ] && mv frontend/dist frontend/dist.old
+
+  log "VaultX stoppen en back-up van de database naar $BACKUP_DIR"
+  # After the slow steps and with the service stopped: nothing that was saved meanwhile is missing.
+  STOPPED=1
+  systemctl stop vaultx
+  # Eerst als .part: een afgebroken dump telt anders als echte back-up.
+  runuser -u postgres -- pg_dump -Fc "$DB_NAME" > "$BACKUP_DIR/vaultx-$STAMP.dump.part"
+  mv "$BACKUP_DIR/vaultx-$STAMP.dump.part" "$BACKUP_DIR/vaultx-$STAMP.dump"
+  echo "database: $BACKUP_DIR/vaultx-$STAMP.dump"
+
+  if [ -d frontend/dist ]; then mv frontend/dist frontend/dist.old; fi
   mv frontend/dist.new frontend/dist
-  rm -rf frontend/dist.old
 
   log "systemd-unit en nginx-config"
   replace() { # replace <nieuw> <doel>: kopieert enkel als het verschilt, bewaart het oude als .bak-<tijd>
@@ -162,6 +170,7 @@ main() {
   rm -f "$tls_snippet.bak-$STAMP"
   systemctl reload nginx
   trap - ERR
+  rm -rf frontend/dist.old
 
   log "Herstarten (migraties lopen bij het starten)"
   systemctl restart vaultx
@@ -179,7 +188,8 @@ main() {
   VaultX komt niet op. Terugzetten (zie docs/backup.md):
     systemctl stop vaultx
     cd $APP_DIR && git checkout <vorige branch of commit hierboven>
-    runuser -u postgres -- dropdb $DB_NAME
+    runuser -u postgres -- pg_dump -Fc $DB_NAME > $BACKUP_DIR/vaultx-$STAMP-na.dump   # de stand van nu
+    runuser -u postgres -- dropdb --force $DB_NAME
     runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 $DB_NAME
     runuser -u postgres -- pg_restore -d $DB_NAME $BACKUP_DIR/vaultx-$STAMP.dump
     systemctl start vaultx
