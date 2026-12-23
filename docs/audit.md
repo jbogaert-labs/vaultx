@@ -109,7 +109,10 @@ dump and an export of the audit log, then find out since when.
 
 ## Retention
 
-By default Vault-X keeps everything. With a retention period it cleans up older rows every night:
+By default Vault-X keeps everything. **Advice: choose a period**, for example 365 days. Every sign-in and
+every change adds a row, the table is in every backup, and the daily check reads the whole chain again.
+How much room the audit log takes is in *System status* and `python -m app.cli doctor`, line
+*databasegrootte*. With a retention period Vault-X cleans up older rows every night:
 
 ```bash
 # /etc/vaultx/vaultx.env (in ClusterForge: extra environment variable)

@@ -1207,7 +1207,9 @@ Without `--dry-run` the same command cleans up right away, even if the setting i
 Since migration `0016_itemversies` Vault-X stores, before every change and before every
 permanent deletion, the previous state of an item in `vault_cipher_versions`
 (encrypted, like the item itself; the server cannot read them). Per item the
-50 newest versions are kept. Deleting a vault also wipes the versions.
+50 newest versions are kept. Deleting a vault also wipes the versions. The versions of an item that was
+permanently deleted stay for another 180 days and then go too. Choose another period with
+`VAULTX_VAULT_DELETED_VERSIONS_DAYS` in the env file (`0` = keep them for ever).
 
 **In the web vault**: open an item and choose *Earlier versions…*. Each version says when it was
 replaced, by which device, and which fields changed after it. *View* shows the content, with secrets and

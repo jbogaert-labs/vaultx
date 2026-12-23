@@ -103,6 +103,7 @@ JOBS: tuple[Job, ...] = (
     Job("audit-controle", N_("Check the audit chain"), None, _every(3600)),
     Job("prullenbak", N_("Empty the vault trash"), None, _if(lambda s: s.vault_trash_days > 0, 6 * 3600)),
     Job("sleutelrotatie", N_("Clean up old key rotations"), None, _if(lambda s: s.vault_enabled, 3600)),
+    Job("opruimen", N_("Clean up old data"), None, _every(3600)),
 )
 BY_KEY = {j.key: j for j in JOBS}
 

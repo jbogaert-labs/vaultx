@@ -25,6 +25,7 @@ from app.core.schema_guard import SchemaGuardMiddleware
 from app.services import (
     app_monitor,
     audit_check,
+    cleanup,
     integrations,
     key_rotation,
     link_archive,
@@ -80,6 +81,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     copies = link_archive.start_scheduler(settings)
     checks = link_check.start_scheduler(settings)
     rotations = key_rotation.start_scheduler(settings)
+    cleaner = cleanup.start_scheduler(settings)
     if settings.vault_enabled and not hasattr(app.state, "vault_hub"):
         app.state.vault_hub = NotificationHub(settings.database_url)
         app.state.vault_hub.start()
@@ -105,6 +107,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await link_archive.stop_scheduler(copies)
         await link_check.stop_scheduler(checks)
         await key_rotation.stop_scheduler(rotations)
+        await cleanup.stop_scheduler(cleaner)
         await _drain_background()
         await app.state.oidc.aclose()
         await dispose_engine()

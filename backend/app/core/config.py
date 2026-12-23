@@ -306,6 +306,9 @@ class Settings(BaseSettings):
     # Items die langer dan zoveel dagen in de prullenbak liggen definitief verwijderen (een
     # versleutelde versie blijft bewaard). 0 = uit; Bitwarden doet het na 30 dagen.
     vault_trash_days: int = Field(0, ge=0, le=3650)
+    # Versies van items die definitief verwijderd zijn: zoveel dagen na het verwijderen ook weg.
+    # 0 = altijd bewaren. Versies van items die nog bestaan, blijven.
+    vault_deleted_versions_days: int = Field(180, ge=0, le=3650)
     # Bijlagen in notities (fase 7): maximale grootte per bestand en totaal per gebruiker.
     # Hou client_max_body_size in nginx voor /api/v1/me/notes minstens even groot.
     vault_note_file_max_mb: int = Field(25, ge=1, le=512)

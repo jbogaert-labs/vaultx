@@ -111,7 +111,8 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
 - **databasegrootte** (INFO): how big the database is and the five largest tables, with their indexes,
   e.g. `1.8 GB in total. Largest tables: link_archives (copies and archives of Links) 1.5 GB of which
   pdf 900.0 MB, full page 450.0 MB, ...`. That way you see where the space and the nightly dump
-  go (a Linkwarden import with `--files` brings all archives along). Never a warning or error.
+  go (a Linkwarden import with `--files` brings all archives along). It also shows the size of the audit log
+  and how long it is kept ([audit.md](audit.md#retention)). Never a warning or error.
 - **pakketten**: do the Python packages in this node's venv match `backend/requirements.txt`?
   After an update with new versions (preflight: `pip_install: true`) every node must
   run `pip install -r backend/requirements.txt`. **OK**: how many packages match. **ATTENTION**: which

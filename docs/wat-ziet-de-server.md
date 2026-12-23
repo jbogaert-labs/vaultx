@@ -134,14 +134,23 @@ By default Vault-X keeps everything; with `VAULTX_AUDIT_RETENTION_DAYS` (at leas
   only stored as an Argon2id hash. With an LDAP login Vault-X passes the password on to LDAP (a
   bind) and does not store it.
 - **Sessions** of the web interface: a hash of the token, the IP address, the browser and whether Authentik
-  saw a second step.
+  saw a second step. Removed 30 days after the session ended.
 - **Bitwarden apps and the Invuller**: device name, type, version and last seen; refresh
-  tokens only as SHA-256.
+  tokens only as SHA-256. A signed-out device is removed after 180 days.
 - **Log in with device** (plugin): the IP address of the request, to show it to the device
   that approves. The user key goes encrypted for the new device.
 - **Security keys and passkeys**: the public key, the name and when they were last used
   (for a passkey to unlock also the wrapped user key above). **API keys**:
   only a hash, with the IP address of the last use.
+
+### Clean-up
+
+Every hour Vault-X removes what is no longer needed: Sends past their deletion date, sessions that ended more
+than 30 days ago, signed-out devices after 180 days, the filling history after 30 days, notification states
+after 90 days, and decided access requests and old NPM changes after a year (protecting and publishing a host
+stay in the journal). Versions of permanently deleted vault items go after 180 days
+([bitwarden.md](bitwarden.md#previous-versions-of-items-nothing-is-silently-lost)). A backup still holds
+what was there when it was made.
 
 ### Homelab
 

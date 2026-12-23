@@ -208,7 +208,7 @@ def _size(n: float) -> str:
     return _decimal(f"{n:.1f} TB")
 
 
-async def _database_size(db: AsyncSession) -> list[Finding]:
+async def _database_size(db: AsyncSession, settings: Settings) -> list[Finding]:
     """Backlog 245: hoe groot is de database en welke tabellen (met hun indexen en TOAST) nemen de meeste
     ruimte? Zo zie je waar de ruimte en de nachtelijke dump naartoe gaan, bv. na een Linkwarden-import met
     archieven. Enkel lezen; info, nooit een fout."""
@@ -225,6 +225,7 @@ async def _database_size(db: AsyncSession) -> list[Finding]:
                 {"top": TOP_TABLES},
             )
         ).all()
+        audit_size = int(await db.scalar(text("SELECT pg_total_relation_size('audit_logs')")) or 0)
         kinds: list[Any] = []
         if any(name == "link_archives" for name, _unused in rows):
             kinds = list(
@@ -258,7 +259,14 @@ async def _database_size(db: AsyncSession) -> list[Finding]:
             "databasegrootte",
             INFO,
             _("{value} in total", value=_size(total))
-            + (_(". Largest tables: {biggest}", biggest=biggest) if biggest else ""),
+            + (_(". Largest tables: {biggest}", biggest=biggest) if biggest else "")
+            + (
+                _(". Audit log {size}, kept for {days} days", size=_size(audit_size), days=retention)
+                if (retention := settings.audit_retention_days)
+                else _(
+                    ". Audit log {size}, kept for ever (VAULTX_AUDIT_RETENTION_DAYS)", size=_size(audit_size)
+                )
+            ),
         )
     ]
 
@@ -2214,7 +2222,7 @@ async def run_checks(
         return base + (_settings(settings) if want("instellingen") else [])
     findings = [f for f in base if want(f.check)]
     if want("databasegrootte"):
-        findings += await _database_size(db)
+        findings += await _database_size(db, settings)
     await _integrations(db, settings)
     if want("instellingen"):
         findings += _settings(settings)
