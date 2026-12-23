@@ -497,6 +497,9 @@ const ACTIONS: Record<string, Phrase> = {
   "browser_extension.delete": fixed,
   "security.csp_violation": fixed,
   "inventory.clusterforge.sync": fixed,
+  "backup.run": fixed,
+  "backup.verify": fixed,
+  "vault.resync": fixed,
   "media_sync.start": fixed,
   "media_sync.push": (d, action) =>
     sum(act(action), amount(d.items, "items"), some(d.notes, "notes"), bytes(d.size), some(d.pruned, "prunedOld")),

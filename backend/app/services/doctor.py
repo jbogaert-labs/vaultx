@@ -2183,6 +2183,7 @@ CHECKS = (
     "klok",
     "passkeys",
     "achtergrondtaken",
+    "back-up",
 )
 """Namen voor ``doctor --only`` en ``/health/details?only=``; ``npm`` dekt alle ``npm <koppeling>``."""
 
@@ -2277,6 +2278,10 @@ async def run_checks(
         findings += await _passkeys(db, settings)
     if want("achtergrondtaken"):
         findings += await _jobs(db, settings)
+    if want("back-up"):
+        from app.services import backup_status
+
+        findings += await backup_status.findings(db)
     return findings
 
 

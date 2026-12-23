@@ -236,7 +236,7 @@ By hand:
 vx verify-backup --into vaultx_verify --upgrade "$(ls -1 /var/backups/vaultx/vaultx-*.dump | tail -n 1)"
 ```
 
-The live database is never touched (only the ntfy notification state). With the
+The live database is never touched (only the ntfy notification state and an audit entry, `backup.verify`). With the
 *Notifications (ntfy)* plugin you get a notification when the check fails, and *Resolved* when it
 succeeds again.
 
@@ -254,8 +254,8 @@ Empty token = notifications off. After the update: `vx ntfy-test` on one node, a
 
 ## Restoring a backup
 
-Only when the live database is really broken or gone. Everything after the dump is lost; the
-Bitwarden apps simply sync afterwards (items you created after the dump are gone).
+Only when the live database is really broken or gone. Everything after the dump is lost, also items you
+created since then. The Bitwarden apps only follow after step 6.
 
 1. **Check the dump first** with `vx verify-backup ...` (above): everything `OK`?
 2. **Stop Vault-X on all three nodes** (in ClusterForge, or on every node
@@ -275,6 +275,8 @@ Bitwarden apps simply sync afterwards (items you created after the dump are gone
    is next to it in `/var/backups/vaultx`). `verify-backup` says whether it fits.
 5. **Start the nodes one by one** and check with `vx doctor` and `/health/ready`. A dump of an
    older version migrates further by itself on start.
+6. **On one node: `vx vault-resync`**. The apps only fetch a vault that is newer than what they have, and after
+   a restore it is older: without this step they can keep showing the state from before it.
 
 ## Directly on the VIP: https and headers (security bundle 13/12)
 

@@ -88,7 +88,12 @@ runuser -u postgres -- createdb -O vaultx -E UTF8 -T template0 vaultx
 runuser -u postgres -- pg_restore -d vaultx --no-owner --role=vaultx /var/backups/vaultx/vaultx-<time>.dump
 install -m 640 -g vaultx /var/backups/vaultx/vaultx-<time>.env /etc/vaultx/vaultx.env   # if the config is gone
 systemctl start vaultx && curl -s http://127.0.0.1:8000/health/ready
+set -a; . /etc/vaultx/vaultx.env; set +a; cd /opt/vaultx/backend
+/opt/vaultx/venv/bin/python -m app.cli vault-resync      # the apps fetch every vault again
 ```
+
+The last command is needed because the Bitwarden apps only fetch a vault that is newer than what they have.
+After a restore it is older, so they could keep showing items as they were before it.
 
 If you restore a backup of an older version on newer code, Vault-X migrates further on start.
 Restoring a backup of newer code on older code does not work: restore the code first
@@ -156,12 +161,49 @@ systemctl start vaultx-verify-backup.service && journalctl -u vaultx-verify-back
 
 A failed check shows up with `systemctl --failed` or `journalctl -u vaultx-verify-backup`.
 
+### Is there a backup?
+
+*System status* (check **back-up**, also `python -m app.cli doctor --only back-up`) shows when the last nightly
+backup succeeded and when it was last checked. It turns to attention when the last one failed, when there was
+none in two days or when the check could not restore it. A check that was skipped because the backup is
+encrypted is shown as skipped, not as succeeded. Every run is in the audit log (`backup.run`,
+`backup.verify`). Without ClusterForge (`VAULTX_NTFY_INFRA=true`) a failed backup also goes to
+[ntfy](ntfy.md).
+
+Does another tool make the backup, let it report too:
+
+```bash
+cd /opt/vaultx/backend
+/opt/vaultx/venv/bin/python -m app.cli backup-report backup ok --env-file /etc/vaultx/vaultx.env    # or: failed
+```
+
 ## Docker Compose
 
 ```bash
 docker compose -f docker/docker-compose.yml exec -T db pg_dump -U vaultx -Fc vaultx > vaultx-$(date +%F).dump
 cp docker/.env vaultx-$(date +%F).env
 ```
+
+Automatically every night, on the Docker host: save this as `/usr/local/bin/vaultx-backup` (`chmod 700`), fill
+in the two folders, and add `15 3 * * * root /usr/local/bin/vaultx-backup` to `/etc/cron.d/vaultx-backup`.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+APP=/opt/vaultx-docker; DIR=/var/backups/vaultx; KEEP=14
+dc() { docker compose -f "$APP/docker/docker-compose.yml" "$@"; }
+name="$DIR/vaultx-$(date +%Y%m%d-%H%M%S)"
+result=failed
+trap 'rm -f "$name.dump.part"; dc exec -T backend python -m app.cli backup-report backup "$result" || true' EXIT
+umask 077; mkdir -p "$DIR"
+dc exec -T db pg_dump -U vaultx -Fc vaultx > "$name.dump.part"
+mv "$name.dump.part" "$name.dump"
+cp "$APP/docker/.env" "$name.env"
+result=ok
+ls -1 "$DIR"/vaultx-*.dump | sort -r | tail -n +$((KEEP + 1)) | while read -r old; do rm -f "$old" "${old%.dump}.env"; done
+```
+
+Copy the folder to another machine too.
 
 Restoring:
 
@@ -171,6 +213,7 @@ docker compose -f docker/docker-compose.yml exec -T db dropdb -U vaultx vaultx
 docker compose -f docker/docker-compose.yml exec -T db createdb -U vaultx -E UTF8 -T template0 vaultx
 docker compose -f docker/docker-compose.yml exec -T db pg_restore -U vaultx -d vaultx < vaultx-<date>.dump
 docker compose -f docker/docker-compose.yml start backend
+docker compose -f docker/docker-compose.yml exec backend python -m app.cli vault-resync
 ```
 
 ## A different `VAULTX_SECRET_KEY`

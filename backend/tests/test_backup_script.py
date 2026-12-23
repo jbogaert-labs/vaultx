@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import time
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "deploy" / "debian" / "backup.sh"
@@ -100,3 +101,37 @@ def test_no_backup_of_a_server_that_is_not_the_primary(tmp_path):
     code, calls = _database(tmp_path, shared, recovery="t")
     assert code != 0 and calls == ""
     assert not list((tmp_path / "backups").glob("*.dump"))
+
+
+def test_reports_the_outcome_and_leaves_no_half_files(tmp_path):
+    app = tmp_path / "app"
+    (app / "venv/bin").mkdir(parents=True)
+    (app / "backend").mkdir()
+    python = app / "venv/bin/python"
+    python.write_text(f'#!/bin/sh\necho "$@" >> {tmp_path}/reports\nexit 1\n')  # reporting itself fails
+    python.chmod(0o755)
+    out = tmp_path / "backups"
+    out.mkdir()
+    for name, age in (
+        ("vaultx-20260101-031500.dump.part", 3 * 86400),
+        ("vaultx-20260102-031500.dump.part", 60),
+    ):
+        (out / name).write_text("half")
+        then = time.time() - age
+        os.utime(out / name, (then, then))
+    names = _run(tmp_path, VAULTX_APP_DIR=str(app))
+    assert [n for n in names if n.endswith(".part")] == ["vaultx-20260102-031500.dump.part"]
+
+    (tmp_path / "bin/runuser").write_text("#!/bin/sh\necho half\nexit 3\n")
+    env = {
+        "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}",
+        "VAULTX_BACKUP_DIR": str(out),
+        "VAULTX_ENV_FILE": str(tmp_path / "vaultx.env"),
+        "VAULTX_APP_DIR": str(app),
+    }
+    res = subprocess.run(["bash", str(SCRIPT)], check=False, capture_output=True, env=env)
+    assert res.returncode == 3
+    assert sorted(p.name for p in out.iterdir()) == names
+    ok, failed = (tmp_path / "reports").read_text().splitlines()
+    assert ok.startswith("-m app.cli backup-report backup ok --env-file") and ok.endswith(".dump")
+    assert "backup failed" in failed

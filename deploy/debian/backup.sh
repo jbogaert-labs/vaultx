@@ -17,6 +17,24 @@ ENV_FILE=${VAULTX_ENV_FILE:-/etc/vaultx/vaultx.env}
 KEEP=${VAULTX_BACKUP_KEEP:-14}
 RECIPIENTS=${VAULTX_BACKUP_AGE_RECIPIENTS:-}
 STAMP=$(date +%Y%m%d-%H%M%S)
+APP_DIR=${VAULTX_APP_DIR:-/opt/vaultx}
+
+# Whatever happens: no half files, and Vault-X hears how it went (System status, audit log, ntfy). Reporting
+# never changes the outcome of the backup itself.
+finish() {
+  local code=$? result=ok
+  trap - EXIT
+  [ "$code" -eq 0 ] || result=failed
+  rm -f -- "$BACKUP_DIR/vaultx-$STAMP.dump.part" "$BACKUP_DIR/vaultx-$STAMP.dump.age.part" || true
+  if [ -x "$APP_DIR/venv/bin/python" ]; then
+    (cd "$APP_DIR/backend" && timeout 60 "$APP_DIR/venv/bin/python" -m app.cli backup-report backup "$result" \
+      --env-file "$ENV_FILE" --file "$(basename "${out:-}")") >/dev/null 2>&1 ||
+      echo "LET OP: could not tell Vault-X that this backup is: $result" >&2
+  fi
+  exit "$code"
+}
+trap finish EXIT
+trap 'exit 143' TERM INT
 
 age_args=()
 if [ -n "$RECIPIENTS" ]; then
@@ -44,6 +62,8 @@ dump() {
 
 install -d -m 700 "$BACKUP_DIR"
 umask 077
+# What an earlier backup left behind when the machine stopped halfway.
+find "$BACKUP_DIR" -maxdepth 1 -type f -name 'vaultx-*.part' -mmin +1440 -delete || true
 if [ ${#age_args[@]} -gt 0 ]; then
   dump | age "${age_args[@]}" > "$BACKUP_DIR/vaultx-$STAMP.dump.age.part"
   mv "$BACKUP_DIR/vaultx-$STAMP.dump.age.part" "$BACKUP_DIR/vaultx-$STAMP.dump.age"

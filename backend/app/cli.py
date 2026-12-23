@@ -727,6 +727,8 @@ def verify_backup(args: argparse.Namespace) -> int:
         async def run_notify() -> None:
             try:
                 await asyncio.wait_for(backup_notify(findings), 30)
+                result = "failed" if any(f.level == FAIL for f in findings) else "ok"
+                await asyncio.wait_for(backup_report("verify", result, Path(args.dump).name), 30)
             finally:
                 await dispose_engine()
 
@@ -735,6 +737,33 @@ def verify_backup(args: argparse.Namespace) -> int:
         except Exception as exc:  # noqa: BLE001 - een melding mag de controle nooit laten falen
             log.warning("verify-backup not sent to ntfy: %s", type(exc).__name__)
     return exit_code(findings)
+
+
+async def backup_report(kind: str, result: str, file: str | None) -> int:
+    """What backup.sh and verify-backup.sh report: audit log, System status and ntfy."""
+    import platform
+
+    from app import plugins
+    from app.services import backup_status, integrations
+
+    settings = get_settings()
+    node = platform.node()
+    async with get_sessionmaker()() as db:
+        await integrations.load(db, settings)
+        await plugins.load(db)
+        await backup_status.record(db, kind, result, node=node, file=file)  # type: ignore[arg-type]
+    if kind == "backup":
+        await backup_status.notify_run(settings, result, node)  # type: ignore[arg-type]
+    return 0
+
+
+async def vault_resync() -> int:
+    from app.services.backup_status import bump_revisions
+
+    async with get_sessionmaker()() as db:
+        n = await bump_revisions(db)
+    print(_("{n} vaults marked as changed: the apps fetch everything again at their next sync.", n=n))
+    return 0
 
 
 async def backup_notify(findings) -> bool:  # type: ignore[no-untyped-def]
@@ -1012,6 +1041,14 @@ def main(argv: list[str] | None = None) -> int:
     pt = sub.add_parser("purge-trash", help=_("Delete items that have been in the trash of a vault too long"))
     pt.add_argument("--days", type=int, help=_("Default VAULTX_VAULT_TRASH_DAYS"))
     pt.add_argument("--dry-run", action="store_true", help=_("Only count"))
+    br = sub.add_parser(
+        "backup-report", help=_("Tell Vault-X how the nightly backup went (backup.sh does this itself)")
+    )
+    br.add_argument("kind", choices=("backup", "verify"))
+    br.add_argument("result", choices=("ok", "failed", "skipped"))
+    br.add_argument("--file", help=_("Name of the dump"))
+    br.add_argument("--env-file", help=_("Read the settings from this file, e.g. /etc/vaultx/vaultx.env"))
+    sub.add_parser("vault-resync", help=_("After restoring a database: have every app fetch its vault again"))
     vb = sub.add_parser(
         "verify-backup",
         help=_("Restore a dump into a temporary database and check it (live database stays untouched)"),
@@ -1216,6 +1253,24 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "verify-backup":
         return verify_backup(args)
+
+    if args.command in ("backup-report", "vault-resync"):
+        if args.command == "backup-report" and args.env_file:
+            # Read, not run: this file can hold anything a shell would execute.
+            from dotenv import dotenv_values
+
+            for key, value in dotenv_values(args.env_file, interpolate=False).items():
+                os.environ.setdefault(key, value or "")
+
+        async def run_status() -> int:
+            try:
+                if args.command == "vault-resync":
+                    return await vault_resync()
+                return await backup_report(args.kind, args.result, args.file)
+            finally:
+                await dispose_engine()
+
+        return asyncio.run(run_status())
 
     if args.command == "export-config":
 

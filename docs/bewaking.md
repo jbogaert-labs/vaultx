@@ -220,6 +220,10 @@ The levels are `OK`, `ATTENTION`, `ERROR` and `INFO`; the check names (second co
   in a row. Of an error Vault-X only keeps the kind (e.g. `TimeoutError`); the explanation is in the node's
   log (`journalctl -u cf-vaultx.service`). **INFO** as long as migration 0081 has not run. Never an
   error.
+- **back-up**: when the last nightly backup succeeded and when it was last checked. `backup.sh` and
+  `verify-backup` report that themselves. **ATTENTION**: the last one failed, there was none in two days, or
+  the check could not restore it. **INFO**: nothing ever reported (another tool makes the backup, e.g. the
+  Vault-X template of ClusterForge), or the check was skipped because the backup is encrypted. Never an error.
 - **live-sync ATTENTION**: a WebSocket handshake through `VAULTX_PUBLIC_URL` to `/notifications/hub`
   does not reach Vault-X, e.g. `a 404 instead of the hub`. Then the Bitwarden apps get no
   live sync and Vault-X's log shows `GET /notifications/hub 404`: a proxy on the way dropped the
@@ -259,7 +263,7 @@ never appear in the output.
 **Running one check** (for a timer, a monitor or ClusterForge): `doctor --only media-sync`,
 or several with commas or a repeated `--only` (`--only npm,authentik`). Names: `database`,
 `migraties`, `databasegrootte`, `instellingen`, `pakketten`, `geheime-sleutel`, `authentik`, `authentik-provider`, `ldap`, `outposts`, `npm` (all connections), `live-sync`, `proxy`, `api-sleutels`,
-`audit`, `plugins`, `media-sync`, `ntfy`, `push`, `bitwarden`, `bitwarden-sso`, `nodes`, `klok`, `passkeys`, `achtergrondtaken`; the same as `x-vaultx-checks` in the contract. The exit code then only counts those
+`audit`, `plugins`, `media-sync`, `ntfy`, `push`, `bitwarden`, `bitwarden-sso`, `nodes`, `klok`, `passkeys`, `achtergrondtaken`, `back-up`; the same as `x-vaultx-checks` in the contract. The exit code then only counts those
 checks, except an unreachable database (which is always included). An unknown name gives
 exit code 2. Through the API: `GET /api/v1/health/details?only=media-sync` (unknown: 422).
 
