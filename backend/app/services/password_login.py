@@ -257,7 +257,7 @@ class PasswordLoginService:
             user_id = UUID(str(data["u"]))
         except (BadSignature, KeyError, TypeError, ValueError):
             raise expired from None
-        user = await self.db.get(User, user_id, with_for_update=True)
+        user = await self.users.lock(user_id)
         if user is None or user.password_hash is None or data.get("p") != self._password_mark(user):
             raise expired
         now = datetime.now(UTC)
@@ -328,7 +328,7 @@ class PasswordLoginService:
             user_id = UUID(str(data["u"]))
         except (BadSignature, KeyError, TypeError, ValueError):
             raise expired from None
-        user = await self.db.get(User, user_id, with_for_update=True)
+        user = await self.users.lock(user_id)
         if (
             user is None
             or user.password_hash is None
@@ -373,9 +373,16 @@ class PasswordLoginService:
             log.info("Password login for unknown name refused")
             raise AuthenticationError(_(WRONG_CREDENTIALS))
 
+        stored = user.password_hash
+        valid = await run_in_threadpool(verify_password, password, stored)
+        # Attempts at the same moment go on one by one from here: each sees the count and the lock of the
+        # one before it, and a password that changed in the meantime.
+        user = await self.users.lock(user.id)
+        if user is None:
+            raise AuthenticationError(_(WRONG_CREDENTIALS))
+        valid = valid and user.password_hash == stored
         now = datetime.now(UTC)
         actor = Actor.for_user(user, meta)
-        valid = await run_in_threadpool(verify_password, password, user.password_hash)
         if user.locked_until is not None and user.locked_until > now:
             # Security review VX-35: during a lock the answer never depends on the password (the same one
             # as for a wrong password or an unknown name), so the lock can't confirm a guessed password.
@@ -449,6 +456,7 @@ class LoginSecurityKeyService:
     def __init__(self, db: AsyncSession, settings: Settings) -> None:
         self.db = db
         self.settings = settings
+        self.users = UserRepository(db)
         self.audit = AuditService(db)
         self.webauthn = WebAuthnService(db, settings)
 
@@ -456,7 +464,7 @@ class LoginSecurityKeyService:
         return await self.webauthn.credentials(user_id, SCOPE_LOGIN)
 
     async def _verify_password(self, p: Principal, password: str, action: str) -> User:
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.password_hash is None:
             raise InvalidOperationError(
@@ -526,7 +534,7 @@ class LoginSecurityKeyService:
         """Linking another Authentik account to this VaultX account needs the
         VaultX password and the existing second step, like changing a second step. An account without
         a VaultX password signs in through Authentik only; linking makes it sign in there again."""
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.password_hash is None:
             return
@@ -579,7 +587,7 @@ class LoginSecurityKeyService:
         await second_step_passed(self.db, user)
 
     async def add(self, p: Principal, name: str, credential: str) -> tuple[WebAuthnCredential, str | None]:
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.password_hash is None:
             raise InvalidOperationError(_("Your account has no Vault-X password"))
@@ -707,7 +715,7 @@ class LoginSecurityKeyService:
 
     async def totp_confirm(self, p: Principal, code: str) -> str | None:
         """Stap 2: met een code uit de app bevestigen. Geeft de herstelcode bij de eerste tweede stap."""
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.login_totp_pending is None:
             raise InvalidOperationError(_("Start again: there is no authenticator app pending"))

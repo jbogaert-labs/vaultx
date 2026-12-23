@@ -156,3 +156,47 @@ async def test_wrong_login_codes_keep_counting_after_a_password_change(admin, ma
         await db.execute(update(User).where(User.username == "carol").values(locked_until=None))
         await db.commit()
     assert (await remove(f"{PW}-2", recovery_code=recovery)).status_code == 204
+
+
+async def test_logins_at_the_same_moment_share_the_limit(admin, make_client, monkeypatch):
+    """The right password that is still being checked when the others lock the account has to wait too."""
+    from app.services import password_login
+
+    check = password_login.verify_password
+
+    def slow_when_right(password, stored):
+        ok = check(password, stored)
+        if ok:
+            time.sleep(1.5)
+        return ok
+
+    await create(admin)
+    monkeypatch.setattr(password_login, "verify_password", slow_when_right)
+    clients = [await make_client() for _ in range(7)]
+    guesses = [PW] + ["fout"] * 6
+    rs = await asyncio.gather(
+        *(pw_login(c, "carol", password=g) for c, g in zip(clients, guesses, strict=True))
+    )
+    assert [r.status_code for r in rs] == [401] * 7
+    async with get_sessionmaker()() as db:
+        assert (await db.get(User, await _carol_id())).locked_until is not None
+
+
+async def test_requests_of_one_session_at_the_same_moment_share_the_limit(admin, make_client):
+    await create(admin)
+    c = await make_client()
+    assert (await pw_login(c, "carol")).status_code == 200
+    secret = (await c.post_json("/api/v1/me/login-totp/start", {"password": PW})).json()["secret"]
+    r = await c.post_json("/api/v1/me/login-totp/confirm", {"code": totp.code_at(secret)})
+    assert r.status_code == 200, r.text
+
+    remove = {"password": PW, "code": _wrong(secret)}
+    rs = await asyncio.gather(*(c.post_json("/api/v1/me/login-totp/remove", remove) for _ in range(12)))
+    assert sorted(r.status_code for r in rs) == [422] * 5 + [429] * 7
+
+    async with get_sessionmaker()() as db:
+        await db.execute(update(User).where(User.username == "carol").values(locked_until=None))
+        await db.commit()
+    change = {"current_password": "fout", "new_password": f"{PW}-2"}
+    rs = await asyncio.gather(*(c.post_json("/api/v1/me/password", change) for _ in range(12)))
+    assert sorted(r.status_code for r in rs) == [422] * 5 + [429] * 7
