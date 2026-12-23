@@ -26,7 +26,7 @@ def _bash(command: str) -> subprocess.CompletedProcess[str]:
         "vault.lan",
         "vault.localdomain",
         "192.168.1.5",
-        "172.31.0.1",
+        "172.17.0.1",
         "172.32.0.1",
         "8.8.8.8",
         "10.example.com",
