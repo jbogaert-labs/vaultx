@@ -17,6 +17,7 @@ from sqlalchemy import select
 from app.api.deps import CurrentPrincipal, DbSession, SettingsDep
 from app.api.v1.stats import StatsPrincipal
 from app.core.config import Settings
+from app.core.db import release
 from app.core.errors import InvalidOperationError, NotFoundError, UpstreamError
 from app.core.i18n import _
 from app.models import SsoMigration, SsoPluginTarget
@@ -210,10 +211,11 @@ async def create_target(body: TargetIn, p: CurrentPrincipal, db: DbSession, sett
         installed_version=plugin.version if extern else ("onbekend" if installed else None),
         created_by_user_id=p.user.id,
     )
+    if installed:
+        await release(db)
+        await sp.check(t, plugin)
     db.add(t)
     await db.flush()
-    if installed:
-        await sp.check(t, plugin)
     await AuditService(db).record(
         "sso_plugin.target_created",
         p.actor,
@@ -510,6 +512,7 @@ async def report_target(
 async def check_target(target_id: UUID, p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> dict:
     await _admin(p, db, "check")
     t = await _get(db, target_id)
+    await release(db)
     web = await sp.check(t, sp.get_plugin(t.plugin_key))
     await db.commit()
     return {"web": web, "target": _target_out(t, settings), "checked_at": datetime.now(UTC).isoformat()}

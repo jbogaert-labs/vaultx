@@ -44,6 +44,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 
 from app.core.config import Settings
+from app.core.db import release
 from app.core.errors import InvalidOperationError, NotFoundError, UpstreamError
 from app.core.i18n import _, and_join
 from app.services import job_runs
@@ -1003,6 +1004,7 @@ async def scheduled_round(settings: Settings) -> list[dict[str, Any]] | None:
             if plugin is None:
                 continue
             before = t.status
+            await release(db)  # saves the previous device too
             try:
                 await check(t, plugin)
             except Exception as exc:  # noqa: BLE001 - één doel mag de ronde niet stoppen

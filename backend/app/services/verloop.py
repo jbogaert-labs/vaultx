@@ -39,6 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import plugins
 from app.core.config import Settings
+from app.core.db import release
 from app.core.i18n import N_, _, _n, current_locale
 from app.models import ApiKey, DiscoveredHost, ExpiryReminder, User, VaultCipher, VaultExpiryMark
 from app.services import job_runs, ntfy
@@ -529,6 +530,7 @@ async def overview(
     out = Collected()
     if user.is_admin:
         await _npm_certificates(db, settings, out)
+        await release(db)
         await _authentik(settings, out, authentik_factory, refresh=refresh)
     await _api_keys(db, settings, [user.id], out)
     await _vault_marks(db, [user.id], out)
@@ -630,15 +632,16 @@ async def reminder_round(
     if not plugins.is_enabled(PLUGIN, settings) or not ntfy.active(settings):
         return {}
     now = now or datetime.now(UTC)
+    out = Collected()
+    # Before the lock and the connection: a slow Authentik must not keep them.
+    await _authentik(settings, out, authentik_factory, refresh=True)
     async with get_sessionmaker()() as db:
         if not await db.scalar(text("SELECT pg_try_advisory_xact_lock(:k)"), {"k": LOCK_KEY}):
             return {}
         admins = list(
             (await db.scalars(select(User.id).where(User.is_admin.is_(True), User.is_active.is_(True)))).all()
         )
-        out = Collected()
         await _npm_certificates(db, settings, out)
-        await _authentik(settings, out, authentik_factory, refresh=True)
         await _api_keys(db, settings, admins, out)
         await _vault_marks(db, admins, out)
         await _emergency(db, settings, admins, out)

@@ -23,7 +23,7 @@ from sqlalchemy import and_, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import Settings
-from app.core.db import get_sessionmaker
+from app.core.db import get_sessionmaker, release
 from app.core.errors import ConflictError, InvalidOperationError, NotFoundError, UpstreamError
 from app.core.i18n import _
 from app.models import AccessRequest, Application
@@ -239,6 +239,7 @@ class AccessRequestService(MyAppsService):
         direct = {str(u.get("username")) for u in g.get("users_obj") or [] if isinstance(u, dict)}
         direct |= {directory.humans.get(int(u), "") for u in g.get("users") or [] if str(u).isdigit()}
         was_member = username in direct
+        await release(self.db)
         try:
             if not was_member:
                 async with self._client() as client:
@@ -326,6 +327,7 @@ async def end_access(db, req_id: UUID, client_factory, status: str, actor: Actor
         return False
     await db.commit()
     req = await db.get(AccessRequest, req_id)
+    await release(db)
     error = None
     if not req.was_member and req.group_pk and req.authentik_user_pk is not None:
         try:

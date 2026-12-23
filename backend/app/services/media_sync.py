@@ -753,6 +753,7 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
     try:
         if not configured(settings):
             raise MediaSyncError(_("Sync with HomeCloud-X is not set up (URL, token and passphrase)"))
+        await db.commit()  # no connection in use while the snapshot comes in
         blob = await client_from(settings).get_snapshot(snap_id)
         header, _unused, _unused = read_header(blob)
         details.update(created_at=header.get("created_at"), size=len(blob))

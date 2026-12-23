@@ -92,7 +92,7 @@ async def preview_authentik(
     db: DbSession,
     settings: SettingsDep,
 ):
-    icons = icon_resolver(request, db, settings)
+    icons = icon_resolver(request, settings)
     return await svc.change_authentik(p, slug, data.change(), apply=False, icon_for=icons)
 
 
@@ -109,7 +109,7 @@ async def change_authentik(
     db: DbSession,
     settings: SettingsDep,
 ):
-    icons = icon_resolver(request, db, settings)
+    icons = icon_resolver(request, settings)
     return await svc.change_authentik(p, slug, data.change(), apply=True, icon_for=icons)
 
 
@@ -120,7 +120,7 @@ async def change_authentik(
 async def preview_icons(
     p: CurrentPrincipal, svc: BeheerDep, request: Request, db: DbSession, settings: SettingsDep
 ):
-    return await svc.icons(p, apply=False, icon_for=icon_resolver(request, db, settings))
+    return await svc.icons(p, apply=False, icon_for=icon_resolver(request, settings))
 
 
 @router.put(
@@ -130,7 +130,7 @@ async def preview_icons(
 async def set_icons(
     p: CurrentPrincipal, svc: BeheerDep, request: Request, db: DbSession, settings: SettingsDep
 ):
-    return await svc.icons(p, apply=True, icon_for=icon_resolver(request, db, settings))
+    return await svc.icons(p, apply=True, icon_for=icon_resolver(request, settings))
 
 
 @router.put(base, summary="Record the Authentik app (slug) and a note for an app")

@@ -139,7 +139,7 @@ async def icon(domain: str, request: Request, settings: SettingsDep) -> Response
     )
 
 
-def icon_resolver(request: Request, db: AsyncSession, settings: Settings) -> IconFor:
+def icon_resolver(request: Request, settings: Settings) -> IconFor:
     """Voor Authentik (backlog 268): het publieke adres van het pictogram van een domein, enkel als Vault-X
     er echt een vond (niet het neutrale bolletje) en Vault-X een https-adres heeft."""
 
@@ -150,7 +150,8 @@ def icon_resolver(request: Request, db: AsyncSession, settings: Settings) -> Ico
         name = normalize_domain(domain)
         if name is None:
             return None
-        known = await known_domains(request, db)
+        async with get_sessionmaker()() as db:  # closed before fetching, see above
+            known = await known_domains(request, db)
         found = await _cache(request).get(name, icon_policy(name, known), known.get(name, ()))
         return f"{base}/icons/{name}/icon.png" if found else None
 

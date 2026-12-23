@@ -51,7 +51,7 @@ def npm_write_service(request: Request, db: DbSession, settings: SettingsDep) ->
         getattr(state, "npm_client_factory", None),
         getattr(state, "npm_prober", None),
         getattr(state, "authentik_client_factory", None),
-        icon_for=icon_resolver(request, db, settings),
+        icon_for=icon_resolver(request, settings),
     )
 
 

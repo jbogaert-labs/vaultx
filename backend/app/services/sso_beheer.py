@@ -29,6 +29,7 @@ from sqlalchemy.orm import selectinload
 
 from app import plugins
 from app.core.config import Settings
+from app.core.db import release
 from app.core.errors import InvalidOperationError, NotFoundError, PermissionDeniedError
 from app.core.i18n import _
 from app.models import (
@@ -178,6 +179,7 @@ class SsoBeheerService:
     async def live_full(self) -> tuple[LiveState | None, str | None]:
         if not self.authentik_on:
             return None, None
+        await release(self.db)
         try:
             async with self._authentik() as client:
                 state = await read_state_full(client)
@@ -443,6 +445,7 @@ class SsoBeheerService:
         self._admin(p)
         if not self.authentik_on:
             raise InvalidOperationError(_("Authentik is not set up (Integrations) or the plugin is off"))
+        await release(self.db)
         try:
             async with self._authentik() as client:
                 live = await read_state(client)
@@ -471,6 +474,7 @@ class SsoBeheerService:
         found: list[dict[str, Any]] = []
         failed: list[str] = []
         bare: list[LiveApp] = []
+        await release(self.db)
         try:
             async with self._authentik() as client:
                 bare = [a for a in await read_state(client) if a.icon_known and not a.has_icon]

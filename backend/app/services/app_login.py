@@ -32,6 +32,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.db import release
 from app.core.errors import ConflictError, InvalidOperationError, NotFoundError, UpstreamError
 from app.core.i18n import _
 from app.core.security import open_secret, seal_secret
@@ -479,6 +480,7 @@ class AppLoginService:
             raise InvalidOperationError(_("The Authentik API is not set up on the Vault-X server"))
         existing = await self.logins.for_application(app.id)
         ctx = await self._context(app, p)
+        await release(self.db)
         try:
             async with self.authentik_factory() as client:
                 plan = await self._plan(client, app, req, ctx)
@@ -507,6 +509,7 @@ class AppLoginService:
             "slug": None,
             "app_created": False,
         }
+        await release(self.db)
         try:
             async with self.authentik_factory() as client:
                 try:
@@ -764,6 +767,7 @@ class AppLoginService:
             "slug": login.application_slug,
             "app_created": login.application_created,
         }
+        await release(self.db)
         try:
             async with self.authentik_factory() as client:
                 errors = await self._undo(client, state)

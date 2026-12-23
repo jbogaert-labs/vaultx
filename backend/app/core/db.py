@@ -95,6 +95,14 @@ async def dispose_engine() -> None:
     _sessionmaker = None
 
 
+async def release(db: AsyncSession) -> None:
+    """Call this before a request to another server, once everything is read: the connection goes back to the
+    pool. Otherwise a slow server keeps connections of this node in use (there are twenty), and then the
+    vault waits too. What was read stays usable; the next query simply starts a new transaction. Not while
+    holding a lock that must last until after the request."""
+    await db.commit()
+
+
 async def get_db() -> AsyncIterator[AsyncSession]:
     """FastAPI-dependency: één databasesessie per request.
 

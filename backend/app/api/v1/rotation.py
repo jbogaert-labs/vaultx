@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.api.deps import CurrentPrincipal, DbSession, SettingsDep
+from app.core.db import release
 from app.core.errors import InvalidOperationError
 from app.core.i18n import _
 from app.core.security import open_secret, seal_secret
@@ -59,6 +60,7 @@ async def _run(data: RotationIn, p, db, *, apply: bool, settings=None) -> Rotati
     if not p.is_admin:
         raise await AuditService(db).deny("vault.rotate", p.actor, target_type="app")
     req = RotationRequest(**data.model_dump())
+    await release(db)
     res = await rotate(req, apply=apply)
     if apply and res.changed and data.kind == "npm":
         res.steps.extend(await _update_npm_connections(db, settings, data))
