@@ -21,7 +21,13 @@ from threading import Lock
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.network import network_of
 from app.models import FailedAttempt
+
+
+def address_keys(ip: str | None) -> list[str]:
+    """The key of a limit per address (one IPv6 /64 counts as one address), or none without an address."""
+    return [f"ip:{network_of(ip)}"] if ip else []
 
 
 class Attempts:
@@ -143,6 +149,11 @@ class SharedAttempts:
 
 # Inloggen via LDAP: per gebruiker en per IP-adres; grens en venster staan in de instellingen.
 LDAP_LOGIN = SharedAttempts("ldap_login")
+
+
+# Password sign-in from outside, per address: every refused attempt counts the same, whatever the reason
+# (unknown name, wrong password, locked, no second step). Limit and window are settings.
+EXTERNAL_LOGIN = SharedAttempts("external_login")
 
 
 # Wrong second steps after a right (master) password, per account: see services/lockout.py. The limit is

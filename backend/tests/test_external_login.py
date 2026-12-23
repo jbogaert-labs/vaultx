@@ -5,10 +5,15 @@ from __future__ import annotations
 
 import json
 
+import httpx
 import pytest
+from sqlalchemy import delete, update
 
 from app.core.config import get_settings
+from app.core.db import get_sessionmaker
+from app.models import FailedAttempt, User
 from app.services import totp
+from tests.conftest import VaultXClient
 from tests.test_ldap_login import _ldap, _ready
 from tests.test_login_totp import _next_code
 from tests.test_password_login import PW, create, pw_login
@@ -99,6 +104,56 @@ async def test_ip_limit_outside(admin, make_client, monkeypatch, ntfy_box):
     assert "carol" not in msg["message"] and "127.0.0.1" not in msg["message"]
     # Thuis telt die limiet niet.
     assert (await pw_login(await make_client(LAN), "dave")).status_code == 200
+
+
+async def test_ip_limit_is_the_same_for_every_refused_attempt(admin, make_client, monkeypatch):
+    """The answers of a refused login are equal, so the limit per address is too."""
+    await create(admin)
+    monkeypatch.setattr(get_settings(), "external_login_max_failed_per_ip", 3)
+
+    async def next_after(*attempts: tuple[str, str]) -> int:
+        async with get_sessionmaker()() as db:
+            await db.execute(delete(FailedAttempt))
+            await db.execute(update(User).values(failed_logins=0, locked_until=None))
+            await db.commit()
+        out = await make_client(OUTSIDE)
+        for login, password in attempts:
+            assert (await pw_login(out, login, password=password)).status_code == 401
+        return (await pw_login(out, "carol", password="fout")).status_code
+
+    assert await next_after(("carol", "fout"), ("carol", "fout"), ("carol", "fout")) == 429
+    # An unknown name, and the right password of an account without a second step.
+    assert await next_after(("nobody", "fout"), ("nobody", "fout"), ("nobody", "fout")) == 429
+    assert await next_after(("carol", "fout"), ("carol", "fout"), ("carol", PW)) == 429
+    assert await next_after(("carol", "fout"), ("carol", "fout")) == 401
+
+    # One line in the audit log when the limit is reached, not one for every request after it.
+    reason = "van buitenaf: te veel mislukte pogingen vanaf dit IP"
+
+    async def lines() -> int:
+        audit = (await admin.get("/api/v1/audit", params={"action": "auth.login"})).json()["items"]
+        return len([a for a in audit if a["details"].get("reason") == reason])
+
+    before = await lines()
+    out = await make_client(OUTSIDE)
+    for _ in range(4):
+        assert (await pw_login(out, "carol", password="fout")).status_code == 429
+    assert await lines() == before
+
+
+async def test_ip_limit_counts_an_ipv6_network_as_one_address(admin, app, monkeypatch):
+    await create(admin)
+    monkeypatch.setattr(get_settings(), "external_login_max_failed_per_ip", 3)
+
+    async def attempt(address: str) -> int:
+        transport = httpx.ASGITransport(app=app, client=(address, 40000))
+        async with VaultXClient(transport=transport, base_url=OUTSIDE) as c:
+            return (await pw_login(c, "nobody", password="fout")).status_code
+
+    assert [await attempt(f"2001:db8:1:2::{i}") for i in range(1, 5)] == [401, 401, 401, 429]
+    # Another network, and an ordinary IPv4 address, have their own count.
+    assert await attempt("2001:db8:1:3::1") == 401
+    assert await attempt("192.0.2.7") == 401
 
 
 async def test_ldap_and_temporary_password_stay_home(admin, make_client, fake_authentik, fake_ldap):

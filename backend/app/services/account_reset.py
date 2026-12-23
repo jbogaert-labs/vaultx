@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import ipaddress
 import logging
 import secrets
 from dataclasses import dataclass
@@ -22,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.context import RequestMeta
 from app.core.errors import TooManyAttemptsError, VaultXError
 from app.core.i18n import _
+from app.core.network import network_of
 from app.core.security import hash_token
 from app.models import AccountResetRequest
 
@@ -64,21 +64,6 @@ def split_code(code: str) -> tuple[str, str]:
     if not sep or not login or len(secret) != 19:
         raise VaultXError(_("This is not a valid recovery code (expected: login.XXXX-XXXX-XXXX-XXXX)"))
     return _normalize(login), secret
-
-
-def network_of(ip: str | None) -> str | None:
-    """The place a request comes from: the IPv4 address, or the /64 network of an IPv6 address."""
-    if not ip:
-        return None
-    try:
-        addr = ipaddress.ip_address(ip)
-    except ValueError:
-        return ip
-    if isinstance(addr, ipaddress.IPv6Address):
-        if addr.ipv4_mapped is not None:
-            return str(addr.ipv4_mapped)
-        return str(ipaddress.IPv6Network((addr, 64), strict=False))
-    return str(addr)
 
 
 async def create_request(db: AsyncSession, login: str, meta: RequestMeta) -> ResetCode:

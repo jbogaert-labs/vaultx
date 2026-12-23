@@ -32,7 +32,7 @@ from app.models import LdapSetup, User
 from app.services.audit import AuditService
 from app.services.identity import IdentityService, UnknownIdentityError
 from app.services.ldap_probe import ConnectionFactory, find_username, login_bind, valid_ldap_url
-from app.services.login_attempts import LDAP_LOGIN
+from app.services.login_attempts import LDAP_LOGIN, address_keys
 from app.services.principal import Actor
 
 WRONG = N_("Username or password is incorrect")
@@ -178,7 +178,7 @@ class LdapLoginService:
         if source is None:
             raise NotFoundError(_("Logging in through LDAP is not set up"))
         login = login.strip()
-        keys = [f"u:{login.lower()}"] + ([f"ip:{meta.ip_address}"] if meta.ip_address else [])
+        keys = [f"u:{login.lower()}", *address_keys(meta.ip_address)]
         window = self.settings.ldap_login_lockout_minutes * 60
         # Per IP iets ruimer: een gedeeld adres (NAT) blokkeert niet meteen iedereen.
         if await LDAP_LOGIN.blocked(

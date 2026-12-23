@@ -21,6 +21,7 @@ from app.services.login_attempts import (
     PRELOGIN_IP,
     PRELOGIN_IP_LIMIT,
     PRELOGIN_IP_WINDOW,
+    address_keys,
 )
 from app.services.vault_auth import IdentityError, TwoFactorInput, VaultAuthService
 from app.services.vault_sends import SendAccessService
@@ -39,9 +40,7 @@ KNOWN_CLIENTS = {"web", "browser", "desktop", "mobile", "cli", "connector"}
 @router.post("/accounts/prelogin/password", summary="KDF settings and salt for an email address")
 @router.post("/accounts/prelogin", summary="KDF settings (old path)", include_in_schema=False)
 async def prelogin(body: PreloginIn, db: DbSession, settings: SettingsDep, meta: MetaDep) -> dict[str, Any]:
-    if meta.ip_address and not PRELOGIN_IP.allow(
-        [f"ip:{meta.ip_address}"], PRELOGIN_IP_LIMIT, PRELOGIN_IP_WINDOW
-    ):
+    if not PRELOGIN_IP.allow(address_keys(meta.ip_address), PRELOGIN_IP_LIMIT, PRELOGIN_IP_WINDOW):
         raise TooManyAttemptsError(
             _("Too many requests from this address. Try again in a minute."),
             retry_after=PRELOGIN_IP_WINDOW,
@@ -68,7 +67,7 @@ def _counts_as_failure(exc: IdentityError, grant_type: str) -> bool:
 async def token(request: Request, db: DbSession, settings: SettingsDep, meta: MetaDep) -> dict[str, Any]:
     form = await request.form()
     grant_type = _form_value(form, "grant_type")
-    ip = [f"ip:{meta.ip_address}"] if meta.ip_address else []
+    ip = address_keys(meta.ip_address)
     if (
         ip
         and grant_type != "refresh_token"
