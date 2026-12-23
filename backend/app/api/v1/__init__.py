@@ -26,6 +26,7 @@ from app.api.v1 import (
     device_unlock,
     fill_insights,
     header_login,
+    house_style,
     integrations,
     inventory,
     key_rotation,
@@ -75,6 +76,7 @@ api_router.include_router(browser_extensions.router, dependencies=[Depends(_plug
 api_router.include_router(vault_emergency.router, dependencies=[Depends(_plugins.require("noodtoegang"))])
 api_router.include_router(vault_admin.router)
 api_router.include_router(inventory.router, dependencies=[Depends(_plugins.require("app-inventaris"))])
+api_router.include_router(house_style.router)
 api_router.include_router(integrations.router)
 api_router.include_router(plugins.router)
 api_router.include_router(media_sync.router, dependencies=[Depends(_plugins.require("media-sync"))])

@@ -1,0 +1,34 @@
+{
+  "title": "House style",
+  "subtitle": "Colour, background and logo of this Vault-X, for everyone. Without a choice everything looks as it did.",
+  "adminOnly": "Only an instance administrator changes the house style.",
+  "types": "PNG, JPEG or WebP, at most {mb} MB. Anyone who can open the login page can see the image.",
+  "tooLarge": "The image is too large: at most {mb} MB.",
+  "busy": "Working…",
+  "accent": {
+    "title": "Accent colour",
+    "hint": "For buttons, links and what is selected. You see the colour at once; it applies to everyone after saving. For links and borders Vault-X makes a colour that is too light or too dark a little darker or lighter, so it stays readable in dark and in light.",
+    "pick": "Pick a colour",
+    "sample": "Example button",
+    "invalid": "Fill in a colour as # and six digits or letters a to f, for example #2f5bea.",
+    "save": "Save colour",
+    "reset": "Standard colour"
+  },
+  "background": {
+    "title": "Background",
+    "hint": "One image that fills the whole screen, with the content on a panel over it.",
+    "preview": "The current background",
+    "on": "Show the background (off keeps the image)",
+    "choose": "Choose an image",
+    "replace": "Replace the image",
+    "reset": "No background"
+  },
+  "logo": {
+    "title": "Logo",
+    "hint": "In the menu and on the login page.",
+    "preview": "The current logo",
+    "choose": "Choose an image",
+    "replace": "Replace the image",
+    "reset": "Standard logo"
+  }
+}

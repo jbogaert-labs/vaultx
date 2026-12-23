@@ -483,6 +483,9 @@ const ACTIONS: Record<string, Phrase> = {
       strings(d.keys).join(", "),
       strings(d.cleared).length > 0 && w("part.cleared", { keys: strings(d.cleared).join(", ") }),
     ),
+  "house_style.update": fixed,
+  "house_style.upload": fixed,
+  "house_style.remove": fixed,
   "config_export.create": fixed,
   "system.crash_reports.clear": (d) =>
     num(d.deleted) !== null ? act("system.crash_reports.clear/n", { n: num(d.deleted) ?? 0 }) : act("system.crash_reports.clear"),

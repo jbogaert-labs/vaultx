@@ -1,0 +1,34 @@
+{
+  "title": "Huisstijl",
+  "subtitle": "Kleur, achtergrond en logo van deze Vault-X, voor iedereen. Zonder keuze ziet alles eruit zoals het was.",
+  "adminOnly": "Enkel een instantiebeheerder wijzigt de huisstijl.",
+  "types": "PNG, JPEG of WebP, hoogstens {mb} MB. Wie de loginpagina kan openen, kan de afbeelding zien.",
+  "tooLarge": "De afbeelding is te groot: hoogstens {mb} MB.",
+  "busy": "Bezig…",
+  "accent": {
+    "title": "Accentkleur",
+    "hint": "Voor knoppen, links en wat geselecteerd is. Je ziet de kleur meteen; ze geldt voor iedereen na het bewaren. Voor links en randen maakt Vault-X een te lichte of te donkere kleur wat donkerder of lichter, zodat ze leesbaar blijft in donker en in licht.",
+    "pick": "Kies een kleur",
+    "sample": "Voorbeeldknop",
+    "invalid": "Vul een kleur in als # en zes cijfers of letters a tot f, bijvoorbeeld #2f5bea.",
+    "save": "Kleur bewaren",
+    "reset": "Standaardkleur"
+  },
+  "background": {
+    "title": "Achtergrond",
+    "hint": "Eén afbeelding die het hele scherm vult, met de inhoud op een paneel erboven.",
+    "preview": "De huidige achtergrond",
+    "on": "Achtergrond tonen (uit bewaart de afbeelding)",
+    "choose": "Kies een afbeelding",
+    "replace": "Vervang de afbeelding",
+    "reset": "Geen achtergrond"
+  },
+  "logo": {
+    "title": "Logo",
+    "hint": "In het menu en op de loginpagina.",
+    "preview": "Het huidige logo",
+    "choose": "Kies een afbeelding",
+    "replace": "Vervang de afbeelding",
+    "reset": "Standaardlogo"
+  }
+}

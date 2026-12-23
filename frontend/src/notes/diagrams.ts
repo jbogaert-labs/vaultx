@@ -17,7 +17,7 @@ let loading: Promise<MermaidApi> | null = null;
 
 function loadMermaid(): Promise<MermaidApi> {
   loading ??= import("mermaid").then(({ default: mermaid }) => {
-    const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    const dark = document.documentElement.dataset.theme === "dark";
     mermaid.initialize({
       startOnLoad: false,
       securityLevel: "strict",

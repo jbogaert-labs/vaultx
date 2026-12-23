@@ -8,6 +8,7 @@ import { setCrashReporting } from "../crashReporter";
 import { userLabel } from "../format";
 import { setLocale, takeLoginLocale, useT } from "../i18n";
 import { LocalePicker } from "./LocalePicker";
+import { BrandLogo, ThemePicker } from "./houseStyle";
 import { MfaNudge } from "./mfaNudge";
 import { VaultKeyProvider } from "../notes/session";
 import { WebVaultProvider } from "../vault/webSession";
@@ -37,6 +38,7 @@ const nav: NavItem[] = [
   { to: "/systeem", label: "nav.system", adminOnly: true },
   { to: "/instellingen/integraties", label: "nav.integrations", adminOnly: true },
   { to: "/instellingen/plugins", label: "nav.plugins", adminOnly: true },
+  { to: "/instellingen/huisstijl", label: "nav.houseStyle", adminOnly: true },
   { to: "/over", label: "nav.about", adminOnly: true },
 ];
 
@@ -70,7 +72,7 @@ export function Layout() {
     <div className="shell">
       <aside className={menuOpen ? "sidebar open" : "sidebar"} aria-label={t("shell.mainMenu")}>
         <div className="brand">
-          <img src="/favicon.svg" alt="" width={28} height={28} />
+          <BrandLogo size={28} />
           <span>Vault-X</span>
           {me?.is_admin && <small>admin</small>}
           <button
@@ -102,6 +104,7 @@ export function Layout() {
               {t("shell.logout")}
             </button>
             <LocalePicker me={me} />
+            <ThemePicker me={me} />
           </div>
         )}
       </aside>

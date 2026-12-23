@@ -122,6 +122,8 @@ NOT_INCLUDED: frozenset[str] = frozenset(
         "access_requests",
         "app_logins",
         "authentik_protections",
+        "house_style",
+        "house_style_images",
         "integration_settings",
         "inventory_apps",
         "ldap_setups",

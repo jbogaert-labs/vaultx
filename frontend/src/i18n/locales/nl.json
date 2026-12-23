@@ -45,7 +45,11 @@
       "title": "Pagina niet gevonden",
       "text": "Dit adres bestaat niet (meer) in Vault-X. Kies een pagina in het menu.",
       "home": "Naar het dashboard"
-    }
+    },
+    "theme": "Weergave",
+    "themeSystem": "Volgens het systeem",
+    "themeLight": "Licht",
+    "themeDark": "Donker"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -69,7 +73,8 @@
     "system": "Systeemstatus",
     "integrations": "Integraties",
     "plugins": "Plugins",
-    "about": "Over & updates"
+    "about": "Over & updates",
+    "houseStyle": "Huisstijl"
   },
   "about": {
     "title": "Over & updates",

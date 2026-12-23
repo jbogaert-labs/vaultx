@@ -1,4 +1,5 @@
 import json
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Response, status
@@ -37,6 +38,7 @@ async def me(p: CurrentPrincipal, db: DbSession, settings: SettingsDep) -> MeOut
         memberships=await svc.memberships_of(p.user.id),
         auth_method=p.auth_method,
         default_locale=settings.default_locale,
+        theme=p.user.theme,
         login_second_factor=second,
     )
 
@@ -56,6 +58,17 @@ async def set_locale(data: LocaleIn, p: CurrentPrincipal, db: DbSession, setting
     p.user.locale = data.locale
     await db.commit()
     return {"locale": data.locale, "default_locale": settings.default_locale}
+
+
+class ThemeIn(BaseModel):
+    theme: Literal["dark", "light"] | None = Field(default=None, description="null = follow the system")
+
+
+@router.put("/theme", summary="Dark or light for the web interface (null = follow the system)")
+async def set_theme(data: ThemeIn, p: CurrentPrincipal, db: DbSession) -> dict:
+    p.user.theme = data.theme
+    await db.commit()
+    return {"theme": data.theme}
 
 
 @router.get("/sessions", response_model=list[SessionOut], summary="My active sessions")

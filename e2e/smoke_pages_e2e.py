@@ -21,9 +21,11 @@ import io
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -39,6 +41,18 @@ from integrations import enable_integrations  # noqa: E402
 from notes_e2e import BACKEND, DB, FRONTEND, free_port, step, wait_http  # noqa: E402
 
 CSRF = {"X-VaultX-CSRF": "1"}
+
+
+def png(width: int, height: int, pixel) -> bytes:
+    """Een PNG zonder extra pakket: ``pixel(x, y)`` geeft (r, g, b)."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    rows = b"".join(b"\0" + bytes(c for x in range(width) for c in pixel(x, y)) for y in range(height))
+    head = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
 
 def main() -> None:
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -198,6 +212,7 @@ def main() -> None:
                 "/mijn-apps",
                 "/instellingen/integraties",
                 "/instellingen/plugins",
+                "/instellingen/huisstijl",
                 "/over",
             ]
             report = os.environ.get("E2E_AXE_REPORT") == "1"
@@ -224,7 +239,8 @@ def main() -> None:
             menu = page.get_by_role("button", name="Menu", exact=True)
             page.set_viewport_size({"width": 1366, "height": 768})
             expect(menu).to_be_hidden()
-            expect(page.locator(".whoami select")).to_be_in_viewport(ratio=1)
+            for picker in ("Taal", "Weergave"):
+                expect(page.locator(".whoami").get_by_label(picker)).to_be_in_viewport(ratio=1)
             page.set_viewport_size({"width": 390, "height": 844})
             links = page.get_by_role("navigation").get_by_role("link", name="Mijn kluis")
             expect(links).to_be_hidden()
@@ -240,6 +256,79 @@ def main() -> None:
             expect(page.get_by_role("heading", name="Pagina niet gevonden")).to_be_visible(timeout=30_000)
             expect(page.get_by_role("navigation").get_by_role("link", name="Dashboard")).to_be_visible()
             a11y += a11y_problems(page, "/nope")
+
+            step("House style: colour, background, logo; readable in dark and in light, also on a phone")
+            where["url"] = "/instellingen/huisstijl"
+            page.goto(f"{ui}/instellingen/huisstijl")
+            root = page.locator("html")
+            before = page.evaluate("getComputedStyle(document.body).backgroundColor")
+            page.get_by_label("Hex").fill("#ffd400")
+            expect(root).to_have_attribute("data-accent", "")  # at once, before saving
+            page.get_by_role("link", name="Dashboard").click()
+            expect(page.get_by_role("heading", name="Dashboard")).to_be_visible(timeout=30_000)
+            expect(root).not_to_have_attribute("data-accent", "")  # not saved: gone again
+            page.goto(f"{ui}/instellingen/huisstijl")
+            page.get_by_label("Hex").fill("#ffd400")
+            page.get_by_role("button", name="Kleur bewaren").click()
+            expect(page.get_by_role("button", name="Kleur bewaren")).to_be_disabled()
+            cards = {k: page.locator(".card", has=page.get_by_role("heading", name=k)) for k in ("Achtergrond", "Logo")}
+            picker = cards["Logo"].locator("input[type=file]")
+            picker.set_input_files({"name": "logo.png", "mimeType": "image/png", "buffer": b"<svg onload='x()'/>"})
+            expect(cards["Logo"].get_by_role("alert")).to_contain_text("Enkel een PNG-, JPEG- of WebP-afbeelding")
+            problems[:] = [p for p in problems if "422" not in p]  # the refusal above
+            photo = png(1600, 1000, lambda x, y: (x * 255 // 1600, (x ^ y) & 255, 255 - y * 255 // 1000))
+            assert len(photo) > 1_000_000, "more than one part"
+            cards["Achtergrond"].locator("input[type=file]").set_input_files(
+                {"name": "foto.png", "mimeType": "image/png", "buffer": photo}
+            )
+            expect(root).to_have_attribute("data-page-image", "", timeout=30_000)
+            picker.set_input_files(
+                {"name": "logo.png", "mimeType": "image/png", "buffer": png(120, 40, lambda x, y: (200, x * 2, 40))}
+            )
+            expect(page.locator(".brand .own-logo")).to_be_visible()
+            for theme, label in (("dark", "Donker"), ("light", "Licht")):
+                page.locator(".whoami").get_by_label("Weergave").select_option(label=label)
+                expect(root).to_have_attribute("data-theme", theme)
+                for route in ("/instellingen/huisstijl", "/", "/vault", "/notes", "/links", "/configs", "/systeem", "/audit"):
+                    where["url"] = f"{route} ({theme})"
+                    page.goto(f"{ui}{route}")
+                    expect(page.locator("main h1").first).to_be_visible(timeout=30_000)
+                    page.wait_for_load_state("networkidle")
+                    expect(root).to_have_attribute("data-theme", theme)
+                    a11y += a11y_problems(page, where["url"])
+                    name = f"huisstijl-{theme}-{route.strip('/').replace('/', '_') or 'dashboard'}"
+                    if shots:
+                        page.screenshot(path=str(shots / f"{name}.png"))
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    width = page.evaluate("document.documentElement.scrollWidth")
+                    assert width <= 390, f"{route}: {width}px wide on a 390px screen"
+                    if shots:
+                        page.screenshot(path=str(shots / f"{name}-390.png"))
+                    page.set_viewport_size(desktop)
+                # A visitor who is not logged in sees the same style; the choice stays in this browser.
+                visitor = browser.new_context(viewport=desktop, locale="nl-BE", color_scheme=theme)
+                login = visitor.new_page()
+                # lokaal=1: the login form itself, not the page that sends you on to the identity provider.
+                login.goto(f"{ui}/login?lokaal=1")
+                expect(login.locator(".login-card form").first).to_be_visible(timeout=30_000)
+                expect(login.locator(".login-card .own-logo")).to_be_visible(timeout=30_000)
+                login.wait_for_load_state("networkidle")
+                expect(login.locator("html")).to_have_attribute("data-theme", theme)
+                a11y += a11y_problems(login, f"/login ({theme})")
+                if shots:
+                    login.screenshot(path=str(shots / f"huisstijl-{theme}-login.png"))
+                visitor.close()
+            where["url"] = "/instellingen/huisstijl (standaard)"
+            page.goto(f"{ui}/instellingen/huisstijl")
+            page.get_by_label("Achtergrond tonen").uncheck()
+            expect(root).not_to_have_attribute("data-page-image", "")
+            expect(cards["Achtergrond"].locator("img")).to_be_visible()  # kept
+            for button in ("Geen achtergrond", "Standaardlogo", "Standaardkleur"):
+                page.get_by_role("button", name=button).click()
+                expect(page.get_by_role("button", name=button).and_(page.locator(":enabled"))).to_have_count(0)
+            page.locator(".whoami").get_by_label("Weergave").select_option(label="Volgens het systeem")
+            assert page.evaluate("document.documentElement.getAttribute('style') || ''") == ""
+            assert page.evaluate("getComputedStyle(document.body).backgroundColor") == before
 
             step("Browserextensies: sha256 bij de download (client-apps 14/12, punt 3)")
             where["url"] = "/browserextensies (sha256)"
@@ -1351,6 +1440,7 @@ def main() -> None:
             page.reload()
             expect(card.locator(".warn-box")).to_contain_text("geen herstelflow", timeout=30_000)
             expect(card.get_by_label("Gebruiker in Authentik")).to_have_count(0)
+            page.wait_for_load_state("networkidle")  # the other cards on this page still load
             a11y += a11y_problems(page, "/toegang (herstellink, geen herstelflow)")
             page.unroute("**/api/v1/authentik-recovery**")
 

@@ -8,6 +8,7 @@ import { isSsoHash, startBitwardenSso } from "./bitwardenSso";
 import { installCrashReporter, reportCrash } from "./crashReporter";
 import { installFocusKeeper } from "./focus";
 import { ready } from "./i18n";
+import { startHouseStyle } from "./houseStyle";
 import "./styles.css";
 
 const queryClient = new QueryClient({
@@ -38,6 +39,7 @@ if (isSsoHash(window.location.hash)) {
   installCrashReporter();
   // Engels zit in de eerste download; een andere gekozen taal laadt eerst, zodat de pagina niet
   // eerst in het Engels verschijnt.
+  startHouseStyle();
   void ready().then(render);
 }
 

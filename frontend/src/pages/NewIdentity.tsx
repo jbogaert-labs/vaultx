@@ -2,6 +2,7 @@
 // daarvoor niet vanzelf een nieuw, leeg account: je koppelt ze aan je bestaande account, of je
 // maakt bewust een nieuw account.
 
+import { BrandLogo } from "../components/houseStyle";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { api, safeNext } from "../api/client";
@@ -76,7 +77,7 @@ export function NewIdentityPage() {
   return (
     <main className="login">
       <div className="login-card">
-        <img src="/favicon.svg" alt="" width={48} height={48} />
+        <BrandLogo size={48} />
         <h1>Vault-X</h1>
         {pending === undefined ? (
           <p className="muted" role="status">
