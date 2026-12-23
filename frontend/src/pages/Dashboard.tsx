@@ -1,16 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
+import { Suspense } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import { useMe, usePluginOn } from "../api/hooks";
 import type { Application, Dashboard, VaultStatus } from "../api/types";
-import { AuditTable } from "../components/AuditTable";
 import { AuthentikEventsCard } from "../components/authentikEvents";
 import { GettingStarted } from "../components/gettingStarted";
 import { StatusBadge } from "../components/catalog";
 import { Card, Empty, ErrorBox, Loading, PageHeader, Stat } from "../components/ui";
 import { formatDate, roleLabels, userLabel } from "../format";
 import { useNamespaces, useT } from "../i18n";
+import { page } from "../lazyPage";
 import { ReleaseNotice } from "./systemReleases";
+
+// With the sentences for every action in the audit log: not in the first download.
+const AuditTable = page(() => import("../components/AuditTable"), "AuditTable", ["audit"]);
 
 /** The vault at a glance for someone who is not an administrator, with the way in. */
 function MyVaultCard() {
@@ -161,7 +165,9 @@ export function DashboardPage() {
           {data.recent_events.length === 0 ? (
             <Empty>{t("dashboard.noEvents")}</Empty>
           ) : (
-            <AuditTable items={data.recent_events} compact />
+            <Suspense fallback={<Loading />}>
+              <AuditTable items={data.recent_events} compact />
+            </Suspense>
           )}
         </Card>
       </div>
