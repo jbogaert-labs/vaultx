@@ -1273,4 +1273,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from finish import run_script
+
+    run_script(main)

@@ -500,7 +500,11 @@ class NpmManageService:
                 return _("The object is off again.")
 
         assert out.npm_id is not None
-        reason = await self._check_after(client, conn, plan, out, verify, before_probe)
+        try:
+            reason = await self._check_after(client, conn, plan, out, verify, before_probe)
+        except NPMError as exc:
+            # De wijziging staat al in NPM: dit is geen weigering, dus terugzetten zoals bij elke fout.
+            reason = _("NPM did not answer when Vault-X checked the change ({message}).", message=exc.message)
         if reason is None:
             out.status = NpmChangeStatus.applied.value
             done = {
@@ -542,7 +546,9 @@ class NpmManageService:
         """None als alles in orde is, anders de reden om terug te zetten."""
         kind = plan.kind
         path = KINDS[kind].path
-        current = await client.get_object(path, int(out.npm_id or 0), expand=KINDS[kind].expand)
+        current = await self._retry(
+            lambda: client.get_object(path, int(out.npm_id or 0), expand=KINDS[kind].expand)
+        )
         meta = current.get("meta") or {}
         if kind != "access_list" and meta.get("nginx_online") is False:
             out.nginx_error = str(meta.get("nginx_err") or "")[:MAX_NGINX_ERROR]

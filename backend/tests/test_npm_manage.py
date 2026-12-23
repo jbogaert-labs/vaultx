@@ -1,5 +1,7 @@
 """NPM volledig beheren via de API: voorbeeld, beschermde Advanced-config, controle, rollback, journaal."""
 
+import httpx
+
 from tests.fake_npm import proxy_host
 
 PEM_CERT = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n"
@@ -437,3 +439,28 @@ async def test_block_exploits_on_authentik_host_over_http_warns(admin, fake_npm)
     body = {"action": "update", "npm_id": 7, "data": {"ssl_forced": False}}
     plan = (await admin.post_json(f"{base}/proxy_host/preview", body)).json()
     assert "block_exploits_http" in _codes(plan, "warn"), plan
+
+
+async def test_no_answer_from_npm_after_the_change_is_undone_not_refused(admin, fake_npm, monkeypatch):
+    """De wijziging staat dan al in NPM: "geweigerd" zou niet waar zijn."""
+    from app.services import npm_manage
+
+    monkeypatch.setattr(npm_manage, "ROLLBACK_ATTEMPTS", 1)
+    _, base = await _setup(admin, fake_npm)
+    original = fake_npm._handle
+    broken = {"after": False}
+
+    def handle(request):
+        path = request.url.path
+        if request.method == "PUT" and path == "/api/nginx/proxy-hosts/1":
+            broken["after"] = not broken["after"]  # tweede keer: het terugzetten
+        elif broken["after"] and request.method == "GET" and path == "/api/nginx/proxy-hosts/1":
+            return httpx.Response(504, json={"error": {"code": 504, "message": "timeout"}})
+        return original(request)
+
+    fake_npm.transport.handler = handle
+    before = fake_npm.host(1)["forward_port"]
+    _, change = await _do(admin, base, "proxy_host", "update", 1, {"forward_port": 3999})
+    assert len(fake_npm.puts) == 2, change
+    assert change["status"] == "rolled_back" and "antwoordde niet" in change["message"], change
+    assert fake_npm.host(1)["forward_port"] == before

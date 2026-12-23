@@ -623,4 +623,6 @@ def ui_check(ui: str, fake: FakeOIDCProvider, path: str, app_id: int, shots: Pat
 
 
 if __name__ == "__main__":
-    main()
+    from finish import run_script
+
+    run_script(main)

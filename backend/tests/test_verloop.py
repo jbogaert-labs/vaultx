@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from sqlalchemy import select, update
 
+from app.core import i18n
 from app.core.config import get_settings
 from app.core.db import get_sessionmaker
 from app.models import ApiKey, ExpiryReminder, VaultEmergencyAccess, VaultExpiryMark
@@ -122,6 +123,12 @@ def test_stages_and_priorities():
         "binnenkort",
         "ok",
     ]
+    before = i18n.current_locale()
+    i18n.set_locale("en", explicit=True)  # een vaste code: het scherm zoekt er de tekst bij
+    try:
+        assert verloop.status(None) == "nooit"
+    finally:
+        i18n.set_locale(before)
     title, text = verloop.message(item, 7, now)
     assert title == "API-sleutel verloopt: x" and "nog 5 dagen" in text
 

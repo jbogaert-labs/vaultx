@@ -185,7 +185,8 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 async def _guard(request: Request, db, user_id: UUID) -> None:
     if request.method in SAFE_METHODS:
         return
-    await check_generation(db, user_id, request.headers.get(KEY_GENERATION_HEADER))
+    upload = request.method == "POST" and request.url.path.endswith("/files")
+    await check_generation(db, user_id, request.headers.get(KEY_GENERATION_HEADER), lock=not upload)
 
 
 async def notes_key_guard(request: Request, db: DbSession, p=Depends(notes_caller)) -> None:  # noqa: B008

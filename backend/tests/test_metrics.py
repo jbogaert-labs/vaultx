@@ -67,3 +67,13 @@ async def test_metrics(admin, make_client):
     user = await make_client()
     await user.login("bob")
     assert (await user.get("/api/v1/metrics")).status_code == 403
+
+
+def test_large_numbers_are_not_rounded():
+    from app.services.metrics import _Out
+
+    w = _Out()
+    w.metric("vaultx_x", "gauge", "x", 1734892345.0)
+    w.metric("vaultx_x", "gauge", "x", 123456789)
+    w.metric("vaultx_x", "gauge", "x", 0.25)
+    assert [line.split()[-1] for line in w.lines if line[0] != "#"] == ["1734892345", "123456789", "0.25"]

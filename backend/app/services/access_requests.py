@@ -19,7 +19,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.core.config import Settings
@@ -38,6 +38,7 @@ from app.services.principal import Actor, Principal
 log = logging.getLogger(__name__)
 MAX_DAYS = 365
 CHECK_SECONDS = 600
+STUCK_AFTER = timedelta(minutes=5)
 
 
 @dataclass(slots=True)
@@ -147,8 +148,13 @@ class AccessRequestService(MyAppsService):
         rows = list((await self.db.scalars(q.execution_options(populate_existing=True))).all())
         return {"requests": rows, "groups": options, "error": error}
 
-    async def _get(self, org_id: UUID, req_id: UUID) -> AccessRequest:
-        req = await self.db.get(AccessRequest, req_id)
+    async def _get(self, org_id: UUID, req_id: UUID, *, lock: bool = False) -> AccessRequest:
+        req = await self.db.get(
+            AccessRequest,
+            req_id,
+            populate_existing=lock,
+            with_for_update={"of": AccessRequest} if lock else None,
+        )
         if req is None or req.organization_id != org_id:
             raise NotFoundError(_("Request not found"))
         return req
@@ -164,7 +170,7 @@ class AccessRequestService(MyAppsService):
         days: int | None = None,
     ) -> AccessRequest:
         await self._manage(p, org_id, "decide")
-        req = await self._get(org_id, req_id)
+        req = await self._get(org_id, req_id, lock=True)
         if req.status != "pending":
             raise InvalidOperationError(_("This request has already been decided."))
         details: dict[str, Any] = {"application": req.application.name, "user": req.user.username}
@@ -239,7 +245,16 @@ class AccessRequestService(MyAppsService):
                     await client.add_user_to_group(chosen.pk, int(ak_user["pk"]))
         except AuthentikError as exc:
             raise UpstreamError(f"Authentik: {exc.message}") from exc
-        req = await self._get(org_id, req_id)
+        req = await self._get(org_id, req_id, lock=True)
+        if req.status != "pending":
+            # Een andere beheerder besliste intussen: die beslissing geldt.
+            same = req.status == "approved" and req.group_pk == chosen.pk
+            await self.db.rollback()
+            if not was_member and not same:
+                with contextlib.suppress(AuthentikError):
+                    async with self._client() as client:
+                        await client.remove_user_from_group(chosen.pk, int(ak_user["pk"]))
+            raise InvalidOperationError(_("This request has already been decided."))
         now = datetime.now(UTC)
         req.status = "approved"
         req.group_name, req.group_pk = chosen.name, chosen.pk
@@ -278,16 +293,25 @@ class AccessRequestService(MyAppsService):
         return await self._fresh(req_id)
 
 
+def _stuck():  # type: ignore[no-untyped-def]
+    """Aanvragen die op "ending" bleven staan: de node viel uit tijdens het beëindigen."""
+    return and_(
+        AccessRequest.status == "ending",
+        or_(AccessRequest.ended_at.is_(None), AccessRequest.ended_at < datetime.now(UTC) - STUCK_AFTER),
+    )
+
+
 async def end_access(db, req_id: UUID, client_factory, status: str, actor: Actor) -> bool:  # type: ignore[no-untyped-def]
     """Haalt de gebruiker uit de groep (tenzij hij er al in zat) en sluit de aanvraag af.
 
     Claimt de aanvraag eerst atomair (status approved -> ending), zodat twee nodes of een
-    intrekking tijdens de planner het niet dubbel doen.
+    intrekking tijdens de planner het niet dubbel doen. ``ended_at`` is dan het moment van de claim:
+    viel de node daarna uit, dan neemt een volgende ronde hem over (_stuck).
     """
     claimed = await db.execute(
         update(AccessRequest)
-        .where(AccessRequest.id == req_id, AccessRequest.status == "approved")
-        .values(status="ending")
+        .where(AccessRequest.id == req_id, or_(AccessRequest.status == "approved", _stuck()))
+        .values(status="ending", ended_at=datetime.now(UTC))
         .returning(AccessRequest.id)
     )
     if claimed.scalar_one_or_none() is None:
@@ -301,10 +325,15 @@ async def end_access(db, req_id: UUID, client_factory, status: str, actor: Actor
             async with client_factory() as client:
                 await client.remove_user_from_group(req.group_pk, req.authentik_user_pk)
         except AuthentikError as exc:
-            error = exc.message
+            if exc.status != 404:  # de groep of de gebruiker bestaat niet meer: niets meer weg te halen
+                error = exc.message
+        except Exception as exc:
+            log.exception("Ending temporary access %s failed", req.id)
+            error = type(exc).__name__
     req = await db.get(AccessRequest, req_id)
     if error:
         req.status = "approved"  # opnieuw proberen bij de volgende ronde
+        req.ended_at = None
         req.message = _("Removing from the group failed: {error}", error=error)
     else:
         req.status = status
@@ -348,9 +377,14 @@ async def expire_due(settings: Settings, client_factory=None) -> int:  # type: i
         due = (
             await db.scalars(
                 select(AccessRequest.id).where(
-                    AccessRequest.status == "approved",
-                    AccessRequest.expires_at.is_not(None),
-                    AccessRequest.expires_at <= datetime.now(UTC),
+                    or_(
+                        and_(
+                            AccessRequest.status == "approved",
+                            AccessRequest.expires_at.is_not(None),
+                            AccessRequest.expires_at <= datetime.now(UTC),
+                        ),
+                        _stuck(),
+                    )
                 )
             )
         ).all()

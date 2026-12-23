@@ -56,7 +56,7 @@ function when(row: ExpiryRow): string {
 
 /** Noodtoegang verloopt niet maar gaat open: andere woorden bij dezelfde kleuren. */
 function statusOf(row: ExpiryRow): { label: string; tone: "bad" | "warn" | "info" | "good" | "neutral" } {
-  const st = STATUS[row.status];
+  const st = STATUS[row.status] ?? STATUS.ok; // a status of a newer server must not break the page
   if (row.kind !== "noodtoegang") return st;
   if (row.status === "verlopen") return { ...st, label: t("ui.verloop.open") };
   return { ...st, label: row.status === "dringend" || row.status === "binnenkort" ? t("ui.verloop.opens") : t("ui.verloop.waiting") };

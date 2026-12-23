@@ -129,7 +129,7 @@ def days_left(expires_at: datetime, now: datetime) -> int:
 
 def status(days: int | None) -> str:
     if days is None:
-        return _("never")
+        return "nooit"  # a code like the others, never translated
     if days <= 0:
         return "verlopen"
     if days <= 7:

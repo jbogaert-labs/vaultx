@@ -9,9 +9,11 @@ import pytest
 from sqlalchemy import text
 
 from app.core.db import get_engine
+from app.models import Base
 from app.services import media_sync
 from tests.test_configs import doc as config_doc
 from tests.test_configs import read as read_config
+from tests.test_links import _col, _link
 from tests.test_notes import note, read
 from tests.test_vault import bearer, enroll, login_item
 
@@ -540,3 +542,97 @@ async def test_wrong_token_gives_a_readable_sentence(admin, media):
     assert r.json()["detail"] == (
         "HomeCloud-X weigert het token. Kijk het token na bij Integraties > Sync met HomeCloud-X."
     )
+
+
+def test_every_table_is_in_the_snapshot_or_left_out_on_purpose():
+    """Een nieuwe tabel die niemand noemt, zou bij een herstel stil ontbreken."""
+    every = set(Base.metadata.tables)
+    assert every == set(media_sync.TABLES) | media_sync.NOT_INCLUDED
+    assert not set(media_sync.TABLES) & media_sync.NOT_INCLUDED
+    # Een tabel na de tabellen waar ze naar verwijst, anders weigert de database het terugzetten.
+    order = {name: i for i, name in enumerate(media_sync.TABLES)}
+    for name in media_sync.TABLES:
+        for fk in Base.metadata.tables[name].foreign_keys:
+            target = fk.column.table.name
+            if target != name and not (fk.parent.nullable and target not in order):
+                assert order[target] < order[name], f"{name} -> {target}"
+
+
+async def test_restore_brings_back_links_accounts_and_archive(admin, make_client, media):
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    headers = await bearer(c, account)
+    r = await c.post("/api/ciphers", json=login_item(account, "NAS", "a", "b"), headers=headers)
+    assert r.status_code == 200, r.text
+    r = await c.put(
+        "/api/vaultx/profile/bladwijzers",
+        json={"data": account.enc("[]"), "base_revision": 0},
+        headers=headers,
+    )
+    assert r.status_code == 200, r.text
+    root = await _col(c, "Thuis")
+    child = await _col(c, "Netwerk", root["id"])
+    await _link(c, "https://example.org/a", collection_id=child["id"], tags=["wifi"])
+    async with get_engine().begin() as conn:
+        # De oudste rij is hier de subcollectie: terugzetten moet toch eerst de bovenste plaatsen.
+        await conn.execute(text("UPDATE link_collections SET name = name || '' WHERE parent_id IS NULL"))
+        await conn.execute(
+            text(
+                "INSERT INTO user_identities (id, user_id, issuer, subject, created_at) "
+                "SELECT gen_random_uuid(), user_id, 'https://auth.example.org/', 'tweede', now() "
+                "FROM vault_accounts"
+            )
+        )
+        await conn.execute(
+            text(
+                "INSERT INTO vault_recovery_keys (user_id, enc_user_key, auth_hash, key_generation, "
+                "created_at) "
+                "SELECT user_id, '2.a|b|c', 'x', 1, now() FROM vault_accounts"
+            )
+        )
+        # Een item van een gedeelde kluis archiveert iedereen voor zich (eigen items: op het item zelf).
+        await conn.execute(
+            text(
+                "INSERT INTO vault_cipher_archives (cipher_id, user_id, archived_at) "
+                "SELECT id, user_id, now() FROM vault_ciphers"
+            )
+        )
+    r = await admin.post_json("/api/v1/media-sync/push", {})
+    assert r.status_code == 200, r.text
+
+    async with get_engine().begin() as conn:
+        await conn.execute(text("SET LOCAL session_replication_role = replica"))
+        await conn.execute(
+            text("TRUNCATE vault_accounts, vault_ciphers, links, link_collections, link_tags CASCADE")
+        )
+        await conn.execute(text("DELETE FROM user_identities"))
+        await conn.execute(text("DELETE FROM browser_profile_versions"))
+    # Intussen maakte deze persoon hier al een collectie en een label met dezelfde naam: hergebruiken.
+    again = await _col(c, "Thuis")
+    await _link(c, "https://example.org/nieuw", collection_id=again["id"], tags=["wifi"])
+
+    r = await admin.post_json("/api/v1/media-sync/restore", {"confirm": "TERUGZETTEN"})
+    assert r.status_code == 200, r.text
+    done = r.json()["restored"]
+    for name in (
+        "user_identities",
+        "vault_recovery_keys",
+        "vault_cipher_archives",
+        "browser_profile_versions",
+    ):
+        assert done[name] == 1, name
+    assert done["links"] == 1 and done["link_tag_map"] == 1 and done["link_collections"] == 1
+    async with get_engine().connect() as conn:
+        rows = (
+            await conn.execute(
+                text(
+                    "SELECT l.url, c.name, p.id::text, t.name FROM links l JOIN link_collections c "
+                    "ON c.id = l.collection_id LEFT JOIN link_collections p ON p.id = c.parent_id "
+                    "JOIN link_tag_map m ON m.link_id = l.id JOIN link_tags t ON t.id = m.tag_id ORDER BY 1"
+                )
+            )
+        ).all()
+    assert [tuple(r) for r in rows] == [
+        ("https://example.org/a", "Netwerk", again["id"], "wifi"),
+        ("https://example.org/nieuw", "Thuis", None, "wifi"),
+    ]

@@ -78,6 +78,7 @@ Check: `python -m app.cli media-verify` gives the same counts as live.
 
 ## 6. What does not come back
 
-Sends, signed-in devices and sessions, the audit, NPM and Authentik connections and API keys.
+Sends, published notes, shared link collections, archived copies of web pages, signed-in devices (also unlocking
+with a device) and sessions, the audit, NPM and Authentik connections and API keys.
 Everything in the vault and in Notes (with versions and attachments), shared vaults and emergency
 access does come back.

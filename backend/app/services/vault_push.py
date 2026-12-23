@@ -45,6 +45,10 @@ PING_SECONDS = 15.0
 HANDSHAKE_SECONDS = 10.0
 QUEUE_SIZE = 100
 MAX_PER_USER = 20
+# De LISTEN-verbinding: een server die hard wegvalt, geeft zonder deze controles pas na uren een fout.
+KEEPALIVE = {"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3}
+LISTEN_CHECK_SECONDS = 60.0
+LISTEN_CHECK_TIMEOUT = 10.0
 
 
 class PushType(IntEnum):
@@ -304,6 +308,7 @@ class NotificationHub:
         self._anon_ips: dict[str, int] = {}
         self._task: asyncio.Task[None] | None = None
         self.listening = asyncio.Event()
+        self.check_seconds = LISTEN_CHECK_SECONDS
 
     @property
     def connection_count(self) -> int:
@@ -397,14 +402,20 @@ class NotificationHub:
         first = True
         while True:
             try:
-                async with await psycopg.AsyncConnection.connect(self._conninfo, autocommit=True) as db:
+                async with await psycopg.AsyncConnection.connect(
+                    self._conninfo, autocommit=True, **KEEPALIVE
+                ) as db:
                     await db.execute(f"LISTEN {CHANNEL}")
                     if not first:
                         self._resync_all()
                     first, delay = False, 1.0
                     self.listening.set()
-                    async for notify in db.notifies():
-                        self.dispatch(notify.payload)
+                    while True:
+                        async for notify in db.notifies(timeout=self.check_seconds):
+                            self.dispatch(notify.payload)
+                        # Niets gehoord of toch: leeft de verbinding nog? Valt PostgreSQL hard weg, dan
+                        # komt er nooit een fout en zou de hub blijven wachten.
+                        await asyncio.wait_for(db.execute("SELECT 1"), LISTEN_CHECK_TIMEOUT)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:  # noqa: BLE001 - de hub moet blijven proberen

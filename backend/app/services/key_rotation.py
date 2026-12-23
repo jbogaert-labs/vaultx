@@ -229,12 +229,32 @@ class KeyRotatedError(ConflictError):
 KEY_GENERATION_HEADER = "X-VaultX-Key-Generation"
 
 
-async def check_generation(db: AsyncSession, user_id: uuid.UUID, sent: str | None) -> None:
-    """Weigert een schrijfactie van een tabblad dat nog met een vorige sleutel werkt."""
-    if sent is None or not sent.strip():
+GENERATION = "key_generation"  # in db.info: de sleutel waarmee deze aanvraag begon
+
+
+async def check_generation(
+    db: AsyncSession, user_id: uuid.UUID, sent: str | None, *, lock: bool = True
+) -> None:
+    """Weigert een schrijfactie van een tabblad dat nog met een vorige sleutel werkt.
+
+    Met een rijslot op het account, tot de wijziging bewaard is: een rotatie die net loopt, gaat dan
+    eerst (en deze schrijfactie wordt geweigerd), of ze wacht en ziet de wijziging. ``lock=False`` voor
+    een upload: het slot zou blijven staan zolang het bestand binnenkomt, dus kijkt die zelf na
+    (recheck_generation) zodra ze het slot heeft."""
+    q = select(VaultAccount.key_generation).where(VaultAccount.user_id == user_id)
+    current = await db.scalar(q)
+    if current is None:
         return
-    current = await db.scalar(select(VaultAccount.key_generation).where(VaultAccount.user_id == user_id))
-    if current is not None and sent.strip() != str(current):
+    if sent is not None and sent.strip() and sent.strip() != str(current):
+        raise KeyRotatedError()
+    db.info[GENERATION] = current
+    if lock and await db.scalar(q.with_for_update()) != current:
+        raise KeyRotatedError()
+
+
+def recheck_generation(db: AsyncSession, account: VaultAccount) -> None:
+    """Na accounts.lock(): is er tijdens deze aanvraag geen nieuwe sleutel gekomen?"""
+    if db.info.get(GENERATION, account.key_generation) != account.key_generation:
         raise KeyRotatedError()
 
 
@@ -580,6 +600,11 @@ class KeyRotationService:
             p, data.current_master_password_hash, self.settings, "vault.key_rotation.commit"
         )
         rotation = await self._staging(p, rotation_id, lock="update")
+        # Wat nu nog geschreven wordt, telt mee in pending(); daarna verandert er niets meer tot de commit.
+        for k in KINDS:
+            await self.db.execute(
+                text(f"SELECT 1 FROM {k.table} t WHERE {k.owner} FOR UPDATE"), {"uid": account.user_id}
+            )
         missing = await self.pending(account.user_id, rotation.id)
         if missing:
             await self.db.commit()  # het geslaagde master password telt (teller op 0)

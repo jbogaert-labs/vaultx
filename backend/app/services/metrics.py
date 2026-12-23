@@ -91,7 +91,8 @@ class _Out:
             self.lines.append(f"# HELP {name} {help_}")
             self.lines.append(f"# TYPE {name} {kind}")
         lbl = ",".join(f'{k}="{_label(v)}"' for k, v in labels.items())
-        self.lines.append(f"{name}{{{lbl}}} {value:g}" if lbl else f"{name} {value:g}")
+        number = str(int(value)) if value == int(value) else repr(float(value))
+        self.lines.append(f"{name}{{{lbl}}} {number}" if lbl else f"{name} {number}")
 
     def text(self) -> str:
         return "\n".join(self.lines) + "\n"

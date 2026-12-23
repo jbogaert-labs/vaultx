@@ -264,4 +264,6 @@ def notes_cli(base: str, user: httpx.Client) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from finish import run_script
+
+    run_script(main)

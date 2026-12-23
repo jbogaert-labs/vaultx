@@ -178,7 +178,9 @@ function AuthentikEditor({ app, onApplied }: { app: LiveApp; onApplied: (slug: s
   const [preview, setPreview] = useState<string[] | null>(null);
   const body = () => {
     const b: Record<string, unknown> = { launch_url: launch, groups: lines(groups) };
-    if (app.method === "oidc") b.redirect_uris = lines(redirects);
+    // Only when changed, and one per line: an existing URI can be a regular expression with a comma in it.
+    if (app.method === "oidc" && redirects !== app.redirect_uris.join("\n"))
+      b.redirect_uris = redirects.split("\n").map((u) => u.trim()).filter(Boolean);
     if (app.method === "forward_auth" && external.trim()) b.external_host = external;
     if (icon) b.icon = true;
     return b;

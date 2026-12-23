@@ -72,7 +72,9 @@ TABLES: tuple[str, ...] = (
     "organizations",
     "teams",
     "memberships",
+    "user_identities",
     "vault_accounts",
+    "vault_recovery_keys",
     "webauthn_credentials",
     "vault_folders",
     "vault_orgs",
@@ -81,6 +83,7 @@ TABLES: tuple[str, ...] = (
     "vault_collection_access",
     "vault_ciphers",
     "vault_cipher_versions",
+    "vault_cipher_archives",
     "vault_attachments",
     "vault_cipher_collections",
     "vault_notes",
@@ -89,6 +92,78 @@ TABLES: tuple[str, ...] = (
     "vault_config_files",
     "vault_config_versions",
     "vault_emergency_access",
+    "browser_profile_versions",
+    "link_collections",
+    "link_collection_members",
+    "link_tags",
+    "links",
+    "link_tag_map",
+    "link_highlights",
+    "link_feeds",
+)
+# Bewust niet mee (docs/media-sync.md). Een nieuwe tabel hoort in één van beide lijsten (test).
+NOT_INCLUDED: frozenset[str] = frozenset(
+    {
+        # Sessies, toestellen en wat daaraan hangt: opnieuw aanmelden.
+        "user_sessions",
+        "vault_devices",
+        "vault_device_unlock",
+        "vault_auth_requests",
+        "vault_sso_codes",
+        "oidc_logout_tokens",
+        "account_reset_requests",
+        "api_keys",
+        # Openbare links: die maak je opnieuw.
+        "vault_sends",
+        "vault_note_publications",
+        "link_shares",
+        # Instellingen en koppelingen: daar dient de config-back-up voor.
+        "applications",
+        "access_requests",
+        "app_logins",
+        "authentik_protections",
+        "integration_settings",
+        "inventory_apps",
+        "ldap_setups",
+        "npm_connections",
+        "npm_hosts",
+        "npm_changes",
+        "plugin_states",
+        "sso_app_settings",
+        "sso_autofill_accounts",
+        "sso_migrations",
+        "sso_plugin_targets",
+        "browser_extension_packages",
+        "link_archive_settings",
+        # Gearchiveerde pagina's (groot) en hun wachtrij: opnieuw te archiveren.
+        "link_archives",
+        "link_archive_jobs",
+        "link_upload_parts",
+        "link_checks",
+        # Logboeken, tellers en caches.
+        "audit_logs",
+        "audit_checkpoints",
+        "audit_chain_checks",
+        "background_runs",
+        "config_exports",
+        "crash_reports",
+        "expiry_reminders",
+        "ntfy_outbox",
+        "ntfy_states",
+        "twofa_directory",
+        "vault_app_marks",
+        "vault_expiry_marks",
+        "vault_fill_events",
+        "vault_leak_checks",
+        "vault_leak_marks",
+        "vault_note_tombstones",
+        "vaultx_nodes",
+        "vaultx_releases",
+        "vaultx_release_seen",
+        # Een sleutelrotatie die bezig is, of haar tijdelijke back-up.
+        "vault_key_rotations",
+        "vault_key_rotation_rows",
+    }
 )
 
 VIEWER = Path(__file__).resolve().parent.parent / "static" / "media_viewer.html"
@@ -133,6 +208,40 @@ def _decode(column: Any, value: Any) -> Any:
     if isinstance(t, LargeBinary) and isinstance(value, str):
         return base64.b64decode(value)
     return value
+
+
+def _parents_first(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Een collectie na de collectie waar ze in zit (de database controleert dat per blok rijen)."""
+    left = {r["id"]: r for r in rows}
+    out: list[dict[str, Any]] = []
+    while left:
+        ready = [r for r in left.values() if r.get("parent_id") not in left]
+        for r in ready or list(left.values()):
+            out.append(r)
+            del left[r["id"]]
+    return out
+
+
+async def _reuse_by_name(
+    db: AsyncSession, table: Any, rows: list[dict[str, Any]], remap: dict[str, str]
+) -> list[dict[str, Any]]:
+    """Collecties en labels die er bij deze persoon al zijn (zelfde naam op dezelfde plaats) worden
+    hergebruikt: wat ernaar verwijst, volgt via ``remap``. Geeft de rijen terug die er nog niet zijn."""
+    out = []
+    for row in _parents_first(rows):
+        same = table.c.name == row["name"]
+        if "parent_id" in table.c:
+            parent = row.get("parent_id")
+            row["parent_id"] = parent = uuid.UUID(remap.get(str(parent), str(parent))) if parent else None
+            same = same & (table.c.parent_id.is_(None) if parent is None else table.c.parent_id == parent)
+            if row.get("browser_bar"):  # hoogstens één per persoon, hoe ze ook heet
+                same = same | table.c.browser_bar.is_(True)
+        existing = await db.scalar(select(table.c.id).where(table.c.user_id == row["user_id"], same).limit(1))
+        if existing is None:
+            out.append(row)
+        elif existing != row["id"]:
+            remap[str(row["id"])] = str(existing)
+    return out
 
 
 def _schema_head() -> str:
@@ -545,6 +654,8 @@ async def restore(db: AsyncSession, settings: Settings, payload: dict[str, Any],
             rows.append(row)
         if not rows:
             continue
+        if name in ("link_collections", "link_tags"):
+            rows = await _reuse_by_name(db, table, rows, remap)
         for i in range(0, len(rows), 200):
             pk = list(table.primary_key.columns)
             stmt = insert(table).values(rows[i : i + 200]).on_conflict_do_nothing().returning(*pk)
