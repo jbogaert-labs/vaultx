@@ -380,13 +380,16 @@ export function UserDetailPage() {
               </tbody>
             </table>
           </div>
+        ) : sessions.error ? (
+          <ErrorBox error={sessions.error} />
         ) : (
           <Empty>{t("users.detail.noSessions")}</Empty>
         )}
       </Card>
       {me?.is_admin && (
         <Card title={t("users.detail.activity")}>
-          {audit.data?.items.length ? <AuditTable items={audit.data.items} /> : <Empty>{t("users.detail.noActivity")}</Empty>}
+          <ErrorBox error={audit.error} />
+          {audit.error && !audit.data ? null : audit.data?.items.length ? <AuditTable items={audit.data.items} /> : <Empty>{t("users.detail.noActivity")}</Empty>}
         </Card>
       )}
     </>

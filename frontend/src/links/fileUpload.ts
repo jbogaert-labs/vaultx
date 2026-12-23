@@ -3,7 +3,7 @@
 // nginx-regel nodig is; daarna zet één verzoek de stukken samen tot een link zonder adres. Een stuk dat
 // mislukt door de verbinding of een tijdelijke fout (5xx), probeert het nog eens. Dezelfde getallen als de
 // server (backend/app/schemas/links.py).
-import { ApiError, mutationHeaders } from "../api/client";
+import { ApiError, mutationHeaders, reach, statusMessage } from "../api/client";
 import type { LinkItem } from "../api/types";
 
 export const PART_BYTES = 768 * 1024;
@@ -58,7 +58,7 @@ async function failure(res: Response): Promise<ApiError> {
   const data = await res.json().catch(() => ({}));
   if (typeof data.detail === "string") return new ApiError(res.status, data.error ?? "error", data.detail);
   // Geen antwoord van VaultX zelf: een proxy ertussen weigerde (bv. 413 van een strengere nginx).
-  return new ApiError(res.status, res.status === 413 ? "proxy_too_large" : "error", res.statusText);
+  return new ApiError(res.status, res.status === 413 ? "proxy_too_large" : "error", statusMessage(res.status));
 }
 
 function aborted(signal?: AbortSignal): void {
@@ -67,7 +67,7 @@ function aborted(signal?: AbortSignal): void {
 
 /** Het bestand opladen en bewaren. Lukt het niet of breek je af, dan gaan de stukken weg. */
 export async function uploadFile(file: Blob, fileName: string, meta: FileMeta, opts: UploadOptions = {}) {
-  const send: Send = opts.send ?? ((input, init) => fetch(input, init));
+  const send: Send = opts.send ?? ((input, init) => reach(input, init));
   const wait = opts.wait ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const base = `/api/v1/links/bestanden/${newUploadId()}`;
   const parts = partCount(file.size);

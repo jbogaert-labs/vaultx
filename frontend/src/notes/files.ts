@@ -3,7 +3,7 @@
 // worden als data:-URL getoond (de CSP van VaultX laat geen blob:-afbeeldingen toe).
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, currentKeyGeneration, mutationHeaders } from "../api/client";
+import { ApiError, api, currentKeyGeneration, mutationHeaders, reach, statusMessage } from "../api/client";
 import type { EncryptedNoteFile, EncryptedNoteFiles } from "../api/types";
 export { looksLikeFile } from "./model";
 export { formatSize } from "../format";
@@ -12,6 +12,7 @@ import { decryptBytes, decryptText, encryptBytes, encryptText, type UserKey } fr
 import { t } from "../i18n";
 
 const BASE = "/api/v1/me/notes/files";
+const RETRY_FILE_MS = 15_000;
 
 export interface NoteFile {
   id: string;
@@ -89,7 +90,8 @@ export function useNoteFiles(key: UserKey) {
   const [usage, setUsage] = useState({ used: 0, quota: 0, max: 25 * 1024 * 1024 });
   const [loaded, setLoaded] = useState(0);
   const urls = useRef(new Map<string, string>());
-  const failed = useRef(new Set<string>());
+  /** When loading failed; after a while the next view tries again (the connection may be back). */
+  const failed = useRef(new Map<string, number>());
   const pending = useRef(new Set<string>());
   const ref = useRef<NoteFile[]>([]);
 
@@ -123,8 +125,8 @@ export function useNoteFiles(key: UserKey) {
     async (id: string): Promise<Uint8Array<ArrayBuffer>> => {
       // De server laat de browser een bijlage onbeperkt bewaren (de inhoud onder een id verandert niet),
       // behalve bij een sleutelrotatie: de generatie in de URL haalt dan de nieuwe versie op.
-      const res = await fetch(`${BASE}/${id}?g=${currentKeyGeneration() ?? 1}`, { credentials: "same-origin" });
-      if (!res.ok) throw new ApiError(res.status, "error", res.status === 404 ? t("notesUi.files.attachmentNotFound") : res.statusText);
+      const res = await reach(`${BASE}/${id}?g=${currentKeyGeneration() ?? 1}`, { credentials: "same-origin" });
+      if (!res.ok) throw new ApiError(res.status, "error", res.status === 404 ? t("notesUi.files.attachmentNotFound") : statusMessage(res.status));
       return decryptBytes(new Uint8Array(await res.arrayBuffer()), key);
     },
     [key],
@@ -132,13 +134,16 @@ export function useNoteFiles(key: UserKey) {
 
   const request = useCallback(
     (id: string) => {
-      if (urls.current.has(id) || pending.current.has(id) || failed.current.has(id)) return;
+      if (urls.current.has(id) || pending.current.has(id) || Date.now() - (failed.current.get(id) ?? -Infinity) < RETRY_FILE_MS) return;
       pending.current.add(id);
       const f = ref.current.find((x) => x.id === id);
       void bytes(id)
         .then((b) => toDataUrl(b, mimeOf(f?.name ?? "")))
-        .then((u) => urls.current.set(id, u))
-        .catch(() => failed.current.add(id))
+        .then((u) => {
+          urls.current.set(id, u);
+          failed.current.delete(id);
+        })
+        .catch(() => failed.current.set(id, Date.now()))
         .finally(() => {
           pending.current.delete(id);
           setLoaded((x) => x + 1);
@@ -167,7 +172,7 @@ export function useNoteFiles(key: UserKey) {
       const name = uniqueName(wanted);
       const plain = new Uint8Array(await blob.arrayBuffer());
       const sealed = await encryptBytes(plain, key);
-      const res = await fetch(BASE, {
+      const res = await reach(BASE, {
         method: "POST",
         credentials: "same-origin",
         headers: {
@@ -181,7 +186,7 @@ export function useNoteFiles(key: UserKey) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const detail = res.status === 413 && typeof data.detail !== "string" ? t("notesUi.files.fileTooBigForThe") : data.detail;
-        throw new ApiError(res.status, data.error ?? "error", typeof detail === "string" ? detail : res.statusText);
+        throw new ApiError(res.status, data.error ?? "error", typeof detail === "string" ? detail : statusMessage(res.status));
       }
       const f: NoteFile = { ...(data as EncryptedNoteFile), name };
       // Zelf opgeladen: de inhoud is al bekend, dus meteen tonen zonder opnieuw te downloaden.

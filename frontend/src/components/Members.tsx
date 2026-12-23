@@ -63,7 +63,7 @@ export function Members({
       <ErrorBox error={error ?? update.error ?? remove.error} />
       {isLoading ? (
         <Loading />
-      ) : !data?.length ? (
+      ) : error && !data ? null : !data?.length ? (
         <Empty>{t("ui.members.noMembersYet")}</Empty>
       ) : (
         <div className="table-wrap">

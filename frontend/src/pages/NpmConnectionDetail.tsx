@@ -224,6 +224,8 @@ export function NpmConnectionDetailPage() {
       >
         {hosts.isLoading ? (
           <Loading />
+        ) : hosts.error && !hosts.data ? (
+          <ErrorBox error={hosts.error} />
         ) : !shown.length ? (
           <Empty>{c.last_sync_status ? tx("npmUi.npmConnectionDetail.noProxyHostsFound") : tx("npmUi.npmConnectionDetail.notSynchronizedYet")}</Empty>
         ) : (

@@ -117,3 +117,33 @@ def test_node_nginx_no_own_hsts_and_https_redirect_only_where_safe():
     assert "set \\$vaultx_tls 1;" in snippet
     # Het Docker-image doet geen TLS: daar zorgt de proxy ervoor voor https en HSTS.
     assert "Strict-Transport-Security" not in DOCKER.read_text()
+
+
+def _locations(path: Path) -> dict[str, str]:
+    """location -> its lines, without comments."""
+    text = re.sub(r"^\s*#.*$", "", path.read_text(), flags=re.M)
+    return dict(re.findall(r"\n    location ([^{]+) \{\n(.*?)\n    \}", text, flags=re.S))
+
+
+def test_nginx_limits_fit_what_the_server_accepts():
+    """The Debian and the Docker config: the same rules, with room for what the server itself allows."""
+    from app.core.config import Settings
+    from app.services.npm_manage import CERTIFICATE_WAIT_SECONDS
+
+    debian, docker = _locations(DEBIAN), _locations(DOCKER)
+    assert list(debian) == list(docker)
+    [profile_max] = [m.le for m in Settings.model_fields["profile_max_kb"].metadata if hasattr(m, "le")]
+    for locations in (debian, docker):
+        [bar] = [k for k in locations if "/api/vaultx/" in k]
+        rx = re.compile(bar.removeprefix("~ "))
+        assert rx.search("/api/vaultx/links/bar") and rx.search("/api/vaultx/profile/versions")
+        assert not rx.search("/api/vaultx/links/bars") and not rx.search("/api/vaultx/links")
+        [size] = re.findall(r"client_max_body_size (\d+)m;", locations[bar])
+        # The profile travels as base64 in JSON.
+        assert int(size) * 1024 > profile_max * 4 / 3
+        api = locations["~ ^/(api|health|icons)(/|$)"]
+        [wait] = re.findall(r"proxy_read_timeout (\d+)s;", api)
+        assert int(wait) > CERTIFICATE_WAIT_SECONDS
+        for name in ("~ ^/(auth|identity)(/|$)", "/notifications/"):
+            assert "error_log /var/log/nginx/error.log crit;" in locations[name]
+        assert "text/javascript" in locations["/assets/"]

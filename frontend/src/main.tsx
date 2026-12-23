@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
-import { ApiError, rememberLocal } from "./api/client";
+import { canRetry, rememberLocal } from "./api/client";
 import { router } from "./App";
 import { isSsoHash, startBitwardenSso } from "./bitwardenSso";
 import { installCrashReporter, reportCrash } from "./crashReporter";
@@ -16,7 +16,14 @@ const queryClient = new QueryClient({
     queries: {
       staleTime: 15_000,
       refetchOnWindowFocus: false,
-      retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
+      retry: (count, err) => canRetry(err) && count < 2,
+      // Ask the server, not the browser, whether there is a connection: Vault-X is often reachable at
+      // home without internet. Without this an action waits silently until the browser says "online".
+      networkMode: "always",
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      networkMode: "always",
     },
   },
 });

@@ -78,7 +78,7 @@ export function variables(mode: Mode, accent: string | null, image: boolean): Re
   const all = backgrounds(mode, image);
   if (image) out["--muted"] = readable(THEME[mode].muted, all, mode);
   if (!accent || !isHex(accent)) {
-    if (image) out["--primary"] = readable(mode === "light" ? "#2f5bea" : "#5b80f5", all, mode);
+    if (image) out["--primary"] = readable(mode === "light" ? "#2f5bea" : "#7391f8", all, mode);
     return out;
   }
   const selected = mix(accent, THEME[mode].bg, SELECTED_SHARE);

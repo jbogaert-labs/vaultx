@@ -716,7 +716,7 @@ export function LinksPage() {
         <ErrorBox error={feed.error ?? update.error ?? remove.error ?? changeReading.error} />
         {feed.isLoading ? (
           <Loading />
-        ) : items.length === 0 ? (
+        ) : feed.error && !feed.data ? null : items.length === 0 ? (
           <Empty>
             {readView && !q && !tag
               ? t(readView === "later" ? "links.reading.emptyLater" : "links.reading.emptyRead")

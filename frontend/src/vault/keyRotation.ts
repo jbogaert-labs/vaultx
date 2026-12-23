@@ -4,7 +4,7 @@
 // VaultX. Pas als alles klaarstaat, vervangt VaultX alles in één keer (backlog 202, docs/sleutelrotatie.md).
 // De nieuwe sleutel en de ontsleutelde gegevens verlaten deze browser nooit.
 
-import { ApiError, api, mutationHeaders } from "../api/client";
+import { ApiError, api, mutationHeaders, reach, statusMessage } from "../api/client";
 import { labels, t } from "../i18n/core";
 import {
   decryptBytes,
@@ -148,7 +148,7 @@ export interface RotationHttp {
 
 async function failure(res: Response): Promise<ApiError> {
   const data = (await res.json().catch(() => ({}))) as { error?: string; detail?: unknown };
-  return new ApiError(res.status, data.error ?? "error", typeof data.detail === "string" ? data.detail : res.statusText);
+  return new ApiError(res.status, data.error ?? "error", typeof data.detail === "string" ? data.detail : statusMessage(res.status));
 }
 
 export const browserHttp: RotationHttp = {
@@ -158,12 +158,12 @@ export const browserHttp: RotationHttp = {
   del: (path) => api.delete(path),
   async getBytes(path) {
     // no-store: nooit een bewaarde kopie, en ook niets bewaren.
-    const res = await fetch(path, { credentials: "same-origin", cache: "no-store" });
+    const res = await reach(path, { credentials: "same-origin", cache: "no-store" });
     if (!res.ok) throw await failure(res);
     return new Uint8Array(await res.arrayBuffer());
   },
   async putBytes(path, data, headers) {
-    const res = await fetch(path, {
+    const res = await reach(path, {
       method: "PUT",
       credentials: "same-origin",
       headers: { Accept: "application/json", "Content-Type": "application/octet-stream", ...mutationHeaders(), ...headers },

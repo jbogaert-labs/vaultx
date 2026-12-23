@@ -120,7 +120,7 @@ export function VaultsPage() {
         <ErrorBox error={error} />
         {isLoading ? (
           <Loading />
-        ) : !data?.items.length ? (
+        ) : error && !data ? null : !data?.items.length ? (
           <Empty>{t("vaults.empty")}</Empty>
         ) : (
           <div className="table-wrap">

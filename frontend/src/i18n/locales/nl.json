@@ -23,6 +23,12 @@
       "version": "versie {version}"
     },
     "timeout": "Geen antwoord van Vault-X binnen {seconds} s (time-out)",
+    "noConnection": "Geen verbinding met Vault-X. Controleer je netwerk en probeer opnieuw.",
+    "tooLarge": "Dit is te groot voor de server (of een proxy ervoor).",
+    "tooMany": "Te veel aanvragen op korte tijd. Wacht even en probeer opnieuw.",
+    "tookTooLong": "De server had te lang nodig om te antwoorden. Misschien is hij er nog mee bezig: controleer het resultaat voor je opnieuw probeert.",
+    "serverUnavailable": "Vault-X antwoordt nu niet, misschien door een update. Probeer het zo dadelijk opnieuw.",
+    "serverError": "De server gaf een fout ({status}). Probeer het later opnieuw.",
     "invalidInput": "Ongeldige invoer ({field}): {message}",
     "field": "veld"
   },
@@ -41,6 +47,12 @@
       "later": "Later"
     },
     "menu": "Menu",
+    "pageError": {
+      "title": "Er ging iets mis op deze pagina",
+      "text": "De rest van Vault-X werkt nog. Probeer het opnieuw of ga naar een andere pagina.",
+      "retry": "Opnieuw proberen",
+      "home": "Naar het dashboard"
+    },
     "notFound": {
       "title": "Pagina niet gevonden",
       "text": "Dit adres bestaat niet (meer) in Vault-X. Kies een pagina in het menu.",
