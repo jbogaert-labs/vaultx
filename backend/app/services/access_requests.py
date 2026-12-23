@@ -249,7 +249,14 @@ class AccessRequestService(MyAppsService):
         if req.status != "pending":
             # Een andere beheerder besliste intussen: die beslissing geldt.
             same = req.status == "approved" and req.group_pk == chosen.pk
-            await self.db.rollback()
+            if same and req.was_member and not was_member:
+                # De ander zag het lidmaatschap dat wij net toevoegden en hield het voor een bestaand:
+                # zonder dit blijft de gebruiker na de einddatum in de groep.
+                req.was_member = False
+                req.message = None
+                await self.db.commit()
+            else:
+                await self.db.rollback()
             if not was_member and not same:
                 with contextlib.suppress(AuthentikError):
                     async with self._client() as client:

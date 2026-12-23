@@ -796,7 +796,7 @@ async def verify(db: AsyncSession, settings: Settings, actor, snap_id: str = "la
             for t in counts
         }
         details["live"] = live
-        label = {"vault_accounts": "kluizen", "vault_ciphers": "items", "vault_notes": "notities"}
+        label = {"vault_accounts": _("vaults"), "vault_ciphers": _("items"), "vault_notes": _("notes")}
         summary = ", ".join(f"{label[t]} {counts[t]} (live {live[t]})" for t in counts)
         # Een snapshot met (veel) minder dan nu live staat: iets ging verloren of hij is oud.
         lost = [t for t in counts if live[t] and counts[t] < live[t] * 0.5]
