@@ -1,7 +1,9 @@
 {
   "\nSince the previous notification this happened {extra}× more.": "\nSinds de vorige melding gebeurde dit nog {extra}×.",
   "  + migration {id}: {description}": "  + migratie {id}: {description}",
+  "  - API keys revoked: {api_keys_revoked}": "  - API-sleutels ingetrokken: {api_keys_revoked}",
   "  - Vault-X sessions revoked: {sessions_revoked}": "  - Vault-X-sessies ingetrokken: {sessions_revoked}",
+  "  - devices unlinked (vault unlock): {devices_unlinked}": "  - gekoppelde toestellen losgekoppeld (kluisontgrendeling): {devices_unlinked}",
   "  - migration {id}: {description}": "  - migratie {id}: {description}",
   "  - security keys for the password login removed: {login_keys}": "  - beveiligingssleutels voor het wachtwoordlogin weggehaald: {login_keys}",
   "  - the account was deactivated and is active again": "  - het account was gedeactiveerd en is weer actief",
