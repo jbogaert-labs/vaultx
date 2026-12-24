@@ -271,6 +271,12 @@ class SsoBeheerService:
         }
 
     async def overview(self, p: Principal, organization_id: UUID | None = None) -> dict[str, Any]:
+        # Deze pagina is om SSO te beheren. Een gewone gebruiker (geen organisatiebeheerder) hoort ze
+        # niet te kunnen openen: anders leest hij via de "enkel in Authentik"-apps de hele
+        # Authentik-directory uit (namen, adressen, groepsbindingen van álle organisaties). Met een
+        # organization_id controleert migration.list zelf can_manage_org.
+        if organization_id is None and not p.is_admin and not p.managed_org_ids:
+            raise PermissionDeniedError(_("Only administrators of an organization manage SSO here."))
         data = await self.migration.list(p, organization_id)
         rows = data["items"]
         ids = [r["application_id"] for r in rows]
@@ -364,7 +370,11 @@ class SsoBeheerService:
                     "vaultx_slug": None,
                     "url": self._authentik_link(found[0].slug),
                 }
-        items += [self._live_only(a) for a in matched.get(-1, [])]
+        # "Enkel in Authentik"-apps (en de instantiebrede tellers/waarschuwingen hieronder) zijn
+        # instantiebrede gegevens: enkel voor de instantiebeheerder. Een organisatiebeheerder ziet
+        # zo niet de apps en groepsbindingen van andere organisaties.
+        if p.is_admin:
+            items += [self._live_only(a) for a in matched.get(-1, [])]
 
         counts = {"sso": 0, "lokaal": 0, "autofill": 0, "zonder_autofill": 0, "zonder_noodlogin": 0}
         for item in items:
@@ -382,11 +392,11 @@ class SsoBeheerService:
             "authentik_url": data["authentik_url"],
             "authentik_live": self.authentik_on,
             "authentik_error": live_error,
-            "authentik_warnings": state.warnings if state else [],
-            "authentik_counts": state.counts if state else None,
+            "authentik_warnings": state.warnings if (state and p.is_admin) else [],
+            "authentik_counts": state.counts if (state and p.is_admin) else None,
             "counts": counts,
             "items": items,
-            "detected_plugins": await self._detected(live),
+            "detected_plugins": await self._detected(live) if p.is_admin else [],
         }
 
     async def _detected(self, live: list[LiveApp]) -> list[dict[str, Any]]:

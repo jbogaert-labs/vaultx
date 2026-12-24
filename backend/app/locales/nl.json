@@ -1092,6 +1092,7 @@
   "Only an instance administrator manages the sync with HomeCloud-X": "Enkel een instantiebeheerder beheert de sync met HomeCloud-X",
   "Only an instance administrator passes on the apps of ClusterForge.": "Enkel een instantiebeheerder geeft de apps van ClusterForge door.",
   "Only an instance administrator reads or changes Authentik here": "Enkel een instantiebeheerder leest of wijzigt Authentik hier",
+  "Only administrators of an organization manage SSO here.": "Alleen beheerders van een organisatie beheren hier SSO.",
   "Only an instance administrator turns plugins on or off": "Enkel een instantiebeheerder zet plugins aan of uit",
   "Only count": "Enkel tellen",
   "Only in the browser, with a Vault-X session.": "Enkel in de browser, met een Vault-X-sessie.",
