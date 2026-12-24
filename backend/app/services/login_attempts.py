@@ -21,7 +21,13 @@ from threading import Lock
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.network import network_of
 from app.models import FailedAttempt
+
+
+def address_keys(ip: str | None) -> list[str]:
+    """The key of a limit per address (one IPv6 /64 counts as one address), or none without an address."""
+    return [f"ip:{network_of(ip)}"] if ip else []
 
 
 class Attempts:
@@ -115,26 +121,45 @@ class SharedAttempts:
                 return True
         return False
 
+    async def add(self, db: AsyncSession, keys: list[str]) -> None:
+        """Counts the attempt inside the caller's transaction; the caller commits."""
+        await db.execute(insert(FailedAttempt), [{"scope": self.scope, "key": self._hash(k)} for k in keys])
+
     async def fail(self, db: AsyncSession, keys: list[str]) -> None:
         """Telt de poging en bewaart meteen: de aanroeper gooit daarna een fout, en die mag de teller
         niet mee terugdraaien."""
         if not keys:
             return
         await db.execute(delete(FailedAttempt).where(FailedAttempt.at < func.clock_timestamp() - self.KEEP))
-        await db.execute(insert(FailedAttempt), [{"scope": self.scope, "key": self._hash(k)} for k in keys])
+        await self.add(db, keys)
         await db.commit()
 
-    async def clear(self, db: AsyncSession, keys: list[str]) -> None:
+    async def forget(self, db: AsyncSession, keys: list[str]) -> None:
+        """Back to 0 inside the caller's transaction; the caller commits."""
         await db.execute(
             delete(FailedAttempt).where(
                 FailedAttempt.scope == self.scope, FailedAttempt.key.in_([self._hash(k) for k in keys])
             )
         )
+
+    async def clear(self, db: AsyncSession, keys: list[str]) -> None:
+        await self.forget(db, keys)
         await db.commit()
 
 
 # Inloggen via LDAP: per gebruiker en per IP-adres; grens en venster staan in de instellingen.
 LDAP_LOGIN = SharedAttempts("ldap_login")
+
+
+# Password sign-in from outside, per address: every refused attempt counts the same, whatever the reason
+# (unknown name, wrong password, locked, no second step). Limit and window are settings.
+EXTERNAL_LOGIN = SharedAttempts("external_login")
+
+
+# Wrong second steps after a right (master) password, per account: see services/lockout.py. The limit is
+# the one of the account itself; the window is as long as an attempt is kept.
+SECOND_STEP = SharedAttempts("second_step")
+SECOND_STEP_WINDOW = SharedAttempts.KEEP.total_seconds()
 
 
 # Testknop van de LDAP-outpost met een gewone gebruiker: 5 fouten per gebruiker per kwartier.

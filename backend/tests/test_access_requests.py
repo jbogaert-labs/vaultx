@@ -128,6 +128,42 @@ async def test_approve_refused_when_user_left_the_organization(admin, make_clien
     assert "gast" not in await _members(fake_authentik, "admins")
 
 
+async def test_org_admin_cannot_approve_into_an_instance_admin_group(
+    admin, make_client, fake_npm, fake_authentik
+):
+    """An organization admin approves access requests, but never into the instance-admin group
+    (VAULTX_OIDC_ADMIN_GROUPS): that would make the requester an instance administrator at the next
+    sign-in. The group isn't offered and approving into it is refused; only an instance admin may."""
+    base = await _setup(admin, fake_npm, fake_authentik)
+    org_id = base.split("/")[4]
+    for u in fake_authentik.users.values():
+        u["uid"] = u["username"]
+    # The admin group is bound to the pve app too, next to 'admins'.
+    beheer = fake_authentik.add_group("vaultx-admins")
+    fake_authentik.bind("pve", group=beheer["pk"])
+    # mallory manages the organization but is not an instance admin, and has an Authentik account.
+    fake_authentik.add_person("mallory", uid="mallory")
+    mallory = await make_client()
+    await mallory.login("mallory", groups=["vaultx:thuis:admin"])
+    assert not (await mallory.get("/api/v1/me")).json()["is_admin"]
+
+    app_id = (await mallory.get("/api/v1/me/apps")).json()["requestable"][0]["application_id"]
+    await mallory.post_json("/api/v1/me/access-requests", {"application_id": app_id})
+    url = f"/api/v1/organizations/{org_id}/access-requests"
+    out = (await mallory.get(url)).json()
+    # The admin group is not offered to a non-instance-admin; a normal group still is.
+    assert out["groups"][app_id] == ["admins"]
+    [req] = out["requests"]
+    r = await mallory.post_json(f"{url}/{req['id']}/decide", {"approve": True, "group": "vaultx-admins"})
+    assert r.status_code == 422, r.text
+    assert "beheerrechten over de hele installatie" in r.json()["detail"]
+    assert "mallory" not in await _members(fake_authentik, "vaultx-admins")
+    # The request stays open and an instance admin can still approve into the admin group.
+    r = await admin.post_json(f"{url}/{req['id']}/decide", {"approve": True, "group": "vaultx-admins"})
+    assert r.status_code == 200, r.text
+    assert "mallory" in await _members(fake_authentik, "vaultx-admins")
+
+
 def _factory(fake_authentik):
     return lambda: AuthentikClient(
         "http://authentik.test", AUTHENTIK_TOKEN, transport=fake_authentik.transport

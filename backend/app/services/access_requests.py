@@ -47,17 +47,34 @@ class GroupOption:
     pk: str
 
 
-def app_groups(directory: _Directory, row: Any) -> list[GroupOption]:
-    """De groepen die (niet-genegeerd) aan de Authentik-deuren van een app gebonden zijn."""
+def app_groups(directory: _Directory, row: Any, exclude: frozenset[str] = frozenset()) -> list[GroupOption]:
+    """De groepen die (niet-genegeerd) aan de Authentik-deuren van een app gebonden zijn.
+
+    ``exclude`` (op naam) laat groepen weg die een niet-instantiebeheerder niet mag toekennen (de
+    beheerdersgroepen): anders kon een organisatiebeheerder zichzelf via een toegangsaanvraag in de
+    groep vaultx-admins zetten en zo instantiebeheerder worden."""
     by_name = {str(g.get("name")): str(pk) for pk, g in directory.groups.items()}
     out: list[GroupOption] = []
     for door in row.doors:
         for name in door.groups:
-            if name.startswith("niet: ") or name not in by_name:
+            if name.startswith("niet: ") or name not in by_name or name in exclude:
                 continue
             if all(o.name != name for o in out):
                 out.append(GroupOption(name, by_name[name]))
     return out
+
+
+def admin_group_names(directory: _Directory, settings: Settings) -> frozenset[str]:
+    """Namen van Authentik-groepen die instantiebeheer (VAULTX_OIDC_ADMIN_GROUPS) of Authentik-superuser
+    geven. Alleen een instantiebeheerder mag iemand via een toegangsaanvraag in zo'n groep goedkeuren;
+    bij de volgende aanmelding zou die anders instantiebeheerder worden."""
+    admin = {n.strip() for n in settings.oidc_admin_groups if n.strip()}
+    out = {
+        name
+        for g in directory.groups.values()
+        if (name := str(g.get("name") or "")) and (name in admin or g.get("is_superuser"))
+    }
+    return frozenset(out)
 
 
 class AccessRequestService(MyAppsService):
@@ -143,8 +160,9 @@ class AccessRequestService(MyAppsService):
         if has_pending:
             directory, error = await self._directory()
             if directory is not None:
+                exclude = frozenset() if p.is_admin else admin_group_names(directory, self.settings)
                 for app_row in await self._org_rows(org_id, directory):
-                    options[app_row.application_id] = app_groups(directory, app_row)
+                    options[app_row.application_id] = app_groups(directory, app_row, exclude)
         rows = list((await self.db.scalars(q.execution_options(populate_existing=True))).all())
         return {"requests": rows, "groups": options, "error": error}
 
@@ -222,9 +240,22 @@ class AccessRequestService(MyAppsService):
                     username=user.username,
                 )
             )
-        options = app_groups(directory, await self._row(org_id, app_id, directory))
+        # Beheerdersgroepen: alleen een instantiebeheerder mag erin goedkeuren (anders maakt een
+        # organisatiebeheerder zichzelf instantiebeheerder). Ze staan ook niet in de aangeboden lijst.
+        forbidden = frozenset() if p.is_admin else admin_group_names(directory, self.settings)
+        options = app_groups(directory, await self._row(org_id, app_id, directory), forbidden)
         chosen = next((o for o in options if o.name == group), None)
         if chosen is None:
+            if group and group in forbidden:
+                raise InvalidOperationError(
+                    _(
+                        (
+                            "Only an instance administrator can approve access to {group}: that group "
+                            "grants instance-administrator rights. Choose another group."
+                        ),
+                        group=group,
+                    )
+                )
             names = ", ".join(o.name for o in options) or _("none")
             raise InvalidOperationError(
                 _(

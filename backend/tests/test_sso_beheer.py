@@ -113,6 +113,42 @@ async def test_member_cannot_set_slug_but_plugin_off_hides_everything(admin, mak
     assert (await admin.get("/api/vaultx/autofill-accounts", headers=h)).json() == {"accounts": []}
 
 
+async def test_overview_is_for_managers_and_scopes_authentik_to_instance_admins(
+    admin, make_client, fake_authentik
+):
+    """GET /sso-beheer is for managers. A plain member can't open it (otherwise they'd read the whole
+    Authentik directory through the 'only in Authentik' apps). An organization admin sees only their
+    own org's apps, not the instance-wide Authentik apps, group bindings and counts."""
+    org, npm, _, _ = await _setup(admin, fake_authentik)
+    # An Authentik application unrelated to this manager's organization.
+    p = fake_authentik.add_oauth2_provider(
+        {
+            "name": "Boekhouding",
+            "redirect_uris": [{"matching_mode": "strict", "url": "https://boek.intern.example/cb"}],
+        }
+    )
+    fake_authentik.add_app("boekhouding", p["pk"], launch="https://boek.intern.example")
+
+    # A plain member of acme can't open the overview at all.
+    member = await make_client()
+    await member.login("bob", groups=["vaultx:acme"])
+    assert (await member.get("/api/v1/sso-beheer")).status_code == 403
+
+    # An organization admin of acme sees acme's apps, but not the only-in-Authentik app or counts.
+    boss = await make_client()
+    await boss.login("boss", groups=["vaultx:acme:admin"])
+    out = (await boss.get("/api/v1/sso-beheer")).json()
+    names = {i["name"] for i in out["items"]}
+    assert {"NPM", "Proxmox"} <= names
+    assert "Boekhouding" not in names, "an org admin doesn't see apps that only exist in Authentik"
+    assert out["authentik_counts"] is None and out["detected_plugins"] == []
+
+    # The instance admin still sees the whole Authentik directory.
+    full = (await admin.get("/api/v1/sso-beheer")).json()
+    assert "Boekhouding" in {i["name"] for i in full["items"]}
+    assert full["authentik_counts"]["applicaties"] >= 1
+
+
 # ---------------------------------------------------------------- echte stand uit Authentik (7/12)
 
 import httpx  # noqa: E402

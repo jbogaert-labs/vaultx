@@ -9,7 +9,9 @@ import json
 import logging
 import re
 import time
-from datetime import UTC, datetime, timedelta
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
@@ -35,6 +37,7 @@ from app.core.cookies import (
     set_flow_cookie,
 )
 from app.core.errors import (
+    AuthenticationError,
     InvalidOperationError,
     NotFoundError,
     PermissionDeniedError,
@@ -43,13 +46,14 @@ from app.core.errors import (
 from app.core.i18n import N_, _
 from app.core.network import from_outside, is_external, lan_host
 from app.core.security import hash_token, new_token, pkce_challenge
-from app.models import AuditLog, User
+from app.models import User
 from app.repositories import UserRepository
 from app.services import account_reset, bitwarden_sso, ntfy
 from app.services.audit import AuditService
 from app.services.identity import IdentityService, UnknownIdentityError
 from app.services.ldap_login import LdapLoginService, ldap_source
 from app.services.ldap_probe import default_connection
+from app.services.login_attempts import EXTERNAL_LOGIN, address_keys
 from app.services.oidc import CLOCK_LEEWAY_SECONDS, LOGOUT_TOKEN_MAX_AGE, OIDCError
 from app.services.password_login import (
     MAX_PASSWORD_LENGTH,
@@ -584,54 +588,70 @@ async def _deny_outside(db: AsyncSession, meta: RequestMeta, how: str, reason: s
     raise PermissionDeniedError(message)
 
 
-async def _external_guard(
-    request: Request, db: AsyncSession, settings: Settings, meta: RequestMeta, how: str
-) -> bool:
+async def _external_limit_reached(db: AsyncSession, settings: Settings, meta: RequestMeta) -> bool:
+    return await EXTERNAL_LOGIN.blocked(
+        db,
+        address_keys(meta.ip_address),
+        settings.external_login_max_failed_per_ip,
+        settings.external_login_window_minutes * 60,
+    )
+
+
+async def _external_guard(request: Request, db: AsyncSession, settings: Settings, meta: RequestMeta) -> bool:
     """Van buitenaf: een limiet op mislukte logins per IP, bovenop de vergrendeling
     per account. Geeft True als de request van buitenaf komt."""
     if not is_external(request, settings):
         return False
-    if meta.ip_address:
-        since = datetime.now(UTC) - timedelta(minutes=settings.external_login_window_minutes)
-        failed = await db.scalar(
-            select(func.count())
-            .select_from(AuditLog)
-            .where(
-                AuditLog.action == "auth.login",
-                AuditLog.outcome == "failure",
-                AuditLog.ip_address == meta.ip_address,
-                AuditLog.occurred_at >= since,
-            )
+    if await _external_limit_reached(db, settings, meta):
+        raise TooManyAttemptsError(
+            _("Too many failed attempts from this address. Try again in a quarter of an hour.")
         )
-        if (failed or 0) >= settings.external_login_max_failed_per_ip:
-            await AuditService(db).record(
-                "auth.login",
-                Actor.anonymous(meta),
-                outcome="denied",
-                details={"method": how, "reason": _("from outside: too many failed attempts from this IP")},
-            )
-            await db.commit()
-            ntfy.later(
-                settings,
-                f"login-ip-limiet:{ntfy.hashed(meta.ip_address)}",
-                _("Sign-in attempts from outside blocked"),
-                _(
-                    (
-                        "{failed} failed logins in {external_login_window_minutes} minutes from one "
-                        "outside address: Vault-X refuses that address for a while. Which accounts were "
-                        "tried is in the audit log."
-                    ),
-                    failed=failed,
-                    external_login_window_minutes=settings.external_login_window_minutes,
-                ),
-                priority=ntfy.WAARSCHUWING,
-                tags=("no_entry",),
-                click="/audit?action=auth.login&outcome=failure",
-            )
-            raise TooManyAttemptsError(
-                _("Too many failed attempts from this address. Try again in a quarter of an hour.")
-            )
     return True
+
+
+@asynccontextmanager
+async def _external_attempt(
+    db: AsyncSession, settings: Settings, meta: RequestMeta, how: str, *, external: bool
+) -> AsyncIterator[None]:
+    """From outside every refused attempt counts for its address, also for an unknown name, a locked account
+    or an account without a second step: the limit says no more than the answer itself does. The attempt that
+    reaches the limit is in the audit log and in the notification, the ones refused after it are not."""
+    try:
+        yield
+    except AuthenticationError:
+        if external:
+            await db.rollback()  # what the refused attempt did not save itself goes away
+            await EXTERNAL_LOGIN.fail(db, address_keys(meta.ip_address))
+            if await _external_limit_reached(db, settings, meta):
+                await _external_limit_notice(db, settings, meta, how)
+        raise
+
+
+async def _external_limit_notice(db: AsyncSession, settings: Settings, meta: RequestMeta, how: str) -> None:
+    await AuditService(db).record(
+        "auth.login",
+        Actor.anonymous(meta),
+        outcome="denied",
+        details={"method": how, "reason": _("from outside: too many failed attempts from this IP")},
+    )
+    await db.commit()
+    ntfy.later(
+        settings,
+        f"login-ip-limiet:{ntfy.hashed(meta.ip_address)}",
+        _("Sign-in attempts from outside blocked"),
+        _(
+            (
+                "{failed} failed logins in {external_login_window_minutes} minutes from one "
+                "outside address: Vault-X refuses that address for a while. Which accounts were "
+                "tried is in the audit log."
+            ),
+            failed=settings.external_login_max_failed_per_ip,
+            external_login_window_minutes=settings.external_login_window_minutes,
+        ),
+        priority=ntfy.WAARSCHUWING,
+        tags=("no_entry",),
+        click="/audit?action=auth.login&outcome=failure",
+    )
 
 
 def _alert(settings: Settings, user: User, meta: RequestMeta, how: str) -> BackgroundTask | None:
@@ -762,10 +782,11 @@ async def password_login(
         # Ook hier: geen login vanuit een formulier op een andere site (login-CSRF).
         raise PermissionDeniedError(_("CSRF header missing"))
     await _lan_only(request, db, settings, meta, "password")
-    external = await _external_guard(request, db, settings, meta, "password")
-    result = await PasswordLoginService(db, settings).login(
-        data.login, data.password, meta, external=external
-    )
+    external = await _external_guard(request, db, settings, meta)
+    async with _external_attempt(db, settings, meta, "password", external=external):
+        result = await PasswordLoginService(db, settings).login(
+            data.login, data.password, meta, external=external
+        )
     if isinstance(result, PasswordChangeRequired):
         # Tijdelijk wachtwoord (accountherstel): eerst een eigen wachtwoord kiezen, nog geen sessie.
         return JSONResponse(
@@ -893,15 +914,16 @@ async def password_second_step(
     if request.headers.get(CSRF_HEADER) != "1":
         raise PermissionDeniedError(_("CSRF header missing"))
     await _lan_only(request, db, settings, meta, "password")
-    external = await _external_guard(request, db, settings, meta, "password")
-    user = await PasswordLoginService(db, settings).second_step(
-        data.ticket,
-        meta,
-        security_key=json.dumps(data.security_key) if data.security_key else None,
-        recovery_code=data.recovery_code,
-        code=data.code,
-        external=external,
-    )
+    external = await _external_guard(request, db, settings, meta)
+    async with _external_attempt(db, settings, meta, "password", external=external):
+        user = await PasswordLoginService(db, settings).second_step(
+            data.ticket,
+            meta,
+            security_key=json.dumps(data.security_key) if data.security_key else None,
+            recovery_code=data.recovery_code,
+            code=data.code,
+            external=external,
+        )
     how = (
         _("password + key")
         if data.security_key

@@ -112,6 +112,22 @@ def client_ip(conn: HTTPConnection) -> str | None:
     return str(_behind_cloudflare(conn, ip)) if ip is not None else peer
 
 
+def network_of(ip: str | None) -> str | None:
+    """The place a request comes from: the IPv4 address, or the /64 network of an IPv6 address. One
+    connection has a whole /64 and can use another address of it for every request, so limits count that
+    network as one place."""
+    if not ip:
+        return None
+    addr = _ip(ip)
+    if addr is None:
+        return ip
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.IPv6Network((addr, 64), strict=False))
+    return str(addr)
+
+
 def real_client_ip(request: Request, settings: Settings) -> IPAddress | None:
     """Het IP van de client achter de vertrouwde proxies, of None als dat niet vast te stellen is."""
     if not settings.trusted_proxies:

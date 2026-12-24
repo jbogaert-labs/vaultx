@@ -27,6 +27,7 @@ from app.services.login_attempts import (
     IDENTITY_IP,
     IDENTITY_IP_LIMIT,
     IDENTITY_IP_WINDOW,
+    address_keys,
 )
 from app.services.vault_auth_requests import (
     ACCESS_CODE_MAX,
@@ -73,8 +74,8 @@ def _device_type(request: Request) -> int | None:
 async def create(
     body: AuthRequestIn, request: Request, db: DbSession, settings: SettingsDep, meta: MetaDep
 ) -> dict[str, Any]:
-    if meta.ip_address and not AUTH_REQUEST_IP.allow(
-        [f"ip:{meta.ip_address}"], AUTH_REQUEST_IP_LIMIT, AUTH_REQUEST_IP_WINDOW
+    if not AUTH_REQUEST_IP.allow(
+        address_keys(meta.ip_address), AUTH_REQUEST_IP_LIMIT, AUTH_REQUEST_IP_WINDOW
     ):
         raise TooManyAttemptsError(
             _("Too many sign-in requests from this address. Try again in a quarter of an hour."),
@@ -139,7 +140,7 @@ async def response(
     meta: MetaDep,
     code: str = Query("", max_length=ACCESS_CODE_MAX),
 ) -> dict[str, Any]:
-    ip = [f"ip:{meta.ip_address}"] if meta.ip_address else []
+    ip = address_keys(meta.ip_address)
     if ip and (
         await IDENTITY_IP.blocked(db, ip, IDENTITY_IP_LIMIT, IDENTITY_IP_WINDOW)
         or not AUTH_RESPONSE_IP.allow(ip, AUTH_RESPONSE_IP_LIMIT, AUTH_RESPONSE_IP_WINDOW)

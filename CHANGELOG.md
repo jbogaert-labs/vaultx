@@ -3,6 +3,26 @@
 Releases first, in English, with [semantic versioning](https://semver.org). Below them: every change
 per pull request, which Vault-X itself reads for *What's new* and the update check.
 
+## [0.9.10] - 2026-12-24
+
+A security release. It hardens the password sign-in and its limits, account recovery, and the checks
+around who may manage an organization and see the SSO overview. Updating is recommended; there is no
+database migration.
+
+### Fixed
+
+- The temporary lock on guessing the vault's second step and the password now holds in every flow, and
+  wrong attempts keep counting until a correct second step.
+- Sign-in attempts that arrive at the same moment share one limit, and every refused attempt counts for
+  its address in the same way. Limits per address treat an IPv6 /64 as one address.
+- Only an instance administrator can approve access into a group that grants instance-administrator
+  rights, and the SSO overview is limited to administrators.
+
+### Changed
+
+- Account recovery (`app.cli reset-account`) also revokes the account's API keys and unlinks its devices
+  (vault unlock), next to ending its sessions and second steps.
+
 ## [0.9.9] - 2026-12-23
 
 A reliability release: Vault-X keeps your work when the connection or the database has a bad moment, backups
@@ -366,6 +386,9 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #578 | **Account recovery also revokes keys and devices**. `app.cli reset-account` now also revokes the account's API keys and unlinks its devices (vault unlock), next to ending its sessions and second steps | - | nothing |
+| #577 | **Tighter checks for organization and SSO management**. Approving access into a group that grants instance-administrator rights is limited to instance administrators, and the SSO overview is limited to administrators | - | nothing |
+| #576 | **Firmer sign-in and recovery limits**. The temporary lock holds in every flow, attempts at the same moment share one limit, every refused attempt counts the same for its address, and an IPv6 /64 counts as one address | - | nothing |
 | #575 | **Clearer first steps**. The login page, the installer and the guides say how to sign in the first time on a domain name or a public server, where a second step is required. A page opens in the language of the browser at once, *About & updates* gives the right update steps for Docker, and the dashboard shows the result of recent events on a laptop | - | nothing |
 | #574 | **Vault-X on Debian in English**. `update.sh`, the one-click update and the backup scripts report in English, *About & updates* shows the update in your own language, and the services are called Vault-X in their description | - | nothing; `update.sh` renews the descriptions |
 | #573 | **HTTPS keeps working after an update with Docker**. The HTTPS address of the installer could answer `502` after an update or a restart, until its container was restarted. After an update the dashboard no longer says for a quarter of an hour that a node is behind | - | Docker with HTTPS from the installer: run the install command again (not only `docker compose pull`), or `docker compose restart tls` once |

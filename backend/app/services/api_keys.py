@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.context import RequestMeta
@@ -160,3 +160,16 @@ class ApiKeyService:
         )
         now = utcnow()
         return [(k, w) for k in rows if (w := key_warnings(k, now))]
+
+
+async def revoke_all_for_user(db: AsyncSession, user_id: UUID) -> int:
+    """Alle niet-ingetrokken sleutels van een gebruiker intrekken (zonder commit), voor elke soort
+    (dashboard en Linkwarden). Bedoeld voor accountherstel: wie het account misbruikte, kan er daarna
+    ook met een sleutel niet meer bij."""
+    result = await db.execute(
+        update(ApiKey)
+        .where(ApiKey.user_id == user_id, ApiKey.revoked_at.is_(None))
+        .values(revoked_at=utcnow())
+        .returning(ApiKey.id)
+    )
+    return len(result.all())

@@ -10,6 +10,12 @@ from app.repositories.search import contains
 class UserRepository(Repository[User]):
     model = User
 
+    async def lock(self, user_id: UUID) -> User | None:
+        """The account with a row lock and its current values. ``db.get(..., with_for_update=True)`` alone
+        waits for the row but keeps the old values of an account this request already loaded (the signed-in
+        user), so attempts at the same moment would not see each other's count or lock."""
+        return await self.db.get(User, user_id, with_for_update=True, populate_existing=True)
+
     async def by_primary_identity(self, issuer: str, subject: str) -> User | None:
         return await self.db.scalar(
             select(User).where(User.oidc_issuer == issuer, User.oidc_subject == subject)

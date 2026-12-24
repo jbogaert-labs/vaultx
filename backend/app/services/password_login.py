@@ -43,7 +43,7 @@ from app.models import User, WebAuthnCredential
 from app.repositories import UserRepository
 from app.services import totp
 from app.services.audit import AuditService
-from app.services.lockout import count_failure
+from app.services.lockout import count_failure, second_step_passed
 from app.services.principal import Actor, Principal
 from app.services.webauthn import SCOPE_LOGIN, WebAuthnError, WebAuthnService
 
@@ -168,13 +168,14 @@ def set_temporary_password(user: User, password: str, minutes: int = TEMPORARY_P
 
 
 class PasswordLoginService:
-    async def _count_failure(self, user: User, now: datetime) -> bool:
+    async def _count_failure(self, user: User, now: datetime, *, second_step: bool = False) -> bool:
         return await count_failure(
             self.db,
             user,
             max_failed=self.settings.local_login_max_failed,
             lockout_minutes=self.settings.local_login_lockout_minutes,
             now=now,
+            second_step=second_step,
         )
 
     def __init__(self, db: AsyncSession, settings: Settings) -> None:
@@ -256,7 +257,7 @@ class PasswordLoginService:
             user_id = UUID(str(data["u"]))
         except (BadSignature, KeyError, TypeError, ValueError):
             raise expired from None
-        user = await self.db.get(User, user_id, with_for_update=True)
+        user = await self.users.lock(user_id)
         if user is None or user.password_hash is None or data.get("p") != self._password_mark(user):
             raise expired
         now = datetime.now(UTC)
@@ -304,7 +305,9 @@ class PasswordLoginService:
                 )
                 via = "herstelcode"
         if via is None:
-            locked = await self._count_failure(user, now)
+            locked = await self._count_failure(
+                user, now, second_step=bool(security_key or code or recovery_code)
+            )
             await self._deny(user, actor, "failure", _("second step is wrong"), locked=locked)
             raise AuthenticationError(
                 _("The security key was not accepted")
@@ -313,6 +316,7 @@ class PasswordLoginService:
                 if code
                 else _("The recovery code is wrong")
             )
+        await second_step_passed(self.db, user)
         await self._finish(user, actor, None, second_step=via, external=external)
         return user
 
@@ -324,7 +328,7 @@ class PasswordLoginService:
             user_id = UUID(str(data["u"]))
         except (BadSignature, KeyError, TypeError, ValueError):
             raise expired from None
-        user = await self.db.get(User, user_id, with_for_update=True)
+        user = await self.users.lock(user_id)
         if (
             user is None
             or user.password_hash is None
@@ -369,9 +373,16 @@ class PasswordLoginService:
             log.info("Password login for unknown name refused")
             raise AuthenticationError(_(WRONG_CREDENTIALS))
 
+        stored = user.password_hash
+        valid = await run_in_threadpool(verify_password, password, stored)
+        # Attempts at the same moment go on one by one from here: each sees the count and the lock of the
+        # one before it, and a password that changed in the meantime.
+        user = await self.users.lock(user.id)
+        if user is None:
+            raise AuthenticationError(_(WRONG_CREDENTIALS))
+        valid = valid and user.password_hash == stored
         now = datetime.now(UTC)
         actor = Actor.for_user(user, meta)
-        valid = await run_in_threadpool(verify_password, password, user.password_hash)
         if user.locked_until is not None and user.locked_until > now:
             # Security review VX-35: during a lock the answer never depends on the password (the same one
             # as for a wrong password or an unknown name), so the lock can't confirm a guessed password.
@@ -445,6 +456,7 @@ class LoginSecurityKeyService:
     def __init__(self, db: AsyncSession, settings: Settings) -> None:
         self.db = db
         self.settings = settings
+        self.users = UserRepository(db)
         self.audit = AuditService(db)
         self.webauthn = WebAuthnService(db, settings)
 
@@ -452,7 +464,7 @@ class LoginSecurityKeyService:
         return await self.webauthn.credentials(user_id, SCOPE_LOGIN)
 
     async def _verify_password(self, p: Principal, password: str, action: str) -> User:
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.password_hash is None:
             raise InvalidOperationError(
@@ -479,13 +491,14 @@ class LoginSecurityKeyService:
             raise InvalidOperationError(_("Your password is incorrect"))
         return user
 
-    async def _count_failure(self, user: User, now: datetime) -> bool:
+    async def _count_failure(self, user: User, now: datetime, *, second_step: bool = False) -> bool:
         return await count_failure(
             self.db,
             user,
             max_failed=self.settings.local_login_max_failed,
             lockout_minutes=self.settings.local_login_lockout_minutes,
             now=now,
+            second_step=second_step,
         )
 
     async def options(
@@ -521,7 +534,7 @@ class LoginSecurityKeyService:
         """Linking another Authentik account to this VaultX account needs the
         VaultX password and the existing second step, like changing a second step. An account without
         a VaultX password signs in through Authentik only; linking makes it sign in there again."""
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.password_hash is None:
             return
@@ -555,7 +568,9 @@ class LoginSecurityKeyService:
         else:
             via = self._code_or_recovery(user, code, recovery_code)
         if via is None:
-            await self._count_failure(user, datetime.now(UTC))
+            await self._count_failure(
+                user, datetime.now(UTC), second_step=bool(security_key or code or recovery_code)
+            )
             await self.audit.record(
                 "auth.2fa.enable",
                 p.actor,
@@ -569,9 +584,10 @@ class LoginSecurityKeyService:
                 _("Confirm with your current second step (key, code or recovery code)")
             )
         user.failed_logins = 0
+        await second_step_passed(self.db, user)
 
     async def add(self, p: Principal, name: str, credential: str) -> tuple[WebAuthnCredential, str | None]:
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.password_hash is None:
             raise InvalidOperationError(_("Your account has no Vault-X password"))
@@ -624,7 +640,9 @@ class LoginSecurityKeyService:
         else:
             via = self._code_or_recovery(user, code, recovery_code)
         if via is None:
-            await self._count_failure(user, datetime.now(UTC))
+            await self._count_failure(
+                user, datetime.now(UTC), second_step=bool(security_key or code or recovery_code)
+            )
             await self.audit.record(
                 action,
                 p.actor,
@@ -642,6 +660,7 @@ class LoginSecurityKeyService:
                 else _("The recovery code is wrong")
             )
         user.failed_logins = 0
+        await second_step_passed(self.db, user)
         name = cred.name
         await self.db.delete(cred)
         await self.db.flush()
@@ -696,7 +715,7 @@ class LoginSecurityKeyService:
 
     async def totp_confirm(self, p: Principal, code: str) -> str | None:
         """Stap 2: met een code uit de app bevestigen. Geeft de herstelcode bij de eerste tweede stap."""
-        user = await self.db.get(User, p.user.id, with_for_update=True)
+        user = await self.users.lock(p.user.id)
         assert user is not None
         if user.login_totp_pending is None:
             raise InvalidOperationError(_("Start again: there is no authenticator app pending"))
@@ -737,7 +756,7 @@ class LoginSecurityKeyService:
             raise NotFoundError(_("No authenticator app is linked"))
         via = self._code_or_recovery(user, code, recovery_code)
         if via is None:
-            await self._count_failure(user, datetime.now(UTC))
+            await self._count_failure(user, datetime.now(UTC), second_step=bool(code or recovery_code))
             await self.audit.record(
                 action,
                 p.actor,
@@ -749,6 +768,7 @@ class LoginSecurityKeyService:
             await self.db.commit()
             raise InvalidOperationError(_("The code or recovery code is wrong"))
         user.failed_logins = 0
+        await second_step_passed(self.db, user)
         clear_login_totp(user)
         off = not await self.keys(user.id)
         if off:
@@ -766,6 +786,7 @@ class LoginSecurityKeyService:
         """Beheerder of CLI: alle sleutels voor het wachtwoordlogin weg (sleutel en code kwijt)."""
         count = len(await self.keys(user.id))
         await self.webauthn.delete_all(user.id, SCOPE_LOGIN)
+        await second_step_passed(self.db, user)
         app = clear_login_totp(user)
         user.login_recovery_code_hash = None
         await self.audit.record(

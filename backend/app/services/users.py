@@ -214,7 +214,8 @@ class UserService:
         return user
 
     async def change_own_password(self, p: Principal, data: PasswordChange) -> User:
-        user = p.user
+        user = await self.users.lock(p.user.id)
+        assert user is not None
         if not user.has_password:
             raise InvalidOperationError(
                 _("Your account has no Vault-X password; ask an administrator for one")

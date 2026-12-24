@@ -40,6 +40,7 @@ from app.core.i18n import _
 from app.models import User
 from app.repositories import UserRepository
 from app.services.audit import AuditService
+from app.services.lockout import second_step_passed
 from app.services.password_login import (
     TEMPORARY_PASSWORD_MINUTES,
     check_password_policy,
@@ -215,6 +216,8 @@ class AccountReset:
     reactivated: bool
     requested_at: datetime | None = None
     requested_from: str | None = None
+    api_keys_revoked: int = 0
+    devices_unlinked: int = 0
 
 
 async def reset_account(
@@ -226,7 +229,9 @@ async def reset_account(
     keep_vault_2fa: bool = False,
 ) -> AccountReset:
     """Accountherstel: MFA van het VaultX-login (en standaard van de kluis) weg, alle sessies
-    in, en een tijdelijk wachtwoord dat bij de eerste login vervangen moet worden.
+    in, alle API-sleutels ingetrokken en alle gekoppelde toestellen (kluisontgrendeling) losgekoppeld,
+    en een tijdelijk wachtwoord dat bij de eerste login vervangen moet worden. Zo ligt wie het account
+    misbruikte er echt uit.
 
     De kluisversleuteling (master password) blijft altijd onaangeroerd: die kan een beheerder
     niet resetten zonder dat de kluisinhoud verloren gaat.
@@ -236,6 +241,8 @@ async def reset_account(
     """
     from app.models import VaultAccount
     from app.services import account_reset
+    from app.services.api_keys import revoke_all_for_user
+    from app.services.device_unlock import revoke_all as revoke_device_unlocks
     from app.services.vault_auth import clear_vault_two_factor
     from app.services.webauthn import SCOPE_LOGIN, WebAuthnService
 
@@ -270,6 +277,7 @@ async def reset_account(
         login_keys = len(await webauthn.credentials(user.id, SCOPE_LOGIN))
         await webauthn.delete_all(user.id, SCOPE_LOGIN)
         clear_login_totp(user)
+        await second_step_passed(db, user)
         user.login_recovery_code_hash = None
         vault_2fa = False
         account = await db.get(VaultAccount, user.id, with_for_update=True)
@@ -282,6 +290,9 @@ async def reset_account(
         user.is_active = True
         # Alle sessies, ook die via Authentik: wie het account misbruikte, ligt eruit.
         revoked = await SessionService(db, settings).revoke_for_user(user.id, "account_reset")
+        # En de sleutels en gekoppelde toestellen, zodat die niet langs de sessies om toegang houden.
+        api_keys_revoked = await revoke_all_for_user(db, user.id)
+        devices_unlinked = await revoke_device_unlocks(db, user.id, "account_reset")
         actor = Actor.system("cli", RequestMeta())
         if vault_2fa:
             await AuditService(db).record(
@@ -302,6 +313,8 @@ async def reset_account(
                 "login_keys_removed": login_keys,
                 "vault_2fa_reset": vault_2fa,
                 "sessions_revoked": revoked,
+                "api_keys_revoked": api_keys_revoked,
+                "devices_unlinked": devices_unlinked,
                 "reactivated": reactivated,
                 "password_chosen_by_admin": password is not None,
                 "via": "herstelcode" if request else "login",
@@ -327,6 +340,8 @@ async def reset_account(
             reactivated,
             request.created_at if request else None,
             request.ip_address if request else None,
+            api_keys_revoked=api_keys_revoked,
+            devices_unlinked=devices_unlinked,
         )
 
 
@@ -518,6 +533,8 @@ def _print_account_reset(res: AccountReset) -> None:
         + (_("turned off") if res.vault_two_factor else _("was not on or deliberately kept"))
     )
     print(_("  - Vault-X sessions revoked: {sessions_revoked}", sessions_revoked=res.sessions_revoked))
+    print(_("  - API keys revoked: {api_keys_revoked}", api_keys_revoked=res.api_keys_revoked))
+    print(_("  - devices unlinked (vault unlock): {devices_unlinked}", devices_unlinked=res.devices_unlinked))
     if res.reactivated:
         print(_("  - the account was deactivated and is active again"))
     print()

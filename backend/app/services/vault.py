@@ -56,7 +56,7 @@ from app.schemas.vault import VaultEnroll, VaultPasswordChange
 from app.services import totp
 from app.services.audit import AuditService
 from app.services.device_unlock import revoke_all
-from app.services.lockout import count_failure
+from app.services.lockout import count_failure, second_step_passed
 from app.services.principal import Principal
 from app.services.totp import PENDING_EXPIRED as TOTP_PENDING_EXPIRED
 from app.services.vault_auth import (
@@ -269,14 +269,32 @@ class VaultService:
             return False
         return session.created_at > datetime.now(UTC) - timedelta(minutes=RESET_FRESH_LOGIN_MINUTES)
 
-    async def _count_failure(self, account: VaultAccount, settings: Settings) -> bool:
+    async def _count_failure(
+        self, account: VaultAccount, settings: Settings, *, second_step: bool = False
+    ) -> bool:
         """Eén mislukte poging erbij (atomair); True als het account nu vergrendeld is."""
         return await count_failure(
             self.db,
             account,
             max_failed=settings.vault_max_failed_logins,
             lockout_minutes=settings.vault_lockout_minutes,
+            second_step=second_step,
         )
+
+    async def _refuse_locked(self, p: Principal | VaultCaller, account: VaultAccount, action: str) -> None:
+        """During the temporary lock nothing is checked, not even a right answer. Commits when it refuses."""
+        if account.locked_until is None or account.locked_until <= datetime.now(UTC):
+            return
+        await self.audit.record(
+            action,
+            p.actor,
+            outcome="denied",
+            target_type="vault",
+            target_id=p.user.id,
+            details={"reason": _("temporarily locked")},
+        )
+        await self.db.commit()
+        raise PermissionDeniedError(_("Too many failed attempts. Try again in a few minutes."))
 
     async def _verify_master(
         self,
@@ -292,18 +310,7 @@ class VaultService:
         account = await self.accounts.lock(p.user.id)
         if account is None:
             raise NotFoundError(_("You don't have a vault yet"))
-        now = datetime.now(UTC)
-        if account.locked_until is not None and account.locked_until > now:
-            await self.audit.record(
-                action,
-                p.actor,
-                outcome="denied",
-                target_type="vault",
-                target_id=p.user.id,
-                details={"reason": _("temporarily locked")},
-            )
-            await self.db.commit()
-            raise PermissionDeniedError(_("Too many failed attempts. Try again in a few minutes."))
+        await self._refuse_locked(p, account, action)
         valid = await run_in_threadpool(
             verify_master_password, master_password_hash, account.master_password_hash
         )
@@ -527,7 +534,7 @@ class VaultService:
             if via is None and unreadable:
                 raise InvalidOperationError(_(TOTP_UNREADABLE_HERE))
         if via is None:
-            await self._count_failure(account, settings)
+            await self._count_failure(account, settings, second_step=bool(code or security_key))
             await self.audit.record(
                 action,
                 p.actor,
@@ -541,6 +548,7 @@ class VaultService:
                 _("The code is wrong") if code or not security_key else _("The security key was not accepted")
             )
         account.failed_logins = 0
+        await second_step_passed(self.db, account)
         return via
 
     async def api_key(
@@ -823,6 +831,7 @@ class VaultService:
             # A fresh session alone is not enough when the vault has a second
             # step; that step (a code, the recovery code or a key) still proves it is you.
             if account.two_factor_enabled:
+                await self._refuse_locked(p, account, "vault.reset")
                 await self._verify_second_factor(p, account, settings, "vault.reset", code, security_key)
         items, trash = await self.ciphers.counts(account.user_id)
         # Vóór het wissen: de apparaten verdwijnen met de kluis, en de relay (plugin push) moet nog

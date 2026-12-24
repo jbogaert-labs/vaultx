@@ -111,6 +111,49 @@ async def test_reset_account_vault_two_factor_but_not_vault_key(make_client):
     assert (await pw_login(c, "dora", "mijn-tijdelijke")).json()["password_change"] == "required"
 
 
+async def test_reset_account_revokes_api_keys_and_devices(make_client):
+    """Accountherstel trekt ook de API-sleutels in en koppelt de toestellen (kluisontgrendeling) los,
+    zodat wie het account misbruikte er daarna niet via een sleutel of een al-ontgrendeld toestel bij kan."""
+    from app.models import ApiKey, VaultDeviceUnlock
+    from tests.test_device_unlock import register as du_register
+    from tests.test_device_unlock import setup as du_setup
+
+    c, account = await du_setup(make_client, sub="jordan")
+    r, _ = await du_register(c, account)
+    assert r.status_code == 201, r.text
+    token = (await c.post_json("/api/v1/me/api-keys", {"name": "dashboard"})).json()["token"]
+
+    # De sleutel werkt en het toestel staat in de lijst.
+    bot = await make_client()
+    auth = {"Authorization": f"Bearer {token}"}
+    assert (await bot.get("/api/v1/stats", headers=auth)).status_code == 200
+    assert len((await c.get("/api/v1/vault/device-unlock")).json()["devices"]) == 1
+
+    res = await cli.reset_account("jordan@example.com")
+    assert res.api_keys_revoked == 1 and res.devices_unlinked == 1
+
+    # De sleutel doet niets meer en het toestel is losgekoppeld.
+    assert (await bot.get("/api/v1/stats", headers=auth)).status_code == 401
+    async with get_sessionmaker()() as db:
+        key = (await db.scalars(select(ApiKey).where(ApiKey.user_id == res.user.id))).one()
+        assert key.revoked_at is not None
+        dev = (
+            await db.scalars(select(VaultDeviceUnlock).where(VaultDeviceUnlock.user_id == res.user.id))
+        ).one()
+        assert dev.revoked_at is not None and dev.revoked_reason == "account_reset"
+
+    # In de audit staat hoeveel er is ingetrokken.
+    async with get_sessionmaker()() as db:
+        details = (
+            await db.scalars(
+                select(AuditLog.details).where(
+                    AuditLog.action == "user.account_reset", AuditLog.target_id == str(res.user.id)
+                )
+            )
+        ).one()
+    assert details["api_keys_revoked"] == 1 and details["devices_unlinked"] == 1
+
+
 async def test_reset_account_errors(admin):
     await create(admin)
     with pytest.raises(VaultXError):
