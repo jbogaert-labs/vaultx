@@ -34,7 +34,7 @@ All guides: [README.md](README.md). New? Start with
 
 - Notifications to your phone via ntfy (plugin `ntfy`): what Vault-X itself sees, such as a local login from outside, a full export or a one-time link that was opened. Every notification has a fixed problem ID and closes with *Resolved*; ClusterForge reports the infrastructure. Never secrets or content in a notification ([ntfy.md](ntfy.md))
 - *Expiry overview*: everything that expires (certificates, tokens, API keys, vault items) on one page, with reminders ([verloopoverzicht.md](verloopoverzicht.md))
-- *Password health*: weak, reused and leaked passwords. The leak check uses k-anonymity, so neither Vault-X nor Have I Been Pwned ever sees a password; Vault-X never refuses a password either. Per item a *Change password* button (the site's change page) and merging duplicate items ([bitwarden.md](bitwarden.md#password-health))
+- *Password health*: weak, reused, leaked and old passwords (unchanged for years, oldest first). The leak check uses k-anonymity, so neither Vault-X nor Have I Been Pwned ever sees a password; Vault-X never refuses a password either. Per item a *Change password* button (the site's change page) and merging duplicate items ([bitwarden.md](bitwarden.md#password-health))
 - Recovery key to print: set a new master password if you forget it, without Vault-X being able to open your vault ([bitwarden.md](bitwarden.md#forgotten-master-password))
 - One-time links: share a Send or a vault item through a link that works once, after which Vault-X deletes the content ([bitwarden.md](bitwarden.md#one-time-link-and-sharing-a-vault-item))
 
@@ -56,6 +56,7 @@ All guides: [README.md](README.md). New? Start with
 - Sync with HomeCloud-X: now and then an encrypted, read-only snapshot of vaults and notes to HomeCloud-X, with a viewer in the browser, monitoring (dashboard, ntfy, `doctor`, metrics) and restoring into an empty Vault-X from the web interface ([media-sync.md](media-sync.md))
 - Emergency kit: an encrypted Bitwarden export, optionally with your notes, plus a sheet to print ([bitwarden.md](bitwarden.md#emergency-kit))
 - Export as `.zip` with attachments (like Bitwarden) or as `.json`, with or without a password, and import such an export (also from Bitwarden) back into the web vault, attachments included (plugin `kluis-export`, [bitwarden.md](bitwarden.md#exporting-and-importing-with-attachments))
+- Import a CSV with passwords from Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass or RoboForm, or from another program by the names of its columns; in the browser, with a preview and duplicates skipped ([bitwarden.md](bitwarden.md#exporting-and-importing-with-attachments))
 
 **SSO plugins**
 
@@ -84,6 +85,7 @@ All guides: [README.md](README.md). New? Start with
 - "Manage NPM" screen per connection: create, edit, enable/disable and delete proxy hosts, redirects, 404 hosts, streams, access lists and certificates (request Let's Encrypt or upload your own certificate)
 - Every change first as a preview with checks; then Vault-X checks nginx and the host itself and rolls back on an error. Journal with "create again"
 - *Security* tab: per proxy host see which NPM security settings are off (force TLS, HTTP/2, HSTS, Block Common Exploits) and turn them on in one go, with preview, check and rollback; HSTS only deliberately
+- *Certificates* tab: the certificates that no host or stream uses, expired first, removed in one go with a preview per certificate; one that got a host in the meantime stays ([npm-beheer.md](npm-beheer.md#certificates-nobody-uses))
 - Your Advanced config (CSS theme, security headers, Authentik) stays intact: Vault-X blocks cannot be touched, removing protected lines asks for confirmation
 - Tested against a real NPM 2.16.0 (also in CI). See [npm-beheer.md](npm-beheer.md)
 

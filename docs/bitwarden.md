@@ -226,6 +226,14 @@ In the web vault, on the left under **Health**:
   all hashes with that prefix from Have I Been Pwned (with padding) and the browser checks itself whether the
   rest is among them (k-anonymity). So Vault-X and HIBP never see the password or the full
   hash. Vault-X remembers answers for an hour.
+- **Old passwords** (backlog 323): logins whose password has been the same for at least three years,
+  the oldest first. *Not changed for at least* sets the term to one, two, three or five years; the
+  browser remembers it. Vault-X goes by the date the password last changed (the Bitwarden apps, the web
+  vault and Vault-X Invuller record it; a Firefox CSV brings it along), then by the password history,
+  and otherwise by the day the item was added, which after an import is the day of the import. A long,
+  unique password does not have to change by the calendar: the list is for finding forgotten
+  accounts and passwords from before a breach. Everything in the browser; items in the trash do
+  not count.
 - **Unsecured websites** (backlog 238), like Bitwarden's *Unsecured websites*: logins with an
   `http://` address, where the password travels readable over the network. The list shows the address
   (with *(LAN)* for your own network: private IPs, `localhost`, names without a dot or on `.lan`,
@@ -233,7 +241,7 @@ In the web vault, on the left under **Health**:
   If that works, change the address (*Edit > Website*). On the LAN NPM provides https with its own
   certificate. Everything in the browser, the server sees nothing.
 
-Every item in those lists has 🔁 **Change password**: it opens the site's
+Every item in the lists of passwords has 🔁 **Change password**: it opens the site's
 `/.well-known/change-password`, which most big sites redirect to their
 change page. The Invuller shows the same button in a notice after filling in (see
 [invuller.md](invuller.md#what-0916-adds)).
@@ -358,13 +366,25 @@ Plugin `kluis-export` (on by default). At the bottom left of the web vault:
   | From | Where you create the CSV | What comes along |
   |-----|----------------------|-------------|
   | Edge, Chrome (and other Chromium browsers) | Edge: menu ... > *Passwords* > ... > *Export passwords* (not on a phone); Chrome: Google Password Manager > Settings > *Export passwords* | name, address, username, password, note; `android://` addresses become `androidapp://` |
-  | Firefox | `about:logins` > ... > *Export Passwords* | address (the name becomes the host), username, password |
+  | Firefox | `about:logins` > ... > *Export Passwords* | address (the name becomes the host), username, password, when the password last changed |
   | Safari, Passwords (Apple) | File > *Export Passwords* | name, address, username, password, note, verification code |
-  | Bitwarden (CSV) | *Export* > `.csv` | folder, favourite, logins and notes, custom fields, multiple addresses, verification code |
+  | Bitwarden (CSV) | *Export* > `.csv` | folder (from an organization: the first collection), favourite, logins and notes, custom fields, multiple addresses, verification code |
   | KeePassXC, KeePass 1 | Database > *Export* > CSV | group as folder (without `Root/`), verification code (KeePassXC) |
   | 1Password | *Export* > CSV | favourite, archived, verification code, note |
   | LastPass | *Advanced* > *Export* | group as folder, favourite, secure notes as notes |
   | Proton Pass | Settings > *Export* > CSV | vault as folder, logins and notes (no aliases or cards) |
+  | Dashlane | *My account* > *Settings* > *Export data* > *Export to CSV*; choose `credentials.csv` from the zip | category as folder, verification code, note; a second and third username as custom fields |
+  | NordPass | *Settings* > *Import and Export* > *Export* | folder, extra addresses, verification code, custom fields, secure notes, payment cards (the PIN as a hidden field) and personal info as an identity |
+  | RoboForm | *Options* > *Account & Data* > *Export*, format *CSV file* | folder, note; a Safenote becomes a secure note |
+  | Another program | any CSV whose first line names the columns | name, address, username, password, verification code, notes, folder, favourite |
+
+  **A program that is not in the list** (backlog 322) works when the first line of the CSV names the
+  columns. Vault-X needs a password column together with a name, an address or a username, and
+  recognises the usual names in several languages (`title`, `website`, `login`, `password`,
+  `wachtwoord`, `Passwort`, `mot de passe`, ...). Before you import, the window says which column
+  it uses for what and which columns it leaves out, so you can check. A line without a password,
+  username or address but with a note becomes a secure note. If nothing can be recognised, the
+  window says so and lists the columns it found.
 
   A browser CSV has no folders: by default everything goes into its own folder (e.g. *Uit Edge of
   Chrome*, "From Edge or Chrome"), to review. What is already in your vault (same site, username and password) or
