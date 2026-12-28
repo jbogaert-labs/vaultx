@@ -1040,6 +1040,8 @@ textarea.mono { width: 100%; box-sizing: border-box; }
 .wv-health p {
   margin: 0 0 0.5rem;
 }
+.wv-old-years { display: flex; align-items: center; gap: 8px; }
+.wv-old-years select { width: auto; min-width: 0; padding: 4px 8px; }
 
 /* Publieke pagina voor een Send-link */
 .send-card { width: min(520px, 100%); }

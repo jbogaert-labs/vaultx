@@ -13,8 +13,12 @@ import {
   knownLeaks,
   leakLabel,
   leakReport,
+  oldPasswords,
+  passwordSince,
   problemsOf,
   pwnedCount,
+  readOldYears,
+  saveOldYears,
   sha1Hex,
   strength,
   unsecuredSites,
@@ -102,6 +106,63 @@ describe("wachtwoordgezondheid", () => {
     // Kluis dicht: enkel wat de server onthield (gelekt).
     expect(problemsOf("a", null, new Map([["a", 0]]))).toEqual(["gelekt"]);
     expect(problemsOf("b", null, null)).toEqual([]);
+  });
+});
+
+describe("oude wachtwoorden (backlog 323)", () => {
+  const NOW = Date.parse("2026-12-28T12:00:00Z");
+  const login = (id: string, creationDate: string, extra: Record<string, unknown> = {}, more: Partial<ItemView> = {}) =>
+    ({
+      id,
+      type: 1,
+      deletedDate: null,
+      creationDate,
+      passwordHistory: [],
+      login: { password: "pw", passwordRevisionDate: null, ...extra },
+      ...more,
+    }) as unknown as ItemView;
+
+  it("telt vanaf de laatste wijziging van het wachtwoord, anders vanaf de dag dat het item erbij kwam", () => {
+    // Nooit gewijzigd: de dag waarop het item in de kluis kwam.
+    expect(passwordSince(login("a", "2020-01-01T00:00:00Z"))).toBe(Date.parse("2020-01-01T00:00:00Z"));
+    // Gewijzigd: die dag, ook al is het item ouder.
+    expect(passwordSince(login("b", "2019-01-01T00:00:00Z", { passwordRevisionDate: "2025-06-01T00:00:00Z" }))).toBe(
+      Date.parse("2025-06-01T00:00:00Z"),
+    );
+    // Enkel de geschiedenis weet het (een import): het einde van het vorige wachtwoord.
+    const history = [
+      { password: "oud", lastUsedDate: "2024-03-01T00:00:00Z" },
+      { password: "ouder", lastUsedDate: "2022-01-01T00:00:00Z" },
+    ];
+    expect(passwordSince(login("c", "2026-10-19T00:00:00Z", {}, { passwordHistory: history }))).toBe(Date.parse("2024-03-01T00:00:00Z"));
+    // Geen wachtwoord (enkel een passkey), een kaart, of geen bruikbare datum: niet te zeggen.
+    expect(passwordSince(login("d", "2020-01-01T00:00:00Z", { password: "" }))).toBeNull();
+    expect(passwordSince(login("e", "2020-01-01T00:00:00Z", {}, { type: 3 }))).toBeNull();
+    expect(passwordSince(login("f", ""))).toBeNull();
+  });
+
+  it("vindt de logins vanaf zoveel jaar, niet in de prullenbak", () => {
+    const items = [
+      login("vijf", "2021-06-01T00:00:00Z"),
+      login("drie", "2023-12-01T00:00:00Z"),
+      login("net-niet", "2024-01-15T00:00:00Z"),
+      login("gewijzigd", "2019-01-01T00:00:00Z", { passwordRevisionDate: "2026-11-01T00:00:00Z" }),
+      login("weg", "2018-01-01T00:00:00Z", {}, { deletedDate: "2026-12-01T00:00:00Z" }),
+    ];
+    expect([...oldPasswords(items, 3, NOW).keys()]).toEqual(["vijf", "drie"]);
+    expect([...oldPasswords(items, 5, NOW).keys()]).toEqual(["vijf"]);
+    expect([...oldPasswords(items, 1, NOW).keys()]).toEqual(["vijf", "drie", "net-niet"]);
+    expect(oldPasswords(items, 3, NOW).get("vijf")).toBe(Date.parse("2021-06-01T00:00:00Z"));
+  });
+
+  it("onthoudt op dit toestel vanaf hoeveel jaar, standaard drie", () => {
+    localStorage.removeItem("vaultx.vault.oldYears");
+    expect(readOldYears()).toBe(3);
+    saveOldYears(5);
+    expect(readOldYears()).toBe(5);
+    localStorage.setItem("vaultx.vault.oldYears", "4"); // geen keuze uit de lijst
+    expect(readOldYears()).toBe(3);
+    localStorage.removeItem("vaultx.vault.oldYears");
   });
 });
 

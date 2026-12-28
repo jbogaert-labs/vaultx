@@ -35,6 +35,7 @@
     "weak": "Zwakke wachtwoorden",
     "reused": "Dubbele wachtwoorden",
     "exposed": "Gelekte wachtwoorden",
+    "old": "Oude wachtwoorden",
     "unsecured": "Onveilige websites",
     "twofa": "Tweestap mogelijk",
     "archive": "Archief",
@@ -58,6 +59,13 @@
     "changePassword": "Wachtwoord wijzigen op de site",
     "changePasswordOf": "Wachtwoord van {name} wijzigen op de site",
     "reusedHint": "Hetzelfde wachtwoord bij meer dan één item: lekt er één, dan zijn ze allemaal open.",
+    "oldHint": "Al jaren hetzelfde wachtwoord, het oudste bovenaan. Vault-X gaat uit van wanneer het wachtwoord laatst wijzigde in de kluis, of anders van wanneer het item erbij kwam: na een import is dat de dag van de import. Een lang, uniek wachtwoord hoeft niet volgens de kalender te veranderen; deze lijst helpt je vergeten accounts en wachtwoorden van vóór een lek te vinden.",
+    "oldYears": "Niet gewijzigd sinds minstens",
+    "oldYearsOption": {
+      "one": "{count} jaar",
+      "other": "{count} jaar"
+    },
+    "oldSince": " · ongewijzigd sinds {date}",
     "exposedHint": "Opzoeken bij Have I Been Pwned. Enkel de eerste 5 tekens van de SHA-1-hash gaan naar Vault-X en HIBP; je wachtwoord en de volledige hash verlaten deze browser niet. Dat gebeurt vanzelf eens per dag als je kluis open is; Vault-X onthoudt enkel welke items gelekt zijn en meldt een nieuw lek via ntfy.",
     "lastChecked": "Laatst gecontroleerd: {date}.",
     "busyProgress": "Bezig… {pwnedBusy}",
