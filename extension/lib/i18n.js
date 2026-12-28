@@ -811,6 +811,31 @@
     "Let op: ander adres": "Careful: different address",
     "Je typte het wachtwoord van {name} op {host}. Is dit wel de echte site? Op een nagemaakte site is je wachtwoord nu misschien gestolen: wijzig het dan meteen op de echte site.": "You typed the password of {name} on {host}. Is this really the right site? On a fake site your password may now be stolen: then change it right away on the real site.",
     "Waarschuwen als je een kluiswachtwoord intypt op een andere site": "Warn when you type a vault password on another site",
+    // 0.9.22: zoeken vanuit de adresbalk (bg/omnibox.js) en het zijpaneel (panel.html)
+    "Zoeken vanuit de adresbalk staat uit (Vault-X Invuller > Instellingen)": "Search from the address bar is off (Vault-X Invuller > Settings)",
+    "Vault-X is vergrendeld: Enter opent het venster om te ontgrendelen": "Vault-X is locked: Enter opens the window to unlock",
+    "Typ een naam, gebruikersnaam of site uit je kluis": "Type a name, username or site from your vault",
+    "Geen login gevonden voor “{text}”": "No login found for “{text}”",
+    "Openen en invullen: {login}": "Open and fill in: {login}",
+    "Openen in Vault-X Invuller: {login}": "Open in Vault-X Invuller: {login}",
+    "Zoeken vanuit de adresbalk: typ vx en een spatie": "Search from the address bar: type vx and a space",
+    "In het zijpaneel openen": "Open in the side panel",
+    // 0.9.22: de verificatiecode klaar na het invullen (bg/kluis.js) en waarschuwen zonder https (bg/http.js)
+    "Vault-X: verificatiecode klaar om te plakken": "Vault-X: verification code ready to paste",
+    "Vault-X: verificatiecode geplakt, klembord leeggemaakt": "Vault-X: verification code pasted, clipboard cleared",
+    "Na het invullen de verificatiecode klaarzetten om te plakken": "Have the verification code ready to paste after filling in",
+    "Voor een login die je zelf koos. De code verdwijnt van het klembord na het plakken of na een minuut.": "For a login you picked yourself. The code leaves the clipboard after pasting or after a minute.",
+    "{host} gebruikt geen https: wat Vault-X hier invulde, gaat onversleuteld over het netwerk.": "{host} does not use https: what Vault-X filled in here travels unencrypted over the network.",
+    "Deze pagina gebruikt geen https: wat je hier invult, gaat onversleuteld over het netwerk.": "This page does not use https: what you fill in here travels unencrypted over the network.",
+    "Begrepen": "Got it",
+    "Niet meer melden voor deze site": "Do not warn for this site again",
+    "Waarschuwen bij invullen op een pagina zonder https": "Warn when filling in on a page without https",
+    "Sites zonder melding": "Sites without a warning",
+    "Sites zonder https waar je koos om niet meer gewaarschuwd te worden. Weghalen: Vault-X meldt het daar weer.": "Sites without https where you chose not to be warned again. Remove: Vault-X warns there again.",
+    // 0.9.22: inzicht uitzetten (Invuller ronde 2, punt 12)
+    "Inzicht": "Insights",
+    "Aan Vault-X melden welke login waar ingevuld werd": "Report to Vault-X which login was filled in where",
+    "Voor het overzicht op Mijn kluis: enkel het id van het item en de host van de pagina, nooit inhoud. Uit: deze browser meldt niets meer en Vault-X wist wat hij meldde.": "For the overview on My vault: only the id of the item and the host of the page, never content. Off: this browser reports nothing anymore and Vault-X deletes what it reported.",
   };
 
   const api = { LANGS, EN, t, tn, nl, detect, setLang, getLang, locale };

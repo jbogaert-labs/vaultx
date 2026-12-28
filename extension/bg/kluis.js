@@ -577,7 +577,7 @@ function onPasted(m, sender) {
       await ext.alarms.clear("copy-queue");
       await ext.storage.session.remove(COPY_QUEUE);
       await writeClipboard("").catch(() => undefined);
-      if (r.done) copyQueueToast(sender, t("Vault-X: alles geplakt, klembord leeggemaakt"));
+      if (r.done) copyQueueToast(sender, q.after ? t("Vault-X: verificatiecode geplakt, klembord leeggemaakt") : t("Vault-X: alles geplakt, klembord leeggemaakt"));
       return { ok: true };
     }
     const shown = await showCopyStep(r.queue);
@@ -586,6 +586,69 @@ function onPasted(m, sender) {
     return { ok: true };
   });
 }
+
+// ------------------------------------------------------------------ verificatiecode na het invullen
+
+// Invuller ronde 2, punt 10: na een login die je zelf koos (icoon in het veld, keuzemenu,
+// popupvenster, sneltoets, contextmenu, adresbalk) staat haar verificatiecode klaar om te plakken,
+// voor sites waar Vault-X het codeveld niet zelf herkent of die de code in een andere stap vragen.
+// Dezelfde rij als "Alles kopiëren", met één stap: de code wordt pas nu gemaakt en opnieuw als ze
+// verloopt; het klembord gaat leeg na de plak, na een minuut zonder plakken, bij vergrendelen en
+// zodra Vault-X de code zelf invult. Niet bij vanzelf invullen (dan zou elke pagina die laadt je
+// klembord overschrijven). Instelling totpCopy (standaard aan).
+const TOTP_READY = nl("Vault-X: verificatiecode klaar om te plakken");
+/** Verzond Vault-X het formulier, dan zegt ook de volgende pagina van dat tabblad dat de code klaarstaat. */
+const TOTP_TOAST_FOLLOW_MS = 30 * 1000;
+const totpToastPending = new Map(); // tabId -> tijdstip
+
+async function totpAfterFill(item, sender, submit) {
+  if (!item?.totp || !VXTotp.parseTotp(item.totp)) return false;
+  if ((await settings()).totpCopy === false) return false;
+  const started = await serialCopyQueue(async () => {
+    if (!(await session.get("unlock"))) return false;
+    const q = VXCopyQueue.start([{ kind: "totp", secret: item.totp }], Date.now(), crypto.randomUUID(), 1);
+    if (!q) return false;
+    // De tijd van Instellingen > Klembord leegmaken geldt hier niet: de rij maakt het zelf leeg.
+    clearTimeout(clipboardTimer);
+    await ext.alarms.clear("clipboard");
+    await showCopyStep({ ...q, after: item.id });
+    return true;
+  });
+  if (!started) return false;
+  copyQueueToast(sender, t(TOTP_READY));
+  if (submit && sender?.tab?.id != null) totpToastPending.set(sender.tab.id, Date.now());
+  return true;
+}
+
+/** Vault-X vulde de code zelf in: wat voor dat item klaarstond, is niet meer nodig. */
+function dropTotpAfterFill(itemId) {
+  return serialCopyQueue(async () => {
+    const q = await session.get(COPY_QUEUE);
+    if (!q || q.after !== itemId) return false;
+    clearTimeout(copyQueueTotpTimer);
+    copyQueueLive = false;
+    await ext.alarms.clear("copy-queue");
+    await ext.storage.session.remove(COPY_QUEUE);
+    await writeClipboard("").catch(() => undefined);
+    return true;
+  });
+}
+
+ext.tabs.onUpdated.addListener((tabId, info) => {
+  if (info.status !== "complete" || !totpToastPending.has(tabId)) return;
+  const at = totpToastPending.get(tabId);
+  totpToastPending.delete(tabId);
+  if (Date.now() - at > TOTP_TOAST_FOLLOW_MS) return;
+  // Even wachten: herkent Vault-X het codeveld op de nieuwe pagina, dan vult hij de code zelf in
+  // en staat er niets meer klaar.
+  setTimeout(() => {
+    session
+      .get(COPY_QUEUE)
+      .then((q) => (q?.after ? copyQueueToast({ tab: { id: tabId } }, t(TOTP_READY)) : undefined))
+      .catch(() => undefined);
+  }, 800);
+});
+ext.tabs.onRemoved.addListener((tabId) => totpToastPending.delete(tabId));
 
 // Vergrendeld of afgemeld (niet bij ontgrendelen: dan staat "unlock" er al): klembord leeg.
 lockHooks.push(() => {

@@ -124,19 +124,23 @@ async function showHealthNotice(tabId, itemId) {
   });
 }
 
-/** Na een invulling (background.js, fillAnswer): melden als het wachtwoord een probleem heeft. */
+/**
+ * Na een invulling (background.js, afterFillNotices): melden als het wachtwoord een probleem heeft.
+ * true als de melding er staat of op de volgende pagina komt (dan komt er geen andere melding over).
+ */
 async function healthAfterFill(item, sender) {
-  if (!item?.password || sender?.tab?.id == null) return;
-  if ((await settings()).healthWarnings === false) return;
+  if (!item?.password || sender?.tab?.id == null) return false;
+  if ((await settings()).healthWarnings === false) return false;
   const problems = ((await healthProblems()) || {})[item.id] || [];
-  if (!problems.length) return;
+  if (!problems.length) return false;
   const shown = (await session.get("healthShown")) || {};
-  if (Date.now() - (shown[item.id] || 0) < HEALTH_NOTICE_EVERY_MS) return;
+  if (Date.now() - (shown[item.id] || 0) < HEALTH_NOTICE_EVERY_MS) return false;
   shown[item.id] = Date.now();
   await session.set("healthShown", shown);
   const origin = VXMatch.originOf(sender.tab.url || sender.url);
   healthPending.set(sender.tab.id, { itemId: item.id, origin, at: Date.now() });
   await showHealthNotice(sender.tab.id, item.id);
+  return true;
 }
 
 // Na het verzenden laadt de site een nieuwe pagina: de melding daar nog eens (één keer).

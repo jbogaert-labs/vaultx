@@ -14,7 +14,7 @@
       r = await askMasterPassword({ onPassword: (password) => call("vx-fill-tab", { tabId: tab.id, itemId, password }) });
       if (!r) return;
     }
-    if (!document.documentElement.classList.contains("popout")) window.close();
+    if (!VXP.popout) window.close();
   }
 
   function hostOf(url) {
@@ -38,7 +38,7 @@
       VXP.toast(t("Geen velden gevonden om in te vullen"), "err");
       return;
     }
-    if (!document.documentElement.classList.contains("popout")) window.close();
+    if (!VXP.popout) window.close();
     else VXP.toast(VXI18n.tn(r.filled, "{n} veld ingevuld", "{n} velden ingevuld"));
   };
 
@@ -135,13 +135,7 @@
    * Automatisch invullen op deze site, of pas na een klik op het VaultX-icoon in het veld (Invuller
    * ronde 2, punt 1). Zonder eigen keuze geldt de instelling voor nieuwe sites.
    */
-  async function siteModeLine(tab) {
-    let site;
-    try {
-      site = await call("vx-site-mode", { tabId: tab.id });
-    } catch {
-      return null;
-    }
+  function siteModeLine(tab, site) {
     if (!site?.origin) return null;
     const set = (mode) => call("vx-set-site-mode", { tabId: tab.id, mode }).then(() => VXP.show({ view: "tab" }));
     return h("div", { class: "pad-x site-mode" },
@@ -168,6 +162,8 @@
     } catch {
       logins = [];
     }
+    // De keuze voor deze site (automatisch of na een klik) en of de pagina https heeft.
+    const site = logins.length ? await call("vx-site-mode", { tabId: tab.id }).catch(() => null) : null;
     const vault = await VXP.vault();
     const live = vault.items.filter((i) => !i.deleted && !i.archived);
     const nodes = [];
@@ -193,10 +189,14 @@
     nodes.push(
       section(
         page ? t("Logins voor {host}", { host: page.host }) : t("Logins voor deze pagina"),
+        // Invuller ronde 2, punt 10: vóór je invult (Instellingen > Waarschuwen zonder https).
+        site?.insecure
+          ? h("p", { class: "warn small tab-warn", role: "note" }, t("Deze pagina gebruikt geen https: wat je hier invult, gaat onversleuteld over het netwerk."))
+          : null,
         loginRows.length
           ? h("ul", { class: "items" }, loginRows)
           : h("p", { class: "muted small pad-x" }, page ? t("Geen login voor deze pagina (exact dezelfde host en poort als een adres in het item).") : t("Op deze pagina vult Vault-X niets in.")),
-        logins.length ? await siteModeLine(tab) : null,
+        logins.length ? siteModeLine(tab, site) : null,
         logins.some((i) => i.preferred)
           ? h("button", { type: "button", class: "link small pad-x", onclick: () => call("vx-forget-site", { tabId: tab.id }).then(() => VXP.show({ view: "tab" })) }, t("Keuze voor deze site vergeten"))
           : null,
@@ -232,13 +232,21 @@
     return { node: h("div", { class: "tab-view" }, nodes) };
   };
 
-  // In een eigen venster volgt "Tab" het tabblad dat je in de browser kiest of laadt.
-  if (new URLSearchParams(location.search).has("popout") && VXP.ext.tabs.onActivated) {
+  // In een eigen venster en in het zijpaneel volgt "Tab" het tabblad dat je in de browser kiest of laadt.
+  if (VXP.popout && VXP.ext.tabs.onActivated) {
     let timer = null;
     const again = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (VXP.state.route && VXP.state.route.view === "tab") VXP.show({ view: "tab" });
+      timer = setTimeout(async () => {
+        if (!VXP.state.route || VXP.state.route.view !== "tab") return;
+        // Vanzelf verversen is geen activiteit van jou (popup/ui.js, call): met het zijpaneel open
+        // vergrendelt de kluis dus nog altijd na de ingestelde tijd.
+        VXP.passive = true;
+        try {
+          await VXP.show({ view: "tab" });
+        } finally {
+          VXP.passive = false;
+        }
       }, 200);
     };
     VXP.ext.tabs.onActivated.addListener(again);

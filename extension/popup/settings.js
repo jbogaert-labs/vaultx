@@ -432,6 +432,33 @@
     };
   };
 
+  // ---------------------------------------------------------------- pagina's zonder https: sites zonder melding
+
+  VXP.views.httpQuiet = async () => {
+    const err = errorBox();
+    const { sites } = await call("vx-http-quiet");
+    const forget = async (origin) => {
+      try {
+        await call("vx-http-quiet-forget", { origin });
+        await VXP.show({ view: "httpQuiet" }, { keepStack: true });
+      } catch (ex) {
+        showError(err, ex);
+      }
+    };
+    return {
+      title: t("Sites zonder melding"),
+      node: h("div", { class: "item-view" },
+        h("p", { class: "small muted pad-x" }, t("Sites zonder https waar je koos om niet meer gewaarschuwd te worden. Weghalen: Vault-X meldt het daar weer.")),
+        h("section", { class: "card" },
+          sites.length
+            ? sites.map((origin) => h("div", { class: "line" },
+                h("div", { class: "line-text" }, h("div", { class: "value" }, origin)),
+                h("div", { class: "line-actions" }, iconButton("trash", t("Weghalen"), () => forget(origin)))))
+            : h("p", { class: "muted small" }, t("Nog geen sites."))),
+        err),
+    };
+  };
+
   // ---------------------------------------------------------------- sneltoetsen
 
   async function shortcutsBox() {
@@ -536,11 +563,21 @@
       toggle("askUpdate", t("Vragen om gewijzigde wachtwoorden bij te werken")),
       toggle("askInPage", t("Die vragen ook in de pagina zelf tonen")),
       toggle("contextMenu", t("Vault-X in het contextmenu (rechtermuisknop)")),
+      ext.omnibox ? toggle("omnibox", t("Zoeken vanuit de adresbalk: typ vx en een spatie")) : null,
+      toggle("totpCopy", t("Na het invullen de verificatiecode klaarzetten om te plakken")),
+      h("p", { class: "muted small" }, t("Voor een login die je zelf koos. De code verdwijnt van het klembord na het plakken of na een minuut.")),
       toggle("healthWarnings", t("Melden als een ingevuld wachtwoord gelekt, zwak of hergebruikt is")),
       toggle("phishWarnings", t("Waarschuwen als je een kluiswachtwoord intypt op een andere site")),
+      toggle("httpWarning", t("Waarschuwen bij invullen op een pagina zonder https")),
+      h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "httpQuiet" }) }, icon("globe", 16), h("span", {}, t("Sites zonder melding")), icon("chevron", 14)),
       toggle("passkeys", t("Aanmelden met een passkey uit de kluis")),
       h("p", { class: "muted small" }, t("Gebruikt de Bitwarden-extensie in deze browser ook passkeys? Zet het dan in één van beide uit.")),
       h("button", { type: "button", class: "nav-line", onclick: () => VXP.go({ view: "neverDomains" }) }, icon("x", 16), h("span", {}, t("Nooit vragen om op te slaan")), icon("chevron", 14)));
+
+    // Invuller ronde 2, punt 12: het overzicht op Mijn kluis in Vault-X.
+    const insights = card(t("Inzicht"),
+      toggle("insights", t("Aan Vault-X melden welke login waar ingevuld werd")),
+      h("p", { class: "muted small" }, t("Voor het overzicht op Mijn kluis: enkel het id van het item en de host van de pagina, nooit inhoud. Uit: deze browser meldt niets meer en Vault-X wist wat hij meldde.")));
 
     const look = card(t("Weergave"),
       choose("language", t("Taal"), [["auto", t("Automatisch (taal van de browser)")], ["nl", "Nederlands"], ["en", "English"]], false),
@@ -559,6 +596,6 @@
     // Een nieuwere versie staat bovenaan elk scherm (popup.js, updateBanner).
     const about = card(t("Over"), h("p", { class: "small" }, t("Vault-X Invuller {version}", { version: status.version })));
 
-    return { node: h("div", { class: "settings-view" }, account, security, autofill, look, vault, await profileBox(), await barBox(), await shortcutsBox(), about, err) };
+    return { node: h("div", { class: "settings-view" }, account, security, autofill, insights, look, vault, await profileBox(), await barBox(), await shortcutsBox(), about, err) };
   };
 })();
