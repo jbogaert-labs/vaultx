@@ -57,7 +57,7 @@ test("Chrome leest de beschrijving als XML: tekens van XML worden omgezet, in Fi
 });
 
 test("twee logins met dezelfde naam en gebruikersnaam blijven uit elkaar", () => {
-  const twins = [login("1", "Router", "admin", "http://10.0.0.1"), login("2", "Router", "admin", "http://10.0.1.1")];
+  const twins = [login("1", "Router", "admin", "http://10.0.0.1"), login("2", "Router", "admin", "http://10.0.0.2")];
   const list = O.suggestions(twins, "router");
   assert.deepEqual(list.map((s) => s.content), ["Router (admin)", "Router (admin) #2"]);
   assert.equal(O.resolve(twins, "Router (admin) #2", list).id, "2");
