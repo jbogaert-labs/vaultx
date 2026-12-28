@@ -50,6 +50,17 @@ tweestapsverificatie, dan vraagt ze de code uit je authenticator-app.
 - **Vergrendelen** na 1 uur zonder activiteit, en een gekopieerd wachtwoord verdwijnt na 30
   seconden van het klembord (allebei aan te passen).
 - Je kluis blijft versleuteld in de extensie, dus ontgrendelen lukt ook als Vault-X onbereikbaar is.
+- **Zoeken vanuit de adresbalk**: typ `vx`, een spatie en een paar letters van een naam,
+  gebruikersnaam of site. Enter opent de site van die login en vult ze in.
+- **Naast de pagina blijven staan**: het paneelicoon bovenaan het venster opent de kluis in het
+  zijpaneel van de browser, waar ze het tabblad volgt dat je kiest.
+- **De verificatiecode klaarzetten**: na een login die je zelf koos staat haar code op het klembord
+  om te plakken, voor sites die er in een latere stap om vragen. Het klembord gaat leeg na het
+  plakken of na een minuut.
+- **Waarschuwen zonder https**: op een `http://`-pagina (niet op je eigen computer) zegt ze voor en
+  na het invullen dat het wachtwoord onversleuteld over het netwerk gaat.
+- **Enkel melden wat jij toelaat**: het overzicht van wat ze invulde op *Mijn kluis* kan je per
+  browser uitzetten (*Instellingen > Inzicht*) en wissen (*Mijn kluis > Inzicht wissen*).
 
 Een beheerder kan de extensie uitzetten met de plugin *Vault-X Invuller* (*Instellingen > Plugins*).
 De uitgebreide handleiding staat in de repository: `docs/invuller.md`.

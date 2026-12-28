@@ -58,7 +58,9 @@ What your browser or the Invuller deliberately tells Vault-X, always with only t
 
 - that the password has leaked (plugin *Password health*: no password, hash or count);
 - the expiry date (plugin *Expiry overview*);
-- on which host the Invuller filled it in, and whether the login failed afterwards (kept for 30 days);
+- on which host the Invuller filled it in, and whether the login failed afterwards (kept for 30 days).
+  Since Invuller 0.9.22 you can turn that off per browser (*Settings > Insights*: Vault-X then
+  deletes what that browser reported) and delete all of it with *Clear insights* on *My vault*;
 - on *SSO management*: which item the Invuller uses for an app.
 
 So Vault-X can link an item id to a site, but not to a name, username or

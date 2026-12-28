@@ -29,7 +29,8 @@ or analytics and sends nothing to the developers or to anyone else.
   encrypted. The extension decrypts it in your browser and keeps the key in session memory only.
 - **The page you are on**: the extension reads its address and login form to suggest and fill your
   logins. It reports only the host where it filled a login to your own server (shown on *My
-  vault*), never full addresses or page content.
+  vault*), never full addresses or page content. You can turn that off per browser (*Settings >
+  Insights*; your server then deletes what that browser reported) and clear it on *My vault*.
 - **Bookmarks and settings** are synced only when you switch on the Vault-X profile in that browser,
   encrypted with your vault key before they leave the browser.
 - **Clipboard**: it copies only when you ask it to (a copy button, menu or shortcut) and clears the

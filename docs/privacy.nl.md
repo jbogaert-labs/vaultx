@@ -29,7 +29,9 @@ telemetrie of analytics en stuurt niets naar de ontwikkelaars of naar wie dan oo
   server. De extensie ontsleutelt ze in je browser en houdt de sleutel enkel in het sessiegeheugen.
 - **De pagina waarop je bent**: de extensie leest het adres en het loginformulier om je logins voor
   te stellen en in te vullen. Ze meldt aan je eigen server enkel de host waar ze een login invulde
-  (te zien op *Mijn kluis*), nooit volledige adressen of de inhoud van de pagina.
+  (te zien op *Mijn kluis*), nooit volledige adressen of de inhoud van de pagina. Dat kan je per
+  browser uitzetten (*Instellingen > Inzicht*; je server wist dan wat die browser meldde) en wissen
+  op *Mijn kluis*.
 - **Bladwijzers en instellingen** synct ze enkel als je het Vault-X-profiel in die browser aanzet,
   versleuteld met je kluissleutel voor ze de browser verlaten.
 - **Klembord**: ze kopieert enkel als je erom vraagt (kopieerknop, menu of sneltoets) en maakt het

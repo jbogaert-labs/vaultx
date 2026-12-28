@@ -88,7 +88,8 @@ container) an administrator can set up the extension in advance. The keys are in
 `extension/managed_schema.json`: `server`, `email`, `autofill`, `autoEnter`, `notices`, `profileSync`,
 and from 0.6.0 `language`, `theme`, `lockAfter`, `lockAction`, `clearClipboard`, `showIcons`,
 `showCardsOnTab`, `showIdentitiesOnTab`, from 0.7.0 `askAdd`, `askUpdate`, `badgeCount`, `contextMenu`,
-from 0.8.0 `passkeys` and from 0.9.0 `askInPage`. What a policy sets is locked in the popup.
+from 0.8.0 `passkeys`, from 0.9.0 `askInPage` and from 0.9.22 `omnibox`, `totpCopy`, `httpWarning`
+and `insights`. What a policy sets is locked in the popup.
 
 Chromium/Chrome/Edge on Linux, e.g. `/etc/chromium/policies/managed/vaultx.json` (Chrome:
 `/etc/opt/chrome/policies/managed/`, Edge: `/etc/opt/edge/policies/managed/`):

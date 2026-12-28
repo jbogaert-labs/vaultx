@@ -92,6 +92,7 @@ All guides: [README.md](README.md). New? Start with
 - Own extension for Chrome, Edge and Firefox: fills in the username, password and TOTP code and presses Enter, also for two-step logins and apps without a form. Several matching logins: a choice menu. Can be turned off per item with `vx:enter = nee` or `vx:invullen = nee`
 - The whole vault in the popup, like the Bitwarden extension (Dutch and English), signing in with and creating passkeys in the vault (plugin `passkeys`) and *Save in Vault-X?* in the page itself after a login. Download via the *Browser extensions* menu
 - Unlock with fingerprint, Windows Hello or Touch ID; a notice after filling in a weak, reused or leaked password; a generator that follows the site's rules; and a warning when you type a vault password on another site (phishing)
+- Search your logins from the address bar (`vx`), the vault in the browser's side panel, the verification code ready to paste after filling in, and a warning when you fill in on a page without https. What the extension reports about fills can be turned off per browser and cleared on *My vault*
 - Strict: only on exactly the same host and port (or a host you entered yourself as an equivalent domain), no https item on http, never in a foreign iframe, one attempt per 30 seconds and a notice on a wrong password. Nothing in NPM or the apps
 - Tested in Chromium with the real extension against the backend (also in CI). See [invuller.md](invuller.md)
 
