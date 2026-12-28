@@ -16,6 +16,26 @@
     "working": "Bezig…",
     "workingPleaseWait": "Bezig, even geduld…"
   },
+  "npmCertificates": {
+    "all": "Alle {count}",
+    "intro": "Geen enkele proxy host, redirect, 404-host of stream gebruikt deze certificaten, ook geen die uit staat. De vervallen staan bovenaan en zijn vooraf aangevinkt. Vault-X toont eerst per certificaat een voorbeeld en verwijdert ze daarna één voor één, elk met dezelfde controle als een gewone verwijdering: een certificaat waar intussen een host aan hangt, blijft staan. Een verwijderd certificaat komt niet terug uit het journaal: vraag het opnieuw aan bij Let's Encrypt, of laad het bestand opnieuw op.",
+    "none": "Elk certificaat is in gebruik door een host of een stream.",
+    "previewFor": {
+      "one": "Voorbeeld voor {count} certificaat",
+      "other": "Voorbeeld voor {count} certificaten"
+    },
+    "ready": "klaar om te verwijderen",
+    "remove": {
+      "one": "{count} certificaat verwijderen",
+      "other": "{count} certificaten verwijderen"
+    },
+    "show": "Welke certificaten tonen",
+    "stays": "blijft staan",
+    "summary": "Verwijderd: {removed}. Niet verwijderd: {failed}.",
+    "tick": "{label}: verwijderen",
+    "tickAll": "Alles aanvinken",
+    "unused": "Niet in gebruik {count}"
+  },
   "npmConnectionDetail": {
     "authentikConfigSetByVaultx": "Authentik-config gezet door Vault-X",
     "authentikSide": "Authentik-kant",
@@ -281,7 +301,8 @@
     "targetHostOrIp": "Doelhost of IP",
     "httpCode": "HTTP-code",
     "pathPlaceholder": "/pad",
-    "privateKeyPem": "Private key (PEM)"
+    "privateKeyPem": "Private key (PEM)",
+    "expired": "vervallen"
   },
   "npmProtection": {
     "access": "toegang:",

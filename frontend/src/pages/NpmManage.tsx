@@ -12,6 +12,8 @@ import { ChangeStatusBadge } from "../components/npmProtection";
 import { Badge, Card, Empty, ErrorBox, Loading, Modal, PageHeader } from "../components/ui";
 import { formatDate, relative } from "../format";
 import { t as tx, useT } from "../i18n";
+import { CertificateFilter, Expiry, UnusedCertificates } from "./npmCertificates";
+import { unusedCertificates } from "./npmCertificatesModel";
 import { HardeningCard } from "./npmHardening";
 import { type HardeningInfo, candidates } from "./npmHardeningModel";
 
@@ -179,6 +181,9 @@ export function NpmManagePage() {
   const ov = overview.data;
   const write = c.write_enabled;
   const open = (state: EditorState) => setEditor(state);
+  // Certificaten > Niet in gebruik (backlog 285): ?tab=certificate&filter=unused.
+  const unusedCount = ov ? unusedCertificates(ov.certificate, Date.now()).length : 0;
+  const unusedOnly = tab === "certificate" && params.get("filter") === "unused" && Boolean(ov?.certificate.length);
 
   return (
     <>
@@ -275,7 +280,19 @@ export function NpmManagePage() {
             )
           }
         >
-          <KindTable kind={tab} ov={ov} write={write} open={open} maintain={setMaintain} />
+          {tab === "certificate" && (unusedCount > 0 || unusedOnly) && (
+            <CertificateFilter
+              total={ov.certificate.length}
+              unused={unusedCount}
+              unusedOnly={unusedOnly}
+              onChange={(on) => setParams(on ? { tab, filter: "unused" } : { tab })}
+            />
+          )}
+          {tab === "certificate" && unusedOnly ? (
+            <UnusedCertificates rows={ov.certificate} mbase={mbase} write={write} onDone={refresh} />
+          ) : (
+            <KindTable kind={tab} ov={ov} write={write} open={open} maintain={setMaintain} />
+          )}
         </Card>
       )}
       {editor && ov && (
@@ -576,7 +593,7 @@ function KindTable({
         </td>
         <td>{r.provider === "letsencrypt" ? "Let's Encrypt" : tx("npmUi.npmManage.ownCertificate")}</td>
         <td className="small">
-          <Expiry value={r.expires_on as string | undefined} />
+          <Expiry value={r.expires_on} />
         </td>
         <td className="small">{(r.used_by ?? []).join(", ") || <span className="muted">{tx("npmUi.npmManage.nothing")}</span>}</td>
         <td>{actions(r)}</td>
@@ -602,18 +619,6 @@ function KindTable({
         </tbody>
       </table>
     </div>
-  );
-}
-
-function Expiry({ value }: { value?: string }) {
-  if (!value) return <span className="muted">—</span>;
-  const days = Math.round((new Date(value.replace(" ", "T") + "Z").getTime() - Date.now()) / 86_400_000);
-  const tone = days < 0 ? "bad" : days < 21 ? "warn" : "good";
-  return (
-    <>
-      {value.slice(0, 10)}{" "}
-      <Badge tone={tone}>{days < 0 ? "vervallen" : tx("npmUi.npmManage.daysDaysLeft", { days })}</Badge>
-    </>
   );
 }
 
