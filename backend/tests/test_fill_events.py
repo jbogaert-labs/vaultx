@@ -7,6 +7,8 @@ from datetime import UTC, datetime, timedelta
 
 from tests.test_vault import bearer, enroll, login_item
 
+CSRF = {"X-VaultX-CSRF": "1"}
+
 
 async def _item(c, account, bw, name: str) -> str:
     r = await c.post("/api/ciphers", json=login_item(account, name, "jordan", "geheim"), headers=bw)
@@ -87,3 +89,61 @@ async def test_fill_events_insights_and_stats(make_client):
         "fills_last_24h": 3,
         "failed_logins_last_24h": 1,
     }
+
+
+async def test_forget_what_one_browser_reported_or_everything(make_client):
+    """Inzicht uit in de extensie wist enkel wat die browser meldde; Mijn kluis wist alles van jou."""
+    c = await make_client()
+    account = await enroll(c, "jordan")
+    laptop = await bearer(c, account, "laptop")
+    phone = await bearer(c, account, "telefoon")
+    grafana = await _item(c, account, laptop, "Grafana")
+
+    other_c = await make_client()
+    other = await enroll(other_c, "ander")
+    other_bw = await bearer(other_c, other)
+    foreign = await _item(other_c, other, other_bw, "Ander")
+    r = await other_c.post(
+        "/api/vaultx/fill-events",
+        json={"events": [{"item_id": foreign, "host": "x.example.com", "kind": "fill"}]},
+        headers=other_bw,
+    )
+    assert r.json() == {"saved": 1}
+
+    async def report(headers, host: str, times: int) -> None:
+        events = [{"item_id": grafana, "host": host, "kind": "fill"}] * times
+        r = await c.post("/api/vaultx/fill-events", json={"events": events}, headers=headers)
+        assert r.status_code == 200 and r.json() == {"saved": times}, r.text
+
+    async def fills() -> dict[str, int]:
+        r = await c.get("/api/v1/vault/fill-insights")
+        assert r.status_code == 200, r.text
+        return {i["host"]: i["fills"] for i in r.json()["items"]}
+
+    await report(laptop, "laptop.example.com", 2)
+    await report(phone, "telefoon.example.com", 3)
+    assert await fills() == {"laptop.example.com": 2, "telefoon.example.com": 3}
+
+    # De extensie op de laptop zet inzicht uit: enkel wat de laptop meldde gaat weg.
+    anon = await make_client()
+    assert (await anon.delete("/api/vaultx/fill-events")).status_code == 401
+    r = await c.delete("/api/vaultx/fill-events", headers=laptop)
+    assert r.status_code == 200 and r.json() == {"deleted": 2}, r.text
+    assert await fills() == {"telefoon.example.com": 3}
+    # Nog eens: niets meer te wissen, geen fout.
+    r = await c.delete("/api/vaultx/fill-events", headers=laptop)
+    assert r.status_code == 200 and r.json() == {"deleted": 0}
+
+    # Mijn kluis > Inzicht wissen: alles van jordan, niets van de ander.
+    await report(laptop, "laptop.example.com", 1)
+    assert (await anon.delete("/api/v1/vault/fill-insights", headers=CSRF)).status_code == 401
+    assert (await c.delete("/api/v1/vault/fill-insights")).status_code == 403  # zonder CSRF-header
+    r = await c.delete("/api/v1/vault/fill-insights", headers=CSRF)
+    assert r.status_code == 200 and r.json() == {"deleted": 4}, r.text
+    assert await fills() == {}
+    r = await other_c.get("/api/v1/vault/fill-insights")
+    assert [(i["host"], i["fills"]) for i in r.json()["items"]] == [("x.example.com", 1)]
+
+    # Wie daarna weer meldt (inzicht staat nog aan in die browser), verschijnt gewoon opnieuw.
+    await report(phone, "telefoon.example.com", 1)
+    assert await fills() == {"telefoon.example.com": 1}

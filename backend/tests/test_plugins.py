@@ -146,6 +146,10 @@ async def test_ldap_and_invuller_off_also_outside_api_v1(admin, make_client):
     assert r.status_code == 200 and r.json()["apps"] == []
     r = await c.post("/api/vaultx/fill-events", json={"events": []}, headers=bw)
     assert r.status_code == 404
+    # Ook wissen (inzicht uit in de extensie, of op Mijn kluis) hoort bij de plugin.
+    assert (await c.delete("/api/vaultx/fill-events", headers=bw)).status_code == 404
+    r = await c.delete("/api/v1/vault/fill-insights", headers={"X-VaultX-CSRF": "1"})
+    assert r.status_code == 404
 
 
 async def test_invuller_reads_enabled_plugins_with_vault_token(admin, make_client):

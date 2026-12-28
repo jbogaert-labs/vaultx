@@ -309,7 +309,10 @@
     "httpOnly": "enkel http",
     "httpHint": "(het wachtwoord gaat dan onversleuteld over het netwerk; zet er https:// bij als de site dat kan)",
     "allHttps": "Elk login-item heeft een adres met https.",
-    "onHost": "op {host}"
+    "onHost": "op {host}",
+    "clear": "Inzicht wissen",
+    "clearAsk": "Alles wissen wat Vault-X Invuller meldde over wat ze invulde? Een browser waar inzicht nog aan staat, meldt vanaf nu opnieuw.",
+    "offHint": "Hier staat ook niets als inzicht uit staat in de extensie (Instellingen > Inzicht)."
   },
   "gettingStartedSteps": {
     "activate": "Kluis activeren",

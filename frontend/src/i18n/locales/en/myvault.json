@@ -309,7 +309,10 @@
     "httpOnly": "http only",
     "httpHint": "(the password then travels unencrypted over the network; add https:// if the site supports it)",
     "allHttps": "Every login item has an https address.",
-    "onHost": "on {host}"
+    "onHost": "on {host}",
+    "clear": "Clear insights",
+    "clearAsk": "Clear everything Vault-X Invuller reported about what it filled in? A browser where insights are still on reports again from now on.",
+    "offHint": "Nothing also shows here when insights are turned off in the extension (Settings > Insights)."
   },
   "gettingStartedSteps": {
     "activate": "Activate vault",

@@ -884,6 +884,14 @@ def main() -> None:
             expect(card.locator("p", has_text="zonder adres")).to_contain_text("Zonder adres")
             expect(card.locator("p", has_text="enkel http")).to_contain_text("Router")
             shot(page, "06-invuller-inzicht", card)
+            # Inzicht wissen (na een bevestiging, die deze pagina aanvaardt): wat de browsers meldden is
+            # weg; de items die aandacht vragen komen uit de kluis zelf en blijven staan.
+            card.get_by_role("button", name="Inzicht wissen").click()
+            expect(card.get_by_text(re.compile("nog niets in"))).to_be_visible(timeout=30_000)
+            expect(card.get_by_text("als inzicht uit staat in de extensie")).to_be_visible()
+            expect(card.get_by_role("button", name="Inzicht wissen")).to_have_count(0)
+            expect(card.get_by_text("grafana.example.com")).to_have_count(0)
+            expect(card.locator("p", has_text="enkel http")).to_contain_text("Router")
 
             step("Na herladen: VaultX onthield welke items gelekt zijn, zonder nieuwe controle")
             page.get_by_role("link", name="Items", exact=True).click()

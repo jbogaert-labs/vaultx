@@ -66,6 +66,17 @@ class FillEventService:
         await self.db.commit()
         return len(rows)
 
+    async def forget(self, user_id: uuid.UUID, device_id: uuid.UUID | None = None) -> int:
+        """Wist wat gemeld werd: alles van deze gebruiker, of enkel wat één toestel (browser) meldde.
+
+        Voor wie inzicht uitzet in de extensie (dat toestel) of het overzicht wist op Mijn kluis (alles)."""
+        query = delete(VaultFillEvent).where(VaultFillEvent.user_id == user_id)
+        if device_id is not None:
+            query = query.where(VaultFillEvent.device_id == device_id)
+        result = await self.db.execute(query)
+        await self.db.commit()
+        return int(getattr(result, "rowcount", 0) or 0)
+
     async def summary(self, user_id: uuid.UUID) -> dict[str, Any]:
         """Per item en host: invullingen, mislukte logins en passkeys, de laatste 30 dagen."""
         since = utcnow() - timedelta(days=KEEP_DAYS)

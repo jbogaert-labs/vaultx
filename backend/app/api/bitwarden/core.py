@@ -914,3 +914,12 @@ async def profile_version(
 async def fill_events(body: FillEventsIn, c: Caller, db: DbSession) -> dict[str, int]:
     saved = await FillEventService(db).record(c, [e.model_dump() for e in body.events])
     return {"saved": saved}
+
+
+@router.delete(
+    "/vaultx/fill-events",
+    summary="Vault-X Invuller: forget what this browser reported (insights turned off)",
+    dependencies=[Depends(plugins.require("invuller"))],
+)
+async def forget_fill_events(c: Caller, db: DbSession) -> dict[str, int]:
+    return {"deleted": await FillEventService(db).forget(c.user.id, c.device.id)}
