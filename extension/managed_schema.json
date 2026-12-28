@@ -132,6 +132,24 @@
     "phishWarnings": {
       "title": "Waarschuwen als je een kluiswachtwoord intypt op een andere site",
       "type": "boolean"
+    },
+    "omnibox": {
+      "title": "Zoeken vanuit de adresbalk met het trefwoord vx",
+      "type": "boolean"
+    },
+    "totpCopy": {
+      "title": "Na het invullen de verificatiecode klaarzetten om te plakken",
+      "description": "Enkel voor een login die de gebruiker zelf koos. Het klembord gaat leeg na het plakken of na een minuut.",
+      "type": "boolean"
+    },
+    "httpWarning": {
+      "title": "Waarschuwen bij invullen op een pagina zonder https",
+      "type": "boolean"
+    },
+    "insights": {
+      "title": "Aan Vault-X melden welke login waar ingevuld werd (inzicht op Mijn kluis)",
+      "description": "Enkel het id van het item en de host, nooit inhoud. false = niets melden en wissen wat deze browser meldde.",
+      "type": "boolean"
     }
   }
 }

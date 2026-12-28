@@ -20,11 +20,13 @@
 // de workflow die de XPI laat ondertekenen, want het adres hoort bij jouw VaultX en niet in de repo.
 //
 // Verschillen tussen de twee manifests (de bron-manifest.json werkt in beide om te ontwikkelen):
-//   chromium  background.service_worker; geen browser_specific_settings
+//   chromium  background.service_worker; geen browser_specific_settings; het zijpaneel via
+//             side_panel en de permissie sidePanel, geen sidebar_action
 //   firefox   background.scripts (Firefox kent geen service worker voor extensies); gecko-id,
 //             strict_min_version 140 en data_collection_permissions (verplicht op AMO sinds
 //             november 2025); geen storage.managed_schema (Firefox leest policies.json, 3rdparty)
-//             en geen permissie offscreen (enkel Chromium)
+//             en geen permissies offscreen en sidePanel (enkel Chromium); het zijpaneel via
+//             sidebar_action, geen side_panel
 //
 // Geen npm-pakketten nodig: de zip schrijven we zelf (zlib), met vaste datums, zodat dezelfde
 // bron altijd dezelfde bestanden (en sha256) geeft.
@@ -90,18 +92,24 @@ export const CHROMIUM_KEY =
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5Qhs46yhfhycIOQFyV00uvPm87oAd5gtinTgVCeNEqUcQUFZLb9rnoLvmMWLBGD+nr7SrZJXDm9gQmbhz8iJTif0IX409TYw/gUjjrGiMerQzF6+9kbcaMJLfOsbe2oEbV4v4EKtP+8wmE6hq+fnckU3BSfhxITPBTXHu0KiNJwueKMZIw5kGm0+my0kR1nQ/E8/yVZS6KH7Lf7FwPVr1t7nvt/Uv+jdS9m5lVHmJMfEdwbWlHHhThd/eoj77wh/2nu3NL4qpir7mPCzfnSi/tL6FKUkB6fbK/fZld9uaP3r4ZxL4TExaFdlZwd8ETozCMASeAuRzRqObyXLHMqfwIDAQAB"; // gitleaks:allow (publieke sleutel van de extensie, geen geheim)
 export const CHROMIUM_ID = "cknibemnkmmjdcnbknddiffjahcfapea";
 
+/** Permissies die Firefox niet kent (het zou ze bij het laden als onbekend melden). */
+export const CHROMIUM_ONLY_PERMISSIONS = ["offscreen", "sidePanel"];
+
 /** De twee manifests uit de bron-manifest; updateUrl enkel voor Firefox (ondertekende XPI). */
 export function manifests(base, { updateUrl = null } = {}) {
   const chromium = structuredClone(base);
   chromium.background = { service_worker: base.background.service_worker };
   delete chromium.browser_specific_settings;
+  // Het zijpaneel: Chromium kent side_panel (met de permissie sidePanel), Firefox sidebar_action.
+  delete chromium.sidebar_action;
 
   const firefox = structuredClone(base);
   firefox.background = { scripts: base.background.scripts };
   delete firefox.storage;
   // Offscreen-documenten (klembord vanuit de service worker) kent enkel Chromium; Firefox schrijft
-  // het klembord vanuit zijn achtergrondpagina.
-  firefox.permissions = base.permissions.filter((p) => p !== "offscreen");
+  // het klembord vanuit zijn achtergrondpagina. Ook sidePanel is enkel van Chromium.
+  firefox.permissions = base.permissions.filter((p) => !CHROMIUM_ONLY_PERMISSIONS.includes(p));
+  delete firefox.side_panel;
   // The publisher as Firefox shows it; the stores take it from the developer account.
   firefox.developer = { name: "jbogaert-labs", url: "https://github.com/jbogaert-labs/vaultx" };
   firefox.browser_specific_settings = {

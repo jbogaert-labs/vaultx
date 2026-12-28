@@ -296,6 +296,20 @@
   }
 
   /**
+   * Een webpagina zonder https, behalve op deze computer zelf: wat je daar invult, gaat onversleuteld
+   * over het netwerk (Invuller ronde 2, punt 10: waarschuwen, nooit weigeren).
+   */
+  function insecurePage(raw) {
+    let u;
+    try {
+      u = new URL(String(raw));
+    } catch {
+      return false;
+    }
+    return u.protocol === "http:" && !loopbackHost(u.hostname);
+  }
+
+  /**
    * https, of http naar deze computer zelf. Invuller ronde 2 (14/12): VaultX nooit over http, want
    * dan gaan de loginhash en het token onversleuteld over het netwerk.
    */
@@ -325,6 +339,7 @@
     autoPick,
     shouldSubmit,
     loopbackHost,
+    insecurePage,
     secureUrl,
     MATCH,
   };

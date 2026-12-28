@@ -111,6 +111,7 @@ Edge then updates them from that store and you do not need Edge Add-ons.
 | `clipboardWrite` | Copies a username, password or verification code when the user asks for it. |
 | `contextMenus` | Right-click menu to fill a login or generate a password in a field. |
 | `offscreen` | Writes and clears the clipboard from the service worker (Chromium has no clipboard API there). |
+| `sidePanel` | Opens the vault in the browser's side panel when the user clicks *Open in the side panel* in the popup. |
 | Host `<all_urls>` | Detects and fills login forms on any site the user signs in to, and connects to the user's own Vault-X server, whose address the user enters. |
 
 **Data** (Data usage: what the extension processes, only for the user and only towards their own

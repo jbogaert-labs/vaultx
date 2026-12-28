@@ -15,7 +15,8 @@
 // De volledige kluis voor het popupvenster (lijst, bekijken, bewerken, mappen, bijlagen, generator)
 // staat in bg/kluis.js; dat script laadt na dit bestand in dezelfde scope.
 
-/* global importScripts, VXBw, VXMatch, VXTotp, VXProfile, VXVault, VXI18n, pinStatus, scheduleMenus, refreshLeaks, healthAfterFill, bioStatus */
+/* global importScripts, VXBw, VXMatch, VXTotp, VXProfile, VXVault, VXI18n, pinStatus, scheduleMenus, refreshLeaks, healthAfterFill, bioStatus,
+   httpAfterFill, httpWarnHere, totpAfterFill, dropTotpAfterFill */
 if (typeof importScripts === "function") {
   importScripts(
     "lib/vendor/argon2.umd.min.js",
@@ -34,6 +35,7 @@ if (typeof importScripts === "function") {
     "lib/bar.js",
     "lib/copyqueue.js",
     "lib/health.js",
+    "lib/omnibox.js",
   );
 }
 
@@ -968,6 +970,15 @@ function pageKey(sender, stage) {
 //                         met Wachtwoord wijzigen (bg/gezondheid.js)
 //   phishWarnings         waarschuwen als je een kluiswachtwoord zelf intypt op een andere site
 //                         (bg/phishing.js)
+//   omnibox               zoeken vanuit de adresbalk met het trefwoord vx (bg/omnibox.js)
+//   totpCopy              na een login die je zelf koos (icoon in het veld, keuzemenu, popupvenster,
+//                         sneltoets, adresbalk): haar verificatiecode op het klembord, klaar om te plakken
+//                         (bg/kluis.js, totpAfterFill)
+//   httpWarning           waarschuwen bij invullen op een pagina zonder https, behalve op deze computer
+//                         zelf (bg/http.js)
+//   insights              het overzicht op Mijn kluis: welke login waar ingevuld werd (id van het item en
+//                         host, nooit inhoud). Uit: deze browser meldt niets meer en Vault-X wist wat hij
+//                         meldde (insightsTick, forgetInsights)
 const SETTINGS = {
   autofill: { type: "bool", def: false, sync: true },
   autoEnter: { type: "bool", def: true, sync: true },
@@ -990,6 +1001,10 @@ const SETTINGS = {
   passkeys: { type: "bool", def: true, sync: true },
   healthWarnings: { type: "bool", def: true, sync: true },
   phishWarnings: { type: "bool", def: true, sync: true },
+  omnibox: { type: "bool", def: true, sync: true },
+  totpCopy: { type: "bool", def: true, sync: true },
+  httpWarning: { type: "bool", def: true, sync: true },
+  insights: { type: "bool", def: true, sync: true },
 };
 const DEFAULT_SETTINGS = Object.fromEntries(Object.entries(SETTINGS).map(([k, v]) => [k, v.def]));
 const SYNCED_SETTINGS = Object.keys(SETTINGS).filter((k) => SETTINGS[k].sync);
@@ -1132,7 +1147,8 @@ async function tabSiteMode(tabId) {
   const tab = await ext.tabs.get(tabId);
   const url = tab?.url && VXMatch.parse(tab.url) ? tab.url : null;
   if (!url) return { origin: null };
-  return { ...(await siteMode(url)), host: new URL(url).host };
+  const insecure = typeof httpWarnHere === "function" && (await httpWarnHere(url));
+  return { ...(await siteMode(url)), host: new URL(url).host, insecure };
 }
 async function setTabSiteMode({ tabId, mode }) {
   const tab = await ext.tabs.get(tabId);
@@ -1201,6 +1217,7 @@ let flushTimer = null;
  * Mijn kluis. Enkel het id van het item en de host van de pagina, nooit inhoud.
  */
 async function reportFill(item, sender, kind) {
+  if ((await settings()).insights === false) return;
   const log = (await local.get("fillLog")) || [];
   log.push({ item_id: item.id, host: new URL(sender.url).host, kind, at: new Date().toISOString() });
   await local.set("fillLog", log.slice(-FILL_LOG_MAX));
@@ -1210,6 +1227,7 @@ async function reportFill(item, sender, kind) {
 
 /** Naar VaultX sturen; lukt dat niet (VaultX plat), dan bij de volgende synchronisatie. */
 async function flushFills() {
+  if ((await settings()).insights === false) return;
   const log = (await local.get("fillLog")) || [];
   if (!log.length || !(await local.get("auth"))) return;
   const batch = log.slice(0, 200);
@@ -1223,10 +1241,46 @@ async function flushFills() {
   await local.set("fillLog", rest);
 }
 
+/**
+ * Inzicht uit (Invuller ronde 2, punt 12): wat nog klaarstond om te melden gaat weg en Vault-X wist
+ * wat deze browser al meldde. Lukt dat nu niet (Vault-X niet bereikbaar, afgemeld), dan opnieuw bij
+ * de volgende synchronisatie: "insightsOff" onthoudt of het nog moet ("pending") of gebeurd is
+ * ("done"). Een oudere Vault-X zonder deze route: daar verdwijnt het vanzelf na 30 dagen.
+ */
+async function forgetInsights() {
+  clearTimeout(flushTimer);
+  await local.remove("fillLog");
+  await local.set("insightsOff", "pending");
+  if (!(await local.get("auth"))) return;
+  try {
+    await api("DELETE", "/api/vaultx/fill-events");
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status === 401 || err.status >= 500) throw err;
+  }
+  await local.set("insightsOff", "done");
+}
+
+/**
+ * Bij elke synchronisatie en na een wijziging van de instelling (hier, via het Vault-X-profiel of
+ * door de beheerder): melden wat klaarstaat, of net opruimen als inzicht uit staat.
+ */
+async function insightsTick() {
+  const state = await local.get("insightsOff");
+  if ((await settings()).insights !== false) {
+    if (state) await local.remove("insightsOff");
+    return flushFills();
+  }
+  if (state !== "done") await forgetInsights();
+  return undefined;
+}
+
 /** De content script meldt een loginformulier (stap username, password of totp). */
 async function onForm(msg, sender) {
   if (!(await frameIsTrusted(sender))) return { mode: "none", reason: "frame" };
-  return { ...(await formAnswer(msg, sender)), lang: VXI18n.getLang() };
+  const answer = { ...(await formAnswer(msg, sender)), lang: VXI18n.getLang() };
+  // Geen https: het keuzemenu zegt het vóór je kiest (bg/http.js).
+  if ((answer.mode === "icon" || answer.mode === "choose") && typeof httpWarnHere === "function" && (await httpWarnHere(sender.url))) answer.insecure = true;
+  return answer;
 }
 
 async function formAnswer(msg, sender) {
@@ -1292,9 +1346,23 @@ async function fillAnswer(item, stage, sender, chosenByUser, ldap = false, verif
   if (submit) submits.set(pageKey(sender, stage), { at: Date.now(), itemId: item.id });
   await reportFill(item, sender, "fill");
   touch().catch(() => undefined);
-  // Gelekt, zwak of hergebruikt: een melding met Wachtwoord wijzigen (bg/gezondheid.js), na het invullen.
-  if (stage !== "totp" && typeof healthAfterFill === "function") setTimeout(() => healthAfterFill(item, sender).catch(() => undefined), 300);
+  if (stage !== "totp") setTimeout(() => afterFillNotices(item, sender).catch(() => undefined), 300);
+  // De verificatiecode van een login die je zelf koos: klaar om te plakken (bg/kluis.js). Vult
+  // Vault-X de code daarna zelf in, dan is ze niet meer nodig.
+  if (typeof totpAfterFill === "function") {
+    if (stage === "totp") dropTotpAfterFill(item.id).catch(() => undefined);
+    else if (chosenByUser && !(ldap && item.ldapMfa === "code")) totpAfterFill(item, sender, submit).catch(() => undefined);
+  }
   return { mode: "fill", item: publicItem(item), creds, submit, chosenByUser };
+}
+
+/**
+ * Na het invullen hoogstens één melding in de pagina: een gelekt, zwak of hergebruikt wachtwoord
+ * (bg/gezondheid.js) gaat voor op een pagina zonder https (bg/http.js); die komt dan de volgende keer.
+ */
+async function afterFillNotices(item, sender) {
+  if (typeof healthAfterFill === "function" && (await healthAfterFill(item, sender))) return;
+  if (typeof httpAfterFill === "function") await httpAfterFill(sender);
 }
 
 /** Keuzemenu: de gebruiker koos een item voor dit formulier. */
@@ -1523,6 +1591,9 @@ async function applySettingsLog(log) {
     .sort((a, b) => a[1].at - b[1].at)
     .slice(-SITE_FILL_MAX);
   await local.set("settings", next);
+  settingsCache = null;
+  // Inzicht in een andere browser uitgezet: ook hier niets meer melden en wissen wat gemeld werd.
+  if (next.insights !== cur.insights) insightsTick().catch(() => undefined);
   await local.set("preferred", Object.fromEntries(prefs.map(([k, e]) => [k.slice(5), e.v])));
   await local.set("siteFill", Object.fromEntries(fills.map(([k, e]) => [k.slice(5), e.v])));
   await local.set("settingsLog", log);
@@ -1754,7 +1825,9 @@ async function setSettings(m) {
   if (next.language !== cur.language) await applyLanguage();
   if (next.lockAfter !== cur.lockAfter) await scheduleLock();
   vaultChanged();
-  return settings();
+  const now = await settings();
+  if (now.insights !== cur.insights) await insightsTick().catch(() => undefined);
+  return now;
 }
 
 const handlers = {
@@ -1803,8 +1876,9 @@ ext.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!fromExtension && !sender.tab) return false;
   ready
     .then(async () => {
-      // Het popupvenster gebruiken telt als activiteit (de vergrendeltimer begint opnieuw).
-      if (fromExtension && msg.type !== "vx-status") await touch();
+      // Het popupvenster gebruiken telt als activiteit (de vergrendeltimer begint opnieuw). Niet als
+      // het venster zichzelf ververst (passive: een eigen venster of het zijpaneel volgt het tabblad).
+      if (fromExtension && msg.type !== "vx-status" && msg.passive !== true) await touch();
       return handler(msg, sender);
     })
     .then(reply, (err) => reply({ error: err?.message || String(err), status: err?.status }));
@@ -1823,7 +1897,7 @@ ext.alarms.onAlarm.addListener(async (alarm) => {
     profileSync().catch(() => undefined);
     barSync().catch(() => undefined);
     checkAuthentikUnlock().catch(() => undefined);
-    flushFills().catch(() => undefined);
+    insightsTick().catch(() => undefined);
   }
   if (alarm.name === "hub") connectHub();
   if (alarm.name === "version") refreshLatestVersion().catch(() => undefined);
@@ -1866,7 +1940,7 @@ connectHub();
 
 // De volledige kluis (popupvenster): zelfde scope, na alles hierboven. Firefox laadt het via
 // background.scripts in manifest.json.
-if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js", "bg/biometrie.js", "bg/phishing.js");
+if (typeof importScripts === "function") importScripts("bg/kluis.js", "bg/send.js", "bg/pagina.js", "bg/beveiliging.js", "bg/passkey.js", "bg/links.js", "bg/bar.js", "bg/gezondheid.js", "bg/biometrie.js", "bg/phishing.js", "bg/http.js", "bg/omnibox.js");
 
 // Voor de tests (Node): de functies zonder browser.
 if (typeof module !== "undefined" && module.exports) module.exports = { normalizeServer };

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import { relative } from "../format";
@@ -71,6 +71,12 @@ export function FillInsightCard() {
     enabled: Boolean(key),
     staleTime: 30_000,
   });
+  const queryClient = useQueryClient();
+  // Wissen wat de extensie meldde (ook wie inzicht uitzet in de extensie, wist zo de rest).
+  const forget = useMutation({
+    mutationFn: () => api.delete("/api/v1/vault/fill-insights"),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["fill-insights"] }),
+  });
   const d = insights.data;
   if (!d) return <ErrorBox error={insights.error} />;
   const names = new Map((vault.data?.items ?? []).map((i) => [i.id, i.name]));
@@ -79,7 +85,22 @@ export function FillInsightCard() {
   const name = (id: string) => names.get(id) ?? <span className="muted small mono">{id.slice(0, 8)}…</span>;
 
   return (
-    <Card title={t("myvault.fillInsightCard.vaultxInvuller")}>
+    <Card
+      title={t("myvault.fillInsightCard.vaultxInvuller")}
+      actions={
+        d.items.length > 0 && (
+          <button
+            type="button"
+            className="btn small"
+            disabled={forget.isPending}
+            onClick={() => confirm(t("myvault.fillInsightCard.clearAsk")) && forget.mutate()}
+          >
+            {t("myvault.fillInsightCard.clear")}
+          </button>
+        )
+      }
+    >
+      <ErrorBox error={forget.error} />
       <div className="stats">
         <Stat label={t("myvault.fillInsightCard.fills", { days: d.days })} value={d.fills} />
         <Stat label={t("myvault.fillInsightCard.failedLogins")} value={d.failures} />
@@ -105,7 +126,9 @@ export function FillInsightCard() {
         </div>
       )}
       {!d.items.length ? (
-        <Empty>{t("myvault.fillInsightCard.nothing", { days: d.days })}</Empty>
+        <Empty>
+          {t("myvault.fillInsightCard.nothing", { days: d.days })} {t("myvault.fillInsightCard.offHint")}
+        </Empty>
       ) : (
         <div className="table-wrap">
           <table>

@@ -68,9 +68,20 @@ test("Chromium-zip en Firefox-XPI met elk hun manifest, zelfde code", async () =
   // Klembord wissen: Chrome via een offscreen-document, Firefox kent die toestemming niet.
   assert.ok(cm.permissions.includes("offscreen"));
   assert.ok(!fm.permissions.includes("offscreen"));
-  assert.deepEqual(fm.permissions, src.permissions.filter((p) => p !== "offscreen"));
+  assert.deepEqual(fm.permissions, src.permissions.filter((p) => p !== "offscreen" && p !== "sidePanel"));
+  // Het zijpaneel (Invuller ronde 2, punt 9): Chromium via side_panel en de permissie sidePanel,
+  // Firefox via sidebar_action (niet vanzelf open na het installeren); elk enkel zijn eigen sleutel.
+  assert.deepEqual(cm.side_panel, { default_path: "panel.html" });
+  assert.ok(cm.permissions.includes("sidePanel"));
+  assert.equal(cm.sidebar_action, undefined);
+  assert.equal(fm.sidebar_action.default_panel, "panel.html");
+  assert.equal(fm.sidebar_action.open_at_install, false);
+  assert.equal(fm.side_panel, undefined);
+  assert.ok(!fm.permissions.includes("sidePanel"));
+  // Zoeken vanuit de adresbalk: hetzelfde trefwoord in beide.
+  for (const m of [cm, fm]) assert.deepEqual(m.omnibox, { keyword: "vx" });
   // Talen en de nieuwe popupbestanden zitten in beide pakketten.
-  for (const f of ["_locales/en/messages.json", "_locales/nl/messages.json", "lib/i18n.js", "popup/vault.js", "bg/kluis.js", "offscreen.html"]) {
+  for (const f of ["_locales/en/messages.json", "_locales/nl/messages.json", "lib/i18n.js", "popup/vault.js", "bg/kluis.js", "offscreen.html", "panel.html", "bg/omnibox.js", "bg/http.js", "lib/omnibox.js"]) {
     assert.ok(xpi[f], `firefox: ${f}`);
     assert.ok(zip[`vaultx-invuller/${f}`], `chromium: ${f}`);
   }
@@ -112,6 +123,10 @@ test("achtergrond: Chrome (importScripts) en Firefox (manifest) laden dezelfde s
   // De popup laadt zijn bibliotheken en schermen zelf; elk script bestaat.
   const popup = readFileSync(join(dir, "popup.html"), "utf8");
   for (const m of popup.matchAll(/<script src="([^"]+)"/g)) assert.ok(readFileSync(join(dir, m[1])), m[1]);
+  // Het zijpaneel is hetzelfde venster: panel.html verschilt enkel in de klassen op <html>.
+  const panel = readFileSync(join(dir, "panel.html"), "utf8");
+  assert.equal(panel.replace('<html lang="nl" class="popout panel">', '<html lang="nl">'), popup);
+  assert.notEqual(panel, popup);
   for (const f of manifest.content_scripts.flatMap((c) => c.js)) assert.ok(readFileSync(join(dir, f)), f);
 });
 

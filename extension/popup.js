@@ -10,12 +10,34 @@
   const { t, nl } = VXI18n;
   const app = document.getElementById("app");
   const params = new URLSearchParams(location.search);
-  const popout = params.has("popout");
+  const { popout, panel } = VXP;
   // Vanuit het contextmenu of een sneltoets: meteen dit item (na het ontgrendelen).
   let startItem = params.get("item");
   // Vanuit het contextmenu "Bewaren in Links" (bg/links.js): dat formulier, na het ontgrendelen.
   let startLinks = params.has("links");
   if (popout) document.documentElement.classList.add("popout");
+  // Het zijpaneel openen moet in de klik zelf gebeuren (de browser aanvaardt geen wachten ertussen):
+  // het venster waarin deze popup staat dus nu al opvragen.
+  const canPanel = !popout && Boolean(ext.sidePanel?.open || ext.sidebarAction?.open);
+  let ownWindowId = null;
+  if (canPanel && ext.sidePanel?.open) {
+    Promise.resolve(ext.windows.getCurrent()).then((w) => (ownWindowId = w?.id ?? null), () => undefined);
+  }
+
+  /** Vault-X in het zijpaneel van de browser (Chromium: sidePanel, Firefox: de zijbalk); dit venster sluit. */
+  function openPanel() {
+    let opening;
+    try {
+      if (ext.sidePanel?.open) {
+        if (ownWindowId == null) return;
+        opening = ext.sidePanel.open({ windowId: ownWindowId });
+      } else opening = ext.sidebarAction.open();
+    } catch (ex) {
+      VXP.toast(ex.message || String(ex), "err");
+      return;
+    }
+    Promise.resolve(opening).then(() => window.close(), (ex) => VXP.toast(ex.message || String(ex), "err"));
+  }
 
   VXP.state = { status: null, settings: null, vault: null, server: "", route: null, stack: [], ui: {} };
   let cleanups = [];
@@ -250,6 +272,7 @@
 
   async function headerActions() {
     const acts = [];
+    if (canPanel) acts.push(iconButton("panel", t("In het zijpaneel openen"), openPanel));
     if (!popout) {
       acts.push(iconButton("popout", t("In een eigen venster openen"), () => {
         ext.windows.create({ url: ext.runtime.getURL("popup.html?popout=1"), type: "popup", width: 420, height: 640 });
@@ -388,6 +411,22 @@
   };
 
   Object.assign(VXP, { show, go, back, afterChange, refresh });
+
+  // Een eigen venster en het zijpaneel blijven open staan: vergrendelt of ontgrendelt de kluis
+  // elders (de time-out, de sneltoets, een ander venster, afmelden), dan volgt dit venster meteen in
+  // plaats van de oude lijst te blijven tonen.
+  if (popout && ext.storage?.onChanged) {
+    let follow = null;
+    ext.storage.onChanged.addListener((changes, area) => {
+      if (area !== "session" || !changes.unlock) return;
+      clearTimeout(follow);
+      follow = setTimeout(() => {
+        // Deed dit venster het zelf, dan is het al bij.
+        if (Boolean(changes.unlock.newValue) === Boolean(VXP.state.status?.unlocked)) return;
+        refresh().catch(() => undefined);
+      }, 300);
+    });
+  }
 
   refresh().catch((e) => bare(h("p", { class: "error" }, e.message)));
 })();

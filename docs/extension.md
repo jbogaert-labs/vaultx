@@ -55,6 +55,17 @@ login, it asks for the code from your authenticator app.
 - **Warns**: after filling in a weak, reused or leaked password (with a *Change password* button),
   and when you type a vault password on a different site (phishing).
 - **Generates** passwords that follow the site's rules (`maxlength`, `pattern`, `passwordrules`).
+- **Searches from the address bar**: type `vx`, a space and a few letters of a name, username or
+  site. Enter opens the site of that login and fills it in.
+- **Stays next to the page**: the panel icon at the top of the popup opens the vault in the
+  browser's side panel, where it follows the tab you choose.
+- **Has the verification code ready**: after a login you picked yourself, its code is on the
+  clipboard to paste, for sites that ask for it in a later step. The clipboard is cleared after
+  pasting or after a minute.
+- **Warns without https**: on an `http://` page (not on your own computer) it says, before and
+  after filling in, that the password travels unencrypted over the network.
+- **Reports only what you allow**: the overview of fills on *My vault* can be turned off per
+  browser (*Settings > Insights*) and cleared (*My vault > Clear insights*).
 
 An administrator can switch the extension off with the plugin *Vault-X Invuller* (*Settings >
 Plugins*). The in-depth guide (in Dutch) is `docs/invuller.md` in the repository.

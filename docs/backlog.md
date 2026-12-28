@@ -16,7 +16,8 @@ Vault-X itself, not only via ClusterForge or the env file.
 
 ## Round 28 (28/12, after 0.9.10: finding your way, speed, docs; then the Invuller, the vault and NPM)
 
-Open items of earlier rounds that belong to this round: 281 and 284 (done here), 285, 307, 308 and 310.
+Open items of earlier rounds that belong to this round: 281 and 284 (done here), 307, 308 and 310 (done here, Vault-X
+Invuller 0.9.22) and 285.
 
 318. [x] (#579) **The menu in groups** (UX): an administrator had one list of 23 pages. Now *Personal*, *Apps & access*,
      *People* and *Administration*, each with a name that folds the group (kept per browser); a folded group still shows
@@ -125,10 +126,10 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
      The other six items of the test report follow.
 305. [x] **Weak, reused and exposed passwords** (item 7), with the leak check of your own Vault-X (k-anonymity). (#471)
 306. [x] **Creating passkeys** (item 8), not only using them. (#471)
-307. [ ] **Search from the address bar and a side panel** (item 9): omnibox `vx …`.
-308. [ ] **Queue the TOTP code after filling in and warn when filling in on http** (item 10).
+307. [x] (#584, #585) **Search from the address bar and a side panel** (item 9): omnibox `vx …`.
+308. [x] (#586, #587) **Queue the TOTP code after filling in and warn when filling in on http** (item 10).
 309. [ ] **Firefox for Android** (item 11).
-310. [ ] **Allow turning off insights** (item 12): which site was filled in when.
+310. [x] (#588) **Allow turning off insights** (item 12): which site was filled in when.
 311. [ ] **Design proposal for modules** (item 13): *Send to media*, *Web archive* and *Jarvis*, off by default, with their own
      optional permissions and without access to the vault. Only the proposal, not built yet.
 

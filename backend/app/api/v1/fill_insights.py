@@ -35,3 +35,13 @@ class FillInsights(BaseModel):
 async def fill_insights(p: CurrentPrincipal, db: DbSession, response: Response) -> FillInsights:
     response.headers["Cache-Control"] = "no-store"
     return FillInsights(**await FillEventService(db).summary(p.user.id))
+
+
+class Forgotten(BaseModel):
+    deleted: int
+
+
+@router.delete("", response_model=Forgotten, summary="Forget everything Vault-X Invuller reported for you")
+async def forget_fill_insights(p: CurrentPrincipal, db: DbSession) -> Forgotten:
+    """The reports of all your browsers. A browser that still has insights on reports again from then on."""
+    return Forgotten(deleted=await FillEventService(db).forget(p.user.id))

@@ -46,10 +46,13 @@
     return out;
   }
 
-  /** Een nieuwe rij; null als er minder dan twee dingen te plakken zijn. */
-  function start(steps, now, id) {
+  /**
+   * Een nieuwe rij; null als er minder dan twee dingen te plakken zijn. min 1: ook één stap, voor
+   * de verificatiecode die klaarstaat na het invullen (bg/kluis.js, totpAfterFill).
+   */
+  function start(steps, now, id, min = 2) {
     const list = clean(steps);
-    if (list.length < 2) return null;
+    if (list.length < Math.max(1, min)) return null;
     return { id: String(id || now), steps: list, at: 0, touched: now };
   }
 

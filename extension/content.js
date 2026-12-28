@@ -191,7 +191,7 @@
       if (!answer) return;
       if (answer.lang && i18n) i18n.setLang(answer.lang);
       if (answer.mode === "fill") await fill(found, answer);
-      else if (answer.mode === "choose") showMenu(found, answer.items);
+      else if (answer.mode === "choose") showMenu(found, answer.items, { insecure: answer.insecure === true });
       else if (answer.mode === "icon") showBadge(found, answer);
       else if (answer.mode === "failed" && answer.notify) showBanner(answer.item);
     } finally {
@@ -461,7 +461,8 @@
 
   /**
    * Het keuzemenu onder het veld. opts.offerAuto: met het vinkje "Voortaan automatisch invullen op
-   * deze site" (na een klik op het VaultX-icoon); opts.focus: meteen het eerste item kiezen (↓).
+   * deze site" (na een klik op het VaultX-icoon); opts.focus: meteen het eerste item kiezen (↓);
+   * opts.insecure: de pagina heeft geen https (Instellingen > Waarschuwen zonder https).
    */
   function showMenu(found, items, opts = {}) {
     closeMenu();
@@ -485,6 +486,14 @@
     x.onclick = closeMenu;
     head.append(x);
     box.append(head);
+    if (opts.insecure) {
+      // Invuller ronde 2, punt 10: vóór je kiest, niet pas erna.
+      const warn = document.createElement("div");
+      warn.className = "hint";
+      warn.setAttribute("role", "note");
+      warn.textContent = t("Deze pagina gebruikt geen https: wat je hier invult, gaat onversleuteld over het netwerk.");
+      box.append(warn);
+    }
     if (opts.hinted) {
       // Security review VX-01: geen URI van het item past, VaultX stelt deze login voor op deze site.
       const note = document.createElement("div");
@@ -624,7 +633,7 @@
     badge = ui;
     ui.field = found.field;
     const open = (focus) =>
-      showMenu(found, answer.items, { offerAuto: answer.offerAuto === true, hinted: answer.hinted === true, focus });
+      showMenu(found, answer.items, { offerAuto: answer.offerAuto === true, hinted: answer.hinted === true, insecure: answer.insecure === true, focus });
     const b = document.createElement("button");
     b.type = "button";
     b.title = t("Vault-X: login kiezen");

@@ -5,10 +5,17 @@
   const ext = globalThis.browser ?? globalThis.chrome;
   const { t, tn, nl } = VXI18n;
   const VXP = (window.VXP = window.VXP || { views: {} });
+  // Drie vormen van hetzelfde venster: de popup onder de knop in de werkbalk, een eigen venster
+  // (popup.html?popout=1) en het zijpaneel van de browser (panel.html; Invuller ronde 2, punt 9).
+  // De laatste twee blijven open na het invullen en volgen het tabblad dat je kiest.
+  VXP.panel = document.documentElement.classList.contains("panel");
+  VXP.popout = VXP.panel || new URLSearchParams(location.search).has("popout");
 
   /** Bericht naar de achtergrond; een fout komt terug als Error (met status). */
   async function call(type, extra = {}) {
-    const res = await ext.runtime.sendMessage({ type, ...extra });
+    // VXP.passive: het venster ververst zichzelf (een eigen venster of het zijpaneel volgt het
+    // tabblad). Dat telt niet als activiteit: de kluis vergrendelt dan gewoon na de ingestelde tijd.
+    const res = await ext.runtime.sendMessage({ type, ...extra, ...(VXP.passive ? { passive: true } : {}) });
     if (res && res.error) {
       const err = new Error(res.error);
       err.status = res.status;
@@ -41,6 +48,7 @@
     lock: "M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3",
     unlock: "M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 6.8-1.2",
     popout: "M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6",
+    panel: "M3 5h18v14H3z M14.5 5v14 M17 9h1.5 M17 12h1.5",
     sync: "M20 11a8 8 0 0 0-14.3-4.6L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14.3 4.6L20 16 M20 20v-4h-4",
     search: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M15.2 15.2 20 20",
     star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z",
@@ -367,9 +375,15 @@
   /**
    * Het tabblad waarvoor het venster werkt. Vanuit de knop in de werkbalk: het actieve tabblad.
    * In een eigen venster of tabblad (popout): het tabblad dat je laatst gebruikte, buiten dit
-   * venster zelf (zoals de popout van Bitwarden).
+   * venster zelf (zoals de popout van Bitwarden). In het zijpaneel: het tabblad van dat venster.
    */
   async function activeTab() {
+    if (VXP.panel) {
+      // Het zijpaneel hoort bij één browservenster: het tabblad dat daar open staat.
+      const own = ext.windows ? await Promise.resolve(ext.windows.getCurrent()).catch(() => null) : null;
+      const [tab] = await ext.tabs.query(own ? { active: true, windowId: own.id } : { active: true, lastFocusedWindow: true });
+      return tab && /^https?:/i.test(tab.url || "") ? tab : null;
+    }
     const self = ext.tabs.getCurrent ? await Promise.resolve(ext.tabs.getCurrent()).catch(() => null) : null;
     if (!self) {
       const [tab] = await ext.tabs.query({ active: true, lastFocusedWindow: true });

@@ -144,6 +144,10 @@ key rotation it still unlocked with the previous key.
 | Then press Enter yourself | on | fill in, but do not submit (except items with `vx:enter = ja`) |
 | Show notices in the page (e.g. *sign-in failed*) | **off** (since 0.4.1) | no notice in the page; a failed login is shown on *My vault* > *Vault-X Invuller* |
 | Also show those questions in the page itself (*Save in Vault-X?*, 0.9.0) | on | only the **+** on the icon and the card on *Tab* |
+| Search from the address bar: type `vx` and a space (0.9.22) | on | the keyword only says that the search is off |
+| Have the verification code ready to paste after filling in (0.9.22) | on | copy the code yourself (popup, or *Copy all*) |
+| Warn when filling in on a page without https (0.9.22) | on | no line in the menu or on *Tab*, no notice after filling in |
+| Report to Vault-X which login was filled in where (0.9.22, *Settings > Insights*) | on | this browser reports nothing any more and Vault-X deletes what it reported |
 
 The notices are off by default: notices will go through ntfy. Vault-X itself uses no
 browser notifications or web push (the Bitwarden apps also get `pushTechnology 0`: only the live
@@ -184,7 +188,8 @@ The popup only sees names and usernames until you open an item; secrets only com
 from the background then, and only of that item.
 
 With the icon at the top right the popup opens in its own window; *Tab* then follows the tab
-you choose in the browser.
+you choose in the browser. Since 0.9.22 the icon next to it opens the same window in the browser's
+[side panel](#the-vault-in-the-side-panel).
 
 ### Languages
 
@@ -611,6 +616,104 @@ in an extension); with an IP address as the Vault-X address, Chromium only.
 
 None new.
 
+## What 0.9.22 adds
+
+### Search from the address bar (`vx`)
+
+Type `vx`, a space and a few letters in the address bar: the browser shows the logins from your
+vault that fit, by name, username or site. At most six, the best match first, each as *name
+(username) · site*. The site includes the port when it is not the default one
+(`pve.example.com:8006`), so several apps on one host stay apart and you can search on a port.
+
+- **Enter** opens the site of the login (its first web address) and fills the login in there,
+  like *Fill in* in the popup: also on a site where the Invuller otherwise waits for a click. The
+  usual rules still apply, so it only fills in when the page that opens really belongs to that
+  login. Alt+Enter opens the site in a new tab.
+- A login that asks for the **master password again**, or one without a web address, opens in
+  the Invuller's own window instead: there you choose yourself.
+- The address bar only gets the name, the username and the site of a login. Never a password, a
+  verification code or a note, and nothing at all while the vault is **locked**: Enter then opens
+  the window to unlock. With a session at Vault-X, Authentik opens the vault here as well.
+- Off: *Settings > Filling in > Search from the address bar*. A browser keeps the keyword of an
+  installed extension, so `vx` then only says that the search is off.
+- Firefox for Android has no address bar keywords for extensions.
+
+### The vault in the side panel
+
+**Open in the side panel** (the icon with the panel, at the top of the popup) opens the same
+window in the browser's side panel (Chrome and Edge 116 or newer) or sidebar (Firefox). It stays
+next to the page while you browse:
+
+- *Tab* follows the tab you choose, as the popup in its own window does;
+- filling in does not close it, so the next login is one click away;
+- it follows the vault: when the vault locks (the timeout, the shortcut, another window) the panel
+  shows the unlock screen at once, and unlocking there opens the vault everywhere. Following the
+  tab does not count as activity, so an open panel never keeps the vault unlocked longer than the
+  time you set.
+
+The browser's own side panel menu opens it too. A browser without a side panel for extensions
+does not show the button.
+
+### Verification code ready to paste after filling in
+
+After a login **you chose yourself** (the icon in the field, the choice menu, *Fill in* in the
+popup, the shortcut, the context menu or the address bar), the Invuller puts the verification code
+of that item on the clipboard and says so at the bottom right of the page: *verification code
+ready to paste*. That is for sites that ask for the code in a later step, or in a field the
+Invuller does not recognise. It is the queue of
+[Copy all](#copy-all-paste-one-after-another-096) with a single step:
+
+- the code is only generated at that moment, and again if it expires while it waits;
+- the clipboard is cleared after you paste the code in a field of a web page, after one minute
+  without pasting, when the vault locks, and as soon as the Invuller fills in the code itself;
+- not after filling in **automatically**: otherwise every page that loads would overwrite your
+  clipboard. Not for the LDAP item either, whose code is already part of the password
+  (`vx:ldap-mfa = code`);
+- off: *Settings > Filling in > Have the verification code ready to paste after filling in*
+  (`totpCopy`).
+
+### Warning on a page without https
+
+On an `http://` page, what you fill in travels unencrypted over the network: whoever listens in
+(open Wi-Fi, another device on the same network) reads the password and can change the page. The
+Invuller does not refuse to fill in there, because a lot of apps in a home network only speak
+http, but it says so:
+
+- **before you choose**: a line in the choice menu at the field, and above the logins on *Tab* in
+  the popup;
+- **after filling in**: a notice at the bottom right of the page, once per site per browser
+  session, with **Do not warn for this site again**. *Settings > Filling in > Sites without a
+  warning* lists those sites; removing one turns the notice back on there.
+
+Not on this computer itself (`localhost`, `*.localhost`, `127.0.0.0/8`, `::1`): that traffic does
+not leave the computer. A login with only an `https://` address is never filled in on http anyway
+(see [Security rules](#security-rules)). If the password is also weak, reused or leaked, that
+notice comes first. Off: *Settings > Filling in > Warn when filling in on a page without https*
+(`httpWarning`). The list of sites stays in this browser; it does not go along with the Vault-X
+profile.
+
+### Turning insights off
+
+*Settings > Insights > Report to Vault-X which login was filled in where* (`insights`, on by
+default) decides whether this browser reports its fills for the
+[overview on My vault](#overview-on-my-vault). Off:
+
+- the browser reports nothing any more (fills, failed logins, sign-ins with a passkey) and throws
+  away what it still had to send;
+- Vault-X deletes what **this browser** reported earlier (`DELETE /api/vaultx/fill-events`). If
+  Vault-X is unreachable at that moment, the extension repeats it on the next sync;
+- a failed login is no longer shown on *My vault*; the Invuller itself still does not retry on
+  that site.
+
+On again: the browser reports from then on; what was deleted stays deleted. On *My vault*, the
+button **Clear insights** on the card *Vault-X Invuller* deletes what all your browsers reported.
+
+### Permissions (0.9.22)
+
+`sidePanel` in Chrome and Edge, to open the side panel from the popup; the browser shows no
+warning for it and does not ask to confirm the update. Firefox needs no permission for its
+sidebar or for the address bar keyword.
+
 ## LDAP apps: one login for all (ESSO)
 
 Apps that sign in via Authentik's LDAP outpost (OPNsense, TrueNAS, Jellyfin, … see
@@ -676,6 +779,10 @@ full URL. The card only shows names and the items without an address when the
 web vault is open: it decrypts everything in your browser. Vault-X cleans up
 anything older than 30 days. If Vault-X is down, the extension sends it later.
 
+Since 0.9.22 you decide yourself: **Clear insights** on the card deletes everything your browsers
+reported, and *Settings > Insights* in the extension stops a browser from reporting at all
+([turning insights off](#turning-insights-off)).
+
 In the [read API for your dashboard](dashboard-api.md), under `invuller`, are
 the number of browsers that unlock with Authentik and the fills of the last
 24 hours.
@@ -686,7 +793,8 @@ the number of browsers that unlock with Authentik and the fills of the last
   `grafana.example.com` does not fill in on `evil.example.com`, `example.com` or
   `grafana.example.com.evil.test`. An address without `https://` or `http://`
   counts as https.
-- An https item never on an http page.
+- An https item never on an http page. On an http page outside this computer the Invuller warns
+  before and after filling in (0.9.22, [warning on a page without https](#warning-on-a-page-without-https)).
 - **Equivalent domains** (0.9.3, plugin `domeinen`): if two hosts are in one group on *My vault*
   (e.g. `example.com, 192.168.1.10`), an item for `https://vault.example.com` also fills in on
   `https://192.168.1.10`, and vice versa. Only for the default type (*Domain*), and the port and

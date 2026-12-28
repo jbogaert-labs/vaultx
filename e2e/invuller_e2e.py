@@ -34,7 +34,12 @@ machine). Gecontroleerd:
   venster en ondertekent met de passkey uit de kluis (de site controleert de handtekening), met
   master password voor een item dat het vraagt en een teller die stijgt; Annuleren, afbreken door
   de site, en "Andere sleutel" of een site zonder passkey in de kluis: de browser zelf (een
-  virtuele authenticator via CDP).
+  virtuele authenticator via CDP);
+- ronde 28 (0.9.22): zoeken vanuit de adresbalk (de voorstellen voor "vx …" en wat Enter doet), het
+  zijpaneel (hetzelfde venster, dat open blijft en het tabblad volgt), de verificatiecode die
+  klaarstaat om te plakken na een login die je zelf koos, de waarschuwing op een pagina zonder
+  https (onveilig.test, via een regel voor de resolver van Chromium naar deze machine) en inzicht
+  uitzetten (niets meer melden, en VaultX wist wat deze browser meldde).
 
     VAULTX_DATABASE_URL=postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e \\
       python e2e/invuller_e2e.py [map-voor-screenshots]
@@ -97,6 +102,9 @@ GOOD = {
     "spanieuw": "spanieuw-pw",
     "tweeling": "plain-pw",  # equivalent domein van plain: dezelfde login
     "zwak": "welkom",  # grote update 18/12: melding over een zwak wachtwoord na het invullen
+    # Ronde 28: sterk en uniek, zodat er geen melding over het wachtwoord zelf tussenkomt.
+    "plakcode": "Zr7!kQ2#vM9$xL4p",
+    "onveilig": "Hd3@wN8%tB5&yF6s",
 }
 
 # Afrekenen met een kaart- en een adresformulier; het iframe van een andere site blijft leeg.
@@ -159,7 +167,10 @@ class Sites:
 
             @property
             def site(self) -> str:
-                return (self.headers.get("Host") or "").split(".localhost")[0]
+                # plain.localhost:1234 -> plain; onveilig.test:1234 -> onveilig (ronde 28: een host die
+                # voor de extensie niet "deze computer" is, zie --host-resolver-rules in main).
+                host = (self.headers.get("Host") or "").split(":")[0]
+                return host.removesuffix(".localhost").removesuffix(".test")
 
             def page(self, title: str, body: str, status: int = 200) -> None:
                 data = PAGE.format(title=html.escape(title), body=body).encode()
@@ -281,6 +292,19 @@ class Sites:
                         <label>Code uit je app<input name=otp inputmode=numeric autocomplete=one-time-code
                         maxlength=6></label><button type=submit>Bevestigen</button></form>""",
                     )
+                if site == "plakcode" and path == "/login":
+                    if form.get("password") != GOOD["plakcode"]:
+                        return self.login_form("Fout wachtwoord")
+                    # Geen naam, label of autocomplete waaraan de Invuller een codeveld herkent.
+                    return self.page(
+                        "Nog een stap",
+                        """<form method=post action=/cijfers>
+                        <label>Zes cijfers uit je app<input name=cijfers id=cijfers></label>
+                        <button type=submit>Bevestigen</button></form>""",
+                    )
+                if site == "plakcode" and path == "/cijfers":
+                    ok = totp.verify(TOTP_SECRET, form.get("cijfers", ""), None) is not None
+                    return self.welcome() if ok else self.page("Fout", "<p id=error>foute code</p>", 401)
                 if site == "mfa" and path == "/otp":
                     ok = totp.verify(TOTP_SECRET, form.get("otp", ""), None) is not None
                     return self.welcome() if ok else self.page("Fout", "<p>foute code</p>", 401)
@@ -506,10 +530,17 @@ def granted_copy(dest: Path) -> Path:
 
 def extension_worker(ctx):
     """De service worker van de extensie. wait_for_event mist hem als hij net vóór het wachten
-    start (race in Playwright), dus kijken we in een lus en openen we desnoods een tab om hem te wekken."""
+    start (race in Playwright), dus kijken we in een lus en openen we desnoods een tab om hem te wekken.
+    Een worker die er al is, heeft zijn script soms nog niet uitgevoerd ("ready is not defined" in
+    CI): we wachten tot de functies van background.js bestaan, zoals device_unlock_e2e.py."""
     for i in range(60):
         if ctx.service_workers:
-            return ctx.service_workers[0]
+            worker = ctx.service_workers[0]
+            for _ in range(40):
+                if worker.evaluate("typeof setSettings === 'function'"):
+                    return worker
+                time.sleep(0.25)
+            raise TimeoutError("background.js van de extensie laadde niet binnen 10 s")
         if i == 10:
             ctx.new_page().goto("about:blank")
         time.sleep(0.5)
@@ -882,7 +913,7 @@ def add_cipher(api: str, headers: dict, account, plain: dict) -> str:
         body["login"] = {
             "username": e(lg.get("username")),
             "password": e(lg.get("password")),
-            "totp": None,
+            "totp": e(lg.get("totp")),
             "uris": [{"uri": e(u), "match": None} for u in lg.get("uris", [])],
         }
     for section in ("card", "identity"):
@@ -2052,6 +2083,430 @@ def update_steps(ctx, worker, sites: Sites, api: str, account, headers: dict, vi
     page.close()
 
 
+def invuller_texts(ctx, page: Page) -> list[str]:
+    """De tekst van alles wat de Invuller nu in de pagina toont (icoon, keuzemenu, meldingen), per
+    element. Die zitten in gesloten shadow roots: lezen via CDP, zoals prompt()."""
+    cdp = ctx.new_cdp_session(page)
+    try:
+        doc = cdp.send("DOM.getDocument", {"depth": -1, "pierce": True})
+    finally:
+        cdp.detach()
+    out: list[str] = []
+
+    def text(n: dict) -> str:
+        if n.get("nodeType") == 3:
+            return n.get("nodeValue") or ""
+        a = n.get("attributes") or []
+        if n.get("nodeName") == "STYLE" or "hidden" in a[::2]:
+            return ""
+        return " ".join(t for t in (text(c) for c in n.get("children") or []) if t.strip())
+
+    def walk(n: dict) -> None:
+        if n.get("nodeName") == "VAULTX-INVULLER":
+            out.append(" ".join(text(r) for r in n.get("shadowRoots") or []))
+            return
+        for c in (n.get("children") or []) + (n.get("shadowRoots") or []):
+            walk(c)
+
+    walk(doc["root"])
+    return out
+
+
+def ronde28_steps(
+    ctx, worker, sites: Sites, api: str, web: httpx.Client, account, headers: dict, visit, open_popup, nav, shot, errors: list
+) -> None:
+    """Ronde 28 (Invuller 0.9.22; ronde 2, punten 9, 10 en 12): zoeken vanuit de adresbalk, het
+    zijpaneel, de verificatiecode klaar na het invullen, waarschuwen zonder https en inzicht uitzetten."""
+    port = sites.port
+    insecure = f"http://onveilig.test:{port}"
+    add_cipher(
+        api,
+        headers,
+        account,
+        {
+            "type": 1,
+            "name": "Plakcode",
+            "login": {
+                "username": "plakcode-user",
+                "password": GOOD["plakcode"],
+                "totp": f"otpauth://totp/Plakcode:plakcode-user?secret={TOTP_SECRET}&issuer=Plakcode",
+                "uris": [sites.url("plakcode")],
+            },
+        },
+    )
+    add_cipher(
+        api,
+        headers,
+        account,
+        {"type": 1, "name": "Onveilig", "login": {"username": "onveilig-user", "password": GOOD["onveilig"], "uris": [insecure]}},
+    )
+    worker.evaluate("sync()")
+
+    def choose_first(page: Page) -> None:
+        """Het VaultX-icoon staat in het veld: het keuzemenu openen met ↓ en het eerste item kiezen."""
+        expect(page.locator("vaultx-invuller")).to_have_count(1, timeout=15000)
+        page.wait_for_timeout(700)  # een klik in de eerste halve seconde telt niet
+        page.locator("input[name=password]").focus()
+        page.keyboard.press("ArrowDown")
+        page.keyboard.press("Enter")
+
+    def unlock(win: Page) -> None:
+        """Ontgrendelen in dit venster met het master password, ook als er een pincode ingesteld is."""
+        password = win.get_by_label("Master password")
+        with_password = win.get_by_role("button", name="Master password gebruiken")
+        expect(password.or_(with_password)).to_be_visible(timeout=15000)
+        if with_password.is_visible():
+            with_password.click()
+        password.fill(MASTER)
+        win.get_by_role("button", name="Ontgrendelen", exact=True).click()
+        expect(win.get_by_role("navigation")).to_be_visible(timeout=60000)
+
+    def to_settings(win: Page) -> None:
+        """Naar Instellingen, en wachten tot dat scherm er staat. Het venster opent soms al op
+        Instellingen en tekent het na de klik opnieuw: wat we daarna aanraken moet van na die klik zijn."""
+        win.locator(".shell").evaluate("(e) => e.setAttribute('data-vorig', '1')")
+        nav(win, "Instellingen")
+        expect(win.locator(".shell[data-vorig]")).to_have_count(0, timeout=15000)
+
+    step("Adresbalk (0.9.22): 'vx mul' stelt de logins voor, nooit een wachtwoord; uit en vergrendeld zeggen waarom niet")
+    # De eerste regel in de adresbalk zet de extensie met setDefaultSuggestion: die vangen we hier op.
+    worker.evaluate(
+        "(() => { globalThis.__omni = []; ext.omnibox.setDefaultSuggestion = (s) => { globalThis.__omni.push(s.description); }; })()"
+    )
+
+    def suggest(text: str) -> tuple[str, list[dict]]:
+        rest = worker.evaluate("(text) => omniboxSuggest(text)", text)
+        return worker.evaluate("globalThis.__omni.at(-1)"), rest
+
+    first, rest = suggest("mul")
+    assert first == f"Openen en invullen: Multi A (multi-a) · multi.localhost:{port}", first
+    assert rest == [{"content": "Multi B (multi-b)", "description": f"Multi B (multi-b) · multi.localhost:{port}"}], rest
+    assert suggest("multi-b loc")[0] == f"Openen en invullen: Multi B (multi-b) · multi.localhost:{port}"
+    # Een login die het master password opnieuw vraagt: enkel openen in het venster.
+    assert suggest("opnieuw")[0] == f"Openen in Vault-X Invuller: Opnieuw vragen (rp-user) · reprompt.localhost:{port}"
+    assert suggest("bestaat-niet-xyz") == ("Geen login gevonden voor “bestaat-niet-xyz”", [])
+    assert suggest("  ") == ("Typ een naam, gebruikersnaam of site uit je kluis", [])
+    everything = json.dumps([suggest("o"), suggest("e"), suggest("a")])
+    assert not any(pw in everything for pw in GOOD.values() if len(pw) > 6), everything
+
+    step("Adresbalk: Enter opent de site van de login en vult ze daar in, ook waar Vault-X anders op een klik wacht")
+    noenter = sites.url("noenter").rstrip("/")
+    worker.evaluate(f"setSiteMode({noenter!r}, 'click')")
+    posted = len(sites.posted("noenter"))
+    with ctx.expect_page(timeout=15000) as info:
+        opened = worker.evaluate("omniboxEnter('Zonder Enter (noenter-user)', 'newForegroundTab')")
+    assert opened["opened"] == "tab" and opened["tabId"], opened
+    site = info.value
+    site.on("pageerror", lambda e: errors.append(str(e)))
+    expect(site.locator("input[name=password]")).to_have_value(GOOD["noenter"], timeout=15000)
+    expect(site.locator("input[name=username]")).to_have_value("noenter-user")
+    assert len(sites.posted("noenter")) == posted  # vx:enter = nee: ingevuld, niet verstuurd
+    # Zelf getypt zonder een voorstel te kiezen: de beste treffer, in het tabblad zelf.
+    site.goto(sites.url("plakken"))
+    site.bring_to_front()
+    opened = worker.evaluate("omniboxEnter('zonder ent', 'currentTab')")
+    assert opened["opened"] == "tab", opened
+    expect(site.locator("input[name=password]")).to_have_value(GOOD["noenter"], timeout=15000)
+    assert site.url.startswith(sites.url("noenter")), site.url
+    # Een login die het master password opnieuw vraagt, opent in het venster (daar vraagt het item erom).
+    with ctx.expect_page(timeout=15000) as info:
+        opened = worker.evaluate("omniboxEnter('Opnieuw vragen (rp-user)', 'currentTab')")
+    assert opened["opened"] == "popup", opened
+    win = info.value
+    win.wait_for_load_state()
+    assert "popup.html?popout=1&item=" in win.url, win.url
+    win.close()
+    assert site.url.startswith(sites.url("noenter")), site.url
+    site.close()
+    worker.evaluate(f"setSiteMode({noenter!r}, null)")
+
+    worker.evaluate("setSettings({ settings: { omnibox: false } })")
+    # Chromium leest de regel als XML: ">" komt er als &gt; in.
+    assert suggest("mul") == ("Zoeken vanuit de adresbalk staat uit (Vault-X Invuller &gt; Instellingen)", [])
+    assert worker.evaluate("omniboxEnter('mul', 'currentTab')") == {"opened": None}
+    worker.evaluate("setSettings({ settings: { omnibox: true } })")
+    worker.evaluate("lock(null, { manual: true })")
+    assert suggest("mul") == ("Vault-X is vergrendeld: Enter opent het venster om te ontgrendelen", [])
+    with ctx.expect_page(timeout=15000) as info:
+        assert worker.evaluate("omniboxEnter('mul', 'currentTab')") == {"opened": "popup"}
+    win = info.value
+    win.on("pageerror", lambda e: errors.append(str(e)))
+    unlock(win)
+    win.close()
+    assert suggest("mul")[0].startswith("Openen en invullen: Multi A")
+
+    step("Zijpaneel (0.9.22): hetzelfde venster, dat open blijft na het invullen en het tabblad volgt dat je kiest")
+    popup = open_popup()
+    expect(popup.get_by_role("button", name="In het zijpaneel openen")).to_be_visible(timeout=15000)
+    expect(popup.get_by_role("button", name="In een eigen venster openen")).to_be_visible()
+    popup.close()
+    panel = open_popup(700, panel=True)
+    expect(panel.get_by_role("navigation")).to_be_visible(timeout=15000)
+    assert panel.evaluate("document.documentElement.className") == "popout panel"
+    # In het paneel zelf geen knoppen om het venster nog eens te verplaatsen.
+    expect(panel.get_by_role("button", name="In het zijpaneel openen")).to_have_count(0)
+    expect(panel.get_by_role("button", name="In een eigen venster openen")).to_have_count(0)
+    nav(panel, "Tab")
+    worker.evaluate(f"setSiteMode({noenter!r}, 'click')")
+    site = visit(sites.url("noenter"))
+    site.bring_to_front()
+    # Het tabblad dat in dit browservenster open staat: de logins van die site, zonder herladen.
+    expect(panel.get_by_role("heading", name=f"Logins voor noenter.localhost:{port}")).to_be_visible(timeout=15000)
+    assert site.locator("input[name=password]").input_value() == ""
+    panel.locator(".item-row", has=panel.get_by_role("button", name="Zonder Enter")).get_by_role(
+        "button", name="Invullen"
+    ).click()
+    expect(site.locator("input[name=password]")).to_have_value(GOOD["noenter"], timeout=15000)
+    assert not panel.is_closed()
+    # Dat het paneel het tabblad volgt is geen activiteit van jou: de vergrendeltimer loopt gewoon door.
+    quiet_since = worker.evaluate(
+        "(async () => { lastTouch = 0; const at = Date.now() - 60_000; await session.set('activity', at); return at; })()"
+    )
+    other = visit(sites.url("multi", "/geen-formulier"))
+    other.bring_to_front()
+    expect(panel.get_by_role("heading", name=f"Logins voor multi.localhost:{port}")).to_be_visible(timeout=15000)
+    expect(panel.get_by_role("button", name="Multi A")).to_be_visible()
+    assert worker.evaluate("session.get('activity')") == quiet_since
+    shot(panel, "34-zijpaneel")
+    # Vergrendelt de kluis elders (time-out, sneltoets, een ander venster), dan volgt het paneel
+    # meteen; ontgrendelen kan er ook.
+    worker.evaluate("lock(null, { manual: true })")
+    expect(panel.get_by_text("Kluis vergrendeld.")).to_be_visible(timeout=15000)
+    expect(panel.get_by_role("navigation")).to_have_count(0)
+    unlock(panel)
+    other.close()
+    site.close()
+    panel.close()
+    worker.evaluate(f"setSiteMode({noenter!r}, null)")
+
+    step("Code klaar na het invullen (0.9.22): na een login die je zelf koos staat haar verificatiecode klaar om te plakken")
+    plakcode = sites.url("plakcode").rstrip("/")
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=plakcode)
+    worker.evaluate(f"setSiteMode({plakcode!r}, 'click')")
+    p = visit(sites.url("plakcode"))
+    choose_first(p)
+    # De site vraagt de code in een veld dat de Invuller niet als codeveld herkent: zelf plakken.
+    field = p.get_by_label("Zes cijfers uit je app")
+    expect(field).to_be_visible(timeout=15000)
+    toast = p.locator("vaultx-invuller[role=status]")
+    expect(toast).to_have_attribute("aria-label", "Vault-X: verificatiecode klaar om te plakken", timeout=10000)
+    queue = worker.evaluate("session.get('copyQueue')")
+    assert queue and queue["after"] and [x["kind"] for x in queue["steps"]] == ["totp"], queue
+    assert field.input_value() == ""
+    shot(p, "35-code-klaar-om-te-plakken")
+    field.click()
+    p.keyboard.press("Control+V")
+    expect(toast).to_have_attribute("aria-label", "Vault-X: verificatiecode geplakt, klembord leeggemaakt")
+    code = field.input_value()
+    assert re.fullmatch(r"\d{6}", code) and totp.verify(TOTP_SECRET, code, None) is not None, code
+    assert p.evaluate("navigator.clipboard.readText()") == ""
+    assert worker.evaluate("session.get('copyQueue')") is None
+    p.get_by_role("button", name="Bevestigen").click()
+    expect(p.locator("#ok")).to_have_text("Ingelogd op plakcode", timeout=15000)
+    p.close()
+
+    step("Code klaar: niet bij vanzelf invullen, niet als het uit staat, en weg zodra Vault-X de code zelf invult")
+    # Vanzelf ingevuld (geen eigen keuze): het klembord blijft zoals het was.
+    worker.evaluate(f"setSiteMode({plakcode!r}, null)")
+    p = visit(sites.url("plakcode"))
+    expect(p.get_by_label("Zes cijfers uit je app")).to_be_visible(timeout=15000)
+    p.wait_for_timeout(1500)
+    assert worker.evaluate("session.get('copyQueue')") is None
+    p.close()
+    # Uitgezet in Instellingen: ook na een eigen keuze niets.
+    worker.evaluate(f"setSiteMode({plakcode!r}, 'click')")
+    worker.evaluate("setSettings({ settings: { totpCopy: false } })")
+    p = visit(sites.url("plakcode"))
+    choose_first(p)
+    expect(p.get_by_label("Zes cijfers uit je app")).to_be_visible(timeout=15000)
+    p.wait_for_timeout(1500)
+    assert worker.evaluate("session.get('copyQueue')") is None
+    p.close()
+    worker.evaluate("setSettings({ settings: { totpCopy: true } })")
+    worker.evaluate(f"setSiteMode({plakcode!r}, null)")
+    # Een codeveld dat de Invuller wél herkent: de code staat klaar, en zodra je ze met het icoon laat
+    # invullen is ze van het klembord weg.
+    mfa = sites.url("mfa").rstrip("/")
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=mfa)
+    worker.evaluate(f"setSiteMode({mfa!r}, 'click')")
+    p = visit(sites.url("mfa"))
+    choose_first(p)
+    otp = p.locator("input[name=otp]")
+    expect(otp).to_be_visible(timeout=15000)
+    wait_until(lambda: (worker.evaluate("session.get('copyQueue')") or {}).get("after"), "de code staat klaar")
+    assert otp.input_value() == ""
+    expect(p.locator("vaultx-invuller:not([role])")).to_have_count(1, timeout=15000)  # het icoon in het codeveld
+    p.wait_for_timeout(2700)  # de melding "klaar om te plakken" is weg, een klik telt weer
+    otp.focus()
+    p.keyboard.press("ArrowDown")
+    p.keyboard.press("Enter")
+    expect(p.locator("#ok")).to_have_text("Ingelogd op mfa", timeout=15000)
+    wait_until(lambda: worker.evaluate("session.get('copyQueue')") is None, "de rij is weg")
+    assert p.evaluate("navigator.clipboard.readText()") == ""
+    p.close()
+    worker.evaluate(f"setSiteMode({mfa!r}, null)")
+
+    step("Geen https (0.9.22): na het invullen een melding, één keer per site per browsersessie; niet op deze computer zelf")
+    assert worker.evaluate(f"httpWarnHere({insecure + '/'!r})") is True
+    assert worker.evaluate(f"httpWarnHere({sites.url('plain')!r})") is False
+    warning = f"onveilig.test:{port} gebruikt geen https: wat Vault-X hier invulde, gaat onversleuteld over het netwerk."
+    p = visit(insecure + "/")
+    expect(p.locator("#ok")).to_have_text("Ingelogd op onveilig", timeout=15000)
+    wait_until(lambda: prompt(ctx, p, "status") is not None, "melding zonder https")
+    info = prompt(ctx, p, "status")
+    assert info["label"] == warning, info
+    assert {"Begrepen", "Niet meer melden voor deze site"} <= set(info["buttons"]), info
+    shot(p, "36-geen-https-melding")
+    prompt_click(ctx, p, "Begrepen", "status")
+    wait_until(lambda: prompt(ctx, p, "status") is None, "melding weg na Begrepen")
+    p.close()
+    p = visit(insecure + "/")
+    expect(p.locator("#ok")).to_have_text("Ingelogd op onveilig", timeout=15000)
+    p.wait_for_timeout(2500)
+    assert prompt(ctx, p, "status") is None  # deze browsersessie al gemeld
+    p.close()
+    # Een site op deze computer zelf (http://plain.localhost): nooit een melding over https (wel
+    # misschien die over een zwak wachtwoord, één keer per dag).
+    p = visit(sites.url("plain"))
+    expect(p.locator("#ok")).to_have_text("Ingelogd op plain", timeout=15000)
+    p.wait_for_timeout(2500)
+    info = prompt(ctx, p, "status")
+    assert not info or "https" not in info["label"], info
+    p.close()
+
+    step("Geen https: het keuzemenu en Tab zeggen het vóór je kiest; 'Niet meer melden voor deze site' zet het daar uit")
+    before = "Deze pagina gebruikt geen https: wat je hier invult, gaat onversleuteld over het netwerk."
+    worker.evaluate(f"setSiteMode({insecure!r}, 'click')")
+    worker.evaluate("session.set('httpWarned', {})")
+    p = visit(insecure + "/")
+    expect(p.locator("vaultx-invuller")).to_have_count(1, timeout=15000)
+    popup = open_popup()
+    nav(popup, "Tab")
+    expect(popup.get_by_role("note")).to_have_text(before, timeout=15000)
+    shot(popup, "37-geen-https-tab")
+    popup.close()
+    p.bring_to_front()
+    p.wait_for_timeout(700)
+    box = p.locator("vaultx-invuller").bounding_box()
+    assert box, "het icoon in het veld"
+    p.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    expect(p.locator("vaultx-invuller")).to_have_count(2)
+    wait_until(lambda: any(before in t for t in invuller_texts(ctx, p)), "waarschuwing in het keuzemenu")
+    shot(p, "38-geen-https-keuzemenu")
+    p.locator("input[name=password]").focus()
+    p.keyboard.press("ArrowDown")
+    p.keyboard.press("Enter")
+    expect(p.locator("#ok")).to_have_text("Ingelogd op onveilig", timeout=15000)
+    wait_until(lambda: prompt(ctx, p, "status") is not None, "melding zonder https na een eigen keuze")
+    prompt_click(ctx, p, "Niet meer melden voor deze site", "status")
+    wait_until(lambda: worker.evaluate("local.get('httpQuiet')") == [insecure], "site zonder melding bewaard")
+    p.close()
+    assert worker.evaluate(f"httpWarnHere({insecure + '/'!r})") is False
+    worker.evaluate("session.set('httpWarned', {})")
+    p = visit(insecure + "/")
+    expect(p.locator("vaultx-invuller")).to_have_count(1, timeout=15000)
+    p.wait_for_timeout(700)
+    box = p.locator("vaultx-invuller").bounding_box()
+    assert box, "het icoon in het veld"
+    p.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    expect(p.locator("vaultx-invuller")).to_have_count(2)
+    p.wait_for_timeout(300)
+    texts = invuller_texts(ctx, p)
+    assert any("Onveilig" in t for t in texts) and not any(before in t for t in texts), texts
+    popup = open_popup(640)
+    nav(popup, "Tab")
+    expect(popup.get_by_role("heading", name=f"Logins voor onveilig.test:{port}")).to_be_visible(timeout=15000)
+    expect(popup.get_by_role("note")).to_have_count(0)
+    # Instellingen > Sites zonder melding: weghalen, en Vault-X meldt het daar weer.
+    to_settings(popup)
+    expect(popup.get_by_label("Waarschuwen bij invullen op een pagina zonder https")).to_be_checked(timeout=15000)
+    popup.get_by_role("button", name="Sites zonder melding").click()
+    expect(popup.get_by_text(insecure, exact=True)).to_be_visible()
+    shot(popup, "39-sites-zonder-melding")
+    popup.get_by_role("button", name="Weghalen").click()
+    expect(popup.get_by_text("Nog geen sites.")).to_be_visible()
+    assert worker.evaluate("local.get('httpQuiet')") == []
+    assert worker.evaluate(f"httpWarnHere({insecure + '/'!r})") is True
+    # Helemaal uit in Instellingen: nergens meer.
+    worker.evaluate("setSettings({ settings: { httpWarning: false } })")
+    assert worker.evaluate(f"httpWarnHere({insecure + '/'!r})") is False
+    worker.evaluate("setSettings({ settings: { httpWarning: true } })")
+    popup.close()
+    p.close()
+    worker.evaluate(f"setSiteMode({insecure!r}, null)")
+
+    step("Inzicht uit (0.9.22): deze browser meldt niets meer en Vault-X wist wat hij meldde; aan: hij meldt opnieuw")
+    worker.evaluate("flushFills()")
+    d = web.get("/api/v1/vault/fill-insights").json()
+    assert d["fills"] > 0 and any(i["host"].startswith("onveilig.test") for i in d["items"]), d
+    popup = open_popup(640)
+    to_settings(popup)
+    insights = popup.get_by_label("Aan Vault-X melden welke login waar ingevuld werd")
+    expect(insights).to_be_checked(timeout=15000)
+    for label in (
+        "Zoeken vanuit de adresbalk: typ vx en een spatie",
+        "Na het invullen de verificatiecode klaarzetten om te plakken",
+        "Waarschuwen bij invullen op een pagina zonder https",
+    ):
+        expect(popup.get_by_label(label)).to_be_checked()
+    insights.scroll_into_view_if_needed()
+    shot(popup, "40-instellingen-inzicht")
+    insights.uncheck()
+    wait_until(lambda: worker.evaluate("local.get('insightsOff')") == "done", "inzicht uit en gewist")
+    d = web.get("/api/v1/vault/fill-insights").json()
+    assert d["items"] == [] and d["fills"] == 0 and d["passkeys"] == 0, d
+    plain_posts = len(sites.posted("plain"))
+    p = visit(sites.url("plain"))
+    expect(p.locator("#ok")).to_have_text("Ingelogd op plain", timeout=15000)
+    assert len(sites.posted("plain")) == plain_posts + 1  # invullen zelf werkt zoals altijd
+    p.close()
+    assert not worker.evaluate("local.get('fillLog')")
+    worker.evaluate("insightsTick()")
+    assert web.get("/api/v1/vault/fill-insights").json()["items"] == []
+    insights.check()
+    wait_until(lambda: worker.evaluate("local.get('insightsOff')") is None, "inzicht weer aan")
+    popup.close()
+    p = visit(sites.url("plain"))
+    expect(p.locator("#ok")).to_have_text("Ingelogd op plain", timeout=15000)
+    p.close()
+    worker.evaluate("flushFills()")
+    d = web.get("/api/v1/vault/fill-insights").json()
+    assert [(i["host"], i["fills"]) for i in d["items"]] == [(f"plain.localhost:{port}", 1)], d
+    # Mijn kluis > Inzicht wissen: alles wat je browsers meldden.
+    r = web.delete("/api/v1/vault/fill-insights")
+    assert r.status_code == 200 and r.json() == {"deleted": 1}, r.text
+    assert web.get("/api/v1/vault/fill-insights").json()["items"] == []
+
+    step("Zijpaneel: de knop in het venster opent het echte zijpaneel van de browser, dat het tabblad van dat venster volgt")
+    # Als laatste: het paneel blijft daarna open in dit browservenster.
+    site = visit(sites.url("multi", "/geen-formulier"))
+    popup = open_popup()
+    with popup.expect_event("close", timeout=15000):
+        popup.get_by_role("button", name="In het zijpaneel openen").click()
+    panel_url = f"chrome-extension://{worker.url.split('/')[2]}/panel.html"
+    wait_until(
+        lambda: worker.evaluate(
+            "ext.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] }).then((c) => c.map((x) => x.documentUrl))"
+        )
+        == [panel_url],
+        "het zijpaneel is open",
+    )
+    # Playwright ziet het zijpaneel niet als pagina: een andere pagina van de extensie leest het.
+    helper = open_popup()
+    real = "chrome.extension.getViews().find((w) => w.location.pathname === '/panel.html')"
+    wait_until(lambda: helper.evaluate(f"Boolean({real}?.document.querySelector('nav.tabs'))"), "het zijpaneel toont de kluis")
+    assert helper.evaluate(f"{real}.document.documentElement.className") == "popout panel"
+    helper.evaluate(f"[...{real}.document.querySelectorAll('nav.tabs button')].find((b) => b.textContent.trim() === 'Tab').click()")
+    site.bring_to_front()
+    wait_until(
+        lambda: f"Logins voor multi.localhost:{port}" in helper.evaluate(f"{real}.document.body.textContent"),
+        "het zijpaneel toont de logins van het tabblad in zijn venster",
+    )
+    assert "Multi A" in helper.evaluate(f"{real}.document.body.textContent")
+    helper.close()
+    site.close()
+
+
 def main() -> None:
     shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     if shots:
@@ -2126,6 +2581,8 @@ def main() -> None:
                     f"--disable-extensions-except={loaded}",
                     f"--load-extension={loaded}",
                     "--lang=nl-BE",
+                    # Ronde 28: een http-site die niet "deze computer" is (*.localhost telt als veilig).
+                    "--host-resolver-rules=MAP *.test 127.0.0.1",
                 ],
             )
             worker = extension_worker(ctx)
@@ -2139,12 +2596,14 @@ def main() -> None:
                 if "i18n" in m.text:
                     errors.append(m.text)
 
-            def open_popup(height: int = 600, popout: bool = False) -> Page:
+            def open_popup(height: int = 600, popout: bool = False, panel: bool = False) -> Page:
                 p = ctx.new_page()
                 p.set_viewport_size({"width": 380, "height": height})
                 p.on("pageerror", lambda e: errors.append(str(e)))
                 p.on("console", console)
-                p.goto(f"chrome-extension://{ext_id}/popup.html" + ("?popout=1" if popout else ""))
+                # panel: de pagina van het zijpaneel (ronde 28), hier in een gewoon tabblad.
+                name = "panel.html" if panel else "popup.html" + ("?popout=1" if popout else "")
+                p.goto(f"chrome-extension://{ext_id}/{name}")
                 return p
 
             def nav(p: Page, name: str) -> None:
@@ -2619,6 +3078,7 @@ def main() -> None:
             assert sum(i["passkeys"] for i in pk) == 3 and d["passkeys"] == 3, d
 
             update_steps(ctx, worker, sites, api, account, headers, visit, open_popup, nav, shot, errors)
+            ronde28_steps(ctx, worker, sites, api, web, account, headers, visit, open_popup, nav, shot, errors)
 
             step("Afgemeld door VaultX (Overal afmelden, of een nieuwe sleutel): netjes afmelden en zeggen waarom")
             # "Dit apparaat 30 dagen onthouden" van de tweestapsverificatie: weg na afmelden (ronde 2, punt 6).

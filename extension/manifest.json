@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vault-X Invuller",
   "short_name": "Vault-X",
-  "version": "0.9.21",
+  "version": "0.9.22",
   "default_locale": "en",
   "description": "__MSG_extDescription__",
   "icons": {
@@ -41,6 +41,21 @@
       "description": "__MSG_cmdLock__"
     }
   },
+  "omnibox": {
+    "keyword": "vx"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "sidebar_action": {
+    "default_title": "Vault-X Invuller",
+    "default_panel": "panel.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png"
+    },
+    "open_at_install": false
+  },
   "background": {
     "service_worker": "background.js",
     "scripts": [
@@ -60,6 +75,7 @@
       "lib/bar.js",
       "lib/copyqueue.js",
       "lib/health.js",
+      "lib/omnibox.js",
       "background.js",
       "bg/kluis.js",
       "bg/send.js",
@@ -70,7 +86,9 @@
       "bg/bar.js",
       "bg/gezondheid.js",
       "bg/biometrie.js",
-      "bg/phishing.js"
+      "bg/phishing.js",
+      "bg/http.js",
+      "bg/omnibox.js"
     ]
   },
   "permissions": [
@@ -82,7 +100,8 @@
     "idle",
     "clipboardWrite",
     "contextMenus",
-    "offscreen"
+    "offscreen",
+    "sidePanel"
   ],
   "optional_permissions": ["bookmarks"],
   "storage": {

@@ -1,7 +1,7 @@
 // Unittests voor de bibliotheken van de extensie: node --test extension/test/
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { uriMatches, matchingItems, domainGroups, autoPick, shouldSubmit, secureUrl } = require("../lib/match.js");
+const { uriMatches, matchingItems, domainGroups, autoPick, shouldSubmit, secureUrl, insecurePage } = require("../lib/match.js");
 const { totpCode, parseTotp } = require("../lib/totp.js");
 const bw = require("../lib/bw.js");
 globalThis.hashwasm = require("../lib/vendor/argon2.umd.min.js");
@@ -219,4 +219,33 @@ test("Vault-X enkel via https; http enkel naar deze computer zelf (Invuller rond
     "",
   ])
     assert.ok(!secureUrl(bad), bad);
+});
+
+test("waarschuwen bij invullen zonder https: enkel http buiten deze computer (Invuller ronde 2, punt 10)", () => {
+  for (const warn of [
+    "http://router.example.com/login",
+    "http://192.0.2.10",
+    "http://10.0.0.5:8080/",
+    "HTTP://NAS.EXAMPLE.COM",
+    "http://localhost.example.com",
+    "http://127.0.0.1.example.com",
+    "http://[::2]:8080/",
+  ])
+    assert.ok(insecurePage(warn), warn);
+  for (const quiet of [
+    "https://router.example.com/login",
+    "https://192.0.2.10",
+    "http://localhost:8000",
+    "http://app.localhost/login",
+    "http://127.0.0.1:3000",
+    "http://127.9.9.9",
+    "http://[::1]:8000",
+    "about:blank",
+    "file:///tmp/login.html",
+    "chrome://extensions",
+    "geen adres",
+    "",
+    null,
+  ])
+    assert.ok(!insecurePage(quiet), String(quiet));
 });
