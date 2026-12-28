@@ -314,11 +314,25 @@ calculation as the access overview, but only shows your apps:
 Apps where Authentik certainly does not let you in are not listed. A click opens the
 app in a new tab.
 
+From seven apps on, a **search box** filters the tiles while you type, on the name
+and on the address of the app; the page says how many of your apps are shown.
+
+With the plugin `apps-favorieten` (on by default) every tile has a **star**. The apps
+you starred come first, under *Favorites*, and also first in **Go to** (`Ctrl+G`,
+plugin `ga-naar`), which opens an app from any page. Favorites belong to your
+account, so they are the same in every browser. Vault-X only keeps which apps you
+marked: no clicks and no times. A favorite disappears with the app, and is hidden
+while you are not a member of its organisation. Turning the plugin off hides the
+stars and keeps what you chose.
+
 Vault-X finds your Authentik user through the OIDC login (the `sub`, by default the
 uid), never through your e-mail address. If you only sign in with a Vault-X password, you
 only see apps everyone may open and apps with their own login.
 
-API: `GET /api/v1/me/apps`.
+API: `GET /api/v1/me/apps`. Favorites: `GET /api/v1/me/apps/favorites`
+(`{"application_ids": [...]}`, oldest first), and `PUT` or `DELETE`
+`/api/v1/me/apps/favorites/{application_id}` (both `204`, and both safe to repeat;
+`404` for an app outside your organisations).
 
 ## Requesting access and temporary access
 

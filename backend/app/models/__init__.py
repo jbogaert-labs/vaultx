@@ -1,6 +1,7 @@
 from app.models.access_request import AccessRequest
 from app.models.account_reset import AccountResetRequest
 from app.models.api_key import ApiKey
+from app.models.app_favorite import AppFavorite
 from app.models.audit import AuditChainCheck, AuditCheckpoint, AuditLog
 from app.models.background_run import BackgroundRun
 from app.models.base import Base
@@ -112,6 +113,7 @@ __all__ = [
     "VaultAppMark",
     "AccountResetRequest",
     "ApiKey",
+    "AppFavorite",
     "AppSource",
     "AppLogin",
     "Application",

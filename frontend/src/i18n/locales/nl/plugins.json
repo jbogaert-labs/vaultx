@@ -33,6 +33,10 @@
       "description": "Apps beschermen met Authentik, automatisch inloggen (OIDC per app), teams als Authentik-groepen, toegangsaanvragen, Toegang-matrix, wie geen tweede factor heeft, Mijn apps en Authentik-gebeurtenissen. Inloggen in Vault-X via Authentik staat hier los van.",
       "background": "tijdelijke toegang laten verlopen"
     },
+    "apps-favorieten": {
+      "name": "Favoriete apps",
+      "description": "Een ster op elke app van Mijn apps: je favorieten staan vooraan op Mijn apps en in Ga naar. Ze volgen je account naar elke browser. Vault-X bewaart enkel welke apps je aanduidde. Uit = geen sterren; de favorieten die je koos, blijven bewaard voor als je het weer aanzet."
+    },
     "uitnodigen": {
       "name": "Uitnodigen via Authentik",
       "description": "Iemand uitnodigen in een team of een organisatie: Vault-X maakt in Authentik een uitnodiging (één keer te gebruiken, met een vervaldatum). Wie de link opent, maakt zelf een Authentik-account en zit meteen in de groep van het team. Nodig: de inschrijvingsflow van Vault-X in Authentik (een blueprint die je één keer importeert) en de rol VaultX uitnodigen voor het token. Vault-X toont de link één keer en bewaart, logt of meldt hem nooit."
@@ -71,6 +75,10 @@
     "app-installeren": {
       "name": "Installeren als app",
       "description": "De browser kan Vault-X installeren als app (een eigen venster en een pictogram op je startscherm of bureaublad), na het inloggen via het menu van de browser. Op Android staat Vault-X daarna bij Delen (met Links aan): een gedeelde pagina opent Link toevoegen in Links met adres en titel al ingevuld (bewaren doe je zelf). Geen service worker: niets offline bewaard. Uit = niet meer te installeren; een geïnstalleerde app blijft gewoon de webinterface."
+    },
+    "ga-naar": {
+      "name": "Ga naar",
+      "description": "Ctrl+G (Cmd+G op een Mac) of Ga naar bovenaan het menu opent een kiezer voor elke pagina van het menu die je mag zien en, met Mijn apps aan, voor je apps: typ een paar letters, Enter opent de pagina of de app in een nieuw tabblad. Wat je op dit toestel het laatst opende, staat vooraan. Uit = geen knop en geen sneltoets."
     },
     "vaultx-profiel": {
       "name": "Vault-X-profiel",

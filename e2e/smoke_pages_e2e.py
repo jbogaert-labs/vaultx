@@ -259,6 +259,105 @@ def main() -> None:
             expect(page.get_by_role("navigation").get_by_role("link", name="Dashboard")).to_be_visible()
             a11y += a11y_problems(page, "/nope")
 
+            step("Menu in groups, Go to (Ctrl+G) and My apps with search and favorites (backlog 318-320)")
+            where["url"] = "/mijn-apps (menu, Go to, favorites)"
+            # My apps lists the apps of your own organizations: for this step the administrator is a member.
+            r = ctx.request.post(
+                f"{ui}/api/v1/organizations/{org}/members", data={"user_id": me, "role": "member"}, headers=CSRF
+            )
+            assert r.status == 201, r.text()
+            membership = r.json()["id"]
+            more_apps = []
+            for name in ("Nextcloud", "Jellyfin", "Paperless", "Gitea", "Uptime Kuma", "Vikunja"):
+                host = name.lower().replace(" ", "-")
+                r = ctx.request.post(
+                    f"{ui}/api/v1/organizations/{org}/applications",
+                    data={"name": name, "url": f"https://{host}.example.com"},
+                    headers=CSRF,
+                )
+                assert r.status == 201, r.text()
+                more_apps.append(r.json()["id"])
+            # An app opens in a new tab; this test answers for it, so nothing leaves the machine.
+            ctx.route("https://nextcloud.example.com/**", lambda route: route.fulfill(body="Nextcloud"))
+            nav = page.get_by_role("navigation")
+            page.goto(f"{ui}/audit")
+            expect(page.locator("main h1").first).to_be_visible(timeout=30_000)
+            # A group folds with a click on its name and the browser remembers that; the page you are on stays.
+            group = nav.get_by_role("button", name="Beheer", exact=True)
+            expect(group).to_have_attribute("aria-expanded", "true")
+            expect(nav.get_by_role("link", name="Systeemstatus")).to_be_visible()
+            group.click()
+            expect(group).to_have_attribute("aria-expanded", "false")
+            expect(nav.get_by_role("link", name="Systeemstatus")).to_have_count(0)
+            expect(nav.get_by_role("link", name="Audit", exact=True)).to_be_visible()
+            page.reload()
+            expect(page.locator("main h1").first).to_be_visible(timeout=30_000)
+            expect(group).to_have_attribute("aria-expanded", "false")
+            expect(nav.get_by_role("link", name="Systeemstatus")).to_have_count(0)
+            a11y += a11y_problems(page, "/audit (group folded)")
+            a11y += a11y_looks(page, "/audit (group folded)")
+
+            # Go to: the shortcut opens the picker; a few letters and Enter open a page, also one in a folded group.
+            page.keyboard.press("Control+g")
+            go_to = page.get_by_role("dialog", name="Ga naar")
+            expect(go_to).to_be_visible(timeout=30_000)
+            expect(go_to.get_by_role("option").first).to_be_visible()
+            a11y += a11y_problems(page, "Go to")
+            a11y += a11y_looks(page, "Go to")
+            go_to.get_by_role("combobox").fill("syst")
+            expect(go_to.get_by_role("option").first).to_contain_text("Systeemstatus")
+            page.keyboard.press("Enter")
+            expect(page.get_by_role("heading", name="Systeemstatus", level=1)).to_be_visible(timeout=30_000)
+            expect(go_to).to_be_hidden()
+            expect(nav.get_by_role("link", name="Systeemstatus")).to_be_visible()
+            group.click()
+            expect(nav.get_by_role("link", name="Audit", exact=True)).to_be_visible()
+
+            # My apps: the search box (from seven apps on) and a star that stays after a reload.
+            page.goto(f"{ui}/mijn-apps")
+            search = page.get_by_label("Apps zoeken")
+            expect(search).to_be_visible(timeout=30_000)
+            expect(page.locator(".app-tile")).to_have_count(7)
+            search.fill("jelly")
+            expect(page.locator(".app-tile")).to_have_count(1)
+            search.fill("geen-zulke-app")
+            expect(page.locator(".app-tile")).to_have_count(0)
+            expect(page.get_by_text("Geen app gevonden voor")).to_be_visible()
+            search.fill("")
+            expect(page.locator(".app-tile")).to_have_count(7)
+            page.get_by_role("button", name="Nextcloud bij je favorieten zetten").click()
+            expect(page.get_by_role("heading", name="Favorieten")).to_be_visible()
+            expect(page.locator(".app-tile").first).to_contain_text("Nextcloud")
+            page.reload()
+            unstar = page.get_by_role("button", name="Nextcloud uit je favorieten halen")
+            expect(unstar).to_have_attribute("aria-pressed", "true", timeout=30_000)
+            page.wait_for_load_state("networkidle")
+            a11y += a11y_problems(page, "/mijn-apps (search and favorites)")
+            a11y += a11y_looks(page, "/mijn-apps (search and favorites)")
+            if shots:
+                page.screenshot(path=str(shots / "mijn-apps-favorieten.png"))
+
+            # Go to knows the apps too: the favorite comes before the other apps and opens in a new tab.
+            page.get_by_role("button", name="Ga naar").click()
+            expect(go_to).to_be_visible(timeout=30_000)
+            apps_in_picker = go_to.get_by_role("option").filter(has_text="example.com")
+            expect(apps_in_picker.first).to_contain_text("Nextcloud")
+            go_to.get_by_role("combobox").fill("nextc")
+            expect(go_to.get_by_role("option").first).to_contain_text("Nextcloud")
+            with ctx.expect_page() as opened:
+                page.keyboard.press("Enter")
+            assert opened.value.url.startswith("https://nextcloud.example.com"), opened.value.url
+            opened.value.close()
+            expect(go_to).to_be_hidden()
+            unstar.click()
+            expect(page.get_by_role("heading", name="Favorieten")).to_have_count(0)
+            for extra in more_apps:
+                r = ctx.request.delete(f"{ui}/api/v1/organizations/{org}/applications/{extra}", headers=CSRF)
+                assert r.status == 204, r.text()
+            r = ctx.request.delete(f"{ui}/api/v1/organizations/{org}/members/{membership}", headers=CSRF)
+            assert r.status == 204, r.text()
+            ctx.unroute("https://nextcloud.example.com/**")
+
             step("House style: colour, background, logo; readable in dark and in light, also on a phone")
             where["url"] = "/instellingen/huisstijl"
             page.goto(f"{ui}/instellingen/huisstijl")
@@ -331,8 +430,11 @@ def main() -> None:
                 page.get_by_role("button", name=button).click()
                 expect(page.get_by_role("button", name=button).and_(page.locator(":enabled"))).to_have_count(0)
             page.locator(".whoami").get_by_label("Weergave").select_option(label="Volgens het systeem")
-            assert page.evaluate("document.documentElement.getAttribute('style') || ''") == ""
-            assert page.evaluate("getComputedStyle(document.body).backgroundColor") == before
+            # The page takes the saved style over a moment after the buttons report it: wait, do not read at once.
+            page.wait_for_function("(document.documentElement.getAttribute('style') || '') === ''", timeout=30_000)
+            page.wait_for_function(
+                "before => getComputedStyle(document.body).backgroundColor === before", arg=before, timeout=30_000
+            )
 
             step("Browserextensies: sha256 bij de download (client-apps 14/12, punt 3)")
             where["url"] = "/browserextensies (sha256)"
@@ -1843,6 +1945,11 @@ def main() -> None:
             expect(page.locator("aside nav a[href='/configs']")).to_have_count(0)
             expect(page.locator("aside nav a[href='/npm']")).to_have_count(0)
             expect(page.locator("aside nav a[href='/instellingen/plugins']")).to_have_count(1)
+            # Go to is a plugin too: off = no button and no shortcut.
+            expect(page.locator(".nav-goto")).to_have_count(0)
+            page.keyboard.press("Control+g")
+            page.wait_for_timeout(500)
+            expect(page.locator("dialog[open]")).to_have_count(0)
             if shots:
                 page.screenshot(path=str(shots / "plugins-uit.png"), full_page=True)
 

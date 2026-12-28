@@ -105,6 +105,17 @@ PLUGINS: tuple[Plugin, ...] = (
         ),
     ),
     Plugin(
+        "apps-favorieten",
+        "Favorite apps",
+        (
+            "A star on every app of My apps: your favorites come first on My apps and in Go to. They follow "
+            "your account to every browser. Vault-X only keeps which apps you marked. Off = no stars; the "
+            "favorites you chose are kept for when you turn it on again."
+        ),
+        "integratie",
+        requires=("authentik",),
+    ),
+    Plugin(
         "uitnodigen",
         "Invite through Authentik",
         (
@@ -225,6 +236,17 @@ PLUGINS: tuple[Plugin, ...] = (
             "Share (with Links on): a shared page opens Add link in Links with the address and title "
             "already filled in (you save it yourself). No service worker: nothing is stored offline. Off "
             "= no longer installable; an installed app simply stays the web interface."
+        ),
+        "kluis",
+    ),
+    Plugin(
+        "ga-naar",
+        "Go to",
+        (
+            "Ctrl+G (Cmd+G on a Mac) or Go to at the top of the menu opens a picker for every page of the "
+            "menu you may see and, with My apps on, for your apps: type a few letters, Enter opens the page "
+            "or the app in a new tab. What you opened last on this device comes first. Off = no button and "
+            "no shortcut."
         ),
         "kluis",
     ),

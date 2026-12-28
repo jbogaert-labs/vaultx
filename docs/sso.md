@@ -29,7 +29,9 @@ Authentik* (the address and the token of a service account). With it:
   outpost, a group bound, the app answers). Per app you choose the **autofill account** (the vault
   item the browser extension fills in, for apps without SSO) and the **emergency login** (a local
   account of the app, with its password in your vault).
-- **My apps**: every user sees the apps Authentik lets them into, and the apps with their own login.
+- **My apps**: every user sees the apps Authentik lets them into, and the apps with their own login,
+  with a search box and a star to keep favorites first. **Go to** (`Ctrl+G`) opens an app from any
+  page.
 - **Automatic login per app** (catalog): Vault-X creates the OIDC provider and application in
   Authentik and shows the settings to paste into the app.
 - **Protect with Authentik** (Nginx Proxy Manager): forward auth on a proxy host, with a preview and

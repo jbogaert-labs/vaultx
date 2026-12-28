@@ -23,7 +23,18 @@
         "label": "maybe",
         "hint": "Authentik decides; Vault-X can't say for sure whether you get in."
       }
-    }
+    },
+    "search": "Search apps",
+    "searchPlaceholder": "Search by name or address…",
+    "noMatch": "No app found for “{query}”.",
+    "shown": {
+      "one": "{count} app",
+      "other": "{count} apps"
+    },
+    "favorites": "Favorites",
+    "allApps": "All apps",
+    "addFavorite": "Add {name} to your favorites",
+    "removeFavorite": "Remove {name} from your favorites"
   },
   "requests": {
     "otherApps": "Other apps",
