@@ -1,6 +1,6 @@
 # Vault-X documentation
 
-New? Start with [aan-de-slag.md](aan-de-slag.md). All features at a glance: [functies.md](functies.md).
+New? Start with [getting-started.md](getting-started.md). All features at a glance: [functies.md](functies.md).
 What each version brought: [../CHANGELOG.md](../CHANGELOG.md). Building and developing yourself:
 [ontwikkelen.md](ontwikkelen.md).
 
@@ -17,6 +17,7 @@ site next to the pages, for the commands
 |--------|------------|----------|
 | [index.md](index.md) | [index.nl.md](index.nl.md) | Home page |
 | [install.md](install.md) | [install.nl.md](install.nl.md) | One-line install, requirements, options, Docker Compose by hand |
+| [getting-started.md](getting-started.md) | [getting-started.nl.md](getting-started.nl.md) | For whoever gets an account: activating the vault, the browser extension or a Bitwarden app, two-step verification, emergency access, finding your way |
 | [configuration.md](configuration.md) | [configuration.nl.md](configuration.nl.md) | Configuration |
 | [extension.md](extension.md) | [extension.nl.md](extension.nl.md) | The Vault-X Invuller browser extension: install, set up, what it does (short; in depth in [invuller.md](invuller.md)) |
 | [sso.md](sso.md) | [sso.nl.md](sso.nl.md) | SSO with Authentik: signing in to Vault-X, the API, SSO overview, My apps (short; in depth in [authentik.md](authentik.md) and [sso-beheer.md](sso-beheer.md)) |
@@ -30,7 +31,6 @@ site next to the pages, for the commands
 
 | Guide | About |
 |-------------|----------|
-| [aan-de-slag.md](aan-de-slag.md) | Activating the vault, linking an app, two-step verification, emergency access |
 | [bitwarden.md](bitwarden.md) | The vault: Bitwarden apps, web vault, shared vaults, Sends, emergency access, import, limitations |
 | [bitwarden-gsm.md](bitwarden-gsm.md) | The Bitwarden app on your phone: signing in, second step, passkeys, syncing, push notifications (plugin `push`), signing in via Authentik (plugin `bitwarden-sso`) |
 | [sleutelrotatie.md](sleutelrotatie.md) | Replacing the key of your vault (plugin `sleutelrotatie`): what happens, backup and undo |

@@ -14,6 +14,27 @@ the default button; local login is always possible via "Sign in without Authenti
 without confirmation for an unknown Authentik identity. And standalone: every integration can be configured in
 Vault-X itself, not only via ClusterForge or the env file.
 
+## Round 28 (28/12, after 0.9.10: finding your way, speed, docs; then the Invuller, the vault and NPM)
+
+Open items of earlier rounds that belong to this round: 281 and 284 (done here), 285, 307, 308 and 310.
+
+318. [x] (#579) **The menu in groups** (UX): an administrator had one list of 23 pages. Now *Personal*, *Apps & access*,
+     *People* and *Administration*, each with a name that folds the group (kept per browser); a folded group still shows
+     the page you are on, and a long menu scrolls that page into view. The links stay direct children of the menu, so a
+     custom theme keeps working.
+319. [x] (#580) **Go to: one picker for every page and app** (UX, plugin `ga-naar`): `Ctrl+G` or *Go to…* at the top of
+     the menu; pages you may see (also *Apps, devices and security* and the SSO tabs) and, with My apps, your apps, which
+     open in a new tab. Recently opened first (kept per browser, only keys). The picker and its texts load on first use.
+320. [x] (#581) **My apps: search and favorites** (Authentik, plugin `apps-favorieten`): with 30 apps the page was one
+     long grid. A search box from seven apps on (name and address), and a star per app; favorites come first on My apps
+     and in Go to and are kept per account on the server (table `app_favorites`: user and app, nothing else).
+321. [x] (#579) **Smoke test read the theme too early** (tests): after *Follow the system* the test read the style of the
+     page at once, before the page had taken the saved style over; it now waits for it.
+322. [ ] **Vault: import from more password managers** (vault): the CSV exports that are still refused or land in the
+     wrong fields.
+323. [ ] **Health: passwords that are old** (vault): logins whose password has not changed for a long time, next to
+     weak, reused and leaked.
+
 ## Check round 20/12 (no new features this week)
 
 Since 20/12 jbogaert-labs/vaultx is the source repository (public: no secrets, internal addresses or names; the leak scan in CI
@@ -130,14 +151,18 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
      that is on has not run for a long time.
 280. [x] (#427) **Links: import from Raindrop.io and Pocket** (Links): read the CSV export of Raindrop.io (folders, tags, notes,
      favourites) and of Pocket (tags, read), like the bookmarks and Linkwarden now.
-281. [ ] **Speed: smaller first download** (speed): the first download is at 141 of 145 KiB. What is not needed on every
-     page only loads when needed, so there is room again; the budget goes down.
+281. [x] (#582) **Speed: smaller first download** (speed): the first download was at 141.9 of 145 KiB. The vault's
+     encryption code (loaded at unlock), the forms of the catalog (the dashboard only needs the status badge), the code
+     for emergency access (the checklist only needs its cache key) and the zip code of the notes export now load when
+     needed: 132 KiB, and the budget goes down to 138.
 282. [x] (#435) **Translate: Users and Vaults** (i18n): the admin pages *Users*, a user's page and
      *Vaults* in English and Dutch, without hard-coded texts in the code.
 283. [x] (#468, #479) **Translate: System status** (i18n): *System status* with *Newer version*, the releases and the
      websocket repair in English and Dutch.
-284. [ ] **Docs site: getting started for users** (docs): a page in English and Dutch for whoever gets an
+284. [x] (#583) **Docs site: getting started for users** (docs): a page in English and Dutch for whoever gets an
      account: activate the vault, connect a Bitwarden app, two-step verification, emergency access and the Invuller.
+     `docs/getting-started.md` (was `aan-de-slag.md`) and `getting-started.nl.md`; the checklist on *My vault* links
+     the page in your language.
 285. [ ] **NPM: certificates nobody uses** (NPM management): a filter for certificates without a host, with the
      expired ones first, and remove them in one go with a preview first (like every change in NPM management).
 
