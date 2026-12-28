@@ -15,6 +15,7 @@ tweestapsverificatie aan en vraagt de webkluis bij ontgrendelen om de code.
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import json
 import os
@@ -1121,6 +1122,205 @@ def main() -> None:
             assert folders[modem["folderId"]] == "Uit Edge of Chrome", folders
             assert app["folderId"] == modem["folderId"]
             expect(page.locator(".wv-items button", has_text="NAS")).to_have_count(2)
+
+            step("Importeren uit NordPass (backlog 322): login met code, kaart en notitie; een map is geen item")
+            nord_columns = (
+                "name,url,additional_urls,username,password,note,cardholdername,cardnumber,cvc,pin,expirydate,"
+                "zipcode,folder,full_name,phone_number,email,address1,address2,city,country,state,type,"
+                "custom_fields,totp"
+            ).split(",")
+            nord_rows = [
+                {
+                    "name": "Webmail",
+                    "url": "https://mail.example.com",
+                    "additional_urls": '["https://webmail.example.com"]',
+                    "username": "jordan",
+                    "password": "nord-ww-1",
+                    "folder": "Werk",
+                    "type": "password",
+                    "totp": "JBSWY3DPEHPK3PXP",
+                },
+                {
+                    "name": "Bankkaart",
+                    "cardholdername": "Jordan Peeters",
+                    "cardnumber": "4111 1111 1111 1111",
+                    "cvc": "123",
+                    "pin": "4321",
+                    "expirydate": "09/27",
+                    "type": "credit_card",
+                },
+                {"name": "Alarmcode", "note": "de code hangt in de meterkast", "type": "note"},
+                {"name": "Werk", "type": "folder"},
+            ]
+
+            def csv_file(tmp: str, name: str, columns: list[str], rows: list[dict], delimiter: str = ",") -> str:
+                path = Path(tmp) / name
+                with path.open("w", encoding="utf-8", newline="") as fh:
+                    writer = csv.DictWriter(fh, fieldnames=columns, delimiter=delimiter)
+                    writer.writeheader()
+                    writer.writerows(rows)
+                return str(path)
+
+            def import_csv(path: str, source: str, *contents: str) -> None:
+                page.get_by_role("button", name="Importeren…").click()
+                expect(dialog.get_by_role("heading", name="Importeren in je kluis")).to_be_visible()
+                dialog.get_by_label("Bestand (.json, .zip of .csv)").set_input_files(path)
+                summary = dialog.get_by_role("status")
+                expect(summary).to_contain_text(f"CSV van {source}", timeout=30_000)
+                for text in contents:
+                    expect(summary).to_contain_text(text)
+
+            def finish_import(done: str) -> None:
+                dialog.get_by_role("button", name="Importeren").click()
+                expect(dialog).to_contain_text(done, timeout=60_000)
+                expect(dialog.get_by_role("note")).to_contain_text("Verwijder het CSV-bestand")
+                dialog.locator(".form-actions").get_by_role("button", name="Sluiten").click()
+
+            before_nord = mine()
+            with tempfile.TemporaryDirectory() as tmp:
+                import_csv(
+                    csv_file(tmp, "nordpass.csv", nord_columns, nord_rows),
+                    "NordPass",
+                    "In dit bestand: 3 items, 1 map",
+                    "1 regel zonder login of notitie wordt overgeslagen",
+                )
+                # NordPass heeft eigen mappen: niet alles samen in één map.
+                expect(dialog.get_by_label(re.compile('in de map "Uit NordPass"'))).not_to_be_checked()
+                shot(page, "07c-importeren-nordpass")
+                finish_import("Klaar: 3 items")
+            assert len(mine()) == len(before_nord) + 3
+            webmail, wkey = client.by_name("Webmail")
+            assert webmail["type"] == 1
+            assert client.dec(webmail["login"]["username"], wkey) == "jordan"
+            assert client.dec(webmail["login"]["password"], wkey) == "nord-ww-1"
+            assert client.dec(webmail["login"]["totp"], wkey) == "JBSWY3DPEHPK3PXP"
+            assert [client.dec(u["uri"], wkey) for u in webmail["login"]["uris"]] == [
+                "https://mail.example.com",
+                "https://webmail.example.com",
+            ]
+            folders = {f["id"]: client.dec(f["name"], client.user_key) for f in client.sync()["folders"]}
+            assert folders[webmail["folderId"]] == "Werk", folders
+            card, ckey = client.by_name("Bankkaart")
+            assert card["type"] == 3 and card["folderId"] is None, card
+            card_fields = ("brand", "number", "expMonth", "expYear", "code")
+            assert [client.dec(card["card"][k], ckey) for k in card_fields] == [
+                "Visa",
+                "4111 1111 1111 1111",
+                "9",
+                "2027",
+                "123",
+            ]
+            pin = next(f for f in card["fields"] if client.dec(f["name"], ckey) == "PIN")
+            assert pin["type"] == 1 and client.dec(pin["value"], ckey) == "4321", pin
+            alarm, alarm_key = client.by_name("Alarmcode")
+            assert alarm["type"] == 2 and client.dec(alarm["notes"], alarm_key) == "de code hangt in de meterkast"
+
+            step("Importeren uit een onbekend programma (backlog 322): kolommen op naam, met puntkomma's")
+            with tempfile.TemporaryDirectory() as tmp:
+                import_csv(
+                    csv_file(
+                        tmp,
+                        "wachtwoorden.csv",
+                        ["Titel", "Website", "Gebruiker", "Wachtwoord", "Opmerking", "Aangemaakt"],
+                        [
+                            {
+                                "Titel": "Boekhouding",
+                                "Website": "boekhouding.example.com",
+                                "Gebruiker": "jordan",
+                                "Wachtwoord": "csv;ww-2",
+                                "Opmerking": "enkel op kantoor",
+                                "Aangemaakt": "2024-01-05",
+                            }
+                        ],
+                        delimiter=";",
+                    ),
+                    "een ander programma (kolommen herkend aan hun naam)",
+                    "In dit bestand: 1 item",
+                    "Gebruikte kolommen: Titel (naam), Website (adres), Gebruiker (gebruikersnaam), "
+                    "Wachtwoord (wachtwoord), Opmerking (notities).",
+                    "Niet geïmporteerd: Aangemaakt.",
+                )
+                a11y_check(page, "webkluis: importeren uit een onbekende CSV")
+                shot(page, "07d-importeren-kolommen")
+                finish_import("Klaar: 1 item")
+            books, bkey = client.by_name("Boekhouding")
+            assert client.dec(books["login"]["username"], bkey) == "jordan"
+            assert client.dec(books["login"]["password"], bkey) == "csv;ww-2"
+            assert client.dec(books["login"]["uris"][0]["uri"], bkey) == "https://boekhouding.example.com"
+            assert client.dec(books["notes"], bkey) == "enkel op kantoor"
+            # Kolommen waar niets in te herkennen valt: een uitleg, en er komt niets bij.
+            with tempfile.TemporaryDirectory() as tmp:
+                unknown = Path(tmp) / "adressen.csv"
+                unknown.write_text("Voornaam,Achternaam,Straat\r\nJordan,Peeters,Dorpsstraat 1\r\n", encoding="utf-8")
+                page.get_by_role("button", name="Importeren…").click()
+                dialog.get_by_label("Bestand (.json, .zip of .csv)").set_input_files(str(unknown))
+                expect(dialog.get_by_role("alert")).to_contain_text(
+                    "Vault-X herkent de kolommen van deze CSV niet (Voornaam, Achternaam, Straat)", timeout=30_000
+                )
+                expect(dialog.get_by_role("button", name="Importeren")).to_be_disabled()
+                dialog.get_by_role("button", name="Annuleren").click()
+
+            step("Oude wachtwoorden (backlog 323): de datum uit Firefox telt, oudste eerst, de termijn kies je zelf")
+            year_ms = 365 * 86_400_000
+            now_ms = int(time.time() * 1000)
+            fx_columns = (
+                "url,username,password,httpRealm,formActionOrigin,guid,timeCreated,timeLastUsed,timePasswordChanged"
+            ).split(",")
+            fx_rows = [
+                {
+                    "url": "https://forum.example.org",
+                    "username": "jordan",
+                    "password": "fx-ww-oud",
+                    "guid": "{11111111-1111-1111-1111-111111111111}",
+                    "timeCreated": 1_500_000_000_000,
+                    "timeLastUsed": now_ms,
+                    "timePasswordChanged": 1_551_434_400_000,  # 1 maart 2019
+                },
+                {
+                    "url": "https://krant.example.org",
+                    "username": "jordan",
+                    "password": "fx-ww-jonger",
+                    "guid": "{22222222-2222-2222-2222-222222222222}",
+                    "timeCreated": 1_500_000_000_000,
+                    "timeLastUsed": now_ms,
+                    "timePasswordChanged": now_ms - int(2.5 * year_ms),
+                },
+            ]
+            with tempfile.TemporaryDirectory() as tmp:
+                import_csv(csv_file(tmp, "logins.csv", fx_columns, fx_rows), "Firefox", "In dit bestand: 2 items")
+                expect(dialog.get_by_label(re.compile('in de map "Uit Firefox"'))).to_be_checked()
+                finish_import("Klaar: 2 items")
+            forum = client.by_name("forum.example.org")[0]
+            assert forum["login"]["passwordRevisionDate"].startswith("2019-03-01T"), forum["login"]
+            old_nav = page.locator(".wv-nav button", has_text="Oude wachtwoorden")
+            # Standaard drie jaar: enkel het wachtwoord van 2019. Wat vandaag in de kluis kwam, telt niet.
+            expect(old_nav.locator(".muted")).to_have_text("1")
+            old_nav.click()
+            expect(page.locator(".wv-health")).to_contain_text("Al jaren hetzelfde wachtwoord, het oudste bovenaan")
+            years = page.get_by_label("Niet gewijzigd sinds minstens")
+            expect(years).to_have_value("3")
+            old_rows = page.locator(".wv-items .wv-row")
+            expect(old_rows).to_have_count(1)
+            expect(old_rows.first).to_contain_text("forum.example.org")
+            expect(old_rows.first).to_contain_text(re.compile(r"ongewijzigd sinds .*2019"))
+            expect(
+                old_rows.first.get_by_role("link", name="Wachtwoord van forum.example.org wijzigen op de site")
+            ).to_have_attribute("href", "https://forum.example.org/.well-known/change-password")
+            # In deze lijst staat de volgorde vast: geen keuze "Sorteren".
+            expect(page.locator(".wv-sort")).to_have_count(0)
+            years.select_option("2")
+            expect(old_rows).to_have_count(2)
+            expect(old_rows.nth(0)).to_contain_text("forum.example.org")
+            expect(old_rows.nth(1)).to_contain_text("krant.example.org")
+            expect(old_nav.locator(".muted")).to_have_text("2")
+            assert page.evaluate("localStorage.getItem('vaultx.vault.oldYears')") == "2"
+            a11y_check(page, "webkluis: oude wachtwoorden")
+            shot(page, "07e-oude-wachtwoorden")
+            years.select_option("5")
+            expect(old_rows).to_have_count(1)
+            years.select_option("3")
+            page.locator(".wv-nav button", has_text="Alle items").click()
+            expect(page.locator(".wv-sort")).to_have_count(1)
 
             step("Zwakke sleutelafleiding (backlog 276): waarschuwing en met één knop naar Argon2id")
             weak_ctx = browser.new_context(viewport={"width": 1400, "height": 900}, locale="nl-BE")

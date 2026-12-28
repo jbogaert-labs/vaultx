@@ -17,7 +17,7 @@ Vault-X itself, not only via ClusterForge or the env file.
 ## Round 28 (28/12, after 0.9.10: finding your way, speed, docs; then the Invuller, the vault and NPM)
 
 Open items of earlier rounds that belong to this round: 281 and 284 (done here), 307, 308 and 310 (done here, Vault-X
-Invuller 0.9.22) and 285.
+Invuller 0.9.22) and 285 (done here).
 
 318. [x] (#579) **The menu in groups** (UX): an administrator had one list of 23 pages. Now *Personal*, *Apps & access*,
      *People* and *Administration*, each with a name that folds the group (kept per browser); a folded group still shows
@@ -31,10 +31,13 @@ Invuller 0.9.22) and 285.
      and in Go to and are kept per account on the server (table `app_favorites`: user and app, nothing else).
 321. [x] (#579) **Smoke test read the theme too early** (tests): after *Follow the system* the test read the style of the
      page at once, before the page had taken the saved style over; it now waits for it.
-322. [ ] **Vault: import from more password managers** (vault): the CSV exports that are still refused or land in the
-     wrong fields.
-323. [ ] **Health: passwords that are old** (vault): logins whose password has not changed for a long time, next to
-     weak, reused and leaked.
+322. [x] (#589) **Vault: import from more password managers** (vault): the CSV of Dashlane, NordPass (also secure
+     notes, payment cards and identities) and RoboForm, and a CSV of an unknown program by the names of its columns,
+     with the window saying which column serves for what. A Firefox CSV brings the date of the last password change, a
+     Bitwarden organization CSV its first collection as the folder.
+323. [x] (#590) **Health: passwords that are old** (vault): *Old passwords* next to weak, reused and leaked: logins
+     whose password has been the same for one, two, three (default) or five years, the oldest first. An overview only;
+     Vault-X never refuses or expires a password.
 
 ## Check round 20/12 (no new features this week)
 
@@ -164,8 +167,9 @@ existing extension. Bug fixes first (299-304), then the new features (305-310), 
      account: activate the vault, connect a Bitwarden app, two-step verification, emergency access and the Invuller.
      `docs/getting-started.md` (was `aan-de-slag.md`) and `getting-started.nl.md`; the checklist on *My vault* links
      the page in your language.
-285. [ ] **NPM: certificates nobody uses** (NPM management): a filter for certificates without a host, with the
-     expired ones first, and remove them in one go with a preview first (like every change in NPM management).
+285. [x] (#591) **NPM: certificates nobody uses** (NPM management): a filter for certificates without a host, with the
+     expired ones first, and remove them in one go with a preview first (like every change in NPM management). Expired
+     ones are ticked in advance; a certificate that got a host between the list and the removal stays.
 
 ## Round 26 (13/12, self-written after round 25: vault, speed, Authentik and NPM, System status, Links, docs)
 

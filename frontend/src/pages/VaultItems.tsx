@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { VaultStatus } from "../api/types";
 import { Badge, Card, Empty, ErrorBox, Loading, Modal } from "../components/ui";
-import { formatDate, formatNumber } from "../format";
+import { formatDate, formatDay, formatNumber } from "../format";
 import { decryptText, encryptText, openOrgKey, openPrivateKey, type UserKey } from "../vault/crypto";
 import { lockLabel, useLockMinutes } from "../vault/lockTimeout";
 import {
@@ -58,9 +58,14 @@ import {
   leakLabel,
   leakcheckDown,
   leakReport,
+  OLD_YEARS,
+  oldPasswords,
+  readOldYears,
+  saveOldYears,
   unsecuredSites,
   type FreshLeaks,
   type LeakState,
+  type OldYears,
   type Unsecured,
 } from "../vault/health";
 import { itemForApp } from "../vault/appCoverage";
@@ -268,7 +273,7 @@ type Filter =
   | { kind: "totp" }
   | { kind: "type"; type: CipherType }
   | { kind: "folder"; id: string | null }
-  | { kind: "health"; which: "weak" | "reused" | "pwned" | "twofa" | "unsecured" | "duplicates" }
+  | { kind: "health"; which: "weak" | "reused" | "pwned" | "old" | "twofa" | "unsecured" | "duplicates" }
   | { kind: "org"; id: string; collection: string | null };
 
 /** Collecties waar je in mag schrijven (beheerders: alle). */
@@ -409,6 +414,9 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
   const duplicateIds = useMemo(() => new Set(duplicates.flatMap((g) => g.items.map((i) => i.id))), [duplicates]);
   // Backlog 238: logins met een adres op http://, zoals "Unsecured websites" van Bitwarden.
   const unsecured = useMemo(() => unsecuredSites(items), [items]);
+  // Backlog 323: wachtwoorden die al jaren hetzelfde zijn; vanaf hoeveel jaar kies je zelf.
+  const [oldYears, setOldYears] = useState<OldYears>(readOldYears);
+  const old = useMemo(() => oldPasswords(items, oldYears), [items, oldYears]);
   const [fresh, setFresh] = useState<FreshLeaks | null>(null);
   const [pwnedBusy, setPwnedBusy] = useState<string | null>(null);
   const [pwnedError, setPwnedError] = useState<unknown>(null);
@@ -486,6 +494,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         if (filter.which === "weak" && !health.weak.has(i.id)) return false;
         if (filter.which === "reused" && !health.reused.has(i.id)) return false;
         if (filter.which === "pwned" && !pwned?.has(i.id)) return false;
+        if (filter.which === "old" && !old.has(i.id)) return false;
         if (filter.which === "twofa" && !twofa?.has(i.id)) return false;
         if (filter.which === "unsecured" && !unsecured.has(i.id)) return false;
         if (filter.which === "duplicates" && !duplicateIds.has(i.id)) return false;
@@ -495,8 +504,11 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
         s.toLowerCase().includes(q),
       );
     });
+    // Oude wachtwoorden: het oudste bovenaan, wat je ook koos bij Sorteren.
+    if (filter.kind === "health" && filter.which === "old")
+      return [...found].sort((a, b) => (old.get(a.id) ?? 0) - (old.get(b.id) ?? 0));
     return sortItems(found, sort);
-  }, [items, filter, search, sort, health, pwned, twofa, unsecured, totpIds, duplicateIds]);
+  }, [items, filter, search, sort, health, pwned, old, twofa, unsecured, totpIds, duplicateIds]);
   const selected = items.find((i) => i.id === selectedId) ?? null;
   const counts = useMemo(() => {
     const live = items.filter((i) => !i.deletedDate && !i.archivedDate);
@@ -787,6 +799,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
               {nav({ kind: "health", which: "weak" }, t("items.vaultBrowser.weak"), health.weak.size)}
               {nav({ kind: "health", which: "reused" }, t("items.vaultBrowser.reused"), health.reused.size)}
               {nav({ kind: "health", which: "pwned" }, t("items.vaultBrowser.exposed"), pwned?.size)}
+              {nav({ kind: "health", which: "old" }, t("items.vaultBrowser.old"), old.size)}
               {nav({ kind: "health", which: "unsecured" }, t("items.vaultBrowser.unsecured"), unsecured.size)}
               {nav({ kind: "health", which: "duplicates" }, t("items.vaultBrowser.duplicates"), duplicateIds.size)}
             </>
@@ -880,20 +893,23 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
           </button>
           <NewItemMenu onPick={newItem} />
         </div>
-        <label className="wv-sort small">
-          <span className="muted">{t("items.vaultBrowser.sort")}</span>
-          <select
-            value={sort}
-            onChange={(e) => {
-              const next = e.target.value as ItemSort;
-              setSort(next);
-              saveSort(next);
-            }}
-          >
-            <option value="name">{t("items.vaultBrowser.sortName")}</option>
-            <option value="added">{t("items.vaultBrowser.sortAdded")}</option>
-          </select>
-        </label>
+        {/* Oude wachtwoorden staan altijd met het oudste bovenaan: daar valt er niets te sorteren. */}
+        {!(filter.kind === "health" && filter.which === "old") && (
+          <label className="wv-sort small">
+            <span className="muted">{t("items.vaultBrowser.sort")}</span>
+            <select
+              value={sort}
+              onChange={(e) => {
+                const next = e.target.value as ItemSort;
+                setSort(next);
+                saveSort(next);
+              }}
+            >
+              <option value="name">{t("items.vaultBrowser.sortName")}</option>
+              <option value="added">{t("items.vaultBrowser.sortAdded")}</option>
+            </select>
+          </label>
+        )}
         {picking && (
           <BulkBar
             items={visible.filter((i) => picked.has(i.id))}
@@ -916,6 +932,28 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
             )}
             {filter.which === "reused" && (
               <p className="muted">{t("items.vaultBrowser.reusedHint")}</p>
+            )}
+            {filter.which === "old" && (
+              <>
+                <p className="muted">{t("items.vaultBrowser.oldHint")}</p>
+                <label className="wv-old-years">
+                  {t("items.vaultBrowser.oldYears")}{" "}
+                  <select
+                    value={oldYears}
+                    onChange={(e) => {
+                      const years = Number(e.target.value) as OldYears;
+                      setOldYears(years);
+                      saveOldYears(years);
+                    }}
+                  >
+                    {OLD_YEARS.map((y) => (
+                      <option key={y} value={y}>
+                        {t("items.vaultBrowser.oldYearsOption", { count: y })}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
             )}
             {filter.which === "pwned" && (
               <>
@@ -1050,6 +1088,10 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       {[subtitle(i), sort === "added" && addedAt(i) > 0 && formatDate(i.creationDate)].filter(Boolean).join(" · ")}
                       {filter.kind === "health" && health.reused.has(i.id) && t("items.vaultBrowser.usedTimes", { times: health.reused.get(i.id) ?? 0 })}
                       {filter.kind === "health" && pwned?.has(i.id) && ` · ${leakLabel(pwned.get(i.id))}`}
+                      {filter.kind === "health" &&
+                        filter.which === "old" &&
+                        old.has(i.id) &&
+                        t("items.vaultBrowser.oldSince", { date: formatDay(old.get(i.id)) })}
                       {filter.kind === "health" && filter.which === "duplicates" && t("items.vaultBrowser.duplicateHint")}
                       {filter.kind === "health" && filter.which === "twofa" && twofa?.has(i.id) && ` · ${twofa.get(i.id)!.domain}`}
                       {filter.kind === "health" &&
@@ -1086,7 +1128,7 @@ function VaultBrowser({ userKey }: { userKey: UserKey }) {
                       </button>
                     )}
                     {filter.kind === "health" &&
-                      (filter.which === "weak" || filter.which === "reused" || filter.which === "pwned") &&
+                      (filter.which === "weak" || filter.which === "reused" || filter.which === "pwned" || filter.which === "old") &&
                       changePasswordUrlFor(i) && (
                       <a
                         className="btn btn-ghost"

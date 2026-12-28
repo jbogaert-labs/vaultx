@@ -13,6 +13,7 @@ import {
   BROWSER_FORMATS,
   CSV_LABELS,
   FOLDER_NAMES,
+  GENERIC_FIELD_LABELS,
   decodeCsv,
   duplicateEntries,
   readCsv,
@@ -438,6 +439,18 @@ function ImportForm({
       {plan && fullPlan && (
         <div className="info-box small" role="status">
           {csv && <div>{t("transfer.import.csvFrom", { source: CSV_LABELS[csv.format] })}</div>}
+          {csvRead?.columns && (
+            // Een CSV van een onbekend programma: zeggen welke kolom waarvoor dient, om na te kijken.
+            <div>
+              {t("transfer.import.columnsUsed", {
+                columns: csvRead.columns.used
+                  .map((u) => t("transfer.import.columnIs", { column: u.column, field: GENERIC_FIELD_LABELS[u.field] }))
+                  .join(", "),
+              })}
+              {csvRead.columns.unused.length > 0 &&
+                ` ${t("transfer.import.columnsUnused", { columns: csvRead.columns.unused.join(", ") })}`}
+            </div>
+          )}
           <div>
             {t(csv ? "transfer.import.contents" : "transfer.import.contentsWithFiles", {
               items: counted(t, "items", fullPlan.entries.length),

@@ -78,7 +78,7 @@
     "introExport": "An export from Vault-X or Bitwarden:",
     "introJson": "(with or without a password) or",
     "introZip": "with attachments. Or a",
-    "introCsv": "with passwords from Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass or Proton Pass: everything happens in your browser. The items are added to your personal vault; existing items stay.",
+    "introCsv": "with passwords from Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass or RoboForm, or from another program if the first line names the columns: everything happens in your browser. The items are added to your personal vault; existing items stay.",
     "file": "File (.json, .zip or .csv)",
     "password": "Password of the export",
     "opening": "Opening…",
@@ -89,7 +89,10 @@
     "added": "{items} will be added.",
     "ownFolder": "Put what has no folder in the folder \"{folder}\"",
     "importing": "Importing:",
-    "submit": "Import"
+    "submit": "Import",
+    "columnsUsed": "Columns used: {columns}.",
+    "columnsUnused": "Not imported: {columns}.",
+    "columnIs": "{column} ({field})"
   },
   "readme": {
     "fileName": "README.txt",
@@ -133,7 +136,11 @@
       "keepass": "KeePass",
       "onepassword": "1Password",
       "lastpass": "LastPass",
-      "protonpass": "Proton Pass"
+      "protonpass": "Proton Pass",
+      "dashlane": "Dashlane",
+      "nordpass": "NordPass",
+      "roboform": "RoboForm",
+      "generic": "another program (columns recognised by their names)"
     },
     "folders": {
       "chromium": "From Edge or Chrome",
@@ -144,11 +151,25 @@
       "keepass": "From KeePass",
       "onepassword": "From 1Password",
       "lastpass": "From LastPass",
-      "protonpass": "From Proton Pass"
+      "protonpass": "From Proton Pass",
+      "dashlane": "From Dashlane",
+      "nordpass": "From NordPass",
+      "roboform": "From RoboForm",
+      "generic": "Imported"
+    },
+    "fields": {
+      "name": "name",
+      "url": "address",
+      "username": "username",
+      "password": "password",
+      "totp": "verification code",
+      "notes": "notes",
+      "folder": "folder",
+      "favorite": "favorite"
     },
     "tooLarge": "This CSV is larger than 50 MB.",
     "empty": "This CSV is empty.",
-    "unknownColumns": "Vault-X does not know the columns of this CSV ({columns}). Export from Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass or Proton Pass."
+    "unknownColumns": "Vault-X does not recognise the columns of this CSV ({columns}). The first line must name the columns: a password column together with a name, address or username (for example name, url, username, password). Or export from Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass or RoboForm."
   },
   "kit": {
     "fileName": "vaultx-emergency-kit-{date}.json",

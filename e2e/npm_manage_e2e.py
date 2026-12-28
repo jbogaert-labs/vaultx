@@ -13,7 +13,10 @@ en doet dan alles via de VaultX-API (zoals het scherm "NPM beheren"):
 5. Access list met gebruiker: de host vraagt een login; verwijderen terwijl in
    gebruik wordt geweigerd (NPM zou de host stil openzetten).
 6. Redirection host (301), 404-host en stream (dubbele poort geweigerd).
-7. Alles weer verwijderen via VaultX; het journaal toont elke stap.
+7. Certificaten die niemand gebruikt (backlog 285): het overzicht zegt welke geen host hebben en
+   welke vervallen zijn; ze gaan één voor één weg met het gewone voorbeeld, en een certificaat dat
+   tussen voorbeeld en uitvoeren een host kreeg, blijft staan.
+8. Alles weer verwijderen via VaultX; het journaal toont elke stap.
 
 Met --ui ook het scherm in een browser (Playwright, vite preview van de gebouwde
 frontend), met --screenshots DIR de schermafdrukken.
@@ -27,11 +30,14 @@ Raakt enkel objecten onder .vaultx-manage-e2e.test aan (en streams op --stream-p
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
+import re
 import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -460,6 +466,79 @@ def main() -> None:
         overview = admin.get(mbase).raise_for_status().json()
         assert any(s["id"] == stream_id and s["nginx_online"] for s in overview["stream"]), overview["stream"]
 
+        step("Certificaten die niemand gebruikt (backlog 285): vervallen, en nooit weg met een host eraan")
+
+        def own_certificate(name: str, valid_for: datetime.timedelta | None = None) -> int:
+            domain = f"{name}{SUFFIX}"
+            pem, key = self_signed(domain, valid_for) if valid_for else self_signed(domain)
+            ch = do(
+                "certificate",
+                "create",
+                data={
+                    "provider": "other",
+                    "nice_name": f"{PREFIX} {name}",
+                    "certificate": pem.decode(),
+                    "certificate_key": key.decode(),
+                },
+            )
+            assert ch["status"] == "applied", ch
+            return ch["npm_id"]
+
+        def certificates() -> dict[int, dict]:
+            return {c["id"]: c for c in admin.get(mbase).raise_for_status().json()["certificate"]}
+
+        def expires(row: dict) -> datetime.datetime:
+            # NPM geeft '2027-01-01 00:00:00' in UTC.
+            at = datetime.datetime.fromisoformat(str(row["expires_on"]).replace("Z", "+00:00"))
+            return at if at.tzinfo else at.replace(tzinfo=datetime.UTC)
+
+        # NPM neemt geen vervallen certificaat aan: dit is nog een halve minuut geldig en vervalt dan.
+        expired_at = time.time() + 30
+        expired_id = own_certificate("vervallen", datetime.timedelta(seconds=30))
+        loose_id = own_certificate("los")
+        spare_id = own_certificate("reserve")
+        rows = certificates()
+        assert rows[cert_id]["used_by"], rows[cert_id]
+        for i in (expired_id, loose_id, spare_id):
+            assert rows[i]["used_by"] == [], rows[i]
+
+        # Tussen het voorbeeld en het uitvoeren krijgt het certificaat een host: de server weigert en het
+        # blijft staan. Daarop steunt "in één keer verwijderen" in het scherm.
+        plan = preview("certificate", "delete", spare_id)
+        assert plan["can_apply"] and plan["checks"] == [], plan
+        spare_domain = f"reserve{SUFFIX}"
+
+        def attach_spare() -> int:
+            ch = do("dead_host", "create", data={"domain_names": [spare_domain], "certificate_id": spare_id})
+            assert ch["status"] == "applied", ch
+            return ch["npm_id"]
+
+        spare_host = attach_spare()
+        r = admin.post(
+            f"{mbase}/certificate/apply",
+            json={
+                "action": "delete",
+                "npm_id": spare_id,
+                "data": {},
+                "expected_modified_on": plan["modified_on"],
+                "verify": False,
+            },
+        )
+        assert r.status_code == 200, r.text
+        assert r.json()["status"] == "refused" and spare_domain in r.json()["message"], r.json()
+        rows = certificates()
+        assert rows[spare_id]["used_by"] and spare_domain in rows[spare_id]["used_by"][0], rows[spare_id]
+        assert do("dead_host", "delete", spare_host)["status"] == "applied"
+        assert certificates()[spare_id]["used_by"] == []
+
+        time.sleep(max(0.0, expired_at + 2 - time.time()))
+        rows = certificates()
+        now = datetime.datetime.now(datetime.UTC)
+        assert expires(rows[expired_id]) < now < expires(rows[loose_id]), (rows[expired_id], rows[loose_id])
+        unused = [i for i, c in rows.items() if c["used_by"] == []]
+        assert {expired_id, loose_id, spare_id} <= set(unused) and cert_id not in unused, rows
+
+        spare_hosts: list[int] = []
         if args.ui:
             vite = subprocess.Popen(  # noqa: S603
                 [
@@ -476,7 +555,38 @@ def main() -> None:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
             )
-            ui_check(ui, fake, f"/npm/{org_id}/{conn_id}/beheer", app_id, args.screenshots)
+            ui_check(
+                ui,
+                fake,
+                f"/npm/{org_id}/{conn_id}/beheer",
+                app_id,
+                args.screenshots,
+                total=len(rows),
+                unused=len(unused),
+                attach_spare=lambda: spare_hosts.append(attach_spare()),
+            )
+            # Het scherm verwijderde wat vervallen en los was; het certificaat met een host bleef staan.
+            left = certificates()
+            assert expired_id not in left and loose_id not in left, left
+            assert left[spare_id]["used_by"], left[spare_id]
+        else:
+            step("De certificaten zonder host verwijderen zoals het scherm dat doet: elk met zijn voorbeeld")
+            for i in (expired_id, loose_id):
+                plan = preview("certificate", "delete", i)
+                assert plan["can_apply"], plan
+                r = admin.post(
+                    f"{mbase}/certificate/apply",
+                    json={
+                        "action": "delete",
+                        "npm_id": i,
+                        "data": {},
+                        "expected_modified_on": plan["modified_on"],
+                        "verify": False,
+                    },
+                )
+                assert r.status_code == 200 and r.json()["status"] == "applied", r.text
+            left = certificates()
+            assert expired_id not in left and loose_id not in left and cert_id in left, left
 
         step("Alles weer verwijderen via VaultX")
         for kind, i in (
@@ -484,9 +594,11 @@ def main() -> None:
             ("proxy_host", secure_id),
             ("redirection_host", redirect_id),
             ("dead_host", dead_id),
+            *(("dead_host", i) for i in spare_hosts),
             ("stream", stream_id),
             ("access_list", acl_id),
             ("certificate", cert_id),
+            ("certificate", spare_id),
         ):
             ch = do(kind, "delete", i)
             assert ch["status"] == "applied", ch
@@ -504,7 +616,17 @@ def main() -> None:
         server.shutdown()
 
 
-def ui_check(ui: str, fake: FakeOIDCProvider, path: str, app_id: int, shots: Path | None) -> None:
+def ui_check(
+    ui: str,
+    fake: FakeOIDCProvider,
+    path: str,
+    app_id: int,
+    shots: Path | None,
+    *,
+    total: int,
+    unused: int,
+    attach_spare: Callable[[], None],
+) -> None:
     from playwright.sync_api import expect, sync_playwright
 
     for _ in range(100):
@@ -593,6 +715,63 @@ def ui_check(ui: str, fake: FakeOIDCProvider, path: str, app_id: int, shots: Pat
         expect(page.get_by_text("Teruggezet").first).to_be_visible()
         shot(page, "11-journaal")
 
+        step(
+            "Certificaten > Niet in gebruik: vervallen eerst en aangevinkt, in één keer weg, met host blijft"
+        )
+        page.locator(".manage-tabs").get_by_text("Certificaten").click()
+        filt = page.get_by_role("group", name="Welke certificaten tonen")
+        expect(filt.get_by_role("button", name=f"Alle {total}")).to_have_attribute("aria-pressed", "true")
+        filt.get_by_role("button", name=f"Niet in gebruik {unused}").click()
+        expect(page).to_have_url(re.compile(r"[?&]filter=unused"))
+        rows = page.locator("tbody tr")
+        expect(rows).to_have_count(unused)
+        expired = rows.filter(has_text=f"{PREFIX} vervallen")
+        loose = rows.filter(has_text=f"{PREFIX} los")
+        spare = rows.filter(has_text=f"{PREFIX} reserve")
+        # Het langst vervallen staat bovenaan; in een verse NPM is dat het certificaat van deze test.
+        names = rows.locator("strong").all_inner_texts()
+        assert names.index(f"{PREFIX} vervallen") < min(
+            names.index(f"{PREFIX} los"), names.index(f"{PREFIX} reserve")
+        ), names
+        expect(expired.get_by_text("vervallen", exact=True)).to_be_visible()
+        expect(expired.get_by_role("checkbox")).to_be_checked()
+        expect(loose.get_by_role("checkbox")).not_to_be_checked()
+        expect(spare.get_by_role("checkbox")).not_to_be_checked()
+        expect(
+            page.get_by_text("Geen enkele proxy host, redirect, 404-host of stream gebruikt")
+        ).to_be_visible()
+        loose.get_by_role("checkbox", name=f"{PREFIX} los: verwijderen").check()
+        spare.get_by_role("checkbox", name=f"{PREFIX} reserve: verwijderen").check()
+        # Deze test raakt enkel zijn eigen certificaten aan: staat er iets anders aangevinkt, dan stopt hij.
+        expect(page.locator("tbody input[type=checkbox]:checked")).to_have_count(3)
+        shot(page, "12-certificaten-niet-in-gebruik")
+        attach_spare()  # intussen hangt er een 404-host aan "reserve"
+        page.get_by_role("button", name="Voorbeeld voor 3 certificaten").click()
+        expect(spare.get_by_text("kan niet")).to_be_visible(timeout=30000)
+        expect(spare.get_by_text("Dit certificaat is nog in gebruik door")).to_be_visible()
+        expect(page.get_by_text("klaar om te verwijderen")).to_have_count(2)
+        expect(expired.get_by_role("checkbox")).to_be_disabled()
+        shot(page, "13-certificaten-voorbeeld")
+        page.get_by_role("button", name="2 certificaten verwijderen").click()
+        expect(page.get_by_text("Verwijderd: 2. Niet verwijderd: 1.")).to_be_visible(timeout=60000)
+        expect(expired.get_by_text("Uitgevoerd")).to_be_visible()
+        expect(loose.get_by_text("is verwijderd uit NPM")).to_be_visible()
+        expect(spare.get_by_text("kan niet")).to_be_visible()
+        shot(page, "14-certificaten-verwijderd")
+        expect(filt.get_by_role("button", name=f"Niet in gebruik {unused - 3}")).to_be_visible(timeout=20000)
+        page.get_by_role("button", name="Opnieuw bekijken").click()
+        if unused == 3:
+            expect(
+                page.get_by_text("Elk certificaat is in gebruik door een host of een stream.")
+            ).to_be_visible()
+        filt.get_by_role("button", name=f"Alle {total - 2}").click()
+        expect(page.locator("tbody tr")).to_have_count(total - 2)
+        expect(page.locator("tbody tr", has_text=f"{PREFIX} reserve")).to_contain_text(f"reserve{SUFFIX}")
+        page.locator(".manage-tabs").get_by_text("Journaal").click()
+        expect(page.get_by_text(f"Certificaat {PREFIX} vervallen is verwijderd uit NPM.")).to_be_visible(
+            timeout=20000
+        )
+
         step("Onderhoudspagina in de browser: aanzetten, badge, beëindigen")
         page.locator(".manage-tabs").get_by_text("Proxy hosts").click()
         row = page.locator("tr", has_text=f"app{SUFFIX}")
@@ -602,11 +781,11 @@ def ui_check(ui: str, fake: FakeOIDCProvider, path: str, app_id: int, shots: Pat
         dialog.get_by_label("Tekst").fill("Er komt een nieuwe versie.")
         dialog.get_by_role("button", name="Voorbeeld", exact=True).click()
         expect(dialog.get_by_text("503 met Retry-After 3600")).to_be_visible(timeout=20000)
-        shot(page, "12-onderhoud-voorbeeld")
+        shot(page, "15-onderhoud-voorbeeld")
         dialog.get_by_role("button", name="Toepassen").click()
         expect(dialog.get_by_text("is bijgewerkt")).to_be_visible(timeout=60000)
         expect(dialog.get_by_text("onderhoudspagina (Retry-After 3600)")).to_be_visible()
-        shot(page, "13-onderhoud-aan")
+        shot(page, "16-onderhoud-aan")
         dialog.get_by_role("button", name="Sluiten", exact=True).locator("visible=true").last.click()
         expect(row.get_by_text("onderhoud", exact=True)).to_be_visible(timeout=20000)
         row.get_by_role("button", name="Onderhoud…").click()

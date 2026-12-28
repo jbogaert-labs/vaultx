@@ -35,6 +35,7 @@
     "weak": "Weak passwords",
     "reused": "Reused passwords",
     "exposed": "Exposed passwords",
+    "old": "Old passwords",
     "unsecured": "Unsecured websites",
     "twofa": "Two-step available",
     "archive": "Archive",
@@ -58,6 +59,13 @@
     "changePassword": "Change the password on the site",
     "changePasswordOf": "Change the password of {name} on the site",
     "reusedHint": "The same password on more than one item: if one leaks, they are all exposed.",
+    "oldHint": "The same password for years, oldest first. Vault-X goes by when the password last changed in the vault, or else when the item was added: after an import that is the day of the import. A long, unique password does not have to change by the calendar; this list helps you find forgotten accounts and passwords from before a breach.",
+    "oldYears": "Not changed for at least",
+    "oldYearsOption": {
+      "one": "{count} year",
+      "other": "{count} years"
+    },
+    "oldSince": " · unchanged since {date}",
     "exposedHint": "Looked up at Have I Been Pwned. Only the first 5 characters of the SHA-1 hash go to Vault-X and HIBP; your password and the full hash never leave this browser. This happens automatically once a day while your vault is open; Vault-X only remembers which items were exposed and reports a new leak via ntfy.",
     "lastChecked": "Last checked: {date}.",
     "busyProgress": "Working… {pwnedBusy}",

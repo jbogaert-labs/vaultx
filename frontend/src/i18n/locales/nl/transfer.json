@@ -78,7 +78,7 @@
     "introExport": "Een export van Vault-X of Bitwarden:",
     "introJson": "(met of zonder wachtwoord) of",
     "introZip": "met bijlagen. Of een",
-    "introCsv": "met wachtwoorden uit Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass of Proton Pass: alles gebeurt in je browser. De items komen erbij in je persoonlijke kluis; bestaande items blijven staan.",
+    "introCsv": "met wachtwoorden uit Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass of RoboForm, of uit een ander programma als de eerste regel de kolommen benoemt: alles gebeurt in je browser. De items komen erbij in je persoonlijke kluis; bestaande items blijven staan.",
     "file": "Bestand (.json, .zip of .csv)",
     "password": "Wachtwoord van de export",
     "opening": "Openen…",
@@ -89,7 +89,10 @@
     "added": "Er komen {items} bij.",
     "ownFolder": "Wat geen map heeft, in de map \"{folder}\" zetten",
     "importing": "Importeren:",
-    "submit": "Importeren"
+    "submit": "Importeren",
+    "columnsUsed": "Gebruikte kolommen: {columns}.",
+    "columnsUnused": "Niet geïmporteerd: {columns}.",
+    "columnIs": "{column} ({field})"
   },
   "readme": {
     "fileName": "LEESMIJ.txt",
@@ -133,7 +136,11 @@
       "keepass": "KeePass",
       "onepassword": "1Password",
       "lastpass": "LastPass",
-      "protonpass": "Proton Pass"
+      "protonpass": "Proton Pass",
+      "dashlane": "Dashlane",
+      "nordpass": "NordPass",
+      "roboform": "RoboForm",
+      "generic": "een ander programma (kolommen herkend aan hun naam)"
     },
     "folders": {
       "chromium": "Uit Edge of Chrome",
@@ -144,11 +151,25 @@
       "keepass": "Uit KeePass",
       "onepassword": "Uit 1Password",
       "lastpass": "Uit LastPass",
-      "protonpass": "Uit Proton Pass"
+      "protonpass": "Uit Proton Pass",
+      "dashlane": "Uit Dashlane",
+      "nordpass": "Uit NordPass",
+      "roboform": "Uit RoboForm",
+      "generic": "Geïmporteerd"
+    },
+    "fields": {
+      "name": "naam",
+      "url": "adres",
+      "username": "gebruikersnaam",
+      "password": "wachtwoord",
+      "totp": "verificatiecode",
+      "notes": "notities",
+      "folder": "map",
+      "favorite": "favoriet"
     },
     "tooLarge": "Deze CSV is groter dan 50 MB.",
     "empty": "Deze CSV is leeg.",
-    "unknownColumns": "Vault-X kent de kolommen van deze CSV niet ({columns}). Exporteer uit Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass of Proton Pass."
+    "unknownColumns": "Vault-X herkent de kolommen van deze CSV niet ({columns}). De eerste regel moet de kolommen benoemen: een kolom met het wachtwoord samen met een naam, adres of gebruikersnaam (bijvoorbeeld name, url, username, password). Of exporteer uit Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC, KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass of RoboForm."
   },
   "kit": {
     "fileName": "vaultx-noodkit-{date}.json",

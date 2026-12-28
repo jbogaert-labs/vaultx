@@ -9,7 +9,7 @@ On **NPM > (connection) > Manage NPM** you manage everything in Nginx Proxy Mana
 | 404 hosts | domains that return a 404, with TLS and Advanced |
 | Streams | TCP/UDP forwarding from a port to a host |
 | Access lists | users (basic auth) and addresses, Satisfy Any, pass auth |
-| Certificates | request Let's Encrypt (HTTP or DNS challenge), upload your own certificate, renew, upload a new file, delete |
+| Certificates | request Let's Encrypt (HTTP or DNS challenge), upload your own certificate, renew, upload a new file, delete; the ones nobody uses in one go (see below) |
 | Security | per proxy host the NPM security settings that are off, and turning them on in one go (see below) |
 | Journal | every change with outcome, check, what changed and the full config before; you can recreate a deleted object |
 
@@ -69,6 +69,24 @@ The **Security** tab shows the active proxy hosts where one or more of these NPM
 
   It then no longer appears in the list, only in the line *On purpose* below it. Disabled hosts do
   not count.
+
+## Certificates nobody uses
+
+On the **Certificates** tab, **Not used** shows the certificates that no proxy host, redirect,
+404 host or stream uses. A host that is turned off counts as a user, so its certificate is not in
+the list. `?tab=certificate&filter=unused` opens the list directly.
+
+- The order is the order in which you clean up: expired the longest first, then what expires
+  first, and a certificate without a date last.
+- **Expired certificates are ticked in advance**, the others are not: a valid certificate without a
+  host may have been requested a minute ago, or be a wildcard you keep for the next app.
+- **Preview for N certificate(s)** asks NPM about every ticked certificate, and **Remove N
+  certificate(s)** then removes them one by one. Every certificate goes through the same check as a
+  single *Delete*: Vault-X reads NPM again, and a certificate that got a host between the list and
+  the removal stays, with the reason next to it (NPM itself would delete it and leave the host
+  pointing to a file that no longer exists). Every removal is in the journal.
+- A removed certificate does not come back from the journal, because Vault-X never keeps the
+  private key: request it again at Let's Encrypt, or upload the file again.
 
 ## Maintenance page
 

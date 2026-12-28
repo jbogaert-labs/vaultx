@@ -55,8 +55,10 @@ te drukken. Zo verlies je niet alles als de server er ooit niet meer is.
 
 *Mijn kluis* > *Items* > **Importeren…** leest een export van Vault-X of Bitwarden (`.json`, of `.zip`
 met bijlagen) en een CSV-bestand met wachtwoorden uit Edge, Chrome, Firefox, Safari, Bitwarden,
-KeePassXC, KeePass, 1Password, LastPass of Proton Pass. Alles gebeurt in je browser; wat al in je
-kluis staat, blijft. Verwijder het CSV-bestand daarna: elk wachtwoord staat er leesbaar in.
+KeePassXC, KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass of RoboForm. Een CSV uit een
+ander programma werkt ook als de eerste regel de kolommen benoemt; het venster zegt dan welke kolom
+waarvoor dient. Alles gebeurt in je browser; wat al in je kluis staat, blijft. Verwijder het
+CSV-bestand daarna: elk wachtwoord staat er leesbaar in.
 
 ## De weg vinden
 

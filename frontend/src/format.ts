@@ -2,14 +2,17 @@ import { described, labels, locale, t } from "./i18n";
 
 // Datums en vaste labels in de taal van de gebruiker (webcheck 13/12): Nederlands zoals in België
 // (13 dec. 2026), Engels zoals de browser het voor die taal doet.
-const formatters = new Map<string, { dtf: Intl.DateTimeFormat; rtf: Intl.RelativeTimeFormat }>();
+type Formatters = { dtf: Intl.DateTimeFormat; day: Intl.DateTimeFormat; rtf: Intl.RelativeTimeFormat };
+const formatters = new Map<string, Formatters>();
 
-function formatter(): { dtf: Intl.DateTimeFormat; rtf: Intl.RelativeTimeFormat } {
+function formatter(): Formatters {
   const code = locale();
   let f = formatters.get(code);
   if (!f) {
+    const tag = code === "nl" ? "nl-BE" : code;
     f = {
-      dtf: new Intl.DateTimeFormat(code === "nl" ? "nl-BE" : code, { dateStyle: "medium", timeStyle: "short" }),
+      dtf: new Intl.DateTimeFormat(tag, { dateStyle: "medium", timeStyle: "short" }),
+      day: new Intl.DateTimeFormat(tag, { dateStyle: "medium" }),
       rtf: new Intl.RelativeTimeFormat(code, { numeric: "auto" }),
     };
     formatters.set(code, f);
@@ -19,6 +22,11 @@ function formatter(): { dtf: Intl.DateTimeFormat; rtf: Intl.RelativeTimeFormat }
 
 export function formatDate(value: string | null | undefined): string {
   return value ? formatter().dtf.format(new Date(value)) : "—";
+}
+
+/** Enkel de dag (13 dec. 2026), waar het uur er niet toe doet. */
+export function formatDay(value: string | number | null | undefined): string {
+  return value ? formatter().day.format(new Date(value)) : "—";
 }
 
 export function relative(value: string | null | undefined): string {

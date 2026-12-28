@@ -135,6 +135,63 @@ export async function checkPwned(
   return out;
 }
 
+// --- Oude wachtwoorden (backlog 323) ------------------------------------------------------------
+
+/** Vanaf hoeveel jaar een wachtwoord in de lijst "Oude wachtwoorden" staat; de keuze blijft op dit toestel. */
+export const OLD_YEARS = [1, 2, 3, 5] as const;
+export type OldYears = (typeof OLD_YEARS)[number];
+export const DEFAULT_OLD_YEARS: OldYears = 3;
+const OLD_STORE = "vaultx.vault.oldYears";
+const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
+
+export function readOldYears(): OldYears {
+  try {
+    const n = Number(localStorage.getItem(OLD_STORE));
+    return (OLD_YEARS as readonly number[]).includes(n) ? (n as OldYears) : DEFAULT_OLD_YEARS;
+  } catch {
+    return DEFAULT_OLD_YEARS;
+  }
+}
+
+export function saveOldYears(years: OldYears): void {
+  try {
+    localStorage.setItem(OLD_STORE, String(years));
+  } catch {
+    /* privévenster: de keuze geldt tot de pagina sluit */
+  }
+}
+
+/**
+ * Sinds wanneer een login haar huidige wachtwoord heeft, in milliseconden; null als dat niet te
+ * zeggen is (geen wachtwoord, geen datum). De kluis weet wanneer het wachtwoord laatst wijzigde
+ * (passwordRevisionDate, of het einde van het vorige wachtwoord in de geschiedenis); wijzigde het
+ * nooit, dan telt de dag waarop het item in de kluis kwam. Na een import is dat de dag van de import,
+ * tenzij het bestand zelf de datum meegaf (Bitwarden, Firefox).
+ */
+export function passwordSince(item: ItemView): number | null {
+  if (item.type !== 1 || !item.login?.password) return null;
+  const changed = [item.login.passwordRevisionDate, ...(item.passwordHistory ?? []).map((h) => h.lastUsedDate)]
+    .map((d) => (d ? Date.parse(d) : NaN))
+    .filter((ms) => Number.isFinite(ms));
+  if (changed.length) return Math.max(...changed);
+  const created = Date.parse(item.creationDate);
+  return Number.isFinite(created) ? created : null;
+}
+
+/**
+ * Logins waarvan het wachtwoord al minstens `years` jaar hetzelfde is: item-id -> sinds wanneer.
+ * Enkel een overzicht, in de browser; items in de prullenbak tellen niet.
+ */
+export function oldPasswords(items: ItemView[], years: number, now = Date.now()): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const i of items) {
+    if (i.deletedDate) continue;
+    const since = passwordSince(i);
+    if (since !== null && now - since >= years * YEAR_MS) out.set(i.id, since);
+  }
+  return out;
+}
+
 // --- Gelekte wachtwoorden onthouden (backlog 117) ---------------------------------------------
 
 /** Wat VaultX van de laatste volledige controle weet: enkel welke items, niet hoe vaak. */

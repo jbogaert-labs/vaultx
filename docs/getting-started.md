@@ -55,8 +55,10 @@ With it you do not lose everything if the server is ever gone.
 
 *My vault* > *Items* > **Import…** reads an export of Vault-X or Bitwarden (`.json`, or `.zip` with
 attachments) and a CSV file with passwords from Edge, Chrome, Firefox, Safari, Bitwarden, KeePassXC,
-KeePass, 1Password, LastPass or Proton Pass. Everything happens in your browser; what is already in
-your vault stays. Delete the CSV file afterwards: every password is readable in it.
+KeePass, 1Password, LastPass, Proton Pass, Dashlane, NordPass or RoboForm. A CSV from another program
+works too when its first line names the columns; the window then says which column it uses for
+what. Everything happens in your browser; what is already in your vault stays. Delete the CSV file
+afterwards: every password is readable in it.
 
 ## Finding your way
 

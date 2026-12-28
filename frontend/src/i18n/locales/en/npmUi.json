@@ -16,6 +16,26 @@
     "working": "Working…",
     "workingPleaseWait": "Working, please wait…"
   },
+  "npmCertificates": {
+    "all": "All {count}",
+    "intro": "No proxy host, redirect, 404 host or stream uses these certificates, not even one that is turned off. The expired ones are on top and ticked in advance. Vault-X first shows a preview per certificate and then removes them one by one, each with the same check as a normal removal: a certificate that got a host in the meantime stays. A removed certificate does not come back from the journal: request it again at Let's Encrypt, or upload the file again.",
+    "none": "Every certificate is used by a host or a stream.",
+    "previewFor": {
+      "one": "Preview for {count} certificate",
+      "other": "Preview for {count} certificates"
+    },
+    "ready": "ready to remove",
+    "remove": {
+      "one": "Remove {count} certificate",
+      "other": "Remove {count} certificates"
+    },
+    "show": "Which certificates to show",
+    "stays": "stays",
+    "summary": "Removed: {removed}. Not removed: {failed}.",
+    "tick": "{label}: remove",
+    "tickAll": "Tick all",
+    "unused": "Not used {count}"
+  },
   "npmConnectionDetail": {
     "authentikConfigSetByVaultx": "Authentik config set by Vault-X",
     "authentikSide": "Authentik side",
@@ -281,7 +301,8 @@
     "targetHostOrIp": "Target host or IP",
     "httpCode": "HTTP code",
     "pathPlaceholder": "/path",
-    "privateKeyPem": "Private key (PEM)"
+    "privateKeyPem": "Private key (PEM)",
+    "expired": "expired"
   },
   "npmProtection": {
     "access": "access:",

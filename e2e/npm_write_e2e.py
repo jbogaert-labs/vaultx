@@ -92,7 +92,9 @@ class OutpostAndApp(BaseHTTPRequestHandler):
             self._send(200, body, {"Content-Type": "application/json"})
 
 
-def self_signed(domain: str) -> tuple[bytes, bytes]:
+def self_signed(
+    domain: str, valid_for: datetime.timedelta = datetime.timedelta(days=30)
+) -> tuple[bytes, bytes]:
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -108,7 +110,7 @@ def self_signed(domain: str) -> tuple[bytes, bytes]:
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
         .not_valid_before(now - datetime.timedelta(minutes=5))
-        .not_valid_after(now + datetime.timedelta(days=30))
+        .not_valid_after(now + valid_for)
         .add_extension(x509.SubjectAlternativeName([x509.DNSName(domain)]), False)
         .sign(key, hashes.SHA256())
     )
