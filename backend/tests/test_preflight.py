@@ -210,9 +210,13 @@ def test_new_migration_and_dependency(tmp_path):
 def test_changed_requirement_line(tmp_path):
     target = _checkout(tmp_path)
     req = target / "backend" / "requirements.txt"
-    req.write_text(req.read_text().replace("asyncssh[bcrypt]>=2.24,<3", "asyncssh[bcrypt]>=2.30,<3"))
+    # The line as it stands today, whatever version it asks for: a dependency update that raises it
+    # must not break this test.
+    old = next(line for line in req.read_text().splitlines() if line.startswith("asyncssh[bcrypt]"))
+    new = "asyncssh[bcrypt]>=99.0,<100"
+    req.write_text(req.read_text().replace(old, new))
     r = pf.compare(target)
-    assert r["requirements"]["changed"] == ["asyncssh[bcrypt]>=2.24,<3 -> asyncssh[bcrypt]>=2.30,<3"]
+    assert r["requirements"]["changed"] == [f"{old} -> {new}"]
 
 
 def test_not_a_checkout(tmp_path):
