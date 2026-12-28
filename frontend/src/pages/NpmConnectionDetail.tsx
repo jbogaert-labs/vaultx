@@ -11,7 +11,8 @@ import type {
   ProtectionAction,
   SyncResult,
 } from "../api/types";
-import { AuthLabel, ConnectionForm, type ConnectionValues, HostLink, Warnings } from "../components/catalog";
+import { AuthLabel, HostLink, Warnings } from "../components/catalog";
+import { ConnectionForm, type ConnectionValues } from "../components/catalogForms";
 import { NetworkChangeCard } from "../components/networkChange";
 import { AccessDialog } from "../components/npmAccess";
 import { BulkProtectionDialog } from "../components/npmBulkProtection";

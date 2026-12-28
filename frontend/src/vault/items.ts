@@ -16,6 +16,7 @@ import {
   sha256B64,
   type UserKey,
 } from "./crypto";
+import { forgetOrgKeys, orgKey, setOrgKeys } from "./orgKeys";
 
 export type CipherType = 1 | 2 | 3 | 4 | 5;
 /** De soorten items ("Login", "Notitie", ...): vertaald bij het lezen (vault.types in het hoofdbestand,
@@ -240,23 +241,14 @@ export interface ItemView {
 }
 
 // --- Gedeelde kluizen ------------------------------------------------------------------------
-// De organisatiesleutels van dit tabblad (geopend in loadWebVault, weg bij vergrendelen). Items
-// van een organisatie worden met die sleutel ont- en versleuteld in plaats van met de user key.
-const ORG_KEYS = new Map<string, UserKey>();
-
-export function setOrgKeys(keys: Map<string, UserKey>): void {
-  ORG_KEYS.clear();
-  for (const [id, k] of keys) ORG_KEYS.set(id, k);
-}
-
-export function forgetOrgKeys(): void {
-  ORG_KEYS.clear();
-}
+// De organisatiesleutels van dit tabblad staan in orgKeys.ts (geopend in loadWebVault, weg bij vergrendelen).
+// Items van een organisatie worden met die sleutel ont- en versleuteld in plaats van met de user key.
+export { forgetOrgKeys, setOrgKeys };
 
 /** De sleutel voor een item: die van zijn organisatie, of de user key. */
 export function baseKey(organizationId: string | null | undefined, userKey: UserKey): UserKey {
   if (!organizationId) return userKey;
-  const k = ORG_KEYS.get(organizationId);
+  const k = orgKey(organizationId);
   if (!k) throw new Error(t("vault.item.orgKeyClosed"));
   return k;
 }

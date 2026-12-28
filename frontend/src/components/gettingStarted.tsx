@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import type { VaultStatus } from "../api/types";
-import { EMERGENCY_KEY } from "../vault/emergency";
+import { EMERGENCY_KEY } from "../vault/emergencyKey";
 import { isWebVaultDevice } from "../vault/webSession";
 import { t, useT } from "../i18n";
 

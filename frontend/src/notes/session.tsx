@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { api, setKeyGeneration } from "../api/client";
 import { t } from "../i18n";
 import type { VaultStatus } from "../api/types";
-import { deriveLogin, openUserKey, openUserKeyWithPrf, type UserKey } from "../vault/crypto";
+import type { UserKey } from "../vault/crypto";
 import { lockMinutes } from "../vault/lockTimeout";
 import { useWebVault } from "../vault/webSession";
 
@@ -22,6 +22,9 @@ interface VaultKeyState {
 }
 
 const VaultKeyContext = createContext<VaultKeyState | null>(null);
+
+// The key derivation loads when someone unlocks, not with every page (see vault/webSession.tsx).
+const vaultCrypto = () => import("../vault/crypto");
 
 export function VaultKeyProvider({ children }: { children: ReactNode }) {
   const [own, setKey] = useState<UserKey | null>(null);
@@ -69,6 +72,7 @@ export function VaultKeyProvider({ children }: { children: ReactNode }) {
 
   const unlock = useCallback(async (status: VaultStatus, masterPassword: string) => {
     if (!status.kdf_salt || status.kdf === null || !status.kdf_iterations) throw new Error(t("vault.session.notEnrolled"));
+    const { deriveLogin, openUserKey } = await vaultCrypto();
     const { masterKey, loginHash } = await deriveLogin(
       {
         salt: status.kdf_salt,
@@ -97,7 +101,10 @@ export function VaultKeyProvider({ children }: { children: ReactNode }) {
 
   const unlockWithPasskey = useCallback(async () => {
     // Pas laden als iemand het gebruikt: houdt de eerste download klein.
-    const { askUnlockPasskey, PASSKEY_UNLOCK_BASE } = await import("../vault/passkeyUnlock");
+    const [{ askUnlockPasskey, PASSKEY_UNLOCK_BASE }, { openUserKeyWithPrf }] = await Promise.all([
+      import("../vault/passkeyUnlock"),
+      vaultCrypto(),
+    ]);
     const { assertion, prf } = await askUnlockPasskey();
     try {
       const res = await api.post<{ wrapped_user_key: string; key_generation?: number }>(

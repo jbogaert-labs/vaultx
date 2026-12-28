@@ -17,10 +17,11 @@ import { openOrgKey, openPrivateKey, takeoverPayload, type UserKey } from "./cry
 import { OwnPhrase, Phrase, phraseKey, usePhrases, WhereOwnPhrase } from "./fingerprint";
 import { decryptCipher, type ItemView, type RawCipher } from "./items";
 import { secondStepProof, SecondStepInput, useVaultStatus } from "./stepUp";
+import { EMERGENCY_KEY } from "./emergencyKey";
 import { useWebVault } from "./webSession";
 import { t, t as tx, useT } from "../i18n";
 
-export const EMERGENCY_KEY = ["webvault", "emergency"];
+export { EMERGENCY_KEY };
 const BASE = "/api/v1/me/vault/emergency";
 export const WAIT_CHOICES = [1, 2, 3, 7, 14, 30];
 

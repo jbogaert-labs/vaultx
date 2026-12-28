@@ -748,7 +748,7 @@ function Workspace({ userKey }: { userKey: UserKey }) {
     void run(async () => {
       const attachments = [];
       for (const f of files.files ?? []) attachments.push({ name: f.name, data: await files.bytes(f.id) });
-      download(exportZip(all, attachments));
+      download(await exportZip(all, attachments));
       // Auditlog: enkel hoeveel notities en bijlagen, nooit titels of inhoud.
       void reportNotes({ event: "export", notes: all.filter((n) => !n.deleted_at).length, attachments: attachments.length });
     });
