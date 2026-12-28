@@ -386,6 +386,11 @@ the nightly `pg_dump` in `/var/backups/vaultx` is from before the update.
 
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
+| #583 | **Getting started guide on the documentation site**. A page in English and Dutch for whoever gets an account: signing in, activating the vault, the browser extension or a Bitwarden app, two-step verification, emergency access, bringing your passwords along and finding your way. The checklist on *My vault* links the page in your language | - | nothing |
+| #582 | **Faster first page**. The browser downloads 132 KiB instead of 142 before the first page shows: the encryption code of the vault, the forms of the catalog and the zip code of the notes export load when a page needs them | - | nothing |
+| #581 | **My apps: search and favorites** (plugin `apps-favorieten`, on by default). From seven apps on, a search box filters *My apps* on name and address. A star keeps an app first on *My apps* and in *Go to*; favorites follow your account to every browser, and Vault-X only keeps which apps you marked | 0092 | nothing |
+| #580 | **Go to** (plugin `ga-naar`, on by default). `Ctrl+G` (`Cmd+G` on a Mac) or *Go to…* at the top of the menu opens a picker for every page you may see and for your apps: type a few letters, Enter opens the page, or the app in a new tab. What you opened last on this device comes first | - | nothing |
+| #579 | **The menu in groups**. *Personal*, *Apps & access*, *People* and *Administration* instead of one long list. A click on the name of a group folds it, your browser remembers that, and the page you are on always stays in view | - | nothing. With your own CSS theme: the names of the groups are `.nav-group`, the button *Go to…* is `.nav-goto` |
 | #578 | **Account recovery also revokes keys and devices**. `app.cli reset-account` now also revokes the account's API keys and unlinks its devices (vault unlock), next to ending its sessions and second steps | - | nothing |
 | #577 | **Tighter checks for organization and SSO management**. Approving access into a group that grants instance-administrator rights is limited to instance administrators, and the SSO overview is limited to administrators | - | nothing |
 | #576 | **Firmer sign-in and recovery limits**. The temporary lock holds in every flow, attempts at the same moment share one limit, every refused attempt counts the same for its address, and an IPv6 /64 counts as one address | - | nothing |
@@ -821,7 +826,7 @@ Merged in this order; migrations 0019 → 0039.
 | PR | What | Migration | On update |
 |----|-----|----------|---------------|
 | #124 | Docs reviewed: index [docs/README.md](docs/README.md), README without the phase list, outdated "not yet" removed, and a test that checks every relative link and heading in the docs | | |
-| #123 | *Getting started*: checklist at the top of My vault (link an app, two-step verification, emergency access) and [docs/aan-de-slag.md](docs/aan-de-slag.md) | | |
+| #123 | *Getting started*: checklist at the top of My vault (link an app, two-step verification, emergency access) and [docs/getting-started.md](docs/getting-started.md) | | |
 | #122 | Bulk actions in the web vault: several items together to a folder, the trash or a shared vault, and restore or permanently delete together ([docs/bitwarden.md](docs/bitwarden.md#web-vault-in-vault-x)) | | |
 | #121 | Security notices at the top of *My vault*: new device, failed sign-ins and emergency access, until you click *Seen* ([docs/bitwarden.md](docs/bitwarden.md#security-notices)) | 0039 | |
 | #120 | Contract for ClusterForge: JSON schemas of `doctor --json`, `verify-backup --json`, `/api/v1/health/details` and `/health/ready` in `docs/contract/`, with a test ([docs/bewaking.md](docs/bewaking.md#contract-json-schemas)) | | |

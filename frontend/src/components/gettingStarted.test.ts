@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VaultStatus } from "../api/types";
-import { gettingStartedSteps } from "./gettingStarted";
+import { gettingStartedSteps, guideUrl } from "./gettingStarted";
 
 const base = {
   enrolled: true,
@@ -30,5 +30,11 @@ describe("Aan de slag", () => {
   it("is klaar met een app, 2FA en een vertrouwd persoon", () => {
     const s = { ...base, two_factor_enabled: true, devices: [device("Edge")] };
     expect(gettingStartedSteps(s, 1).every((x) => x.done)).toBe(true);
+  });
+
+  it("links the guide in the language of the interface, English for every other language", () => {
+    expect(guideUrl("nl")).toMatch(/\/docs\/getting-started\.nl\.md$/);
+    expect(guideUrl("en")).toMatch(/\/docs\/getting-started\.md$/);
+    expect(guideUrl("fr")).toBe(guideUrl("en"));
   });
 });

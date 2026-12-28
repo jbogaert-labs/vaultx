@@ -61,7 +61,8 @@
     "theme": "Appearance",
     "themeSystem": "Follow the system",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeDark": "Dark",
+    "goTo": "Go to…"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -86,7 +87,13 @@
     "integrations": "Integrations",
     "plugins": "Plugins",
     "about": "About & updates",
-    "houseStyle": "House style"
+    "houseStyle": "House style",
+    "groups": {
+      "personal": "Personal",
+      "apps": "Apps & access",
+      "people": "People",
+      "admin": "Administration"
+    }
   },
   "about": {
     "title": "About & updates",

@@ -24,7 +24,7 @@ const note = (title: string, folder = "", body = "", extra: Partial<Note> = {}):
 
 describe("exportZip: een map die Obsidian rechtstreeks opent", () => {
   it("notities, mappen, bijlagen en .obsidian/app.json", async () => {
-    const blob = exportZip(
+    const blob = await exportZip(
       [
         note("Proxmox", "Infra", "---\ntags: [infra]\n---\nZie [[NAS]] #homelab"),
         note("Proxmox", "Infra", "tweede met dezelfde titel"),
@@ -54,7 +54,7 @@ describe("de instellingen van de dagnotitie (backlog 229)", () => {
   const daily = '{"folder":"Journal","format":"YYYY-MM-DD","template":"","autorun":false}';
 
   it("gaan mee in de export, als het bestand van Obsidian", async () => {
-    const blob = exportZip([note("A")], [{ name: ".obsidian/daily-notes.json", data: new TextEncoder().encode(daily) }]);
+    const blob = await exportZip([note("A")], [{ name: ".obsidian/daily-notes.json", data: new TextEncoder().encode(daily) }]);
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([".obsidian/app.json", ".obsidian/daily-notes.json", "A.md"]);
     expect(strFromU8(files[".obsidian/daily-notes.json"])).toBe(daily);
@@ -86,7 +86,7 @@ describe("de types van de eigenschappen (backlog 250)", () => {
   const types = '{"types":{"prijs":"number"}}';
 
   it("gaan mee in de export en komen mee bij het importeren van een kluis", async () => {
-    const blob = exportZip([note("A")], [{ name: ".obsidian/types.json", data: new TextEncoder().encode(types) }]);
+    const blob = await exportZip([note("A")], [{ name: ".obsidian/types.json", data: new TextEncoder().encode(types) }]);
     const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
     expect(Object.keys(files).sort()).toEqual([".obsidian/app.json", ".obsidian/types.json", "A.md"]);
     const f = new File([types], "types.json");

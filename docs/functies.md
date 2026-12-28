@@ -9,7 +9,14 @@ Sends and emergency access), encrypted notes, configs and links, and management 
 for your homelab from one place.
 
 All guides: [README.md](README.md). New? Start with
-[aan-de-slag.md](aan-de-slag.md).
+[getting-started.md](getting-started.md).
+
+**Finding your way**
+
+- The menu in groups (*Personal*, *Apps & access*, *People*, *Administration*) instead of one long list: a click on the name of a group folds it, the browser remembers that, and the page you are on always stays in view
+- *Go to* (plugin `ga-naar`): `Ctrl+G` (`Cmd+G` on a Mac) or *Go to…* at the top of the menu opens a picker for every page you may see and for your apps; type a few letters and press Enter. What you opened last on this device comes first
+- *My apps* with a search box (name or address) and favorites (plugin `apps-favorieten`): a star keeps an app first on My apps and in Go to, in every browser ([toegang.md](toegang.md#my-apps-for-every-user))
+- A getting started guide for whoever gets an account, in English and Dutch, on the documentation site and linked from the checklist on *My vault* ([getting-started.md](getting-started.md))
 
 **Plugins**
 

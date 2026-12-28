@@ -5,6 +5,7 @@ from app.api.v1 import (
     about,
     access_overview,
     access_requests,
+    app_favorites,
     app_login,
     audit,
     authentik,
@@ -137,6 +138,7 @@ api_router.include_router(ldap.router, dependencies=[Depends(_plugins.require("l
 api_router.include_router(config_exports.router, dependencies=[Depends(_plugins.require("config-backup"))])
 api_router.include_router(access_overview.router, dependencies=[Depends(_plugins.require("authentik"))])
 api_router.include_router(access_overview.my_router, dependencies=[Depends(_plugins.require("authentik"))])
+api_router.include_router(app_favorites.router, dependencies=[Depends(_plugins.require("apps-favorieten"))])
 api_router.include_router(access_requests.router, dependencies=[Depends(_plugins.require("authentik"))])
 api_router.include_router(authentik_events.router, dependencies=[Depends(_plugins.require("authentik"))])
 api_router.include_router(authentik_mfa.router, dependencies=[Depends(_plugins.require("authentik"))])

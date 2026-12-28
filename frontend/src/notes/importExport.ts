@@ -1,7 +1,6 @@
 // Importeren uit en exporteren naar een gewone map met Markdown-bestanden (zoals een
 // Obsidian-kluis). Alles gebeurt in de browser; de server krijgt enkel versleutelde notities.
 
-import { zipSync, strToU8 } from "fflate";
 import { parseCanvas, serializeCanvas } from "./canvas";
 import { SETTINGS_FILE } from "./daily";
 import { TYPES_FILE } from "./propertyTypes";
@@ -92,8 +91,10 @@ export const OBSIDIAN_APP_SETTINGS = {
  * Zip die de echte Obsidian-app rechtstreeks als kluis opent: één .md-bestand per notitie (met
  * frontmatter, tags en [[links]] zoals ze zijn), in de mappenstructuur van de notities, de bijlagen
  * en `.obsidian/app.json` (plus `.obsidian/daily-notes.json` en `.obsidian/types.json` als VaultX die heeft).
+ * The zip library loads here, when someone exports: it is not part of opening Notes.
  */
-export function exportZip(notes: Note[], attachments: { name: string; data: Uint8Array }[] = []): Blob {
+export async function exportZip(notes: Note[], attachments: { name: string; data: Uint8Array }[] = []): Promise<Blob> {
+  const { zipSync, strToU8 } = await import("fflate");
   const files: Record<string, Uint8Array> = {};
   files[".obsidian/app.json"] = strToU8(JSON.stringify(OBSIDIAN_APP_SETTINGS, null, 2));
   for (const a of attachments) {

@@ -1,0 +1,14 @@
+{
+  "title": "Ga naar",
+  "inputLabel": "Zoek een pagina of een app",
+  "placeholder": "Typ de naam van een pagina of een app…",
+  "listLabel": "Pagina's en apps",
+  "page": "Pagina",
+  "app": "App",
+  "appAt": "App · {domain}",
+  "recent": "recent geopend",
+  "favorite": "favoriet",
+  "none": "Niets gevonden voor “{query}”.",
+  "footer": "Sneltoets: Ctrl+G op elke pagina. Enter opent een pagina hier en een app in een nieuw tabblad.",
+  "vaultSettings": "Mijn kluis: apps, apparaten en beveiliging"
+}

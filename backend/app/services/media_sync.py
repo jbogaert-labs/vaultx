@@ -122,6 +122,7 @@ NOT_INCLUDED: frozenset[str] = frozenset(
         # Instellingen en koppelingen: daar dient de config-back-up voor.
         "applications",
         "access_requests",
+        "app_favorites",
         "app_logins",
         "authentik_protections",
         "house_style",

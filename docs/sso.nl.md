@@ -32,7 +32,8 @@ Authentik* (het adres en het token van een serviceaccount). Daarmee:
   kluisitem dat de browserextensie invult, voor apps zonder SSO) en de **noodlogin** (een lokaal
   account van de app, met het wachtwoord in je kluis).
 - **Mijn apps**: elke gebruiker ziet de apps waar Authentik hem binnenlaat, en de apps met een eigen
-  login.
+  login, met een zoekvak en een ster om favorieten vooraan te houden. **Ga naar** (`Ctrl+G`) opent
+  een app vanaf elke pagina.
 - **Automatisch inloggen per app** (catalogus): Vault-X maakt de OIDC-provider en de applicatie in
   Authentik en toont de instellingen om in de app te plakken.
 - **Beschermen met Authentik** (Nginx Proxy Manager): forward auth op een proxy host, met een

@@ -8,9 +8,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiError, reach, statusMessage } from "../api/client";
 import type { VaultStatus } from "../api/types";
-import { deriveLogin, openUserKey, openUserKeyWithPrf, wrapUserKeyFor, type UnlockParams, type UserKey } from "./crypto";
+import type { UnlockParams, UserKey } from "./crypto";
 import { t } from "../i18n";
-import { forgetOrgKeys } from "./items";
+import { forgetOrgKeys } from "./orgKeys";
 import { lockLabel, lockMinutes } from "./lockTimeout";
 
 export class VaultApiError extends Error {
@@ -79,6 +79,10 @@ interface WebVaultState {
 }
 
 const WebVaultContext = createContext<WebVaultState | null>(null);
+
+// The key derivation loads when a vault is unlocked, not with every page: it is not in the first download.
+// The pages with an unlock form have it already (they use the same module for their items).
+const vaultCrypto = () => import("./crypto");
 
 const DEVICE_ID_KEY = "vaultx.webVault.deviceId";
 const REMEMBER_KEY = "vaultx.webVault.twoFactor.";
@@ -219,6 +223,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
   const unlock = useCallback(async (status: VaultStatus, masterPassword: string, twoFactor?: TwoFactorAnswer) => {
     const { email, ...params } = paramsOf(status);
     const locksBefore = locks.current;
+    const { deriveLogin, openUserKey } = await vaultCrypto();
     const { masterKey, loginHash } = await deriveLogin(params, masterPassword);
     try {
       const device = browserDevice();
@@ -281,7 +286,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
   const unlockWithPasskey = useCallback(async (status: VaultStatus) => {
     const { email, ...params } = paramsOf(status);
     // Pas laden als iemand het gebruikt: houdt de eerste download klein.
-    const { askUnlockPasskey } = await import("./passkeyUnlock");
+    const [{ askUnlockPasskey }, { openUserKeyWithPrf }] = await Promise.all([import("./passkeyUnlock"), vaultCrypto()]);
     const locksBefore = locks.current;
     const { assertion, prf } = await askUnlockPasskey();
     try {
@@ -319,6 +324,7 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
   const verifyMasterPassword = useCallback(async (masterPassword: string) => {
     const s = sessionRef.current;
     if (!s) return false;
+    const { deriveLogin, openUserKey } = await vaultCrypto();
     const { masterKey } = await deriveLogin(s.params, masterPassword);
     try {
       await openUserKey(masterKey, s.encUserKey);
@@ -333,12 +339,14 @@ export function WebVaultProvider({ children }: { children: ReactNode }) {
   const wrapUserKey = useCallback(async (masterPassword: string, publicKeyB64: string) => {
     const s = sessionRef.current;
     if (!s) throw new Error(t("vault.session.locked"));
+    const { wrapUserKeyFor } = await vaultCrypto();
     return wrapUserKeyFor(s.params, masterPassword, s.encUserKey, publicKeyB64);
   }, []);
 
   const loginHash = useCallback(async (masterPassword: string) => {
     const s = sessionRef.current;
     if (!s) throw new Error(t("vault.session.locked"));
+    const { deriveLogin } = await vaultCrypto();
     return (await deriveLogin(s.params, masterPassword)).loginHash;
   }, []);
 

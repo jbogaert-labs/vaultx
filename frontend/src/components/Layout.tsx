@@ -1,46 +1,24 @@
-import { Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, logout } from "../api/client";
-import { PAGE_PLUGIN, pluginOn, useMe, usePluginOn, usePlugins } from "../api/hooks";
+import { useMe, usePluginOn, usePlugins } from "../api/hooks";
 import { useAppManifest } from "../appManifest";
 import { setCrashReporting } from "../crashReporter";
 import { userLabel } from "../format";
-import { setLocale, takeLoginLocale, useT } from "../i18n";
+import { loadNamespaces, setLocale, takeLoginLocale, useT } from "../i18n";
 import { LocalePicker } from "./LocalePicker";
 import { BrandLogo, ThemePicker } from "./houseStyle";
 import { MfaNudge } from "./mfaNudge";
+import { closedGroups, isCurrent, toggleGroup, visibleNav } from "./navModel";
 import { VaultKeyProvider } from "../notes/session";
 import { WebVaultProvider } from "../vault/webSession";
 import { Loading } from "./ui";
+import type { GoToProps } from "./goTo";
 
-type NavItem = { to: string; label: string; end?: boolean; adminOnly?: boolean };
-
-const nav: NavItem[] = [
-  { to: "/", label: "nav.dashboard", end: true },
-  { to: "/mijn-apps", label: "nav.myApps" },
-  { to: "/vault", label: "nav.vault" },
-  { to: "/notes", label: "nav.notes" },
-  { to: "/configs", label: "nav.configs" },
-  { to: "/links", label: "nav.links" },
-  { to: "/browserextensies", label: "nav.browserExtensions" },
-  { to: "/users", label: "nav.users", adminOnly: true },
-  { to: "/kluizen", label: "nav.vaults", adminOnly: true },
-  { to: "/organizations", label: "nav.organizations" },
-  { to: "/teams", label: "nav.teams" },
-  { to: "/catalog", label: "nav.catalog" },
-  { to: "/sso", label: "nav.sso" },
-  { to: "/toegang", label: "nav.access" },
-  { to: "/npm", label: "nav.npm" },
-  { to: "/audit", label: "nav.audit" },
-  { to: "/config-exports", label: "nav.configBackup", adminOnly: true },
-  { to: "/verloop", label: "nav.expiry" },
-  { to: "/systeem", label: "nav.system", adminOnly: true },
-  { to: "/instellingen/integraties", label: "nav.integrations", adminOnly: true },
-  { to: "/instellingen/plugins", label: "nav.plugins", adminOnly: true },
-  { to: "/instellingen/huisstijl", label: "nav.houseStyle", adminOnly: true },
-  { to: "/over", label: "nav.about", adminOnly: true },
-];
+/** Ctrl+G, or Cmd+G on a Mac. */
+const isGoToKey = (e: KeyboardEvent) =>
+  (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "g";
 
 export function Layout() {
   const { data: me } = useMe();
@@ -68,6 +46,51 @@ export function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => setMenuOpen(false), [pathname]);
+  const groups = visibleNav(!!me?.is_admin, plugins?.enabled);
+  const [closed, setClosed] = useState(closedGroups);
+
+  // Go to (plugin ga-naar): the picker and its texts load the first time someone asks for it. When that
+  // fails (no connection), nothing opens; the page stays as it is.
+  const goToOn = usePluginOn("ga-naar") && !!me;
+  const [GoTo, setGoTo] = useState<ComponentType<GoToProps> | null>(null);
+  const [goToOpen, setGoToOpen] = useState(false);
+  const goToLoading = useRef(false);
+  const openGoTo = useCallback(() => {
+    setGoToOpen(true);
+    if (GoTo || goToLoading.current) return;
+    goToLoading.current = true;
+    Promise.all([import("./goTo"), loadNamespaces("goTo")])
+      .then(([m]) => setGoTo(() => m.GoToDialog))
+      .catch(() => setGoToOpen(false))
+      .finally(() => {
+        goToLoading.current = false;
+      });
+  }, [GoTo]);
+  // A long menu scrolls by itself: keep the page you are on in view (after Go to, a link in a page, a reload,
+  // and once the menu has its final size).
+  const navRef = useRef<HTMLElement>(null);
+  const shown = groups.reduce((n, g) => n + g.items.length, 0);
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector("a.active");
+    if (!nav || !link) return;
+    // Only the menu itself scrolls, never the page (scrollIntoView would move both).
+    const box = nav.getBoundingClientRect();
+    const at = link.getBoundingClientRect();
+    if (at.top < box.top) nav.scrollTop -= box.top - at.top;
+    else if (at.bottom > box.bottom) nav.scrollTop += at.bottom - box.bottom;
+  }, [pathname, shown, goToOn]);
+  useEffect(() => {
+    if (!goToOn) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!isGoToKey(e)) return;
+      // Not the browser's "find next"; and not on top of a dialog that is open.
+      e.preventDefault();
+      if (!document.querySelector("dialog[open]")) openGoTo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goToOn, openGoTo]);
   return (
     <div className="shell">
       <aside className={menuOpen ? "sidebar open" : "sidebar"} aria-label={t("shell.mainMenu")}>
@@ -85,14 +108,38 @@ export function Layout() {
             {t("shell.menu")}
           </button>
         </div>
-        <nav id="main-nav" aria-label={t("shell.pages")}>
-          {nav
-            .filter((n) => (!n.adminOnly || me?.is_admin) && pluginOn(plugins?.enabled, PAGE_PLUGIN[n.to]))
-            .map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.end}>
-                {t(n.label)}
-              </NavLink>
-            ))}
+        {goToOn && (
+          <button type="button" className="nav-goto" onClick={openGoTo} aria-haspopup="dialog">
+            <span>{t("shell.goTo")}</span>
+            <kbd aria-hidden>Ctrl G</kbd>
+          </button>
+        )}
+        <nav id="main-nav" ref={navRef} aria-label={t("shell.pages")}>
+          {groups.map((g) => {
+            const folded = !!g.label && closed.includes(g.key);
+            return (
+              <Fragment key={g.key}>
+                {g.label && (
+                  <button
+                    type="button"
+                    className="nav-group"
+                    aria-expanded={!folded}
+                    onClick={() => setClosed((c) => toggleGroup(c, g.key))}
+                  >
+                    {t(g.label)}
+                  </button>
+                )}
+                {/* A folded group still shows the page you are on. */}
+                {g.items
+                  .filter((n) => !folded || isCurrent(pathname, n))
+                  .map((n) => (
+                    <NavLink key={n.to} to={n.to} end={n.end}>
+                      {t(n.label)}
+                    </NavLink>
+                  ))}
+              </Fragment>
+            );
+          })}
         </nav>
         {me && (
           <div className="whoami">
@@ -108,6 +155,7 @@ export function Layout() {
           </div>
         )}
       </aside>
+      {GoTo && <GoTo open={goToOpen} groups={groups} onClose={() => setGoToOpen(false)} />}
       <main className="content">
         {me && <MfaNudge me={me} />}
         <WebVaultProvider>

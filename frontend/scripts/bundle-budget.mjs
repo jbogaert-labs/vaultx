@@ -14,11 +14,12 @@ const ROOT = new URL("../", import.meta.url).pathname;
 const DIST = join(ROOT, "dist");
 const MAP = join(ROOT, "node_modules/.cache/vaultx/chunks.json");
 
-// gzip, in KiB. De eerste download was 133 KiB bij backlog 172; een pagina telt enkel wat ze bovenop
-// de eerste download haalt.
+// gzip, in KiB. De eerste download was 133 KiB bij backlog 172 en 141.9 KiB toen backlog 281 de
+// cryptografie van de kluis, de formulieren van de catalogus en fflate apart liet laden (132 KiB);
+// een pagina telt enkel wat ze bovenop de eerste download haalt.
 // Een taalbestand (src/i18n/locales/<taal>.json) laadt apart, vóór de eerste render; elk telt apart.
 // De teksten van een pagina (src/i18n/locales/<taal>/<naam>.json) laden met die pagina; elk apart.
-export const BUDGET = { initial: 145, locale: 30, namespace: 20 };
+export const BUDGET = { initial: 138, locale: 30, namespace: 20 };
 export const PAGES = [
   ["src/pages/Notes.tsx", "Notities", 95],
   // Mijn kluis: 95.7 KiB tot backlog 267 de EFF-woordenlijst, de QR-code en zelden gebruikte vensters apart

@@ -14,7 +14,7 @@ import type {
   Page,
   SyncResult,
 } from "../api/types";
-import { ConnectionForm, type ConnectionValues } from "../components/catalog";
+import { ConnectionForm, type ConnectionValues } from "../components/catalogForms";
 import {
   Badge,
   Card,

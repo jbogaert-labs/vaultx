@@ -1,0 +1,14 @@
+{
+  "title": "Go to",
+  "inputLabel": "Search a page or an app",
+  "placeholder": "Type the name of a page or an app…",
+  "listLabel": "Pages and apps",
+  "page": "Page",
+  "app": "App",
+  "appAt": "App · {domain}",
+  "recent": "opened recently",
+  "favorite": "favorite",
+  "none": "Nothing found for “{query}”.",
+  "footer": "Shortcut: Ctrl+G on every page. Enter opens a page here and an app in a new tab.",
+  "vaultSettings": "My vault: apps, devices and security"
+}

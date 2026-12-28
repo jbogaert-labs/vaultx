@@ -61,7 +61,8 @@
     "theme": "Weergave",
     "themeSystem": "Volgens het systeem",
     "themeLight": "Licht",
-    "themeDark": "Donker"
+    "themeDark": "Donker",
+    "goTo": "Ga naar…"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -86,7 +87,13 @@
     "integrations": "Integraties",
     "plugins": "Plugins",
     "about": "Over & updates",
-    "houseStyle": "Huisstijl"
+    "houseStyle": "Huisstijl",
+    "groups": {
+      "personal": "Persoonlijk",
+      "apps": "Apps en toegang",
+      "people": "Mensen",
+      "admin": "Beheer"
+    }
   },
   "about": {
     "title": "Over & updates",

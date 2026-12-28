@@ -5,12 +5,17 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../api/client";
 import type { VaultStatus } from "../api/types";
-import { EMERGENCY_KEY } from "../vault/emergency";
+import { EMERGENCY_KEY } from "../vault/emergencyKey";
 import { isWebVaultDevice } from "../vault/webSession";
-import { t, useT } from "../i18n";
+import { t, useLocale, useT } from "../i18n";
 
 const HIDE_KEY = "vaultx.aan-de-slag.verborgen";
-const GUIDE_URL = "https://github.com/jbogaert-labs/vaultx/blob/main/docs/aan-de-slag.md";
+
+/** The guide for new users, in the language of the interface. The same two pages are on the documentation site. */
+export function guideUrl(code: string): string {
+  const page = code === "nl" ? "getting-started.nl.md" : "getting-started.md";
+  return `https://github.com/jbogaert-labs/vaultx/blob/main/docs/${page}`;
+}
 
 /** A phone-sized screen (the same width where the menu folds). */
 function narrow(): boolean {
@@ -67,6 +72,7 @@ export function gettingStartedSteps(s: VaultStatus, emergencyGranted: number | n
 
 export function GettingStarted({ status }: { status: VaultStatus }) {
   const t = useT();
+  const code = useLocale();
   const [isHidden, setHidden] = useState(hidden);
   const emergencyOn = usePluginOn("noodtoegang");
   const emergency = useQuery({
@@ -112,7 +118,7 @@ export function GettingStarted({ status }: { status: VaultStatus }) {
         </ol>
         <p className="small muted">
           {t("myvault.gettingStarted.more")}{" "}
-          <a href={GUIDE_URL} target="_blank" rel="noreferrer">
+          <a href={guideUrl(code)} target="_blank" rel="noreferrer">
             {t("myvault.gettingStarted.guide")}
           </a>
         </p>

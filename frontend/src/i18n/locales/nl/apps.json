@@ -23,7 +23,18 @@
         "label": "misschien",
         "hint": "Authentik beslist; Vault-X kan niet zeker zeggen of je binnenkomt."
       }
-    }
+    },
+    "search": "Apps zoeken",
+    "searchPlaceholder": "Zoek op naam of adres…",
+    "noMatch": "Geen app gevonden voor “{query}”.",
+    "shown": {
+      "one": "{count} app",
+      "other": "{count} apps"
+    },
+    "favorites": "Favorieten",
+    "allApps": "Alle apps",
+    "addFavorite": "{name} bij je favorieten zetten",
+    "removeFavorite": "{name} uit je favorieten halen"
   },
   "requests": {
     "otherApps": "Andere apps",
