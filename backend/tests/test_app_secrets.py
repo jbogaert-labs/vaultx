@@ -576,6 +576,25 @@ async def test_revoke_expire_and_renew(make_client, admin, app, ntfy_box):
         assert list(left) == []
 
 
+async def test_a_machine_token_is_in_the_expiry_overview(make_client, admin):
+    c, _account, _app, env = await setup(make_client, admin)
+    web = await add_machine(c, env, "web-01", None, expires_in_days=20)
+    gone = await add_machine(c, env, "old-box", None, expires_in_days=5)
+    assert (await c.post_json(f"{BASE}/machines/{gone.id}/revoke", {})).status_code == 204
+
+    items = (await c.get("/api/v1/verloop")).json()["items"]
+    assert [(i["kind"], i["name"], i["status"]) for i in items] == [
+        ("machinetoken", "web-01 (nextcloud, production)", "binnenkort")
+    ]
+    assert items[0]["key"] == f"machine-token:{web.id}" and items[0]["days_left"] in (19, 20)
+    assert items[0]["link"] == f"/app-geheimen?env={env.id}&tab=machines"
+    # Only the owner sees it, and nothing of it is left once the plugin is off.
+    theirs = (await admin.get("/api/v1/verloop")).json()["items"]
+    assert "machinetoken" not in {i["kind"] for i in theirs}
+    assert (await put_plugins(admin, {PLUGIN: False})).status_code == 200
+    assert (await c.get("/api/v1/verloop")).json()["items"] == []
+
+
 async def test_allowed_networks(make_client, admin, app, ntfy_box):
     c, _account, _app, env = await setup(make_client, admin)
     assert (await add(c, env, [env.secret("A", "1")])).status_code == 201
@@ -607,7 +626,7 @@ async def test_allowed_networks(make_client, admin, app, ntfy_box):
         "items"
     ]
     assert {e["ip_address"] for e in denied} == {"192.168.1.21", "2001:db9::1"}
-    assert all(e["details"]["reason"] == "ip" and e["actor_label"] == "machine:web-01" for e in denied)
+    assert all(e["details"]["cause"] == "ip" and e["actor_label"] == "machine:web-01" for e in denied)
 
     # The machine moved: other networks, the same token.
     r = await c.patch_json(f"{BASE}/machines/{web.id}", {"allowed_networks": ["192.168.1.21"]})

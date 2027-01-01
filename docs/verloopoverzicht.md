@@ -15,6 +15,7 @@ days, fine, does not expire.
 | Certificates in Authentik (*System > Certificates*) | instance administrator | only for what a provider (OAuth2, SAML, LDAP, proxy) or brand uses |
 | Vault-X's API token in Authentik | instance administrator | if Authentik shows the expiry date (see below) |
 | API keys (`vxk_`, plugin *Dashboard API*) | the owner | about the keys of instance administrators |
+| Machine tokens of [App secrets](app-geheimen.md) (plugin *App secrets*) | the owner | about the tokens of instance administrators. Renewing keeps the same token |
 | Vault items with an expiry date | the owner | about the items of instance administrators |
 | Pending requests for emergency access to your vault (plugin *Emergency access*) | the owner of the vault | 1 day before access opens and when it is open (priority 5 if the trusted person may take over); [ntfy](ntfy.md) already reports the request itself. *Resolved* when you approve, refuse or revoke it. |
 

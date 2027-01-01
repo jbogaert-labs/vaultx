@@ -1100,7 +1100,7 @@ class MachineReader:
             outcome="denied",
             target_type="app_secret_machine",
             target_id=machine.id,
-            details={**names, "reason": outcome},
+            details={**names, "cause": outcome},
         )
         await self.db.commit()
         title, text, priority = {

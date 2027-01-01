@@ -13,7 +13,7 @@ import { locale, t } from "../i18n";
 
 export interface ExpiryRow {
   key: string;
-  kind: "npm-certificaat" | "authentik-certificaat" | "authentik-token" | "api-sleutel" | "kluisitem" | "noodtoegang";
+  kind: "npm-certificaat" | "authentik-certificaat" | "authentik-token" | "api-sleutel" | "machinetoken" | "kluisitem" | "noodtoegang";
   label: string;
   name: string;
   detail: string;

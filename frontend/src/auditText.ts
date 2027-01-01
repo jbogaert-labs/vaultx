@@ -356,7 +356,7 @@ const ACTIONS: Record<string, Phrase> = {
   "app_secrets.machine.new_ip": (d, action) =>
     sum(act(d.first === true ? "app_secrets.machine.new_ip/first" : action), appMachine(d)),
   "app_secrets.machine.denied": (d, action) =>
-    sum(act(action), appMachine(d), known("machineDenied", d.reason)),
+    sum(act(action), appMachine(d), known("machineDenied", d.cause)),
 
   // Links
   "links.link.create": (d, action) => sum(act(action), str(d.url), linkVia(d)),
