@@ -205,6 +205,7 @@ async def test_rotate_everything_and_undo(make_client):
         "note_file": 1,
         "config": 1,
         "config_version": 1,
+        "app_secret_env": 0,  # tests/test_app_secrets.py replaces a key with environments
         "profile": 1,
     }
 

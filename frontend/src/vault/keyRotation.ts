@@ -40,6 +40,7 @@ export const KINDS = [
   "note_file",
   "config",
   "config_version",
+  "app_secret_env",
   "profile",
 ] as const;
 export type RotationKind = (typeof KINDS)[number];
@@ -59,6 +60,7 @@ const COLUMNS: Record<Exclude<RotationKind, "note_file">, readonly string[]> = {
   note_version: ["content"],
   config: ["content"],
   config_version: ["content"],
+  app_secret_env: ["key_enc"],
   profile: ["data"],
 };
 
@@ -75,6 +77,7 @@ const PAGE: Record<RotationKind, number> = {
   note_file: 100,
   config: 100,
   config_version: 100,
+  app_secret_env: 500,
   profile: 100,
 };
 

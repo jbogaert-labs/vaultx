@@ -26,8 +26,9 @@ async def test_all_plugins_on_by_default_and_overview_for_admin(admin):
     # nieuwe manier van aanmelden opent (bitwarden-sso: de Bitwarden-apps via Authentik, 177;
     # inloggen-met-apparaat, 194; uitnodigen: iemand schrijft zich zelf in via Authentik, 261;
     # links-linkwarden: met een sleutel in Links schrijven, 262; kluis-passkey: de kluis openen zonder
-    # master password, 264) of iets zonder login toont (links-delen: een collectie via een geheime link,
-    # 226; notities-publiceren: een notitie via een geheime link, 263).
+    # master password, 264; app-geheimen: een machine leest geheimen met een token) of iets zonder login
+    # toont (links-delen: een collectie via een geheime link, 226; notities-publiceren: een notitie via
+    # een geheime link, 263).
     off = {
         "push",
         "crashrapporten",
@@ -43,6 +44,7 @@ async def test_all_plugins_on_by_default_and_overview_for_admin(admin):
         "inloggen-met-apparaat",
         "uitnodigen",
         "kluis-passkey",
+        "app-geheimen",
     }
     assert {p.key for p in plugins.PLUGINS if not p.default_enabled} == off  # starts_with: see below
     assert set(body["enabled"]) == set(plugins.BY_KEY) - off
@@ -182,6 +184,7 @@ async def test_experimental_plugins_are_marked(admin):
         "links-linkwarden",
         "links-bladwijzerbalk",
         "media-sync",
+        "app-geheimen",
     }
     # Wat VaultX belooft (kluis, Invuller, NPM, Authentik, notities, links) is niet experimenteel.
     for key in ("npm", "authentik", "invuller", "passkeys", "notities", "links", "over-updates"):

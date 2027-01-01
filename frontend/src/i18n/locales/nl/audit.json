@@ -109,6 +109,26 @@
     "vault.config.delete": "Config definitief verwijderen",
     "vault.config.import": "Configs importeren",
     "vault.config.export": "Configs exporteren",
+    "app_secrets.app.create": "App voor App-geheimen aanmaken",
+    "app_secrets.app.rename": "App voor App-geheimen hernoemen",
+    "app_secrets.app.delete": "App met haar App-geheimen verwijderen",
+    "app_secrets.env.create": "Omgeving voor App-geheimen aanmaken",
+    "app_secrets.env.rename": "Omgeving voor App-geheimen hernoemen",
+    "app_secrets.env.delete": "Omgeving met haar App-geheimen verwijderen",
+    "app_secrets.secret.create": "App-geheim toevoegen",
+    "app_secrets.secret.import": "App-geheimen importeren uit een .env-bestand",
+    "app_secrets.secret.replace": "App-geheim vervangen (oude waarde blijft nog geldig)",
+    "app_secrets.secret.finish": "Oude waarde van App-geheim weghalen",
+    "app_secrets.secret.rename": "App-geheim hernoemen",
+    "app_secrets.secret.delete": "App-geheim verwijderen",
+    "app_secrets.machine.create": "Machinetoken aanmaken",
+    "app_secrets.machine.update": "Machinetoken wijzigen",
+    "app_secrets.machine.revoke": "Machinetoken intrekken",
+    "app_secrets.machine.delete": "Machinetoken verwijderen",
+    "app_secrets.machine.ip_confirm": "Nieuw IP-adres van een machine bevestigen",
+    "app_secrets.machine.new_ip": "App-geheimen lezen vanaf een nieuw IP-adres",
+    "app_secrets.machine.new_ip/first": "App-geheimen voor het eerst lezen",
+    "app_secrets.machine.denied": "App-geheimen lezen met een machinetoken",
     "links.link.create": "Link toevoegen",
     "links.link.upload": "Screenshot bij een link opladen",
     "links.link.upload/pdf": "Pdf bij een link opladen",
@@ -459,6 +479,26 @@
     "apps": {
       "one": "{count} app",
       "other": "{count} apps"
+    },
+    "environments": {
+      "one": "{count} omgeving",
+      "other": "{count} omgevingen"
+    },
+    "secrets": {
+      "one": "{count} geheim",
+      "other": "{count} geheimen"
+    },
+    "machines": {
+      "one": "{count} machine",
+      "other": "{count} machines"
+    },
+    "machinesBehind": {
+      "one": "{count} machine gebruikte nog de oude waarde",
+      "other": "{count} machines gebruikten nog de oude waarde"
+    },
+    "networks": {
+      "one": "{count} toegelaten netwerk",
+      "other": "{count} toegelaten netwerken"
     }
   },
   "part": {
@@ -505,7 +545,14 @@
     "wsBlock": "blok in Advanced",
     "vaultxUser": "Vault-X-gebruiker {name}",
     "incomplete": "niet afgemaakt",
-    "viaClient": "via {client}"
+    "viaClient": "via {client}",
+    "allSecrets": "alle geheimen",
+    "neverRead": "nooit gebruikt"
+  },
+  "machineDenied": {
+    "revoked": "token ingetrokken",
+    "expired": "token verlopen",
+    "ip": "IP-adres niet toegelaten"
   },
   "via": {
     "invuller": "via Vault-X Invuller",

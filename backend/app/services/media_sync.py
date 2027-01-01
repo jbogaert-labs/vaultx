@@ -168,6 +168,16 @@ NOT_INCLUDED: frozenset[str] = frozenset(
         # Een sleutelrotatie die bezig is, of haar tijdelijke back-up.
         "vault_key_rotations",
         "vault_key_rotation_rows",
+        # App-geheimen (docs/app-geheimen.md): de nodes houden zelf een versleutelde kopie bij, en
+        # de gewone databaseback-up bevat alles. Niet in de snapshot zolang de plugin experimenteel is.
+        "app_secret_apps",
+        "app_secret_envs",
+        "app_secrets",
+        "app_secret_versions",
+        "app_secret_machines",
+        "app_secret_grants",
+        "app_secret_machine_keys",
+        "app_secret_reads",
     }
 )
 

@@ -71,6 +71,7 @@ async def test_export_npm_and_authentik_without_secrets(admin, fake_npm, fake_au
     # Enkel wat standaard uit staat (Pushmeldingen op gsm #298, Bitwarden-apps via Authentik #300,
     # Nieuwere versie #308); de rest staat aan.
     assert sorted(data["vaultx"]["plugins"]["disabled"]) == [
+        "app-geheimen",
         "bitwarden-sso",
         "crashrapporten",
         "inloggen-met-apparaat",

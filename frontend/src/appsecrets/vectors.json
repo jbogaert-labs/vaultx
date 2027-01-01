@@ -1,0 +1,25 @@
+{
+  "@": "Made by the Python implementation in backend/tests/test_app_secrets.py; made-up keys, not in use anywhere.",
+  "environment": {
+    "id": "0a0a0a0a-0000-4000-8000-000000000001",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "enc_key": "3PhRH5JDux1f9SYexZGRy7R_IpUC4aFkCw1T54Ato4w"
+  },
+  "secret": {
+    "id": "0b0b0b0b-0000-4000-8000-000000000002",
+    "version_id": "0c0c0c0c-0000-4000-8000-000000000003",
+    "name": "DATABASE_URL",
+    "value": "postgres://app:p@ss w0rd@db.example.com:5432/app?sslmode=require",
+    "name_hash": "0b4367d7d79f2d91c8477e6ea5321434a78e139c854359908a6368912e8a2ed5",
+    "name_enc": "v1.JLUQ5jb6yIpebFqz.iLLYbOk-Gqv5E-po876hiOKSUqVi4LPEvR6qXA",
+    "key_enc": "v1.QM9RtciqzV8ZIUah.pfN0TWzBGrUcgDnakiv-GnhffqAYorckIWC8P8IBQvNKxj37vZ0fIFhnr98MoseW",
+    "value_enc": "v1.-EW4-Q4rGdo6fK55.Yfxqku9RBDXJNB5UBULNelxSbgh9PG-MYABtPMDz6-k5f23uB0p29X7EZRT4xb2iVWKlooJvEEb3kYXtEhbMIPPCI_hJwpSZnYeNBlfBQEUOCbbw5EF2pyspnGpqZP8Li9V4b-RaGoEV2Gs_ljmjQK6XQZ8Q"
+  },
+  "machine": {
+    "id": "0d0d0d0d-0000-4000-8000-000000000004",
+    "token": "vxm_DQ0NDQAAQACAAAAAAAAABA_yMnKy8zNzs_Q0dLT1NXW19jZ2tvc3d7f4OHi4-Tl5uc",
+    "login": "vxma_DQ0NDQAAQACAAAAAAAAABA_hh8aQpbWGdL9NNBUPYxKfOxtF3ydhcZ40eneFgFK_3Y",
+    "wrap_key_enc": "v1.WMjlQDK_h6NjN-BQ.O6eQYE9nmDj_t4TUYN-w1EZdbXmK10mZ69w2cO0BHiD41rXoXY2PZbSrBCVhfyX-",
+    "key_wrapped": "v1.0K3xezvjYYMQw6ND.9yBkI2TctrFDi0BSfLJbLqdHem8N7m2Q8E6BSULNF74dPkyVVSJYxVUaB1QNURoc"
+  }
+}

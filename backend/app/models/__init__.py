@@ -2,6 +2,16 @@ from app.models.access_request import AccessRequest
 from app.models.account_reset import AccountResetRequest
 from app.models.api_key import ApiKey
 from app.models.app_favorite import AppFavorite
+from app.models.app_secrets import (
+    AppSecret,
+    AppSecretApp,
+    AppSecretEnvironment,
+    AppSecretGrant,
+    AppSecretMachine,
+    AppSecretMachineKey,
+    AppSecretRead,
+    AppSecretVersion,
+)
 from app.models.audit import AuditChainCheck, AuditCheckpoint, AuditLog
 from app.models.background_run import BackgroundRun
 from app.models.base import Base
@@ -114,6 +124,14 @@ __all__ = [
     "AccountResetRequest",
     "ApiKey",
     "AppFavorite",
+    "AppSecret",
+    "AppSecretApp",
+    "AppSecretEnvironment",
+    "AppSecretGrant",
+    "AppSecretMachine",
+    "AppSecretMachineKey",
+    "AppSecretRead",
+    "AppSecretVersion",
     "AppSource",
     "AppLogin",
     "Application",

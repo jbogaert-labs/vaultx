@@ -29,6 +29,7 @@ All guides: [README.md](README.md). New? Start with
 
 - *Configs vault* (plugin `configs-kluis`): configs, scripts and templates in folders, end-to-end encrypted with your vault key. Editor with syntax colours, versions (the last 50, compare any two versions), search in names and content, templates with fields `{{name}}`, import and export as zip with a diff per file, quick switcher Ctrl+O. The server sees no paths and no content ([configs-kluis.md](configs-kluis.md))
 - *SSH vault* (plugin `ssh-kluis`): create SSH keys (Ed25519 or RSA 4096) or paste them in the web vault and link them to a server's login. The agent `vaultx-ssh-agent.mjs` keeps the keys in memory only ([ssh-kluis.md](ssh-kluis.md))
+- *App secrets* (plugin `app-geheimen`, experimental, off by default): secrets per app and environment for servers, containers and scripts, end-to-end encrypted and separate from your personal vault. A read-only token per machine with an expiry date, chosen secrets and an optional IP limit, revoked at once. The command `vaultx-secrets.mjs` prints them, writes a `.env` with mode 0600 or starts a program with them, and uses the last encrypted copy when Vault-X is unreachable. Who read what and when, a notification for a new IP address, replacing with the old and the new value side by side, and importing a `.env` ([app-geheimen.md](app-geheimen.md))
 
 **Notifications, expiry and health**
 

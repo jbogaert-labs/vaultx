@@ -44,6 +44,7 @@ const COLUMNS: Record<RotationKind, string[]> = {
   note_file: ["name"],
   config: ["content"],
   config_version: ["content"],
+  app_secret_env: ["key_enc"],
   profile: ["data"],
 };
 
@@ -194,6 +195,7 @@ beforeAll(async () => {
       note_file: [row(12, { name: await e("schema.png"), size: 0 })],
       config: [row(13, { content: await e('{"body":"x"}') }, "1")],
       config_version: [row(14, { content: await e('{"body":"oud"}'), file_id: id(13) })],
+      app_secret_env: [row(16, { key_enc: await e("omgevingssleutel") }, "1")],
       profile: [row(15, { data: await e('{"bar":[]}'), section: "bladwijzers" })],
     },
     blobs: { [id(12)]: await encryptBytes(new TextEncoder().encode("PNG-inhoud"), oldKey) },
@@ -260,6 +262,7 @@ describe("sleutelrotatie in de webkluis", () => {
     expect(new TextDecoder().decode(await decryptBytes(s.blobs[id(12)], key))).toBe("PNG-inhoud");
     expect(await d(s.rows.config[0].content)).toBe('{"body":"x"}');
     expect(await d(s.rows.config_version[0].content)).toBe('{"body":"oud"}');
+    expect(await d(s.rows.app_secret_env[0].key_enc)).toBe("omgevingssleutel");
     expect(await d(s.rows.profile[0].data)).toBe('{"bar":[]}');
 
     // Noodtoegang: Bob opent met zijn private key de nieuwe sleutel; een gewijzigde sleutel blijft zoals hij was.

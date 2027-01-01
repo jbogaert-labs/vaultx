@@ -7,6 +7,7 @@ from app.api.v1 import (
     access_requests,
     app_favorites,
     app_login,
+    app_secrets,
     audit,
     authentik,
     authentik_events,
@@ -105,6 +106,13 @@ api_router.include_router(
 api_router.include_router(
     configs.router,
     dependencies=[Depends(_plugins.require("configs-kluis")), Depends(key_rotation.configs_key_guard)],
+)
+api_router.include_router(
+    app_secrets.router,
+    dependencies=[Depends(_plugins.require("app-geheimen")), Depends(key_rotation.configs_key_guard)],
+)
+api_router.include_router(
+    app_secrets.machine_router, dependencies=[Depends(_plugins.require("app-geheimen"))]
 )
 api_router.include_router(link_feeds.router, dependencies=[Depends(_plugins.require("links-rss"))])
 api_router.include_router(link_archive.router, dependencies=[Depends(_plugins.require("links-archief"))])
