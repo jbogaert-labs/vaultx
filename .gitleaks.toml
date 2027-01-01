@@ -35,3 +35,7 @@ condition = "AND"
 paths = ['''(^|/)backend/app/sso_plugins/[^/]+/plugin\.json$''']
 regexTarget = "secret"
 regexes = ['''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "Test vectors of App secrets: made-up keys and what they encrypt (docs/app-geheimen.md)"
+paths = ['''(^|/)frontend/src/appsecrets/vectors\.json$''']

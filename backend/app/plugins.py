@@ -317,6 +317,25 @@ PLUGINS: tuple[Plugin, ...] = (
         "kluis",
     ),
     Plugin(
+        "app-geheimen",
+        "App secrets",
+        (
+            "Servers, containers and scripts get their passwords and API keys from Vault-X instead of from "
+            "loose .env files: secrets per app and environment, separate from your personal vault and "
+            "end-to-end encrypted (Vault-X cannot read them; the key is in the token of the machine). A "
+            "token per machine: read-only, only the secrets you chose, with an expiry date, optionally only "
+            "from certain IP addresses, revoked at once. The vaultx-secrets command fetches them, writes a "
+            ".env with mode 0600 or starts a program with them, and uses the last encrypted copy on the "
+            "node when Vault-X is unreachable. Who read what and when, a notification for a new IP "
+            "address, replacing a value with the old and the new one side by side, and importing an "
+            "existing .env. Off by default: on = a new way to read secrets with a token."
+        ),
+        "kluis",
+        pages=("/app-geheimen",),
+        default_enabled=False,
+        experimental=True,
+    ),
+    Plugin(
         "push",
         "Push notifications on phones",
         (

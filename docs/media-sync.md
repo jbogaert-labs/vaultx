@@ -31,7 +31,8 @@ not need to.
 - Not: Sends, published notes and shared link collections (make those links again), signed-in devices, unlocking
   with a device, sessions, API keys, archived copies of web pages (a pdf or image that you saved as a link
   does go along), NPM/Authentik configuration (that is what the config backup is for), statistics and
-  reminders, audit.
+  reminders, audit, [App secrets](app-geheimen.md) (the database backup has them, and every node keeps its
+  own encrypted copy).
 - The vault content is already end-to-end encrypted; on top of that the whole snapshot goes through
   AES-256-GCM with a key from the passphrase (PBKDF2-SHA256, 600,000 iterations). HomeCloud-X only sees
   the header: time, instance, Vault-X version, schema and counts.

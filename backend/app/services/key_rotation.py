@@ -2,8 +2,8 @@
 
 Alles wat de user key van een kluis versleutelt, krijgt een nieuwe sleutel: items (en hun
 versies en bijlagesleutels), mappen, Sends, noodtoegang, notities (met versies en bijlagen), de
-Configs-kluis (met versies), het browserprofiel en de private key. Het sleutelpaar blijft, dus
-gedeelde kluizen en de vingerafdrukzin blijven gelijk.
+Configs-kluis (met versies), de omgevingssleutels van App-geheimen, het browserprofiel en de
+private key. Het sleutelpaar blijft, dus gedeelde kluizen en de vingerafdrukzin blijven gelijk.
 
 Zo gaat het, zonder dat VaultX ooit een sleutel ziet:
 
@@ -188,6 +188,13 @@ KINDS: tuple[Kind, ...] = (
         (("content", "text"),),
         N_("config versions"),
         extra=", t.file_id::text AS file_id",
+    ),
+    Kind(
+        "app_secret_env",
+        "app_secret_envs",
+        "t.user_id = :uid",
+        (("key_enc", "text"),),
+        N_("app secret environments"),
     ),
     Kind(
         "profile",

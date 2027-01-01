@@ -25,6 +25,7 @@ is in [runbook-server-overgenomen.md](runbook-server-overgenomen.md#what-still-p
 | Notes (also Kanban, Excalidraw, attachments and versions) | end-to-end: title, folder, text, pinned, file names | count, size, dates |
 | **Published notes** (plugin `notities-publiceren`, off by default) | **readable**: the page your browser made of it | title and text of that page, how often opened |
 | Configs vault | end-to-end: path, language and content together | count, size, dates |
+| App secrets (plugin `app-geheimen`, off by default) | end-to-end: name and value of every secret; the key is in the token of the machine | names of apps, environments and machines, count, size, dates, which machine read which secret (by id) when and from which IP address |
 | Vault-X profile (Invuller bookmarks and settings) | end-to-end | which part, when, which device |
 | Unlock with Authentik (Invuller) | your user key, encrypted with a key that only lives in the extension | which device |
 | **Links**: links, collections, tags, readable copies, highlights, feeds, broken links | **readable** | everything: that way Vault-X can search and check them |
@@ -98,6 +99,11 @@ domains for which the apps request an **icon** (`/icons/<domain>/icon.png`, see
 - **Configs vault**: path, language and content together in one EncString, with the file's id in it (so the
   server cannot swap two files unnoticed). Paths never appear in the address bar. See
   [configs-kluis.md](configs-kluis.md#what-the-server-sees).
+- **App secrets**: the name and the value of a secret are encrypted in your browser with a key per
+  environment, and per machine with a key that is only in the token of that machine. Vault-X stores
+  of a token only the hash of a login key derived from it, so it cannot open what it hands out.
+  Readable: the names of apps, environments and machines, the expiry date and allowed networks of a
+  token, and the list of reads. See [app-geheimen.md](app-geheimen.md#threat-model).
 - **Vault-X profile**: one encrypted blob per part (bookmarks, settings), with the name
   of the device that wrote it.
 - **Unlock with Authentik** (Invuller): the user key, encrypted with a random key that

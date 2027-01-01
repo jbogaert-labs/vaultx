@@ -516,6 +516,11 @@ jobs:
         env:
           VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
         run: e2e/run.sh e2e/ssh_kluis_e2e.py notes-shots/ssh-kluis
+      - name: App secrets in Chromium (import a .env, machine token, replace, revoke) and vaultx-secrets against the real server, also while it is down
+        if: matrix.group == 'kluis'
+        env:
+          VAULTX_DATABASE_URL: postgresql+psycopg://vaultx:vaultx@localhost:5432/vaultx_e2e
+        run: e2e/run.sh e2e/app_secrets_e2e.py notes-shots/app-geheimen
       - name: Smoke test of all pages in Chromium (directly and through the sidebar, with the production CSP)
         if: matrix.group == 'beheer'
         env:

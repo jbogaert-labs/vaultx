@@ -21,6 +21,7 @@ StageKind = Literal[
     "note_version",
     "config",
     "config_version",
+    "app_secret_env",
     "profile",
 ]
 

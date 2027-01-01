@@ -43,6 +43,7 @@ export function usePlugins() {
 export const PAGE_PLUGIN: Record<string, string | string[]> = {
   "/notes": "notities",
   "/configs": "configs-kluis",
+  "/app-geheimen": "app-geheimen",
   "/links": "links",
   "/catalog": "npm",
   "/npm": "npm",

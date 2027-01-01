@@ -89,6 +89,86 @@
     "aSyncIsAlreadyRunning": "A sync is already running for this folder (process {pid}).",
     "couldNotLockTheFolder": "Could not lock the folder for the sync."
   },
+  "secrets": {
+    "help": "vaultx-secrets {version}: secrets for servers, containers and scripts, from Vault-X (plugin App secrets).\n\nUsage:\n  vaultx-secrets run [options] -- <program> [arguments]\n      Start the program with the secrets as environment variables. Nothing readable is written to disk.\n      The exit code is that of the program.\n  vaultx-secrets env [options] [--out FILE] [--format dotenv|docker|shell|json]\n      Print the secrets as a .env, or write them to FILE with mode 0600 (replaced in one step).\n  vaultx-secrets get NAME [options] [-n]\n      Print one value (-n: without a newline).\n  vaultx-secrets status [options]\n      Which machine this is, when the token expires, which names it reads and where the copy is. No values.\n\nWhere and who:\n  --server URL          Address of Vault-X (or VAULTX_SECRETS_URL).\n  --token-file FILE     File with the token of the machine (or VAULTX_SECRETS_TOKEN_FILE).\n                        Without it: the environment variable VAULTX_SECRETS_TOKEN.\n                        The token is never accepted on the command line (it would show in the process\n                        list) and is not passed on to the program of run.\n\nWhen Vault-X is unreachable:\n  The encrypted answer of the last read is kept as a copy on this machine; only the token opens it.\n  No answer, an error page or a time-out: the copy is used and a note on stderr says so.\n  Refused by Vault-X itself (token revoked, expired, unknown, or not from this IP address): the copy\n  is not used; after \"revoked\" it is deleted.\n  --cache-dir DIR       Where the copy goes (or VAULTX_SECRETS_CACHE; in a systemd service: StateDirectory=).\n  --no-cache            Keep and use no copy.\n  --offline             Do not ask Vault-X, use the copy.\n  --timeout SECONDS     How long to wait for Vault-X (default 10).\n  --max-age HOURS       Refuse a copy older than this (default: any age).\n\nOther:\n  --previous            While a value is being replaced: also give the old one as NAME_PREVIOUS.\n  -q, --quiet           No notes on stderr (errors still).\n  -h, --help            This text.\n  -v, --version         The version.\n\nFormats of env: dotenv (default; quotes where needed), docker (for --env-file: no quotes, so no value\nwith a line break), shell (export NAME='...', for eval) and json.\n\nExit codes: 0 fine, 1 error, 2 wrong use, 3 refused by Vault-X, 4 Vault-X unreachable and no usable\ncopy, 5 no secret with that name. With run: the exit code of the program (127: not found).",
+    "wrongUse": "Wrong use: {v} (see --help)",
+    "mustBeANumber": "--{name} must be a number between {min} and {max}",
+    "unknownFormat": "Unknown format: {format} (choose from {formats})",
+    "unknownCommand": "Unknown command: {command} (see --help)",
+    "offlineNeedsCache": "--offline uses the copy: it cannot go together with --no-cache.",
+    "runNeedsDashes": "Put -- before the program: vaultx-secrets run -- <program> [arguments]",
+    "runNeedsProgram": "Which program? vaultx-secrets run -- <program> [arguments]",
+    "tooMany": "Too many arguments: {v}",
+    "getNeedsName": "Which secret? vaultx-secrets get NAME",
+    "badName": "{name} is not the name of a secret (letters, digits and _).",
+    "noServer": "Where is Vault-X? Give --server https://... or set VAULTX_SECRETS_URL.",
+    "badServer": "Not an http(s) address: {server}",
+    "noToken": "No token: set VAULTX_SECRETS_TOKEN or give --token-file (see --help).",
+    "tokenFileUnreadable": "The token file {file} cannot be read: {reason}",
+    "badToken": "This is not a machine token of Vault-X (it starts with vxm_ and is shown once, when the machine is created).",
+    "plainHttp": "note: http without TLS. Anyone on the network can see which machine this is and replay its login. Use https.",
+    "noAnswerInTime": "no answer in time",
+    "redirected": "it redirects to {location} (use that address)",
+    "httpStatus": "it answered with status {status}",
+    "notVaultx": "the answer is not from Vault-X (a proxy in between?)",
+    "answerDamaged": "the answer of Vault-X does not open with this token",
+    "offlineAsked": "--offline",
+    "refused": {
+      "invalid": "Vault-X does not know this token (the machine was deleted, or this is another Vault-X). The copy on this machine is not used.",
+      "revoked": "This token was revoked in Vault-X. The copy on this machine was deleted. Create a new machine under App secrets.",
+      "expired": "This token has expired. Renew it in Vault-X under App secrets > Machines (the token stays the same). The copy on this machine is not used.",
+      "ip": "This token may not be used from this IP address (App secrets > Machines). The copy on this machine is not used."
+    },
+    "unreachableNoCache": "Vault-X is unreachable ({why}) and no copy is kept (--no-cache).",
+    "unreachableNoCopy": "Vault-X is unreachable ({why}) and there is no copy yet in {dir}: this machine has to reach Vault-X once.",
+    "copyTooOld": "Vault-X is unreachable ({why}) and the copy is {age} old, older than --max-age {max}.",
+    "copyDamaged": "Vault-X is unreachable ({why}) and the copy {file} does not open with this token.",
+    "usingCopy": "Vault-X is unreachable ({why}): using the copy on this machine, {age} old.",
+    "copyNotWritten": "note: the copy could not be written to {dir} ({reason}). Without a copy this machine depends on Vault-X being reachable.",
+    "lessThanAnHour": "less than an hour",
+    "hours": {
+      "one": "{count} hour",
+      "other": "{count} hours"
+    },
+    "days": {
+      "one": "{count} day",
+      "other": "{count} days"
+    },
+    "tokenExpiresSoon": {
+      "one": "note: the token of this machine expires in {count} day. Renew it in Vault-X under App secrets > Machines.",
+      "other": "note: the token of this machine expires in {count} days. Renew it in Vault-X under App secrets > Machines."
+    },
+    "tokenExpiredCopy": "note: according to the copy the token expired on {when}. Renew it in Vault-X, or the next read is refused.",
+    "notFound": "This machine reads no secret named {name}.",
+    "dockerCannot": "The docker format cannot hold a value with a line break: {names}. Use --format dotenv, or run.",
+    "envWritten": {
+      "one": "{count} secret written to {file} (mode 0600).",
+      "other": "{count} secrets written to {file} (mode 0600)."
+    },
+    "envUnchanged": {
+      "one": "{file} already has this {count} secret: left as it is.",
+      "other": "{file} already has these {count} secrets: left as it is."
+    },
+    "cannotStart": "cannot start {program}: {reason}",
+    "status": {
+      "machine": "Machine: {machine} ({app}, {environment})",
+      "reachable": "Vault-X: {server}, reachable",
+      "unreachable": "Vault-X: {server}, unreachable ({why}); this comes from the copy",
+      "expires": {
+        "one": "Token: valid until {when} ({count} day left)",
+        "other": "Token: valid until {when} ({count} days left)"
+      },
+      "expired": "Token: expired on {when}",
+      "secrets": {
+        "one": "Secrets: {count} ({names})",
+        "other": "Secrets: {count} ({names})"
+      },
+      "replacing": "Being replaced (old value still valid): {names}",
+      "copy": "Copy on this machine: {file}, from {when}",
+      "noCopy": "Copy on this machine: none yet in {dir}",
+      "cacheOff": "Copy on this machine: off (--no-cache)"
+    }
+  },
   "sshagent": {
     "pathAlreadyExistsAndIs": "{path} already exists and is not a socket",
     "anAgentIsAlreadyListening": "An agent is already listening on {path}",

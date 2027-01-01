@@ -1,6 +1,7 @@
 // Bouwt main.js voor Obsidian (één CommonJS-bestand; obsidian zelf levert de app),
-// vaultx-notes.mjs, het commando om een gewone map te synchroniseren zonder Obsidian-plugin, en
-// vaultx-ssh-agent.mjs, de SSH-agent met de sleutels uit de kluis (beide Node 20+).
+// vaultx-notes.mjs, het commando om een gewone map te synchroniseren zonder Obsidian-plugin,
+// vaultx-ssh-agent.mjs, de SSH-agent met de sleutels uit de kluis, en vaultx-secrets.mjs, dat de
+// geheimen van een machine ophaalt (plugin app-geheimen); alle drie Node 20+.
 import { resolve } from "node:path";
 import { build } from "esbuild";
 // Dezelfde licentiekop als de downloads uit VaultX (frontend/vite.config.ts); esbuild laat het
@@ -50,6 +51,21 @@ await build({
   banner: { js: `#!/usr/bin/env node\n${licenseHeader("vaultx-ssh-agent")}` },
   sourcemap: false,
   // Leesbaar gelaten, om dezelfde reden als vaultx-notes.mjs.
+  minify: false,
+  nodePaths,
+  logLevel: "info",
+});
+
+await build({
+  entryPoints: ["src/vaultx-secrets.ts"],
+  bundle: true,
+  format: "esm",
+  platform: "node",
+  target: "node20",
+  outfile: "vaultx-secrets.mjs",
+  banner: { js: `#!/usr/bin/env node\n${licenseHeader("vaultx-secrets")}` },
+  sourcemap: false,
+  // Leesbaar gelaten: wie er een token aan geeft, kan nalezen wat ermee gebeurt.
   minify: false,
   nodePaths,
   logLevel: "info",

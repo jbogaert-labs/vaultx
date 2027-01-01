@@ -109,6 +109,26 @@
     "vault.config.delete": "Delete config permanently",
     "vault.config.import": "Import configs",
     "vault.config.export": "Export configs",
+    "app_secrets.app.create": "Create app for app secrets",
+    "app_secrets.app.rename": "Rename app for app secrets",
+    "app_secrets.app.delete": "Delete app with its app secrets",
+    "app_secrets.env.create": "Create environment for app secrets",
+    "app_secrets.env.rename": "Rename environment for app secrets",
+    "app_secrets.env.delete": "Delete environment with its app secrets",
+    "app_secrets.secret.create": "Add app secret",
+    "app_secrets.secret.import": "Import app secrets from a .env file",
+    "app_secrets.secret.replace": "Replace app secret (old value still valid)",
+    "app_secrets.secret.finish": "Remove old value of app secret",
+    "app_secrets.secret.rename": "Rename app secret",
+    "app_secrets.secret.delete": "Delete app secret",
+    "app_secrets.machine.create": "Create machine token",
+    "app_secrets.machine.update": "Change machine token",
+    "app_secrets.machine.revoke": "Revoke machine token",
+    "app_secrets.machine.delete": "Delete machine token",
+    "app_secrets.machine.ip_confirm": "Confirm new IP address of a machine",
+    "app_secrets.machine.new_ip": "Read app secrets from a new IP address",
+    "app_secrets.machine.new_ip/first": "Read app secrets for the first time",
+    "app_secrets.machine.denied": "Read app secrets with a machine token",
     "links.link.create": "Add link",
     "links.link.upload": "Upload a screenshot to a link",
     "links.link.upload/pdf": "Upload a PDF to a link",
@@ -459,6 +479,26 @@
     "apps": {
       "one": "{count} app",
       "other": "{count} apps"
+    },
+    "environments": {
+      "one": "{count} environment",
+      "other": "{count} environments"
+    },
+    "secrets": {
+      "one": "{count} secret",
+      "other": "{count} secrets"
+    },
+    "machines": {
+      "one": "{count} machine",
+      "other": "{count} machines"
+    },
+    "machinesBehind": {
+      "one": "{count} machine still used the old value",
+      "other": "{count} machines still used the old value"
+    },
+    "networks": {
+      "one": "{count} allowed network",
+      "other": "{count} allowed networks"
     }
   },
   "part": {
@@ -505,7 +545,14 @@
     "wsBlock": "block in Advanced",
     "vaultxUser": "Vault-X user {name}",
     "incomplete": "not completed",
-    "viaClient": "via {client}"
+    "viaClient": "via {client}",
+    "allSecrets": "all secrets",
+    "neverRead": "never used"
+  },
+  "machineDenied": {
+    "revoked": "token revoked",
+    "expired": "token expired",
+    "ip": "IP address not allowed"
   },
   "via": {
     "invuller": "via Vault-X Invuller",

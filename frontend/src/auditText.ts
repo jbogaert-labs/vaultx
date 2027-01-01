@@ -155,6 +155,15 @@ const named =
   (...fields: string[]): Phrase =>
   (d, action) =>
     sum(act(action), ...fields.map((f) => str(d[f])));
+/** App-geheimen: "shop / production", en met de machine erbij "web-1 (shop / production)". */
+const appPlace = (d: Details) => [str(d.app), str(d.environment)].filter(Boolean).join(" / ") || null;
+const appMachine = (d: Details) => {
+  const place = appPlace(d);
+  const machine = str(d.machine);
+  return machine && place ? `${machine} (${place})` : (machine ?? place);
+};
+const appEnv: Phrase = (d, action) => sum(act(action), appPlace(d));
+const appToken: Phrase = (d, action) => sum(act(action), appMachine(d));
 const rollback = (d: Details, failed: string) =>
   d.status === "rolled_back" ? w("part.rolledBack") : d.status === "rollback_failed" ? w(failed) : null;
 
@@ -316,6 +325,38 @@ const ACTIONS: Record<string, Phrase> = {
       counts.configs(d),
       str(d.scope) === "alles" ? w("part.wholeVault") : str(d.scope) === "map" ? w("part.oneFolder") : null,
     ),
+
+  // App-geheimen
+  "app_secrets.app.create": named("name"),
+  "app_secrets.app.rename": named("name"),
+  "app_secrets.app.delete": (d, action) => sum(act(action), str(d.name), some(d.environments, "environments")),
+  "app_secrets.env.create": appEnv,
+  "app_secrets.env.rename": appEnv,
+  "app_secrets.env.delete": (d, action) =>
+    sum(act(action), appPlace(d), some(d.secrets, "secrets"), some(d.machines, "machines")),
+  "app_secrets.secret.create": appEnv,
+  "app_secrets.secret.import": (d, action) => sum(act(action), appPlace(d), amount(d.count, "secrets")),
+  "app_secrets.secret.replace": (d, action) => sum(act(action), appPlace(d), some(d.machines, "machines")),
+  "app_secrets.secret.finish": (d, action) =>
+    sum(act(action), appPlace(d), some(d.machines_behind, "machinesBehind")),
+  "app_secrets.secret.rename": appEnv,
+  "app_secrets.secret.delete": appEnv,
+  "app_secrets.machine.create": (d, action) =>
+    sum(
+      act(action),
+      appMachine(d),
+      d.secrets === "all" ? w("part.allSecrets") : amount(d.secrets, "secrets"),
+      some(d.networks, "networks"),
+    ),
+  "app_secrets.machine.update": appToken,
+  "app_secrets.machine.revoke": (d, action) =>
+    sum(act(action), appMachine(d), d.had_read === false && w("part.neverRead")),
+  "app_secrets.machine.delete": appToken,
+  "app_secrets.machine.ip_confirm": (d, action) => sum(act(action), appMachine(d), str(d.address)),
+  "app_secrets.machine.new_ip": (d, action) =>
+    sum(act(d.first === true ? "app_secrets.machine.new_ip/first" : action), appMachine(d)),
+  "app_secrets.machine.denied": (d, action) =>
+    sum(act(action), appMachine(d), known("machineDenied", d.cause)),
 
   // Links
   "links.link.create": (d, action) => sum(act(action), str(d.url), linkVia(d)),

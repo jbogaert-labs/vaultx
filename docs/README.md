@@ -41,6 +41,7 @@ site next to the pages, for the commands
 | [notes.md](notes.md) | Encrypted notes, like Obsidian |
 | [obsidian.md](obsidian.md) | Obsidian with all its plugins on your Vault-X notes (plugin Vault-X Sync) |
 | [configs-kluis.md](configs-kluis.md) | Configs, scripts and templates in their own encrypted vault: folders, versions, search, import/export |
+| [app-geheimen.md](app-geheimen.md) | App secrets (plugin `app-geheimen`): servers, containers and scripts read their secrets with a token per machine; design and threat model |
 | [links.md](links.md) | Saving and archiving links, like Linkwarden |
 | [app.md](app.md) | Installing Vault-X as an app on phone and PC, and sharing from your phone to Links (plugin `app-installeren`) |
 | [toegang.md](toegang.md) | My apps and the access matrix: who can get in where |

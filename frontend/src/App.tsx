@@ -17,6 +17,7 @@ import { LoginPage } from "./pages/Login";
 const SsoTabsLayout = page(() => import("./components/ssoTabs"), "SsoTabsLayout");
 const NotesPage = page(() => import("./pages/Notes"), "NotesPage", ["notesUi"]);
 const ConfigsPage = page(() => import("./pages/Configs"), "ConfigsPage", ["configsUi"]);
+const AppSecretsPage = page(() => import("./pages/AppSecrets"), "AppSecretsPage", ["appSecrets"]);
 const LinksPage = page(() => import("./pages/Links"), "LinksPage", ["linksUi"]);
 const ShareToLinksPage = page(() => import("./pages/Links"), "ShareToLinks", ["linksUi"]);
 const AccessPage = page(() => import("./pages/Access"), "AccessPage", ["authentikUi"]);
@@ -113,6 +114,7 @@ const pages: RouteObject[] = [
   // Delen > VaultX op je telefoon (manifest, plugin app-installeren): Link toevoegen ingevuld.
   { path: "links/delen", element: <ShareToLinksPage /> },
   { path: "configs", element: <ConfigsPage /> },
+  { path: "app-geheimen", element: <AppSecretsPage /> },
   { path: "users", element: <UsersPage /> },
   { path: "kluizen", element: <VaultsPage /> },
   { path: "users/:userId", element: <UserDetailPage /> },

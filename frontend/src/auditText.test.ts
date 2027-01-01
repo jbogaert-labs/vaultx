@@ -264,6 +264,36 @@ describe("describeAudit", () => {
     );
   });
 
+  it("describes App secrets: where, which machine, and why a read was refused", () => {
+    const place = { app: "nextcloud", environment: "production" };
+    const machine = { ...place, machine: "web-01" };
+    expect(describeAudit(entry("app_secrets.secret.import", { ...place, count: 12 }))).toBe(
+      "App-geheimen importeren uit een .env-bestand: nextcloud / production, 12 geheimen",
+    );
+    expect(describeAudit(entry("app_secrets.secret.replace", { ...place, version: 2, machines: 2 }))).toBe(
+      "App-geheim vervangen (oude waarde blijft nog geldig): nextcloud / production, 2 machines",
+    );
+    expect(describeAudit(entry("app_secrets.machine.create", { ...machine, secrets: "all", networks: 1 }))).toBe(
+      "Machinetoken aanmaken: web-01 (nextcloud / production), alle geheimen, 1 toegelaten netwerk",
+    );
+    expect(describeAudit(entry("app_secrets.machine.create", { ...machine, secrets: 3, networks: 0 }))).toBe(
+      "Machinetoken aanmaken: web-01 (nextcloud / production), 3 geheimen",
+    );
+    expect(describeAudit(entry("app_secrets.machine.new_ip", { ...machine, first: true }))).toBe(
+      "App-geheimen voor het eerst lezen: web-01 (nextcloud / production)",
+    );
+    expect(describeAudit(entry("app_secrets.machine.new_ip", { ...machine, first: false }))).toBe(
+      "App-geheimen lezen vanaf een nieuw IP-adres: web-01 (nextcloud / production)",
+    );
+    // The reason once, in words: not the code of the server behind it.
+    expect(describeAudit(entry("app_secrets.machine.denied", { ...machine, cause: "ip" }, "denied"))).toBe(
+      "App-geheimen lezen met een machinetoken: web-01 (nextcloud / production), IP-adres niet toegelaten",
+    );
+    expect(describeAudit(entry("app_secrets.machine.denied", { ...machine, cause: "revoked" }, "denied"))).toBe(
+      "App-geheimen lezen met een machinetoken: web-01 (nextcloud / production), token ingetrokken",
+    );
+  });
+
   it("struikelt niet over rare details", () => {
     expect(describeAudit(entry("vault.config.export", { count: "acht", scope: 3 }))).toBe("Configs exporteren");
     expect(describeAudit(entry("media_sync.push", { size: 1536, items: 2, notes: 0, pruned: 0 }))).toBe(

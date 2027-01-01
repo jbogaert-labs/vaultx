@@ -104,6 +104,10 @@
       "name": "SSH-kluis",
       "description": "SSH-sleutels als kluisitems: een nieuwe sleutel maken in de webkluis (Ed25519 of RSA), publieke sleutel en vingerafdruk uit een geplakte private sleutel, de sleutel koppelen aan de logins van de servers waar hij op staat, en vaultx-ssh-agent: ssh en git gebruiken de sleutels zonder dat ze op schijf komen. Uit = SSH-items blijven gewoon zichtbaar, zoals in Bitwarden, en de agent stopt."
     },
+    "app-geheimen": {
+      "name": "App-geheimen",
+      "description": "Servers, containers en scripts halen hun wachtwoorden en API-sleutels uit Vault-X in plaats van uit losse .env-bestanden: geheimen per app en omgeving, los van je persoonlijke kluis en end-to-end versleuteld (Vault-X kan ze niet lezen; de sleutel zit in het token van de machine). Een token per machine: alleen lezen, alleen de geheimen die je koos, met een vervaldatum, als je wilt enkel vanaf bepaalde IP-adressen, meteen ingetrokken. Het commando vaultx-secrets haalt ze op, schrijft een .env met rechten 0600 of start er een programma mee, en gebruikt de laatste versleutelde kopie op de node als Vault-X onbereikbaar is. Wie wat las en wanneer, een melding bij een nieuw IP-adres, een waarde vervangen met de oude en de nieuwe naast elkaar, en een bestaande .env importeren. Standaard uit: aan = een nieuwe manier om geheimen te lezen met een token."
+    },
     "push": {
       "name": "Pushmeldingen op gsm",
       "description": "De Bitwarden-apps op Android en iPhone horen een wijziging meteen, via de pushrelay van Bitwarden (VS of EU) met een gratis installatie-id en -sleutel van bitwarden.com/host. Naar Bitwarden gaan enkel willekeurige id's, het soort wijziging en het pushtoken van de app, nooit namen of inhoud. Standaard uit. Uit = er gaat niets naar Bitwarden en de apps synchroniseren zoals voorheen."

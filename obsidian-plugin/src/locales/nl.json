@@ -89,6 +89,86 @@
     "aSyncIsAlreadyRunning": "Er loopt al een sync voor deze map (proces {pid}).",
     "couldNotLockTheFolder": "Kon de map niet vergrendelen voor de sync."
   },
+  "secrets": {
+    "help": "vaultx-secrets {version}: geheimen voor servers, containers en scripts, uit Vault-X (plugin App-geheimen).\n\nGebruik:\n  vaultx-secrets run [opties] -- <programma> [argumenten]\n      Start het programma met de geheimen als omgevingsvariabelen. Er komt niets leesbaars op schijf.\n      De exitcode is die van het programma.\n  vaultx-secrets env [opties] [--out BESTAND] [--format dotenv|docker|shell|json]\n      Toon de geheimen als .env, of schrijf ze naar BESTAND met rechten 0600 (in één stap vervangen).\n  vaultx-secrets get NAAM [opties] [-n]\n      Toon één waarde (-n: zonder regeleinde).\n  vaultx-secrets status [opties]\n      Welke machine dit is, wanneer het token vervalt, welke namen het leest en waar de kopie staat.\n      Geen waarden.\n\nWaar en wie:\n  --server URL          Adres van Vault-X (of VAULTX_SECRETS_URL).\n  --token-file BESTAND  Bestand met het token van de machine (of VAULTX_SECRETS_TOKEN_FILE).\n                        Zonder: de omgevingsvariabele VAULTX_SECRETS_TOKEN.\n                        Het token kan nooit op de opdrachtregel (het zou in de proceslijst staan) en\n                        gaat niet mee naar het programma van run.\n\nAls Vault-X onbereikbaar is:\n  Het versleutelde antwoord van de laatste keer lezen blijft als kopie op deze machine; alleen het\n  token opent het. Geen antwoord, een foutpagina of een time-out: de kopie wordt gebruikt en een\n  melding op stderr zegt dat.\n  Weigert Vault-X zelf (token ingetrokken, verlopen, onbekend, of niet vanaf dit IP-adres), dan wordt\n  de kopie niet gebruikt; na \"ingetrokken\" wordt ze gewist.\n  --cache-dir MAP       Waar de kopie komt (of VAULTX_SECRETS_CACHE; in een systemd-dienst: StateDirectory=).\n  --no-cache            Geen kopie bewaren of gebruiken.\n  --offline             Vault-X niet vragen, de kopie gebruiken.\n  --timeout SECONDEN    Hoe lang wachten op Vault-X (standaard 10).\n  --max-age UREN        Een kopie ouder dan dit weigeren (standaard: elke leeftijd).\n\nVerder:\n  --previous            Terwijl een waarde vervangen wordt: ook de oude geven als NAAM_PREVIOUS.\n  -q, --quiet           Geen meldingen op stderr (fouten wel).\n  -h, --help            Deze tekst.\n  -v, --version         De versie.\n\nFormaten van env: dotenv (standaard; aanhalingstekens waar nodig), docker (voor --env-file: geen\naanhalingstekens, dus geen waarde met een regeleinde), shell (export NAAM='...', voor eval) en json.\n\nExitcodes: 0 goed, 1 fout, 2 verkeerd gebruik, 3 geweigerd door Vault-X, 4 Vault-X onbereikbaar en geen\nbruikbare kopie, 5 geen geheim met die naam. Bij run: de exitcode van het programma (127: niet gevonden).",
+    "wrongUse": "Verkeerd gebruik: {v} (zie --help)",
+    "mustBeANumber": "--{name} moet een getal zijn tussen {min} en {max}",
+    "unknownFormat": "Onbekend formaat: {format} (kies uit {formats})",
+    "unknownCommand": "Onbekend commando: {command} (zie --help)",
+    "offlineNeedsCache": "--offline gebruikt de kopie: dat kan niet samen met --no-cache.",
+    "runNeedsDashes": "Zet -- voor het programma: vaultx-secrets run -- <programma> [argumenten]",
+    "runNeedsProgram": "Welk programma? vaultx-secrets run -- <programma> [argumenten]",
+    "tooMany": "Te veel argumenten: {v}",
+    "getNeedsName": "Welk geheim? vaultx-secrets get NAAM",
+    "badName": "{name} is geen naam van een geheim (letters, cijfers en _).",
+    "noServer": "Waar staat Vault-X? Geef --server https://... mee of zet VAULTX_SECRETS_URL.",
+    "badServer": "Geen http(s)-adres: {server}",
+    "noToken": "Geen token: zet VAULTX_SECRETS_TOKEN of geef --token-file mee (zie --help).",
+    "tokenFileUnreadable": "Het tokenbestand {file} kan niet gelezen worden: {reason}",
+    "badToken": "Dit is geen machinetoken van Vault-X (het begint met vxm_ en wordt één keer getoond, bij het aanmaken van de machine).",
+    "plainHttp": "let op: http zonder TLS. Iedereen op het netwerk kan zien welke machine dit is en haar aanmelding herhalen. Gebruik https.",
+    "noAnswerInTime": "geen antwoord binnen de tijd",
+    "redirected": "het stuurt door naar {location} (gebruik dat adres)",
+    "httpStatus": "het antwoordde met status {status}",
+    "notVaultx": "het antwoord komt niet van Vault-X (een proxy ertussen?)",
+    "answerDamaged": "het antwoord van Vault-X gaat niet open met dit token",
+    "offlineAsked": "--offline",
+    "refused": {
+      "invalid": "Vault-X kent dit token niet (de machine is verwijderd, of dit is een andere Vault-X). De kopie op deze machine wordt niet gebruikt.",
+      "revoked": "Dit token is ingetrokken in Vault-X. De kopie op deze machine is gewist. Maak een nieuwe machine aan onder App-geheimen.",
+      "expired": "Dit token is verlopen. Verleng het in Vault-X onder App-geheimen > Machines (het token blijft hetzelfde). De kopie op deze machine wordt niet gebruikt.",
+      "ip": "Dit token mag niet gebruikt worden vanaf dit IP-adres (App-geheimen > Machines). De kopie op deze machine wordt niet gebruikt."
+    },
+    "unreachableNoCache": "Vault-X is onbereikbaar ({why}) en er wordt geen kopie bewaard (--no-cache).",
+    "unreachableNoCopy": "Vault-X is onbereikbaar ({why}) en er staat nog geen kopie in {dir}: deze machine moet Vault-X één keer bereiken.",
+    "copyTooOld": "Vault-X is onbereikbaar ({why}) en de kopie is {age} oud, ouder dan --max-age {max}.",
+    "copyDamaged": "Vault-X is onbereikbaar ({why}) en de kopie {file} gaat niet open met dit token.",
+    "usingCopy": "Vault-X is onbereikbaar ({why}): de kopie op deze machine wordt gebruikt, {age} oud.",
+    "copyNotWritten": "let op: de kopie kon niet geschreven worden in {dir} ({reason}). Zonder kopie hangt deze machine af van een bereikbare Vault-X.",
+    "lessThanAnHour": "minder dan een uur",
+    "hours": {
+      "one": "{count} uur",
+      "other": "{count} uur"
+    },
+    "days": {
+      "one": "{count} dag",
+      "other": "{count} dagen"
+    },
+    "tokenExpiresSoon": {
+      "one": "let op: het token van deze machine vervalt over {count} dag. Verleng het in Vault-X onder App-geheimen > Machines.",
+      "other": "let op: het token van deze machine vervalt over {count} dagen. Verleng het in Vault-X onder App-geheimen > Machines."
+    },
+    "tokenExpiredCopy": "let op: volgens de kopie is het token verlopen op {when}. Verleng het in Vault-X, anders wordt de volgende keer lezen geweigerd.",
+    "notFound": "Deze machine leest geen geheim met de naam {name}.",
+    "dockerCannot": "Het docker-formaat kan geen waarde met een regeleinde bevatten: {names}. Gebruik --format dotenv, of run.",
+    "envWritten": {
+      "one": "{count} geheim geschreven naar {file} (rechten 0600).",
+      "other": "{count} geheimen geschreven naar {file} (rechten 0600)."
+    },
+    "envUnchanged": {
+      "one": "{file} bevat dit {count} geheim al: ongemoeid gelaten.",
+      "other": "{file} bevat deze {count} geheimen al: ongemoeid gelaten."
+    },
+    "cannotStart": "kan {program} niet starten: {reason}",
+    "status": {
+      "machine": "Machine: {machine} ({app}, {environment})",
+      "reachable": "Vault-X: {server}, bereikbaar",
+      "unreachable": "Vault-X: {server}, onbereikbaar ({why}); dit komt uit de kopie",
+      "expires": {
+        "one": "Token: geldig tot {when} (nog {count} dag)",
+        "other": "Token: geldig tot {when} (nog {count} dagen)"
+      },
+      "expired": "Token: verlopen op {when}",
+      "secrets": {
+        "one": "Geheimen: {count} ({names})",
+        "other": "Geheimen: {count} ({names})"
+      },
+      "replacing": "Worden vervangen (oude waarde nog geldig): {names}",
+      "copy": "Kopie op deze machine: {file}, van {when}",
+      "noCopy": "Kopie op deze machine: nog geen in {dir}",
+      "cacheOff": "Kopie op deze machine: uit (--no-cache)"
+    }
+  },
   "sshagent": {
     "pathAlreadyExistsAndIs": "{path} bestaat al en is geen socket",
     "anAgentIsAlreadyListening": "Er luistert al een agent op {path}",

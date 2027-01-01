@@ -10,6 +10,7 @@ Bronnen:
   gebruikt;
 - het API-token van VaultX in Authentik, als Authentik de vervaldatum prijsgeeft;
 - API-sleutels (``vxk_``);
+- machinetokens van App-geheimen (plugin app-geheimen): een verlopen token krijgt niets meer;
 - kluisitems met een vervaldatum (veld ``vx:verloopt`` of een kaart). De webkluis geeft enkel het id
   van het item en de datum door (:class:`VaultExpiryMark`), nooit naam of inhoud.
 
@@ -41,7 +42,17 @@ from app import plugins
 from app.core.config import Settings
 from app.core.db import release
 from app.core.i18n import N_, _, _n, current_locale
-from app.models import ApiKey, DiscoveredHost, ExpiryReminder, User, VaultCipher, VaultExpiryMark
+from app.models import (
+    ApiKey,
+    AppSecretApp,
+    AppSecretEnvironment,
+    AppSecretMachine,
+    DiscoveredHost,
+    ExpiryReminder,
+    User,
+    VaultCipher,
+    VaultExpiryMark,
+)
 from app.services import job_runs, ntfy
 from app.services.authentik_client import AuthentikClient, AuthentikError
 
@@ -61,6 +72,7 @@ LABELS = {
     "authentik-certificaat": N_("Certificate in Authentik"),
     "authentik-token": N_("Vault-X's Authentik token"),
     "api-sleutel": N_("API key"),
+    "machinetoken": N_("Machine token"),
     "kluisitem": N_("Vault item"),
     "noodtoegang": N_("Emergency access"),
 }
@@ -433,6 +445,44 @@ async def _api_keys(db: AsyncSession, settings: Settings, user_ids: list[UUID], 
     out.read.add("api-sleutel")
 
 
+async def _machine_tokens(db: AsyncSession, settings: Settings, user_ids: list[UUID], out: Collected) -> None:
+    """Machine tokens of App secrets: once expired, the machine gets nothing any more (and its command
+    then refuses the copy it kept), so the owner hears about it ahead of time."""
+    if not plugins.is_enabled("app-geheimen", settings):
+        return
+    if user_ids:
+        rows = await db.execute(
+            select(AppSecretMachine, AppSecretEnvironment.name, AppSecretApp.name)
+            .join(AppSecretEnvironment, AppSecretEnvironment.id == AppSecretMachine.env_id)
+            .join(AppSecretApp, AppSecretApp.id == AppSecretEnvironment.app_id)
+            .where(AppSecretEnvironment.user_id.in_(user_ids), AppSecretMachine.revoked_at.is_(None))
+            .order_by(AppSecretMachine.expires_at)
+        )
+        for m, env_name, app_name in rows.all():
+            used = (
+                _("last used on {value}", value=_when(m.last_read_at))
+                if m.last_read_at
+                else _("never used yet")
+            )
+            out.items.append(
+                Expiring(
+                    key=f"machine-token:{m.id}",
+                    kind="machinetoken",
+                    name=f"{m.name} ({app_name}, {env_name})",
+                    detail=_(
+                        (
+                            "Machine token of App secrets, {used}. Renew it under App secrets > Machines "
+                            "in time: the token stays the same."
+                        ),
+                        used=used,
+                    ),
+                    expires_at=m.expires_at,
+                    link=f"/app-geheimen?env={m.env_id}&tab=machines",
+                )
+            )
+    out.read.add("machinetoken")
+
+
 async def _vault_marks(db: AsyncSession, user_ids: list[UUID], out: Collected) -> None:
     if user_ids:
         rows = await db.execute(
@@ -533,6 +583,7 @@ async def overview(
         await release(db)
         await _authentik(settings, out, authentik_factory, refresh=refresh)
     await _api_keys(db, settings, [user.id], out)
+    await _machine_tokens(db, settings, [user.id], out)
     await _vault_marks(db, [user.id], out)
     await _emergency(db, settings, [user.id], out)
     far = datetime.max.replace(tzinfo=UTC)
@@ -608,6 +659,7 @@ KEY_KINDS = {
     "authentik-cert": "authentik-certificaat",
     "authentik-token": "authentik-token",
     "api-key": "api-sleutel",
+    "machine-token": "machinetoken",
     "kluis": "kluisitem",
     "noodtoegang-wacht": "noodtoegang",
 }
@@ -643,6 +695,7 @@ async def reminder_round(
         )
         await _npm_certificates(db, settings, out)
         await _api_keys(db, settings, admins, out)
+        await _machine_tokens(db, settings, admins, out)
         await _vault_marks(db, admins, out)
         await _emergency(db, settings, admins, out)
         items = {i.key: i for i in out.items if i.remind and i.expires_at is not None}
