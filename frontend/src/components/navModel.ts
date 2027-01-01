@@ -8,6 +8,8 @@ export interface NavItem {
   label: string;
   end?: boolean;
   adminOnly?: boolean;
+  /** A page of a plugin that is off by default: not shown until the list of plugins says it is on. */
+  optIn?: boolean;
 }
 
 /** A group without a label has no heading and cannot fold: the pages everyone starts from. */
@@ -32,6 +34,7 @@ export const NAV: NavGroup[] = [
       { to: "/vault", label: "nav.vault" },
       { to: "/notes", label: "nav.notes" },
       { to: "/configs", label: "nav.configs" },
+      { to: "/app-geheimen", label: "nav.appSecrets", optIn: true },
       { to: "/links", label: "nav.links" },
       { to: "/browserextensies", label: "nav.browserExtensions" },
     ],
@@ -77,7 +80,9 @@ export function visibleNav(isAdmin: boolean, enabled: string[] | undefined, nav:
   return nav
     .map((g) => ({
       ...g,
-      items: g.items.filter((n) => (!n.adminOnly || isAdmin) && pluginOn(enabled, PAGE_PLUGIN[n.to])),
+      items: g.items.filter(
+        (n) => (!n.adminOnly || isAdmin) && (!n.optIn || enabled !== undefined) && pluginOn(enabled, PAGE_PLUGIN[n.to]),
+      ),
     }))
     .filter((g) => g.items.length > 0);
 }

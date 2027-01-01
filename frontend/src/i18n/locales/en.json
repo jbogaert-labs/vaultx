@@ -70,6 +70,7 @@
     "vault": "My vault",
     "notes": "Notes",
     "configs": "Configs vault",
+    "appSecrets": "App secrets",
     "links": "Links",
     "browserExtensions": "Browser extensions",
     "users": "Users",

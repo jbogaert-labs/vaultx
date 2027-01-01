@@ -70,6 +70,7 @@
     "vault": "Mijn kluis",
     "notes": "Notities",
     "configs": "Configs-kluis",
+    "appSecrets": "App-geheimen",
     "links": "Links",
     "browserExtensions": "Browserextensies",
     "users": "Gebruikers",

@@ -8,7 +8,7 @@ describe("the menu in groups", () => {
   it("lists every page once, and only the first group has no heading", () => {
     const all = NAV.flatMap((g) => g.items.map((n) => n.to));
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(23);
+    expect(all).toHaveLength(24);
     expect(NAV.filter((g) => !g.label).map((g) => g.key)).toEqual(["start"]);
   });
 
@@ -24,6 +24,13 @@ describe("the menu in groups", () => {
       people: ["/organizations", "/teams"],
       admin: ["/audit"],
     });
+  });
+
+  it("shows the page of a plugin that is off by default only when the list says it is on", () => {
+    const personal = (enabled?: string[]) => Object.fromEntries(paths(false, enabled)).personal ?? [];
+    expect(personal()).not.toContain("/app-geheimen");
+    expect(personal(["notities"])).not.toContain("/app-geheimen");
+    expect(personal(["app-geheimen"])).toEqual(["/vault", "/app-geheimen"]);
   });
 
   it("leaves out a group without pages", () => {
