@@ -23,6 +23,7 @@ export interface ReleaseInfo {
 export const DOWNLOADS = {
   "vaultx-notes": { dir: "/obsidian/vaultx-sync", file: "vaultx-notes.mjs" },
   "vaultx-ssh-agent": { dir: "/ssh", file: "vaultx-ssh-agent.mjs" },
+  "vaultx-secrets": { dir: "/secrets", file: "vaultx-secrets.mjs" },
 } as const;
 
 export type Tool = keyof typeof DOWNLOADS;

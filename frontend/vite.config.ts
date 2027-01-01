@@ -15,7 +15,8 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 // zelf kan downloaden (Notities > ⋯ > Obsidian). Een plugin in plaats van een tweede commando,
 // zodat `npm run build -- --outDir dist.new` (update.sh) beide op dezelfde plaats zet. Daarnaast
 // vaultx-notes.mjs: dezelfde sync voor een gewone map, zonder Obsidian-plugin (Node 20+, backlog 115),
-// en dist/ssh/vaultx-ssh-agent.mjs: de SSH-agent met de sleutels uit de kluis (backlog 118).
+// dist/ssh/vaultx-ssh-agent.mjs: de SSH-agent met de sleutels uit de kluis (backlog 118), en
+// dist/secrets/vaultx-secrets.mjs: de geheimen van een machine ophalen (plugin app-geheimen).
 function obsidianPlugin(): Plugin {
   let outDir = "dist";
   return {
@@ -106,6 +107,31 @@ function obsidianPlugin(): Plugin {
           },
         },
       });
+      // vaultx-secrets (plugin app-geheimen): de geheimen van een machine ophalen. In /secrets, niet
+      // in /app-geheimen: dat pad is de pagina zelf.
+      await build({
+        configFile: false,
+        publicDir: false,
+        logLevel: "warn",
+        ssr: { target: "node", noExternal: true },
+        build: {
+          outDir: resolve(outDir, "secrets"),
+          emptyOutDir: true,
+          minify: false,
+          sourcemap: false,
+          target: "node20",
+          ssr: resolve(src, "src/vaultx-secrets.ts"),
+          rollupOptions: {
+            external: [/^node:/],
+            output: {
+              format: "es",
+              entryFileNames: "vaultx-secrets.mjs",
+              banner: (chunk) => `#!/usr/bin/env node\n${licenseHeader("vaultx-secrets", chunk.moduleIds)}`,
+              codeSplitting: false,
+            },
+          },
+        },
+      });
       // versie.json met de sha256 van elke download (client-apps 14/12, punt 3): de webinterface toont
       // ze bij de knoppen, de commando's melden er een nieuwere versie mee.
       const json = async (file: string) => JSON.parse(await readFile(resolve(src, file), "utf8")) as { version: string };
@@ -116,6 +142,9 @@ function obsidianPlugin(): Plugin {
       ]);
       await writeReleaseInfo(resolve(outDir, "ssh"), "vaultx-ssh-agent", (await json("ssh-agent.json")).version, [
         "vaultx-ssh-agent.mjs",
+      ]);
+      await writeReleaseInfo(resolve(outDir, "secrets"), "vaultx-secrets", (await json("secrets.json")).version, [
+        "vaultx-secrets.mjs",
       ]);
     },
   };
